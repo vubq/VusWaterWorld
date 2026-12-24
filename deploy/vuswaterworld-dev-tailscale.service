@@ -1,0 +1,16 @@
+[Unit]
+Description=Bien Vo Tan DEV isolated Tailscale node
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+StateDirectory=vuswaterworld-dev-tailscale
+StateDirectoryMode=0700
+RuntimeDirectory=vuswaterworld-dev-tailscale
+RuntimeDirectoryMode=0700
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --statedir=/var/lib/vuswaterworld-dev-tailscale --state=/var/lib/vuswaterworld-dev-tailscale/tailscaled.state --socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock --port=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

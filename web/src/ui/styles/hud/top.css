@@ -1,0 +1,104 @@
+.time,
+.resources,
+aside {
+  top: var(--top);
+  display: flex;
+  align-items: center;
+  height: 66px;
+}
+.time {
+  left: var(--gap);
+  padding: 0 9px;
+  gap: 10px;
+}
+#sky .art {
+  width: 44px;
+  height: 44px;
+}
+#clock {
+  display: flex;
+  flex-direction: column;
+  min-width: 64px;
+  line-height: 1.15;
+}
+#clock b {
+  font-size: 18px;
+}
+#clock span {
+  color: #825334;
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+#speed {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  background: #d6aa6c;
+  border: 2px solid #926138;
+  border-radius: 12px;
+  padding: 2px;
+}
+#speed button {
+  height: 32px;
+  width: 34px;
+  font-size: 17px;
+  font-weight: 1000;
+  color: #5d3a2a;
+  border-radius: 8px;
+}
+#speed svg {
+  fill: currentColor;
+  width: 17px;
+  height: 17px;
+}
+#speed .active {
+  background: #238b85;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    inset 0 2px #4abcb2,
+    inset 0 -3px #166062;
+  color: white;
+}
+.resources {
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 6px;
+}
+.resources button {
+  gap: 6px;
+  position: relative;
+  padding: 0 16px;
+  font-size: 21px;
+  height: 100%;
+}
+.resources button + button:before {
+  content: '';
+  width: 2px;
+  height: 51%;
+  background: #dca967;
+  position: absolute;
+  left: 0;
+  box-shadow: 1px 0 #fff7d9;
+}
+aside {
+  right: var(--gap);
+  gap: 12px;
+}
+.square {
+  width: 59px;
+  height: 59px;
+  border-radius: 16px;
+}
+.square svg {
+  width: 31px;
+  height: 31px;
+}
+.square .art {
+  width: 38px;
+  height: 38px;
+}
+aside button:last-child svg {
+  fill: #92afbc;
+  stroke-width: 2.4;
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+"""Publish only the authenticated game node at the approved DNS name."""
+import json
+import subprocess
+import sys
+
+cli = ['/usr/bin/tailscale','--socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock']
+try:
+    status = json.loads(subprocess.check_output(cli + ['status','--json'], timeout=5))
+except (ValueError, subprocess.SubprocessError):
+    sys.exit(1)
+node = status.get('Self') or {}
+if (status.get('BackendState') != 'Running'
+        or not node.get('Online')
+        or node.get('DNSName') != 'vuswaterworld-dev.tail52a635.ts.net.'
+        or 'funnel' not in node.get('Capabilities', [])):
+    sys.exit(1)

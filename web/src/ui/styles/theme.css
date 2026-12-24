@@ -1,0 +1,43 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  --ink: #243346;
+  --brown: #643c29;
+  --edge: 3px;
+  --gap: 22px;
+  --radius: 17px;
+  --cream: #ffedbf;
+  --shadow: 0 4px 0 #152e42, 0 7px 9px #14314d44;
+  --top: max(env(safe-area-inset-top), var(--gap));
+  --bottom: max(env(safe-area-inset-bottom), var(--gap));
+}
+body {
+  background: #158aba;
+  color: var(--ink);
+  font:
+    800 16px/1.28 'Nunito Variable',
+    sans-serif;
+  overscroll-behavior: none;
+  overflow: hidden;
+  user-select: none;
+}
+[hidden] {
+  display: none !important;
+}
+b,
+strong,
+h2,
+h3 {
+  font-weight: 1000;
+}
+main {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+main > * {
+  position: absolute;
+  pointer-events: auto;
+}

@@ -1,0 +1,28 @@
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    filter 0.12s,
+    transform 0.12s;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+}
+button:active {
+  transform: translateY(2px);
+}

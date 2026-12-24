@@ -1,0 +1,113 @@
+@media (max-width: 920px), (max-height: 600px) {
+  :root {
+    --gap: 10px;
+    --edge: 2px;
+    --radius: 13px;
+    --shadow: 0 3px #162e42, 0 5px 6px #17304344;
+  }
+  .time,
+  .resources,
+  aside {
+    height: 49px;
+  }
+  .time {
+    padding: 0 6px;
+  }
+  #clock {
+    min-width: 47px;
+  }
+  #clock b,
+  #clock span {
+    font-size: 13px;
+  }
+  #speed button {
+    width: 26px;
+    height: 27px;
+    font-size: 14px;
+  }
+  aside {
+    gap: 6px;
+  }
+  .square,
+  .camera button {
+    height: 44px;
+    width: 44px;
+    border-radius: 13px;
+  }
+  .square svg,
+  .square .art {
+    width: 25px;
+    height: 25px;
+  }
+  .resources button {
+    padding: 0 7px;
+    font-size: 16px;
+    gap: 3px;
+  }
+  .resources .art {
+    width: 26px;
+    height: 26px;
+  }
+  .resources {
+    left: 56%;
+  }
+  .portraits {
+    top: calc(var(--top) + 72px);
+    gap: 19px;
+    left: var(--gap);
+  }
+  .portraits button {
+    width: 57px;
+    height: 57px;
+  }
+  .portraits button div {
+    padding: 2px;
+    border-width: 2px;
+  }
+  .portraits button > i {
+    width: 23px;
+    height: 23px;
+    right: -5px;
+    bottom: 2px;
+    border-width: 2px;
+  }
+  .portraits i svg {
+    width: 14px;
+    height: 14px;
+  }
+  .portraits .bar {
+    height: 10px;
+    border-width: 2px;
+  }
+  #quest {
+    top: calc(var(--top) + 64px);
+    width: 168px;
+    font-size: 12px;
+    padding: 8px 10px 12px;
+  }
+  #quest > span:first-child {
+    font-size: 15px;
+  }
+  #quest .art {
+    width: 19px;
+    height: 19px;
+  }
+  #quest div {
+    margin: 4px 0;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    min-width: 77px;
+    height: 73px;
+    font-size: 12px;
+  }
+  nav .art {
+    width: 37px;
+    height: 37px;
+  }
+  .compass {
+    width: 67px;
+  }
+}

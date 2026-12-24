@@ -1,0 +1,48 @@
+.row,
+.tabs,
+.need,
+.job,
+.price,
+.row strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.row {
+  padding: 12px 0;
+  justify-content: space-between;
+}
+.row + .row,
+.entry + .entry {
+  border-top: 1px solid #d3a368;
+}
+.entry {
+  padding: 11px 0;
+}
+.row p {
+  margin: 3px 0;
+  font-size: 14px;
+}
+.row strong {
+  color: #157968;
+  font-size: 14px;
+}
+.row strong svg {
+  width: 18px;
+}
+.price {
+  display: inline-flex;
+  gap: 4px;
+  color: #654331;
+  margin-right: 8px;
+  font-size: 15px;
+  vertical-align: middle;
+  font-weight: 1000;
+}
+.price .art {
+  width: 24px;
+  height: 24px;
+}
+.item div {
+  flex: 1;
+}

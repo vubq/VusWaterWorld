@@ -1,0 +1,46 @@
+@media (max-width: 1180px) {
+  :root {
+    --gap: 15px;
+  }
+  .time {
+    gap: 5px;
+  }
+  #speed button {
+    width: 29px;
+  }
+  #sky .art {
+    width: 36px;
+    height: 36px;
+  }
+  .resources button {
+    padding: 0 10px;
+    font-size: 19px;
+    gap: 4px;
+  }
+  .resources {
+    left: 54%;
+  }
+  .resources .art {
+    width: 31px;
+    height: 31px;
+  }
+  nav button {
+    min-width: 89px;
+    height: 81px;
+    font-size: 14px;
+  }
+  nav .art {
+    width: 40px;
+    height: 40px;
+  }
+  #quest {
+    width: 192px;
+    font-size: 14px;
+  }
+  .camera {
+    flex-direction: column;
+  }
+  .camera button:first-child {
+    margin: 0;
+  }
+}

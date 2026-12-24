@@ -1,0 +1,78 @@
+@media (max-width: 750px) {
+  .resources {
+    top: calc(var(--top) + 60px);
+    left: 50%;
+    width: min(95vw, 425px);
+    height: 43px;
+    justify-content: space-around;
+    padding: 0;
+  }
+  .resources button {
+    flex: 1;
+    font-size: 16px;
+    padding: 0;
+  }
+  .resources .art {
+    width: 25px;
+    height: 25px;
+  }
+  .portraits,
+  #quest {
+    top: calc(var(--top) + 119px);
+  }
+  .portraits {
+    gap: 15px;
+  }
+  .portraits button {
+    width: 49px;
+    height: 49px;
+  }
+  .portraits button > i {
+    width: 21px;
+    height: 21px;
+  }
+  .portraits i svg {
+    height: 13px;
+    width: 13px;
+  }
+  #quest {
+    width: 158px;
+  }
+  #quest .bar {
+    height: 8px;
+  }
+  nav {
+    gap: 4px;
+    width: calc(100vw - 14px);
+    max-width: 450px;
+  }
+  nav button {
+    min-width: 0;
+    flex: 1;
+    font-size: clamp(9px, 2.84vw, 13px);
+    height: 69px;
+    gap: 4px;
+  }
+  nav .art {
+    width: 34px;
+    height: 34px;
+  }
+  .camera,
+  .compass {
+    bottom: calc(var(--bottom) + 85px);
+  }
+  .camera {
+    gap: 6px;
+    flex-direction: row;
+  }
+  .compass {
+    width: 57px;
+  }
+  #toast {
+    bottom: calc(var(--bottom) + 155px);
+    font-size: 14px;
+  }
+  article {
+    padding: 0 12px 12px;
+  }
+}

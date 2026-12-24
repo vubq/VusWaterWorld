@@ -1,0 +1,74 @@
+@media (max-height: 550px) and (orientation: landscape) {
+  .time {
+    height: 42px;
+  }
+  .resources {
+    top: var(--top);
+    left: 58%;
+    width: 41%;
+    height: 42px;
+  }
+  .resources button {
+    font-size: 13px;
+    flex: 1;
+    padding: 0;
+  }
+  .resources .art {
+    width: 21px;
+    height: 21px;
+  }
+  #sky {
+    display: none;
+  }
+  #speed button {
+    width: 24px;
+  }
+  #quest {
+    top: calc(var(--top) + 53px);
+    width: 145px;
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+  #quest > span:first-child,
+  #quest .bar {
+    display: none;
+  }
+  .portraits {
+    top: calc(var(--top) + 56px);
+    gap: 14px;
+  }
+  .portraits button {
+    width: 46px;
+    height: 46px;
+  }
+  nav {
+    max-width: 341px;
+  }
+  nav button {
+    height: 53px;
+    font-size: 10px;
+    min-width: 64px;
+    gap: 1px;
+  }
+  nav .art {
+    width: 28px;
+    height: 28px;
+  }
+  .compass {
+    bottom: var(--bottom);
+    width: 49px;
+  }
+  .camera {
+    flex-direction: column;
+    gap: 5px;
+    bottom: var(--bottom);
+  }
+  .square,
+  .camera button {
+    width: 38px;
+    height: 38px;
+  }
+  #toast {
+    bottom: 77px;
+  }
+}

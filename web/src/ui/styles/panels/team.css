@@ -1,0 +1,44 @@
+.tabs {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.tabs button {
+  flex: 1;
+  font-size: 15px;
+  gap: 6px;
+  padding: 7px 0;
+  background: #f4c786;
+}
+.tabs svg {
+  width: 33px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.need {
+  margin: 6px 0;
+  font-size: 14px;
+  display: grid;
+  grid-template-columns: 71px 1fr 32px;
+  text-align: right;
+}
+.need:first-letter {
+  text-align: left;
+}
+.job {
+  width: 100%;
+  margin: 6px 0;
+  justify-content: start;
+  background: #f9d494;
+}
+.job small {
+  margin-left: auto;
+}
+.job svg {
+  width: 20px;
+  height: 20px;
+}
+.job.selected,
+.tabs .selected {
+  background: #21847c;
+  color: white;
+}

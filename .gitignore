@@ -1,0 +1,7 @@
+target/
+node_modules/
+*.sqlite*
+dist/
+.env
+__pycache__/
+.cargo-local/

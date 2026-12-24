@@ -1,0 +1,17 @@
+import type { Action } from '../game/types'
+
+// A future player can subscribe here. Only committed, player-driven actions produce a cue.
+const cues = {
+  collect: 'salvage',
+  build: 'construction',
+  assign: 'assignment',
+  travel: 'departure',
+  research: 'discovery',
+  restart: 'newJourney',
+} as const satisfies Record<Exclude<Action['type'], 'tick'>, string>
+export type Cue = (typeof cues)[keyof typeof cues]
+export function actionAudio(play?: (cue: Cue) => void) {
+  return (action: Action) => {
+    if (action.type !== 'tick') play?.(cues[action.type])
+  }
+}

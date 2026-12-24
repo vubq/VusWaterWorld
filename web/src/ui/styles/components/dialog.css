@@ -1,0 +1,55 @@
+#veil {
+  inset: 0;
+  background: #0b223863;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+article,
+.error {
+  width: min(92vw, 444px);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 18px;
+}
+.error {
+  padding: 24px;
+  inset: 30% auto auto 50%;
+  translate: -50%;
+}
+header {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 2px solid #dba96b;
+}
+header button {
+  margin-left: auto;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 22px;
+}
+h3 {
+  font-size: 18px;
+  margin: 12px 0 5px;
+}
+p {
+  font-size: 15px;
+  color: #745033;
+  font-weight: 750;
+  margin: 9px 0;
+}
+.body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 3px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #cd9354 transparent;
+}

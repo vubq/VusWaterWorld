@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish Bien Vo Tan DEV after the dedicated node is authenticated
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+Unit=vuswaterworld-dev-serve.service
+
+[Install]
+WantedBy=timers.target

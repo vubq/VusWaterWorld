@@ -1,0 +1,29 @@
+[Unit]
+Description=Bien Vo Tan public DEV game
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=vuswaterworld-dev
+StateDirectoryMode=0700
+WorkingDirectory=/opt/vuswaterworld-dev/current
+Environment=GAME_DB=/var/lib/vuswaterworld-dev/world.sqlite
+Environment=GAME_ADDR=127.0.0.1:19091
+ExecStart=/opt/vuswaterworld-dev/current/server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=384M
+TasksMax=64
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
