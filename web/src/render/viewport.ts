@@ -24,7 +24,15 @@ export function createViewport(
     camera.top = (width * h) / (2 * w)
     camera.bottom = -camera.top
     const focus = 0.68
-    camera.position.set(16 * Math.sin(rotation), focus + 11.33, 16 * Math.cos(rotation))
+    // Moving an orthographic camera along its axis preserves framing. On tall
+    // screens leave enough room for the sea in front of the raft at min zoom.
+    const distance = Math.max(1, (camera.top * (16 / 11.33) + 6) / Math.hypot(16, 11.33))
+    camera.far = Math.max(100, 2 * Math.hypot(16, 11.33) * distance + 8)
+    camera.position.set(
+      16 * distance * Math.sin(rotation),
+      focus + 11.33 * distance,
+      16 * distance * Math.cos(rotation),
+    )
     camera.lookAt(0, focus, 0)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()

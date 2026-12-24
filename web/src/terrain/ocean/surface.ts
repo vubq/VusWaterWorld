@@ -1,18 +1,99 @@
 import vertexShader from './water.vert.glsl?raw'
-import fragmentShader from './water.frag.glsl?raw'
+import waterShader from './water.frag.glsl?raw'
+import foamShader from './foam.glsl?raw'
+import optics from './optics.glsl?raw'
 import * as T from 'three'
-export function ocean() {
-  const uniforms = { time: { value: 0 }, day: { value: 1 }, zone: { value: 0 } }
-  const surface = new T.PlaneGeometry(64, 64, 128, 128).rotateX(-Math.PI / 2)
+import { waterDetail } from './detail'
+import { hullField } from './hull'
+import { foamTrails } from './trails'
+import { floatOnWaves, waves, wavePhases } from './waves'
+
+export function ocean(drifts: T.Object3D[]) {
+  const phases = new Float32Array(waves.length)
+  const hull = hullField()
+  const trails = foamTrails()
+  const wakes = drifts.map(() => new T.Vector2())
+  const impacts = Array.from({ length: 4 }, () => new T.Vector4(0, 0, -10, 0))
+  let nextImpact = 0
+  const uniforms = {
+    time: { value: 0 },
+    day: { value: 1 },
+    zone: { value: 0 },
+    gain: { value: 1 },
+    cloud: { value: 0 },
+    wind: { value: new T.Vector2() },
+    bobber: { value: new T.Vector2() },
+    deckPlane: { value: new T.Vector3() },
+    waveX: { value: waves.map((w) => w.x) },
+    waveZ: { value: waves.map((w) => w.z) },
+    amplitude: { value: waves.map((w) => w.amplitude) },
+    offset: { value: waves.map((w) => w.offset) },
+    phases: { value: phases },
+    wakes: { value: wakes },
+    impacts: { value: impacts },
+    detail: { value: waterDetail() },
+    hull: { value: hull.texture },
+    hullSpan: { value: hull.span },
+    trails: { value: trails.texture },
+    trailSpan: { value: trails.span },
+    mirror: { value: null as T.Texture | null },
+    submerged: { value: null as T.Texture | null },
+    submergedDepth: { value: null as T.Texture | null },
+  }
+  // Stretch the skirt gradually so the transition stays outside the play area.
+  const surface = new T.PlaneGeometry(24, 24, 160, 160).rotateX(-Math.PI / 2)
   const pos = surface.getAttribute('position')
-  for (let i = 0; i < pos.count; i++)
-    pos.setXYZ(i, pos.getX(i) + 0.182 * Math.sin(i * 579), 0, pos.getZ(i) + 0.171 * Math.cos(i * 37))
-  return new T.Mesh(
+  const spread = (x: number) => {
+    const edge = Math.abs(x)
+    return x + Math.sign(x) * (Math.max(0, edge - 9) ** 3 * 2 + Math.max(0, edge - 11.5) ** 2 * 400)
+  }
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, spread(pos.getX(i)), 0, spread(pos.getZ(i)))
+  const mesh = new T.Mesh(
     surface,
     new T.ShaderMaterial({
       uniforms,
       vertexShader,
-      fragmentShader,
+      fragmentShader: waterShader
+        .replace('#include <ocean_foam>', foamShader)
+        .replace('#include <ocean_optics>', optics),
+      defines: { WAKE_COUNT: drifts.length, IMPACT_COUNT: impacts.length },
     }),
   )
+  function advance(t: number, gain: number, cloud: number, x: number, z: number) {
+    wavePhases(t, phases)
+    uniforms.time.value = t
+    uniforms.gain.value = gain
+    uniforms.cloud.value = cloud
+    uniforms.wind.value.set(x, z)
+  }
+  function splash(x: number, z: number, radius: number) {
+    impacts[nextImpact].set(x, z, uniforms.time.value, radius)
+    nextImpact = (nextImpact + 1) % impacts.length
+    trails.splash(x, z)
+  }
+  function reset() {
+    for (const event of impacts) event.z = -10
+    trails.reset()
+  }
+  const posSample = new T.Vector3(),
+    tilt = new T.Vector3()
+  const plane = uniforms.deckPlane.value
+  function waterline(x: number, z: number) {
+    floatOnWaves(x, z, phases, posSample, tilt, uniforms.gain.value)
+    return posSample.y - plane.x * x - plane.y * z - plane.z
+  }
+  function updateWakes(pose: { xSlope: number; zSlope: number; y: number }) {
+    plane.set(pose.xSlope, pose.zSlope, pose.y)
+    drifts.forEach((obj, i) => {
+      if (obj.visible) wakes[i].set(obj.position.x, obj.position.z)
+      else wakes[i].set(100, 100)
+    })
+    const wind = uniforms.wind.value
+    trails.advance(uniforms.time.value, wind.x, wind.y, drifts, waterline)
+  }
+  function updateHull(floors: Parameters<typeof hull.update>[0]) {
+    hull.update(floors)
+    trails.layout(hull.texture, hull.span)
+  }
+  return { mesh, uniforms, advance, phases, updateWakes, updateHull, splash, reset }
 }

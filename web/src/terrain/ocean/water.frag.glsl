@@ -1,22 +1,95 @@
-uniform float time, day,zone;
- varying vec3 v;
- void main(){
- vec2 p=v.xz;
- float t=time*.55;
- float b=sin(p.x*1.5+p.y*.83+t)+cos(p.y*1.65-t)+cos(p.x*.6-p.y*.7+t);
- vec3 n=normalize(cross(dFdx(v),dFdy(v)));
- float f=dot(n.xz,vec2(.57,.86));
- float depth=clamp(.16+length(p)*.077+b*.048+f*.51-v.y*.39,0.,1.);
- vec3 shallow=zone==1.?vec3(.17,.91,.72):vec3(.16,.89,.88);
- vec3 deep=zone==2.?vec3(.09,.26,.61):vec3(.018,.46,.76);
- vec3 col=mix(shallow,deep,depth);
- float glint=smoothstep(.208,.285,-f);
- col+=vec3(.186,.165,.096)*glint;
- vec2 q=abs(p)-2.57;
- float d=length(max(q,0.))+min(max(q.x,q.y),0.);
- float wave=.049*sin(p.x*13.+p.y*8.+time*3.)+.063*sin(p.y*11.-p.x*5.+time*2.)+v.y;
- col=mix(col,vec3(.015,.39,.5),.76*(1.-smoothstep(.0,.69,d+wave)));
- float foam=(1.-smoothstep(.023,.08,abs(d-.14+wave)))*smoothstep(-.09,.055,v.y);
- col=mix(col,vec3(.81,1.,1.),foam);
- gl_FragColor=vec4(col*mix(vec3(.24,.39,.57),vec3(1.),day),1.);
- }
+uniform mat4 projectionMatrix;
+uniform float time, day, zone, hullSpan;
+uniform sampler2D detail, hull, mirror;
+varying vec3 waterPosition;
+varying vec3 normalAndFold;
+varying vec2 mirrorUv;
+varying float wakeDistance;
+
+uniform float cloud, trailSpan;
+uniform vec3 deckPlane;
+uniform vec2 wind;
+uniform sampler2D trails;
+uniform vec4 impacts[IMPACT_COUNT];
+
+#include <ocean_foam>
+#include <ocean_optics>
+
+void main() {
+  vec2 p = waterPosition.xz;
+  float height = waterPosition.y;
+  float fold = normalAndFold.z;
+  vec2 current = vec2(0.195,-0.065)*time + 0.21*wind;
+  float pixel = max(length(dFdx(p)),length(dFdy(p)));
+  float closeUp = 1.0-smoothstep(0.008,0.042,pixel);
+  float sun = day*(1.0-0.86*cloud);
+
+  // Counter-scrolling, differently oriented detail breaks up the regular swells.
+  mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+  // Warp the offshore pattern over a much longer distance than a single
+  // ripple tile. Keep it anchored in the world when zooming and rotating.
+  vec4 swath = texture2D(detail,(turn*p-0.42*current)*0.016);
+  float offshore = smoothstep(7.0,13.0,length(p));
+  vec2 oceanPoint = p + offshore*vec2(swath.b-0.5, swath.r-0.5)*1.37;
+  vec4 swell = texture2D(detail, (oceanPoint - 0.62 * current) * 0.089);
+  vec2 warped = oceanPoint + 0.17 * (swell.rg - 0.5) + 0.33 * normalAndFold.xy;
+  vec4 chop = texture2D(detail, (warped - current) * vec2(0.13,0.52));
+  vec4 fine = texture2D(detail, (turn * warped + current * vec2(0.48,-0.36)) * vec2(0.37,0.95));
+  vec3 impact = splashWaves(p,pixel);
+  // Preserve broad motion outside the dense mesh when zoomed out.
+  vec2 slope = impact.xy + normalAndFold.xy + (swell.rg-0.5)*(0.18+0.14*offshore) +
+               (chop.rg-0.5)*(0.22+0.07*closeUp) + (fine.rg-0.5)*0.14*closeUp;
+  vec3 n = normalize(vec3(slope.x,1.0,slope.y));
+  vec3 viewNormal = mat3(viewMatrix) * n;
+  float facing = clamp(viewNormal.z, 0.0, 1.0);
+  float fresnel = 0.0204 + 0.9796 * pow(1.0-facing,5.0);
+
+  // Shallow turquoise and deeper blue, with a cooler night tint.
+  float depth = smoothstep(1.5, 10.7, length(p) + 1.46*(swell.b-0.5) + 2.8*(swath.b-0.5) - 2.5*height);
+  vec3 shallows = zone == 1.0 ? vec3(0.012,0.54,0.37) : vec3(0.002,0.46,0.55);
+  vec3 deep = zone == 2.0 ? vec3(0.008,0.057,0.21) : vec3(0.001,0.143,0.385);
+  // Large patches of light carry the eye across open water at min zoom.
+  deep *= mix(0.62,1.33,swath.b);
+  vec3 water = mix(shallows,deep,depth);
+  water *= clamp(0.94 + 0.96*height + 0.52*fold + 0.19*(swell.b-0.5) +
+                 dot(slope,vec2(-0.33,0.72)),0.41,1.67);
+  water += vec3(0.002,0.055,0.035)*smoothstep(0.06,0.29,fold);
+
+  float edge = texture2D(hull,p/hullSpan+0.5).r*2.0-0.5;
+  float churning = 0.20*(chop.b-0.5) + 0.10*(fine.b-0.5);
+  float relativeHeight = height-dot(deckPlane,vec3(p,1.0));
+  float shore = edge + churning - 0.64*relativeHeight;
+  float wake = wakeDistance + churning + 0.045*(swell.b-0.5);
+  float shade = max(1.0-smoothstep(0.0,0.86,shore), 1.0-smoothstep(0.17,0.61,wake));
+  water *= mix(vec3(1.0),vec3(0.37,0.4,0.52),shade);
+
+  // Reflect both the sky and the distorted silhouette of the raft.
+  vec2 distortion = vec2(viewNormal.x,dot(slope,vec2(viewMatrix[0].z,viewMatrix[2].z))*0.69);
+  vec2 projectionScale = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+  float caustic = lightRibbons(warped,current,distortion)*sun*closeUp;
+  water += vec3(0.009,0.091,0.076)*caustic*(1.0-depth)*(1.0-shade);
+  vec2 screenUv = vec2(mirrorUv.x,1.0-mirrorUv.y) + vec2(0.0,0.5*projectionScale.y*viewMatrix[1].y*height);
+  water = transmission(water,screenUv,projectionScale,distortion,caustic,0.88-0.19*cloud);
+  vec2 reflectedUv = mirrorUv + projectionScale * (0.40*distortion + vec2(0.0,height*0.59));
+  vec4 reflection = texture2D(mirror, reflectedUv);
+  reflection *= 1.0-smoothstep(0.475,0.50,max(abs(reflectedUv.x-0.5),abs(reflectedUv.y-0.5)));
+  vec3 sky = mix(vec3(0.16,0.57,0.95),vec3(0.65,0.89,1.0),1.0-facing);
+  sky = mix(sky,vec3(0.58,0.72,0.79),cloud);
+  water *= mix(vec3(1.0),vec3(0.76,0.73,0.81),cloud);
+  water = mix(water,sky,clamp(fresnel*1.20,0.0,0.92));
+  water = water*(1.0-0.48*reflection.a) + reflection.rgb*vec3(0.14,0.22,0.28);
+
+  // A narrow sun path scatters into glints on the smaller ripples.
+  vec3 reflected = reflect(vec3(0,0,-1),viewNormal);
+  float shine = max(dot(reflected,normalize(vec3(-0.24,0.94,-0.32))),0.0);
+  float path = 1.0-smoothstep(0.0,0.55,abs(mirrorUv.x-0.32));
+  float sparkle = closeUp*closeUp;
+  float glint = (pow(shine,105.0)*0.18 + pow(shine,mix(220.0,690.0,sparkle))*mix(0.26,1.88,sparkle))*(0.22+path*path);
+  water += vec3(1.0,0.96,0.84)*glint*(1.0-0.88*shade)*mix(0.14,1.0,sun);
+
+  float foam = foamCoverage(p, warped, current, swell, chop, fine, shore, wake, fold, pixel);
+  foam = max(foam,impact.z*(0.43+0.57*fine.a));
+  water = mix(water,vec3(0.82,0.984,1.0),foam*(0.91-0.16*cloud));
+  gl_FragColor = vec4(water*mix(vec3(0.052,0.14,0.29),vec3(1.0),day),1.0);
+  #include <colorspace_fragment>
+}

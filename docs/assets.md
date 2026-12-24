@@ -17,8 +17,11 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 
 | Phần | Thư mục |
 | --- | --- |
-| Biển và sóng | [terrain/ocean/](../web/src/terrain/ocean/) |
-| Lửa, khói, gợn nước, ánh lấp lánh | [vfx/](../web/src/vfx/) |
+| Mặt biển | [Lưới](../web/src/terrain/ocean/surface.ts) · [Màu và ánh sáng](../web/src/terrain/ocean/water.frag.glsl) · [Phản chiếu](../web/src/terrain/ocean/reflection.ts) · [Khúc xạ](../web/src/terrain/ocean/refraction.ts) · [Ánh sáng dưới nước](../web/src/terrain/ocean/optics.glsl) |
+| Sóng và bọt nước | [Thông số sóng](../web/src/terrain/ocean/waves.ts) · [Chuyển động](../web/src/terrain/ocean/water.vert.glsl) · [Bọt nước](../web/src/terrain/ocean/foam.glsl) · [Đường viền bè](../web/src/terrain/ocean/hull.ts) |
+| Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
+| Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
+| Chuyển động | [Bè và phao câu](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
 | Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng](../web/src/ui/assets/icons/) |
 | Âm thanh | [audio/cues.ts](../web/src/audio/cues.ts) chứa tên sự kiện, chưa phát âm thanh |
 

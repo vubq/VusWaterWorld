@@ -56,3 +56,154 @@ test('queued actions advance revisions and only successful actions trigger cues'
   assert.deepEqual(seen, [8, 9, 9, 10])
   assert.deepEqual(cues, ['salvage', 'departure'])
 })
+
+test('swells stay non-folding and buoyancy remains bounded during long sessions', async () => {
+  const { waves, wavePhases, floatOnWaves } = await import('../web/src/terrain/ocean/waves.ts')
+  assert.equal(waves.length, 4) // The shader packs one spectrum in each vec4.
+  const steepness = waves.reduce((sum, w) => sum + w.offset * (w.x * w.x + w.z * w.z), 0)
+  assert.ok(steepness <= 0.85)
+  const phase = new Float32Array(4)
+  const position = {},
+    tilt = {}
+  for (let i = 0; i < 1000; i++) {
+    wavePhases(i * 3600, phase)
+    assert.ok(phase.every((v) => Math.abs(v) < Math.PI * 2))
+    const x = 8 * Math.sin(i),
+      z = 8 * Math.cos(i)
+    floatOnWaves(x, z, phase, position, tilt)
+    assert.ok(Math.abs(position.y) < 0.15)
+    assert.ok(Math.hypot(position.x - x, position.z - z) < 0.3)
+    assert.ok(Math.hypot(tilt.x, tilt.z) < 0.3)
+  }
+})
+
+test('the hull foam field follows extensions and clears removed floors', async () => {
+  const { hullField } = await import('../web/src/terrain/ocean/hull.ts')
+  const field = hullField()
+  const { width, data } = field.texture.image
+  const pixel = (x) => Math.floor((x / field.span + 0.5) * width)
+  const distance = (x, z) => data[pixel(z) * width + pixel(x)] / 127.5 - 0.5
+  field.update([])
+  assert.ok(distance(2, 0) < 0 && distance(3, 0) > 0)
+  field.update([
+    [0, 3, 0],
+    [0, 4, 0],
+  ])
+  assert.ok(distance(3, 0) < 0 && distance(4, 0) < 0)
+  assert.ok(distance(4, 1) > 0 && distance(4.6, 0) > 0)
+  field.update([])
+  assert.ok(distance(4, 0) > 1)
+})
+
+test('rough seas keep the rigid deck clear of crests even on one-sided layouts', async () => {
+  const { buoyancy, wavePhases, waves } = await import('../web/src/terrain/ocean/waves.ts')
+  const motion = buoyancy()
+  const phases = new Float32Array(4)
+  const full = []
+  for (let x = -5; x <= 5; x++)
+    for (let z = -5; z <= 5; z++) if (Math.max(Math.abs(x), Math.abs(z)) > 2) full.push([0, x, z])
+  const gain = 1.21
+  const highest = waves.reduce((total, w) => total + w.amplitude * gain, 0)
+  assert.ok(waves.reduce((sum, w) => sum + gain * w.offset * (w.x * w.x + w.z * w.z), 0) < 0.85)
+  for (const layout of [[], full.filter(([, x]) => x > 2), full]) {
+    motion.layout(layout)
+    const radius = layout.length ? 5.5 : 2.5
+    let maxHeave = 0
+    for (let i = 0; i < 600; i++) {
+      wavePhases(i * 0.15, phases)
+      const { y, xSlope, zSlope } = motion.sample(phases, gain)
+      maxHeave = Math.max(maxHeave, Math.abs(y))
+      assert.ok(Math.hypot(xSlope, zSlope) < 0.025)
+      assert.ok(0.337 + y - radius * (Math.abs(xSlope) + Math.abs(zSlope)) > highest)
+    }
+    assert.ok(maxHeave > 0.002)
+  }
+})
+
+test('local weather varies with region and time and stays still while paused', async () => {
+  const { weather } = await import('../web/src/scene/weather.ts')
+  const climate = weather()
+  climate.sync(0, 0, true)
+  const clear = { ...climate.advance(0) }
+  assert.equal(clear.rain, 0)
+  climate.sync(106, 0, false)
+  assert.deepEqual(climate.advance(0), clear)
+  const wet = { ...climate.advance(12) }
+  assert.ok(wet.rain > 0.8)
+  climate.sync(106, 1, true)
+  assert.ok(climate.advance(12).rain < wet.rain)
+  for (let t = 0; t < 1200; t++) {
+    climate.sync(t, t % 3, true)
+    const { gain, cloud, rain, windX, windZ } = climate.advance(12 + t)
+    assert.ok(gain >= 0.84 && gain <= 1.21 && cloud >= 0 && cloud <= 1 && rain >= 0 && rain <= 1)
+    assert.ok(windX > 0 && windZ < 0)
+  }
+})
+
+test('foam moves downwind, decays at a fixed rate and clears on travel', async () => {
+  const { foamTrails } = await import('../web/src/terrain/ocean/trails.ts')
+  function simulate(fps) {
+    const field = foamTrails()
+    const advance = (t) => field.advance(t, 1, -0.48, [], () => 0)
+    advance(0)
+    field.splash(0, 0)
+    const { data, width } = field.texture.image
+    const total = () => data.reduce((a, b) => a + b, 0)
+    const start = total()
+    for (let i = 1; i <= fps; i++) advance(i / fps)
+    const remaining = total()
+    assert.ok(remaining > 0 && remaining < start / 2)
+    assert.ok(data.reduce((a, b, i) => a + b * ((i % width) - width / 2 + 0.5), 0) > 0)
+    assert.ok(data.reduce((a, b, i) => a + b * (Math.floor(i / width) - width / 2 + 0.5), 0) < 0)
+    field.reset()
+    assert.equal(total(), 0)
+    return remaining
+  }
+  assert.equal(simulate(30), simulate(120))
+})
+
+test('camera keeps all four sea corners visible across zoom, rotation and raft size', async () => {
+  const { createViewport } = await import('../web/src/render/viewport.ts')
+  const { Vector3 } = await import('three')
+  const canvas = { clientWidth: 390, clientHeight: 844 }
+  const renderer = { domElement: canvas, setPixelRatio() {}, setSize() {} }
+  const noop = () => {}
+  const old = globalThis.window,
+    oldRatio = globalThis.devicePixelRatio
+  try {
+    globalThis.window = { addEventListener: noop }
+    globalThis.devicePixelRatio = 2
+    for (const [w, h] of [
+      [390, 844],
+      [320, 960],
+      [844, 390],
+      [1440, 900],
+    ]) {
+      canvas.clientWidth = w
+      canvas.clientHeight = h
+      const view = createViewport(renderer, noop, noop)
+      for (const extent of [0, 7.84])
+        for (const zoom of [0.56, 1, 1.85]) {
+          view.fit(extent)
+          view.reset()
+          view.changeZoom(zoom)
+          for (let i = 0; i < 16; i++) {
+            view.turn(Math.PI / 8)
+            const camera = view.camera
+            const direction = camera.getWorldDirection(new Vector3())
+            for (const x of [-1, 1])
+              for (const y of [-1, 1]) {
+                const point = new Vector3(x, y, -1).unproject(camera)
+                point.addScaledVector(direction, -point.y / direction.y)
+                assert.ok(Math.abs(point.project(camera).z) < 1)
+              }
+          }
+        }
+    }
+  } finally {
+    if (old === undefined) delete globalThis.window
+    else globalThis.window = old
+    if (oldRatio === undefined) delete globalThis.devicePixelRatio
+    else globalThis.devicePixelRatio = oldRatio
+  }
+})

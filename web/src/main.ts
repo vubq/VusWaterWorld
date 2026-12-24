@@ -45,7 +45,7 @@ async function start() {
 
   function sync(s: Snapshot, action?: Action) {
     ended = !s.game.people.some((p) => p.health)
-    world.sync(s.game)
+    world.sync(s.game, action)
     ui.sync(s.game, action)
     if (action) audio(action)
   }

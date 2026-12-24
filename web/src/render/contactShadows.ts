@@ -2,8 +2,8 @@ import vertexShader from './contact.vert.glsl?raw'
 import fragmentShader from './contact.frag.glsl?raw'
 import * as T from 'three'
 
-export function contactShadows(scene: T.Scene) {
-  // Bake soft contact patches into one mesh even with twelve floating objects.
+export function contactShadows(deck: T.Group) {
+  // Keep all patches in deck space so they follow its pitch and roll.
   const patches = new T.InstancedMesh(
     new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new T.ShaderMaterial({
@@ -15,7 +15,7 @@ export function contactShadows(scene: T.Scene) {
     24,
   )
   patches.frustumCulled = false
-  scene.add(patches)
+  deck.add(patches)
   const mat = new T.Matrix4()
   let count = 0
   const patch = (x: number, y: number, z: number, s: number) =>

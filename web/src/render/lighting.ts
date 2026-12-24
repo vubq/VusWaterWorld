@@ -10,13 +10,25 @@ export function lighting(scene: T.Scene) {
   sun.shadow.radius = 2
   const sky = new T.HemisphereLight(0xfff9eb, 0xffced1, 1.87)
 
+  sun.layers.enable(1)
+  sky.layers.enable(1)
   scene.add(sun, sky)
-  return (minute: number) => {
+  const noon = new T.Color(0xfff9eb)
+  function daylight(minute: number, cloud: number) {
     const day =
       T.MathUtils.smoothstep(minute, 305, 450) * (1 - T.MathUtils.smoothstep(minute, 1040, 1170))
-    sky.color.set(0xa1beff).lerp(new T.Color(0xfff9eb), day)
+    sky.color.set(0xa1beff).lerp(noon, day * (1 - 0.26 * cloud))
     sky.intensity = 0.93 + 0.94 * day
-    sun.intensity = 0.31 + 2.07 * day
+    sun.intensity = 0.31 + 2.07 * day * (1 - 0.56 * cloud)
     return day
   }
+  // The deck is the only shadow-casting assembly. Reuse the cached projection
+  // in its local space so the shadows do not slide as the raft rocks.
+  const baked = new T.Matrix4(),
+    inverse = new T.Matrix4()
+  function trackDeck(deck: T.Group, refresh: boolean) {
+    if (refresh) baked.multiplyMatrices(sun.shadow.matrix, deck.matrixWorld)
+    else sun.shadow.matrix.multiplyMatrices(baked, inverse.copy(deck.matrixWorld).invert())
+  }
+  return { daylight, trackDeck }
 }

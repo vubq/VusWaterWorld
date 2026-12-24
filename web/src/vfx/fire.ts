@@ -23,7 +23,7 @@ export function campfire(deck: T.Group) {
   deck.add(smoke)
 
   const mat = new T.Matrix4()
-  return (t: number, day: number) => {
+  return (t: number, day: number, windX: number, windZ: number) => {
     fire.scale.y = 1 + 0.12 * Math.sin(t * 11) + 0.09 * Math.cos(t * 21)
     glow.intensity = (1.67 - day) * fire.scale.y
     for (let i = 0; i < 6; i++) {
@@ -31,7 +31,11 @@ export function campfire(deck: T.Group) {
         s = 1.48 * Math.sin(Math.PI * u)
       mat
         .makeScale(s, s, s)
-        .setPosition(0.23 * u + Math.sin(t * 2 + i) * 0.053, 0.45 + u * 1.13, -0.28 * u)
+        .setPosition(
+          0.38 * u * u * windX + Math.sin(t * 2 + i) * 0.053,
+          0.45 + u * 1.13,
+          0.38 * u * u * windZ,
+        )
       smoke.setMatrixAt(i, mat)
     }
     smoke.instanceMatrix.needsUpdate = true
