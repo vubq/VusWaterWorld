@@ -1,5 +1,12 @@
 # Biển Vô Tận
 
+## Quy ước dự án
+
+- Đọc [docs/world.md](docs/world.md) để nắm bối cảnh Đại Hồng Thủy, bí mật cốt truyện, ranh giới mỹ thuật và định hướng mở rộng trước khi thiết kế tính năng hoặc nội dung mới.
+- Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số).
+- Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
+- Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
+
 ## Khi cần tạo ảnh mới cho game
 
 - Theo yêu cầu của chủ dự án, hãy đưa prompt chi tiết để người dùng tự tạo ảnh bằng model họ chọn và gửi lại. Chỉ tự gọi công cụ tạo ảnh khi người dùng yêu cầu rõ.

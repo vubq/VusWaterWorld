@@ -33,30 +33,21 @@
     height: 23px;
   }
   #quest {
-    width: 157px;
-  }
-  #quest .bar {
-    height: 8px;
+    width: 164px;
   }
   nav {
     gap: 5px;
-    width: calc(100vw - 12px);
-    max-width: 470px;
+    --tile: min(17.7vw, 64px);
   }
-  nav button.plank {
-    min-width: 0;
-    flex: 1;
-    font-size: clamp(11px, 2.94vw, 13px);
-    height: 67px;
-    gap: 1px;
+  nav button:first-child::after {
+    left: 0;
   }
-  nav .art {
-    width: 39px;
-    height: 39px;
+  nav button:last-child::after {
+    right: 0;
   }
   .camera,
   .compass {
-    bottom: calc(var(--bottom) + 80px);
+    bottom: calc(var(--bottom) + 73px);
   }
   .camera {
     gap: 6px;
@@ -72,11 +63,5 @@
   #placing {
     font-size: 13px;
     white-space: normal;
-  }
-}
-@media (min-width: 351px) and (max-width: 430px) and (orientation: portrait) {
-  nav button[data-key='science'],
-  nav button[data-key='team'] {
-    flex-grow: 1.22;
   }
 }

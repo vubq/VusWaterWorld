@@ -17,8 +17,8 @@ export const layout = () => `
  <aside>${btn('log', 'Nhật ký', art('log'), 'plank square')}${btn('settings', 'Cài đặt', art('settings'), 'plank square')}</aside>
  <button id="quest" data-key="goals" class="plank"></button>
  <section class="portraits"></section>
- <nav>${navigation
-   .map((k) => btn(k, pages[k][1], art(pages[k][0]) + '<span>' + pages[k][1] + '</span>', 'plank'))
+ <nav aria-label="Quản lý bè">${navigation
+   .map((k) => `<button class="plank" data-key="${k}" aria-label="${pages[k][1]}">${art(pages[k][0])}</button>`)
    .join('')}</nav>
  ${btn('reset', 'Đặt lại góc nhìn', compass, 'compass')}
  <section class="camera">${btn('rotate', 'Xoay bè', icon(RotateCw), 'plank square')}${btn('plus', 'Phóng to', icon(Plus), 'plank square')}${btn('minus', 'Thu nhỏ', icon(Minus), 'plank square')}</section>

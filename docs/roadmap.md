@@ -1,6 +1,6 @@
 # Tầm nhìn và lộ trình Biển Vô Tận
 
-[Trang chính](../README.md) · [Luật chơi hiện tại](gameplay.md) · [Kiến trúc](development.md)
+[Trang chính](../README.md) · [Bối cảnh và thế giới](world.md) · [Luật chơi hiện tại](gameplay.md) · [Kiến trúc](development.md)
 
 ## Trải nghiệm hướng tới
 

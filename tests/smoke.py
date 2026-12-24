@@ -40,19 +40,33 @@ def run(browser, w, h, touch=False):
     page.wait_for_selector("#quest")
     page.wait_for_timeout(5200)
     print(w, h, page.locator("canvas").get_attribute("data-stats"),flush=True)
-    # Each control must show a distinct sprite from the packed UI assets.
+    # Icon URLs and inline drawings must be visible and distinct at both pixel ratios.
     def distinct_art(selector, count):
-        sprites = page.locator(selector)
-        expect(sprites).to_have_count(count)
-        assert sprites.evaluate_all("""nodes => {
-          const styles = nodes.map(node => getComputedStyle(node))
-          return styles.every(s => s.backgroundImage !== "none" && parseFloat(s.width) > 0)
-            && new Set(styles.map(s => s.backgroundPosition)).size === nodes.length
+        art = page.locator(selector)
+        expect(art).to_have_count(count)
+        assert art.evaluate_all("""async nodes => {
+          const drawings = await Promise.all(nodes.map(async node => {
+            const box = node.getBoundingClientRect()
+            if (!box.width || !box.height) return null
+            if (node instanceof SVGSVGElement && node.querySelector("path"))
+              return node.innerHTML
+            if (node instanceof HTMLImageElement) {
+              await node.decode()
+              const src = node.currentSrc
+              if (node.naturalWidth && (src.startsWith("data:image/svg+xml") || src.endsWith(".svg")))
+                return src
+            }
+            return null
+          }))
+          return drawings.every(Boolean) && new Set(drawings).size === nodes.length
         }"""), selector
 
     distinct_art("nav .art", 5)
     distinct_art(".resources .art", 5)
     distinct_art(".portraits .portrait", 3)
+    distinct_art("#quest .art", 1)
+    expect(page.locator("nav")).to_have_text("")
+    expect(page.locator("#quest")).not_to_contain_text("Nhiệm vụ")
     page.screenshot(path=OUT / f"ocean-{w}.png")
 
     def key(name):
@@ -77,9 +91,10 @@ def run(browser, w, h, touch=False):
     expect(page.locator(".milestone.current")).to_contain_text("Vớt vật trôi nổi")
     key("close")
     key("build")
-    expect(page.locator("header .scene-art-build")).to_be_visible()
+    distinct_art("header .scene-art-build", 1)
     distinct_art(".plan .illustration .art", 4)
     expect(page.locator(".plan")).to_have_count(4)
+    expect(page.locator(".plan .stat")).to_have_count(4)
     expect(page.locator(".plan").nth(1).get_by_role("button")).to_be_disabled()
     key("close")
     key("map")
@@ -88,7 +103,12 @@ def run(browser, w, h, touch=False):
     expect(page.locator(".destination.inspected")).to_contain_text("Eo Thép")
     key("close")
     key("item4")
-    expect(page.locator(".inspected")).to_contain_text("Nước ngọt")
+    distinct_art(".inventory .art", 6)
+    expect(page.locator('.inventory [data-key="inspect4"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".stock-detail")).to_contain_text("Nước ngọt")
+    key("inspect0")
+    expect(page.locator('.inventory [data-key="inspect0"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".stock-detail")).to_contain_text("Gỗ")
     key("close")
     page.wait_for_function("window.played.length > 0")
     key("settings")
@@ -108,6 +128,9 @@ def run(browser, w, h, touch=False):
     expect(page.get_by_role("switch")).to_have_attribute("aria-checked","true")
     key("close")
     key("team")
+    distinct_art(".need .art", 3)
+    expect(page.locator(".rank")).to_have_count(4)
+    expect(page.locator(".rest .art")).to_have_count(1)
     key("person0")
     key("job2")
     expect(page.locator('[data-key="job2"]')).to_have_class("job selected")
@@ -146,8 +169,13 @@ def run(browser, w, h, touch=False):
         expect(slider).to_have_value("55")
         key("close")
         key("science")
+        distinct_art(".tech-tree .art", 3)
+        expect(page.locator(".research-detail")).to_contain_text("nước")
+        key("inspect2")
+        expect(page.locator('.tech-tree [data-key="inspect2"]')).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".research-detail")).to_contain_text("Eo Thép")
         key("tech2")
-        expect(page.locator(".row").last).to_contain_text("Đã học")
+        expect(page.locator(".research-detail")).to_contain_text("Đã học")
         key("close")
         page.wait_for_function("window.played.includes('discover')")
         key("map")
@@ -165,10 +193,22 @@ def run(browser, w, h, touch=False):
             expect(page.locator("#quest")).to_contain_text("1/3")
         key("plus")
         key("minus")
+        before = page.locator("#needle").evaluate("node => node.style.transform")
         key("rotate")
+        page.wait_for_function("initial => document.querySelector('#needle').style.transform !== initial", arg=before)
         key("reset")
+        nav_build = page.locator('nav [data-key="build"]')
+        nav_build.dispatch_event("pointerdown", {"isPrimary": True, "pointerType": "touch", "clientX": 10, "clientY": 10})
+        page.wait_for_timeout(460)
+        expect(nav_build).to_have_class("plank hint")
+        nav_build.dispatch_event("pointerup", {"isPrimary": True, "pointerType": "touch"})
+        expect(nav_build).to_have_class("plank")
+        nav_build.dispatch_event("click", {"detail": 1})
+        expect(page.locator("#veil")).to_be_hidden()
         key("bag")
-        expect(page.locator(".row")).to_have_count(6)
+        expect(page.locator(".inventory .item")).to_have_count(6)
+        key("inspect3")
+        expect(page.locator(".stock-detail")).to_contain_text("Thức ăn")
         key("close")
         page.reload(wait_until="networkidle")
         assert snapshot()["game"]["people"][0]["job"] == 2

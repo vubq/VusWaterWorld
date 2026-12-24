@@ -81,31 +81,13 @@
     top: calc(var(--top) + 66px);
     width: 164px;
     font-size: 12px;
-    padding: 9px 11px 13px;
-  }
-  #quest > span:first-child {
-    font-size: 15px;
-  }
-  #quest .art {
-    width: 18px;
-    height: 18px;
-  }
-  #quest div {
-    margin: 4px 0;
+    padding: 9px 11px;
   }
   nav {
+    --tile: 62px;
     gap: 7px;
   }
 
-  nav button.plank {
-    width: 77px;
-    height: 68px;
-    font-size: 12px;
-  }
-  nav .art {
-    width: 42px;
-    height: 42px;
-  }
   .compass {
     width: 64px;
   }

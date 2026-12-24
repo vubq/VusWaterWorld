@@ -1,7 +1,6 @@
-import { ChevronRight } from 'lucide'
 import { query } from '../dom'
 import { btn } from '../components/button'
-import { icon, badges } from '../components/icons'
+import { badges } from '../components/icons'
 import { bar } from '../components/indicators'
 import { art } from '../assets/art'
 import { portrait } from '../assets/portrait'
@@ -46,8 +45,9 @@ export function createStatus() {
     const key = title + '-' + n + '-' + total
     if (lastQuest !== key) {
       lastQuest = key
-      query('#quest').innerHTML =
-        `<span><i>${art('star')}</i>Nhiệm vụ ${icon(ChevronRight)}</span><div>${title} <b>${n}/${total}</b></div>${bar((n / total) * 100)}`
+      const task = query('#quest')
+      task.setAttribute('aria-label', `Nhiệm vụ · ${title} ${n}/${total}`)
+      task.innerHTML = `${art('star')}<span>${title}</span><b>${n}/${total}</b>${bar((n / total) * 100)}`
     }
     const crewKey = g.people.map((p) => p.job + '-' + p.health + '-' + condition(p)).join(',')
     if (lastCrew !== crewKey) {

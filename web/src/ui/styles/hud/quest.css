@@ -1,40 +1,27 @@
 #quest {
   right: var(--right);
   top: calc(var(--top) + 85px);
-  display: block;
-  width: 229px;
-  padding: 11px 15px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 5px;
+  width: 214px;
+  padding: 9px 13px 11px;
   text-align: left;
   font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
   text-shadow: 0 1px #fff6da;
 }
-#quest > span:first-child,
-#quest div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-#quest > span:first-child {
-  font-size: 17px;
-  font-weight: 950;
-  white-space: nowrap;
-}
 #quest .art {
-  height: 24px;
-  width: 24px;
-  stroke-width: 2.5;
+  width: 1.5em;
+  height: 1.5em;
 }
-#quest > span:first-child > svg {
-  height: 18px;
-  margin-left: auto;
-  width: 19px;
+#quest b {
+  color: var(--deep);
 }
-#quest div {
-  justify-content: space-between;
-  margin: 5px 0 7px;
-  color: #50616c;
-  font-weight: 850;
-  line-height: 1.2;
+#quest .bar {
+  grid-column: 1 / -1;
+  height: 0.58em;
 }
 #quest .bar i,
 .work .bar i {

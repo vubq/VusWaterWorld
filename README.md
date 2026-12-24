@@ -12,6 +12,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 | Bạn muốn | Đọc |
 | --- | --- |
+| Đọc bối cảnh Đại Hồng Thủy, cốt truyện, phe phái và định hướng mỹ thuật | [Bối cảnh, thế giới và định hướng thiết kế](docs/world.md) |
 | Hiểu cách sinh tồn, tra giá xây dựng, nghề và công nghệ | [Luật chơi và cân bằng](docs/gameplay.md) |
 | Phân biệt tính năng hiện có và kế hoạch dài hạn | [Tầm nhìn, cốt truyện và lộ trình](docs/roadmap.md) |
 | Tìm chỗ sửa luật Rust, TypeScript, WebGL2 hay HUD | [Kiến trúc và phát triển](docs/development.md) |
@@ -35,7 +36,7 @@ Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Ch
 
 Dùng Node.js từ 22.12, npm, Rust stable hỗ trợ edition 2024, trình biên dịch C cho SQLite và trình duyệt WebGL2. Cài thành phần Clippy cho `npm run check`. Môi trường đã thử dùng Rust 1.99.1, Node.js 26.13 và Chrome trên Linux.
 
-Chạy các lệnh từ gốc repo. Các hình WebP đã được đóng gói sẵn.
+Chạy các lệnh từ gốc repo. Vite tự đưa các hình SVG của giao diện vào bản build.
 
 ```sh
 npm ci
@@ -63,7 +64,8 @@ Nếu cache Cargo mặc định chỉ cho đọc, [trình gọi Cargo](scripts/c
 | [crates/simulation](crates/simulation/) | Trạng thái và luật mô phỏng thuần Rust |
 | [crates/server](crates/server/) | Axum, SQLx, SQLite và web tĩnh |
 | [web/src](web/src/) | TypeScript, Three.js, WebGL2, tương tác, giao diện và âm thanh |
-| [assets/ui](assets/ui/) | Hình gốc tách theo từng phần, [prompt tham khảo](assets/ui/prompts.md) |
+| [web/src/ui/assets](web/src/ui/assets/) | Icon, chân dung, minh họa, la bàn và khung HUD vẽ bằng SVG và TypeScript |
+| [assets/ui](assets/ui/) | Bộ ảnh PNG cũ và [prompt tham khảo](assets/ui/prompts.md) |
 | [assets/inbox](assets/inbox/) | GLB chờ yêu cầu tích hợp thủ công. Đặt file ở đây không tự thay model |
 | [scripts](scripts/) · [tests](tests/) | Build, đóng gói hình, kiểm tra kiến trúc và thử game |
 | [deploy](deploy/) · [docs](docs/) | Triển khai dev, tài liệu và ảnh chụp |

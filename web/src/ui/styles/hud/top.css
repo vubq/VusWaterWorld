@@ -23,12 +23,12 @@ aside {
   white-space: nowrap;
 }
 #clock b {
-  font-size: 18px;
+  font-size: 17px;
 }
 #clock span {
   color: #60707b;
-  font-size: 16px;
-  font-weight: 850;
+  font-size: 15px;
+  font-weight: 700;
 }
 #speed {
   display: flex;
@@ -45,7 +45,7 @@ aside {
   height: 36px;
   width: 38px;
   font-size: 17px;
-  font-weight: 950;
+  font-weight: 850;
   color: #6a5136;
   border-radius: 7px;
 }

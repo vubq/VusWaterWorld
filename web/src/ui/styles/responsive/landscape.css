@@ -32,13 +32,9 @@
   }
   #quest {
     top: calc(var(--top) + 56px);
-    width: 147px;
+    width: 168px;
     padding: 8px 9px;
     font-size: 12px;
-  }
-  #quest > span:first-child,
-  #quest .bar {
-    display: none;
   }
   .portraits {
     top: calc(var(--top) + 51px);
@@ -50,19 +46,7 @@
     height: 45px;
   }
   nav {
-    max-width: 375px;
-  }
-  nav button.plank {
-    height: 54px;
-    font-size: 11px;
-    min-width: 0;
-    flex: 1;
-    padding-bottom: 3px;
-    gap: 1px;
-  }
-  nav .art {
-    width: 32px;
-    height: 32px;
+    --tile: 51px;
   }
 
   .compass {

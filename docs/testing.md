@@ -20,7 +20,7 @@ npm run build
 | `node scripts/cargo.mjs test -p server --locked` | Đọc lại bản lưu và từ chối ghi phiên bản cũ trên SQLite trong bộ nhớ |
 | `npm run build` | Biên dịch web, tạo bản gzip cho JS/CSS, biên dịch Rust release. Chưa chạy thử trình duyệt ở bước này |
 
-Sau khi sửa PNG nguồn, chạy `npm run pack:ui` **trước** khi build. Kiểm tra cả tệp nguồn lẫn [bản đóng gói](../web/src/ui/assets/paint/). Nếu chỉ kiểm tra tính lặp lại của quá trình đóng gói, chạy trên một bản sao sạch rồi so sánh kết quả.
+Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Fraunces Variable` + `Nunito Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
 
 ## Kiểm thử trình duyệt
 
@@ -44,7 +44,7 @@ export GAME_URL=http://127.0.0.1:3111
 "$venv/bin/python" tests/models.py
 ```
 
-- [smoke.py](../tests/smoke.py) mở bản release, tạo ván mới cho từng kích thước, kiểm tra HUD, ảnh ghép, âm thanh, lưu ván và thao tác. Luồng PC kiểm tra thêm vớt, xây, phiên bản cũ, nghiên cứu, đi biển và chơi lại. Hai luồng cảm ứng mô phỏng 390 × 844 và 844 × 390 ở DPR 2. Ảnh `ocean-1440.png`, `ocean-390.png` và `ocean-844.png` nằm trong thư mục tạm của Python. Nếu lỗi, tìm thêm `ocean-failure.png`.
+- [smoke.py](../tests/smoke.py) mở bản release, tạo ván mới cho từng kích thước, kiểm tra HUD, SVG, âm thanh, lưu ván và thao tác. Luồng PC kiểm tra thêm vớt, xây, phiên bản cũ, nghiên cứu, đi biển và chơi lại. Hai luồng cảm ứng mô phỏng 390 × 844 và 844 × 390 ở DPR 2. Ảnh `ocean-1440.png`, `ocean-390.png` và `ocean-844.png` nằm trong thư mục tạm của Python. Nếu lỗi, tìm thêm `ocean-failure.png`.
 - [models.py](../tests/models.py) tự khởi động Vite trên cổng cục bộ khả dụng, dùng API giả trong bản sao tạm. Test tạo GLB mẫu, kiểm tra model chưa liên kết, model hỏng, dùng chung hình học và số lần tải. Bài thử hiện giả định danh sách liên kết ban đầu rỗng. Khi tích hợp GLB thật lần đầu, cập nhật fixture để tiếp tục kiểm tra độc lập.
 - `GAME_URL` chỉ dùng cho smoke. Cả hai script hỗ trợ `CHROME_PATH` và `CHROME_FLAGS`. Mặc định chạy Chromium với SwiftShader. Nếu đã có Chrome tương thích, có thể đặt `CHROME_PATH` tới tệp thực thi và bỏ bước cài Chromium. Để đo GPU trên máy Linux có màn hình đồ họa, có thể dùng `CHROME_FLAGS='--enable-gpu --use-gl=angle --use-angle=gl'` và xác minh GPU thực tế được dùng.
 
@@ -52,7 +52,8 @@ export GAME_URL=http://127.0.0.1:3111
 
 | Tình huống | Điều cần quan sát |
 | --- | --- |
-| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Nhãn tiếng Việt đủ nét, nút không đè nhau, bảng dài cuộn được, nút đóng còn trong tầm bấm |
+| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Fraunces + Nunito) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài cuộn được, nút đóng còn trong tầm bấm |
+| Tooltip menu dưới và khung chi tiết | Rê chuột, bấm Tab hoặc nhấn giữ trên cảm ứng hiện đúng tên nút, nổi trên la bàn/camera và không mở nhầm bảng. Chạm mục trong Kho đồ hoặc Nghiên cứu cập nhật đúng khung chi tiết |
 | Chạm, kéo, chụm và xoay màn hình | Kéo hoặc chụm không vớt nhầm. Tâm bè, góc nhìn và vị trí chọn khớp nhau |
 | Bè gốc và bè mở rộng lệch một bên | Khi thu phóng hết hai phía, không lộ mép mặt nước, đường bọt theo đúng sàn mới |
 | Trời mưa, ban đêm, kho cạn, thành viên nghỉ và bị đói | Mặt biển, biểu tượng, chân dung và cảnh báo khớp với trạng thái |
@@ -99,5 +100,5 @@ PY
 | Vite mở được nhưng API lỗi | Kiểm tra Rust trên `127.0.0.1:3100` và đích proxy trong [vite.config.ts](../web/vite.config.ts) |
 | Trống cảnh 3D | Kiểm tra WebGL2, lỗi console và trạng thái GET đầu tiên |
 | Bản lưu trông như mới | Đối chiếu địa chỉ, cổng, trình duyệt và đường dẫn DB trước khi chơi tiếp |
-| Ảnh thiếu hoặc sai ô | Kiểm tra tên PNG, chạy lại đóng gói và build, so sánh WebP và CSS của cùng phiên bản |
+| Thiếu hình HUD | Kiểm tra tên tệp SVG, khóa trong `art()` hoặc `scenes.ts`, kích thước và `viewBox` |
 | FPS thấp ở chế độ headless | Xác định trình duyệt đang dùng GPU hay SwiftShader trước khi kết luận có hồi quy |

@@ -1,7 +1,3 @@
-@import '../../assets/paint/icons.css';
-@import '../../assets/paint/panels.css';
-@import '../../assets/paint/portraits.css';
-
 svg,
 .art {
   display: block;
@@ -11,23 +7,9 @@ svg,
   width: 36px;
   height: 36px;
   pointer-events: none;
-  background-image: image-set(
-    url('../../assets/paint/icons-36.webp') 1x,
-    url('../../assets/paint/icons-72.webp') 2x
-  );
-}
-:is(nav, #sky, .inventory, .illustration, .branch, .compass, aside) .art {
-  background-image: image-set(
-    url('../../assets/paint/icons-72.webp') 1x,
-    url('../../assets/paint/icons.webp') 2x
-  );
 }
 .portrait {
-  display: block;
   flex: none;
   aspect-ratio: 1;
-  background-image: image-set(
-    url('../../assets/paint/portraits-72.webp') 1x,
-    url('../../assets/paint/portraits.webp') 2x
-  );
+  overflow: hidden;
 }

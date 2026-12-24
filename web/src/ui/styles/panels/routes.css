@@ -24,7 +24,7 @@
   border-radius: 5px;
   box-shadow: 0 1px 3px #07282dab;
   white-space: nowrap;
-  font-weight: 900;
+  font-weight: 800;
 }
 .spot[aria-current='true'] span {
   color: white;
@@ -51,9 +51,12 @@
   background: #ddf4ec;
   box-shadow: inset 0 -2px var(--teal);
 }
-.destination > div,
-.branch > div {
+.destination > div {
   flex: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
 }
 .map-index {
   height: 27px;
@@ -69,75 +72,80 @@
 .root-tech {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   color: var(--deep);
-  padding: 4px 0;
+  margin-bottom: 10px;
 }
 .root-tech .art {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
 }
 .branch {
   position: relative;
-  margin-left: 36px;
-  gap: 10px;
+  font-size: clamp(13px, 3.5vw, 15px);
+  text-wrap: balance;
 }
-.branch:before,
-.branch:after {
-  content: '';
+.branch.learned {
+  border-color: #7ebdb2;
+}
+.branch b {
+  min-height: 2.5em;
+  display: grid;
+  align-items: center;
+}
+.branch svg {
   position: absolute;
-  left: -18px;
-  background: #ac6e36;
-}
-.branch:before {
-  width: 2px;
-  top: -6px;
-  bottom: 0;
-}
-.branch:last-child:before {
-  bottom: 50%;
-}
-.branch:after {
-  height: 2px;
-  top: 50%;
-  width: 16px;
-}
-.branch > .art {
-  width: 45px;
-  height: 45px;
-}
-.learned:before,
-.learned:after {
+  right: 4px;
+  top: 4px;
   background: var(--teal);
+  color: white;
+  border-radius: 50%;
+  padding: 3px;
+  width: 21px;
+  height: 21px;
+}
+.research-detail {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #fff8e2;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.research-detail p {
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.research-detail .row {
+  padding: 0;
+  justify-content: center;
+  gap: 16px;
+}
+.research-detail small {
+  display: block;
+  margin-top: 8px;
 }
 @media (max-width: 440px) {
   .spot span {
     font-size: 11px;
   }
-  .branch {
-    gap: 5px;
-    margin-left: 17px;
-    font-size: 14px;
-  }
-  .branch:before,
-  .branch:after {
-    left: -12px;
-  }
-  .branch:after {
-    width: 11px;
-  }
-  .branch > .art {
-    width: 29px;
-    height: 29px;
-  }
-  .root-tech .art {
-    width: 32px;
-    height: 32px;
-  }
-  .root-tech {
-    margin-left: -5px;
-  }
   .destination {
     font-size: 14px;
+  }
+}
+@media (max-height: 550px) {
+  .root-tech {
+    margin-bottom: 6px;
+  }
+  .branch b {
+    min-height: 0;
+  }
+  .research-detail {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+  .research-detail p {
+    margin-bottom: 6px;
   }
 }

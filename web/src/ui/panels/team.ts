@@ -7,19 +7,55 @@ import { art } from '../assets/art'
 import { icon, badges } from '../components/icons'
 import { btn } from '../components/button'
 import { bar } from '../components/indicators'
+const equipment = ['Móc vớt', 'Cần câu', 'Bình lọc', 'Sổ nghiên cứu']
+const perks = ['×2 vớt đồ', 'Lâu khát hơn', 'Nghiên cứu nhanh']
+const starPath = 'M12 2.4l2.9 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17l-5.8 3 1.1-6.4-4.6-4.5 6.4-.9Z'
+
+function rank(level: number, xp: number) {
+  const tip = `Cấp ${level}/5` + (level < 5 ? ` · ${xp % 5}/5 lượt lên cấp` : ' · Tối đa')
+  const stars = Array.from(
+    { length: 5 },
+    (_, k) =>
+      `<svg viewBox="0 0 24 24" aria-hidden="true" class="${k < level ? 'lit' : ''}"><path d="${starPath}"/></svg>`,
+  ).join('')
+  return `<span class="rank" title="${tip}" aria-label="${tip}">${stars}</span>`
+}
+
 export function teamPanel({ g, person }: PanelContext) {
   const p = g.people[person]
-  const equipment = ['Móc vớt', 'Cần câu', 'Bình lọc', 'Sổ nghiên cứu']
+  const needs: [string, string, number][] = [
+    ['heart', 'Sức khỏe', p.health],
+    ['food', 'Độ no', p.hunger],
+    ['water', 'Đủ nước', p.thirst],
+  ]
+  const currentProgress = progress(p)
   return `<div class="tabs">${crew.map((name, i) => btn('person' + i, name, portrait(i, condition(g.people[i])) + name, person === i ? 'selected' : '')).join('')}</div>
  <section class="crew-sheet">
- <div><div class="identity"><b class="${urgent(p) ? 'alert' : ''}">${condition(p)}</b><p>${traits[person]}</p></div>
- ${[p.health, p.hunger, p.thirst].map((v, i) => `<div class="need">${['Sức khỏe', 'Độ no', 'Đủ nước'][i]}${bar(v)}<b>${v}</b></div>`).join('')}
- ${p.health && p.job !== 4 ? `<div class="work">${art(badges[p.job])}<b>${jobs[p.job]}</b> ${progress(p)}% ${bar(progress(p))}</div><p class="tool">Dụng cụ · ${equipment[p.job]}</p>` : ''}</div>
+ <div><div class="identity"><b class="${urgent(p) ? 'alert' : ''}">${condition(p)}</b><span class="perk" title="${traits[person]}">${perks[person]}</span></div>
+ ${needs.map(([img, label, v]) => `<div class="need" title="${label} · ${v}/100" aria-label="${label} ${v}/100">${art(img)}${bar(v)}<b>${v}</b></div>`).join('')}
+ ${p.health && p.job !== 4 ? `<div class="work" title="Dụng cụ · ${equipment[p.job]}">${art(badges[p.job])}<b>${jobs[p.job]}</b><span>${currentProgress}%</span>${bar(currentProgress)}</div>` : ''}</div>
  ${
    !p.health
-     ? '<p>Thành viên đã qua đời.</p>'
-     : `<div><h3>Phân công</h3>
- ${jobs.map((name, i) => btn('job' + i, name, art(badges[i]) + name + '<small>' + (i === 4 ? 'Hồi sức' : 'Cấp ' + Math.min(5, Math.floor(p.xp[i] / 5))) + '</small>' + (p.job === i ? icon(Check) : ''), 'job ' + (p.job === i ? 'selected' : ''))).join('')}
- <p>Đổi việc sẽ mất tiến độ lượt này. Mỗi 5 lượt tăng 1 cấp, tối đa cấp 5.</p></div>`
+     ? '<p class="alert">Đã qua đời.</p>'
+     : `<div class="jobs" role="group" aria-label="Phân công">${jobs
+         .map((name, i) => {
+           const lvl = i < 4 ? Math.min(5, Math.floor(p.xp[i] / 5)) : 0
+           const switchNote = currentProgress && p.job !== i ? ' · Đổi việc mất tiến độ lượt này' : ''
+           const tip =
+             i === 4
+               ? `${name} · Hồi sức nhanh hơn${switchNote}`
+               : `${name} · Cấp ${lvl}/5${lvl < 5 ? ` (${p.xp[i] % 5}/5 lượt)` : ' (Tối đa)'}${switchNote}`
+           const badge =
+             i === 4
+               ? `<span class="rest" title="Hồi sức nhanh hơn" aria-label="Hồi sức">${art('heart')}+</span>`
+               : rank(lvl, p.xp[i])
+           return btn(
+             'job' + i,
+             tip,
+             art(badges[i]) + `<span>${name}</span>` + badge + (p.job === i ? icon(Check) : ''),
+             p.job === i ? 'job selected' : 'job',
+           )
+         })
+         .join('')}</div>`
  }</section>`
 }

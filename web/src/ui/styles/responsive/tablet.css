@@ -25,14 +25,8 @@
     width: 29px;
     height: 29px;
   }
-  nav button.plank {
-    width: 89px;
-    height: 76px;
-    font-size: 14px;
-  }
-  nav .art {
-    width: 45px;
-    height: 45px;
+  nav {
+    --tile: 70px;
   }
   #quest {
     width: 192px;

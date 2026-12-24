@@ -22,30 +22,30 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 | Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè và phao câu](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
-| Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng](../assets/ui/icons/) |
+| Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng và font](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng SVG](../web/src/ui/assets/icons/) |
 | Minh họa HUD | [Chân dung](../web/src/ui/assets/portrait.ts) · [La bàn](../web/src/ui/assets/compass.ts) · [Hải đồ](../web/src/ui/assets/chart.svg) |
 | Chỉ báo và hiệu ứng | [Tình trạng thành viên](../web/src/game/condition.ts) · [Cảnh báo và tiến độ](../web/src/ui/hud/status.ts) · [Phản hồi thao tác](../web/src/ui/hud/feedback.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
 
 ## Tùy biến giao diện và âm thanh
 
-- [theme.css](../web/src/ui/styles/theme.css) chứa màu nền, khung, đổ bóng và font Nunito. Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
-- Biểu tượng vẽ tay, chân dung và hình minh họa tiêu đề dùng các tấm ảnh WebP ghép từ PNG. Các ký hiệu điều khiển máy ảnh, tạm dừng và đóng bảng dùng Lucide.
+- [theme.css](../web/src/ui/styles/theme.css) và [fonts.css](../web/src/ui/styles/fonts.css) chứa màu nền, khung, đổ bóng, font Nunito (HUD, số liệu) và Fraunces (tiêu đề bảng, nhật ký). Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
+- Hình HUD dùng SVG và TypeScript, theo nét viền nâu và màu nước của [Hải đồ](../web/src/ui/assets/chart.svg). Các ký hiệu điều khiển máy ảnh, tạm dừng và đóng bảng dùng Lucide.
 - Chín hiệu ứng MP3 mono trong [audio/sounds/](../web/src/audio/sounds/) dùng Web Audio. Trình duyệt giải mã mỗi tệp khi phát lần đầu. Thanh âm lượng mặc định ở 60%. Âm lượng và chế độ tắt tiếng được lưu riêng trong trình duyệt.
 
 ### Thay hình HUD
 
-| Hình gốc | Nơi dùng và cách thay |
+| Phần giao diện | Nơi dùng và cách thay |
 | --- | --- |
-| [Biểu tượng](../assets/ui/icons/) | Mỗi PNG nền trong suốt tương ứng với một tên trong [art.ts](../web/src/ui/assets/art.ts) hoặc lệnh gọi `art()`. Ánh xạ nghề và công trình nằm trong [components/icons.ts](../web/src/ui/components/icons.ts). |
-| [Chân dung](../assets/ui/portraits/) | Mỗi thành viên có ba ảnh vuông. Hậu tố `well`, `tired` và `asleep` do [portrait.ts](../web/src/ui/assets/portrait.ts) chọn theo trạng thái. |
-| [Tiêu đề](../assets/ui/panels/) | Tám minh họa tỷ lệ 2:1 dùng tên của bảng tương ứng. [frame.ts](../web/src/ui/components/frame.ts) chọn hình cho tiêu đề. |
-| [Khung và nút](../assets/ui/frames/) | `driftwood.png` là khung chín phần với các góc cố định. Ảnh đóng gói có kích thước 864 × 480. Nếu thay đổi tỷ lệ khung, điều chỉnh lát cắt 42 px dọc và 72 px ngang trong [frame.css](../web/src/ui/styles/components/frame.css). Nút nhỏ dùng `tile.png`. |
-| [Bản SVG cũ](../assets/ui/vector/) | Giữ để đối chiếu thiết kế. Các tệp này không được tải trong game. |
+| [Biểu tượng](../web/src/ui/assets/icons/) | 23 tệp SVG (`viewBox="0 0 64 64"`, chừa chỗ cho nét viền), tên tệp khớp với khóa truyền cho [art()](../web/src/ui/assets/art.ts). Ánh xạ nghề và công trình nằm trong [components/icons.ts](../web/src/ui/components/icons.ts). |
+| [Chân dung](../web/src/ui/assets/portraits/) | Mỗi người có một tệp định nghĩa màu, tóc, trang phục và phụ kiện. [portrait.ts](../web/src/ui/assets/portrait.ts) vẽ khuôn mặt và đổi biểu cảm theo [tình trạng thành viên](../web/src/game/condition.ts). |
+| [Tiêu đề](../web/src/ui/assets/scenes.ts) | Tám cảnh tỷ lệ 2:1. Hàm `prop()` đặt icon theo tọa độ, kích thước và góc xoay. [frame.ts](../web/src/ui/components/frame.ts) chọn cảnh theo tên bảng. |
+| [Khung và nút](../web/src/ui/assets/frames/) | `rail.svg` dùng khung chín phần. Giữ góc có dây buộc trong lát cắt 32 px dọc và 48 px ngang của [frame.css](../web/src/ui/styles/components/frame.css). Nút nhỏ dùng `tile.svg`. |
+| [La bàn](../web/src/ui/assets/compass.ts) | Mặt số cố định, nhóm `#needle` xoay quanh tâm theo góc nhìn. |
 
-Để thay một hình, giữ tên PNG tương ứng và chạy `npm run pack:ui` ở thư mục gốc. [Script đóng gói](../scripts/pack-ui.mjs) dùng ImageMagick (`convert`, `montage`) và `cwebp` để tạo [WebP và CSS](../web/src/ui/assets/paint/). Các biểu tượng có ba kích thước 36, 72 và 128 px. Trình duyệt chọn theo kích thước hiển thị và mật độ điểm ảnh.
+Sửa tệp SVG hoặc TypeScript rồi xem kết quả bằng `npm run dev`. Khi thêm icon, dùng tên chữ thường ASCII và dấu gạch ngang, sau đó gọi `art('ten-icon')` ở thành phần tương ứng. Kiểm tra cả kích thước huy hiệu nhỏ và hình lớn trong bảng.
 
-Khi thêm hình, dùng tên chữ thường ASCII và dấu gạch ngang. Đăng ký tên ở thành phần sử dụng rồi đóng gói lại. Lưu cả PNG nguồn và các tệp đã tạo vào Git. Build thường dùng trực tiếp bản WebP và CSS có sẵn. [Mô tả gốc dùng với ImageGen](../assets/ui/prompts.md) được lưu cùng bộ hình.
+[Bộ PNG cũ](../assets/ui/) và [WebP cùng CSS](../web/src/ui/assets/paint/) được giữ để đối chiếu. Game không nạp bộ này và bản build `web/dist` không chứa các tệp WebP HUD. Lệnh `npm run pack:ui` chỉ đóng gói lại bộ cũ.
 
 ### Nguồn hiệu ứng âm thanh
 
@@ -83,4 +83,4 @@ export const bindings: Partial<Record<ModelId, ReturnType<typeof glb>>> = {
 
 ## Quy trình nhận hình mới
 
-Khi cần hình mới, chuẩn bị prompt cho chủ dự án theo [AGENTS.md](../AGENTS.md). Ưu tiên một ảnh lưới, ghi rõ thứ tự ô, khoảng trống và nền. Chủ dự án gửi ảnh được tạo từ model đã chọn. Kiểm tra hình ở kích thước thật, trả prompt sửa các ô chưa đạt, sau đó tách PNG đạt yêu cầu và đóng gói. Các [prompt trước đây](../assets/ui/prompts.md) giúp đối chiếu phong cách. Giữ chữ tiếng Việt trong HTML để có thể đổi nhãn mà không phải tạo lại ảnh.
+Khi cần tạo ảnh bằng model, chuẩn bị prompt cho chủ dự án theo [AGENTS.md](../AGENTS.md). Ưu tiên một ảnh lưới, ghi rõ thứ tự ô, khoảng trống và nền. Chủ dự án gửi ảnh được tạo từ model đã chọn. Kiểm tra hình ở kích thước thật, trả prompt sửa các ô chưa đạt, sau đó tách PNG đạt yêu cầu và đóng gói. Các [prompt trước đây](../assets/ui/prompts.md) giúp đối chiếu phong cách. Giữ chữ tiếng Việt trong HTML để có thể đổi nhãn mà không phải tạo lại ảnh.

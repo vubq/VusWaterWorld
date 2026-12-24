@@ -5,20 +5,20 @@
 #placing,
 article.plank,
 .error {
-  --rim: 13px 22px;
+  --rim: 14px 21px;
   border: 2px solid transparent;
   background: var(--cream) padding-box;
   border-radius: 10px;
-  border-image: url('../../assets/paint/driftwood.webp') 42 72 fill / var(--rim) stretch;
+  border-image: url('../../assets/frames/rail.svg') 32 48 fill / var(--rim) stretch;
   filter: drop-shadow(0 2px 2px #09263e60);
 }
 article.plank,
 .error {
-  --rim: 24px 41px;
+  --rim: 24px 36px;
 }
 .square,
 nav button.plank {
-  background: var(--paper) url('../../assets/paint/tile.webp') center / 100% 100% no-repeat;
+  background: url('../../assets/frames/tile.svg') center / 100% 100% no-repeat;
   filter: drop-shadow(0 2px 2px #0723385c);
   border-radius: 22%;
 }
@@ -27,11 +27,11 @@ nav button.plank {
   .resources,
   #quest,
   #placing {
-    --rim: 10px 17px;
+    --rim: 11px 16.5px;
   }
 }
 @media (max-width: 540px), (max-height: 550px) {
   article.plank {
-    --rim: 16px 28px;
+    --rim: 17px 25.5px;
   }
 }

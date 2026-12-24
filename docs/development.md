@@ -40,7 +40,7 @@ Ví dụ khi xây sàn, [placement.ts](../web/src/game/placement.ts) tính ô xe
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, phao câu, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.
 - `web/src/scene/weather.ts` tính mây, mưa và gió theo vùng biển và thời gian. Hiệu ứng chỉ tác động đến hình ảnh, chưa thay đổi sản xuất hay trạng thái sinh tồn. Gió chi phối cờ, khói, mưa và vệt bọt. Mưa và gợn nước khi giọt chạm biển dùng chung một lệnh vẽ.
-- `web/src/ui` chứa các tấm ảnh WebP, hải đồ SVG, HUD, bảng quản lý và xử lý lựa chọn. [Nguồn ảnh và cách đóng gói](assets.md#thay-hình-hud) nằm riêng để thay từng hình mà vẫn giữ nguyên logic giao diện. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
+- `web/src/ui` chứa HUD, bảng quản lý và xử lý lựa chọn. [Hình SVG và các hàm vẽ](assets.md#thay-hình-hud) nằm trong `ui/assets/`. Vite nhập icon theo tên tệp. Chân dung dùng trạng thái từng người, còn tiêu đề ghép các biểu tượng trên nền hải đồ. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
 
 ## Phản hồi trong game
 

@@ -29,27 +29,10 @@
     width: 23px;
     height: 23px;
   }
-  nav button.plank {
-    font-size: 11px;
-    height: 71px;
-    gap: 0;
-  }
-  nav span:not(.art) {
-    max-width: 46px;
-    line-height: 1.05;
-  }
-  nav .art {
-    width: 32px;
-    height: 32px;
-  }
 }
 @media (max-height: 660px) and (orientation: portrait) {
   #quest {
     padding: 6px 10px;
-  }
-  #quest > span:first-child,
-  #quest .bar {
-    display: none;
   }
   .portraits button {
     width: 46px;

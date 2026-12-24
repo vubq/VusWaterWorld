@@ -1,6 +1,6 @@
 # Luật chơi Biển Vô Tận
 
-[Trang chính](../README.md) · [Bản dev](https://vuswaterworld-dev.tail52a635.ts.net/) · [Định hướng thế giới](roadmap.md)
+[Trang chính](../README.md) · [Bản dev](https://vuswaterworld-dev.tail52a635.ts.net/) · [Bối cảnh thế giới](world.md) · [Lộ trình](roadmap.md)
 
 Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và mở đường đến hai vùng biển mới. Ván chơi tiếp tục sau khi khám phá. Khi cả ba người qua đời, hành trình kết thúc.
 

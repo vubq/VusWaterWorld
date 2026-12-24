@@ -2,7 +2,15 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
-## 2026-12-24 · Giao diện hàng hải và âm thanh
+## 2026-12-24 · Giao diện theo nét vẽ Hải đồ
+
+- Chuyển icon, chân dung, tám cảnh tiêu đề, khung và nút sang [SVG và TypeScript](docs/assets.md#thay-hình-hud). Kim la bàn xoay độc lập với mặt số.
+- Tinh giản chữ trên HUD và các bảng quản lý: thanh menu dưới chỉ giữ icon lớn kèm tên khi trỏ hoặc nhấn giữ, bỏ tiêu đề thừa ở mục nhiệm vụ, dùng icon và chỉ số cho Xây dựng, Thành viên, Hải đồ, chuyển Kho đồ và Nghiên cứu sang lưới chọn kèm khung chi tiết.
+- Ghép font **Fraunces Variable** (nét mềm cho tiêu đề bảng và mục nhật ký) với **Nunito Variable** đã cân lại thang độ đậm, bỏ các tập ký tự Cyrillic không dùng.
+- Bổ sung [tài liệu bối cảnh, cốt truyện và định hướng thiết kế](docs/world.md).
+- Kiểm thử hình SVG, chân dung, tooltip nhấn giữ, chọn mục chi tiết và chuyển động của kim la bàn trong trình duyệt.
+
+## 2026-12-24 · Giao diện hàng hải và âm thanh · `aa06b02`
 
 - Thêm khung gỗ chín phần, nền nút, biểu tượng, chân dung theo trạng thái và minh họa tiêu đề. Tách nguồn PNG và bản WebP dùng trên web, thêm lệnh `npm run pack:ui`.
 - Cập nhật thanh tài nguyên, cảnh báo, phân công, kho đồ, xây dựng, nghiên cứu, nhiệm vụ, nhật ký, hải đồ và bố cục cảm ứng.

@@ -1,4 +1,14 @@
 export const resources = ['wood', 'rope', 'metal', 'food', 'water', 'science']
 
-// Keys match the source filenames in assets/ui/icons.
-export const art = (name: string) => `<span aria-hidden="true" class="art art-${name}"></span>`
+const icons = import.meta.glob<string>('./icons/*.svg', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+
+export function iconUrl(name: string) {
+  return icons[`./icons/${name}.svg`]
+}
+
+export const art = (name: string) =>
+  `<img class="art art-${name}" alt="" draggable="false" src="${iconUrl(name)}">`

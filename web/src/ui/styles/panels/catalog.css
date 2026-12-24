@@ -1,11 +1,33 @@
+.slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 0 auto 10px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 99px;
+  background: #fff7df;
+  border: 1px solid var(--line);
+  color: var(--deep);
+  font-size: 14px;
+}
+.slots .art {
+  width: 22px;
+  height: 22px;
+}
+.slots.empty {
+  color: #8c4b1e;
+  background: #ffefc8;
+  border-color: #d7a55b;
+}
 .plans,
-.inventory {
+.picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .plan,
-.inventory .item {
+.picker button {
   align-items: center;
   flex-direction: column;
   text-align: center;
@@ -35,70 +57,82 @@
   border-radius: 50%;
 }
 .illustration .art {
-  width: 88px;
-  height: 88px;
+  width: 92px;
+  height: 92px;
   position: relative;
+}
+.plan .stat {
+  margin: 5px 0 3px;
 }
 .plan .cost {
   justify-content: center;
-  margin: 6px 0 10px;
-}
-.plan p {
-  flex: auto;
+  margin: 5px 0 9px;
 }
 .plan button {
   width: 94%;
+  margin-top: auto;
 }
-.inventory .item {
-  gap: 2px;
+.picker {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.item > .art {
-  width: 50px;
-  height: 50px;
+.picker button {
+  gap: 5px;
+  padding: 10px 4px;
 }
-.item div {
+.picker button[aria-pressed='true'] {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1.5px var(--teal);
+  background: #d8f3e7;
+  color: var(--deep);
+}
+.picker .art {
+  width: clamp(48px, 14vw, 68px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.item b {
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
 }
-.item small {
-  color: #754e31;
+.stock-detail {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fff8e2;
+  border: 1px solid var(--line);
 }
-.item .bar {
-  width: 81%;
-  margin-block: 3px;
+.stock-detail div {
+  display: flex;
+  justify-content: space-between;
 }
-.item .bar i {
+.stock-detail .bar {
+  margin-top: 6px;
+}
+.stock-detail .bar i {
   background: #227c79 !important;
 }
-.item p {
-  font-size: 13px;
+.stock-detail p {
+  margin: 7px 0 0;
 }
-@media (min-width: 575px) {
-  article[data-panel='bag'] {
-    width: min(94vw, 624px);
-  }
-  .inventory {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.stock-detail small {
+  display: block;
+  margin-top: 5px;
 }
 @media (max-width: 450px) {
   .plans,
-  .inventory {
+  .picker {
     gap: 7px;
   }
-  .plan,
-  .item {
+  .plan {
     font-size: 14px;
+    padding-inline: 4px;
   }
-  .plan p,
-  .item p {
+  .plan .stat {
     font-size: 13px;
   }
-  .plan {
-    padding-inline: 3px;
-  }
   .illustration .art {
-    width: 69px;
-    height: 69px;
+    width: 72px;
+    height: 72px;
   }
 }
 @media (max-height: 550px) and (min-width: 640px) {
@@ -106,41 +140,60 @@
   article[data-panel='bag'] {
     width: min(95vw, 765px);
   }
+  .slots {
+    margin-bottom: 6px;
+    padding: 2px 10px 2px 6px;
+  }
   .plans {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .plan {
     font-size: 14px;
-    padding: 4px;
+    padding: 5px 4px;
   }
-  .plan p {
+  .plan .stat {
+    margin: 3px 0;
     font-size: 13px;
   }
   .plan .cost {
-    margin-block: 0 4px;
-  }
-  .illustration .art {
-    width: 45px;
-    height: 45px;
-  }
-}
-.inventory .item.inspected {
-  border-color: var(--teal);
-  box-shadow: inset 0 0 0 1px var(--teal);
-  background: #e1f5eb;
-}
-@media (max-width: 540px) and (max-height: 660px) {
-  .plans {
-    gap: 5px;
-  }
-  .plan {
-    padding-block: 5px;
-  }
-  .plan .cost {
-    margin-block: 1px 5px;
+    margin-block: 2px 5px;
   }
   .illustration .art {
     width: 48px;
     height: 48px;
+  }
+}
+@media (max-height: 550px) {
+  .picker .art {
+    width: 42px;
+  }
+  .picker button {
+    padding: 5px 3px;
+    gap: 1px;
+  }
+  .stock-detail {
+    margin-top: 8px;
+    padding: 7px 10px;
+  }
+  .inventory {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) and (max-height: 660px) {
+  .slots {
+    margin-bottom: 6px;
+  }
+  .plans {
+    gap: 5px;
+  }
+  .plan {
+    padding-block: 6px;
+  }
+  .plan .cost {
+    margin-block: 2px 5px;
+  }
+  .illustration .art {
+    width: 52px;
+    height: 52px;
   }
 }

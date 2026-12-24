@@ -12,21 +12,48 @@ nav,
   align-items: center;
   gap: 10px;
 }
+nav {
+  --tile: 80px;
+  z-index: 2;
+  -webkit-touch-callout: none;
+}
 nav button.plank {
-  height: 85px;
-  width: 102px;
-  flex-direction: column;
-  font-size: 15px;
-  line-height: 1.1;
-  font-weight: 900;
-  gap: 1px;
-  padding-bottom: 5px;
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
+  padding-bottom: 3px;
 }
 nav .art {
-  width: 56px;
-  height: 56px;
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1;
   transition: transform 140ms ease-out;
   filter: drop-shadow(0 2px 0 #893f1528);
+}
+nav button::after {
+  content: attr(aria-label);
+  display: none;
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 7px);
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--deep);
+  border: 1.5px solid #ffd68c;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px #07233866;
+  pointer-events: none;
+}
+nav button:is(:focus-visible, .hint)::after {
+  display: block;
+}
+@media (hover: hover) {
+  nav button:hover::after {
+    display: block;
+  }
 }
 @media (hover: hover) {
   nav button:enabled:hover .art {
@@ -41,11 +68,12 @@ nav button:active .art {
   left: var(--left);
   filter: drop-shadow(0 2px 2px #193c5366);
 }
-#needle {
+.compass svg {
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  transform-origin: 50% 54%;
+}
+#needle {
+  transform-box: view-box;
+  transform-origin: center;
 }
 .camera {
   display: flex;

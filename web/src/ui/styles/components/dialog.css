@@ -40,11 +40,6 @@ header {
   width: min(38%, 164px);
   aspect-ratio: 2;
   flex: none;
-  mix-blend-mode: multiply;
-  mask-image:
-    linear-gradient(90deg, transparent, black 9% 91%, transparent),
-    linear-gradient(transparent, black 10% 88%, transparent);
-  mask-composite: intersect;
 }
 header button {
   margin-left: auto;
@@ -55,19 +50,26 @@ p {
   margin: 0;
 }
 h2 {
-  font-size: 24px;
-  line-height: 1.1;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'SOFT' 100;
+  font-size: 26px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   text-shadow: 0 1px #fff9d8;
 }
 h3 {
-  font-size: 17px;
+  font-family: var(--display);
+  font-weight: 750;
+  font-variation-settings: 'SOFT' 100;
+  font-size: 18px;
   margin: 13px 0 5px;
 }
 p {
   font-size: 15px;
-  line-height: 1.38;
+  line-height: 1.42;
   color: #485766;
-  font-weight: 720;
+  font-weight: 600;
   margin: 9px 0;
 }
 .body {
@@ -89,7 +91,7 @@ p {
     gap: 6px;
   }
   h2 {
-    font-size: clamp(17px, 5vw, 21px);
+    font-size: clamp(19px, 5.2vw, 23px);
   }
   .body {
     padding: 9px 9px 12px;

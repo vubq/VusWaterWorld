@@ -10,6 +10,7 @@ import { query } from '../dom'
 import { pages } from '../panels/pages'
 import { renderDialog } from '../panels'
 import { createStatus } from './status'
+import { navHints } from './hints'
 import { layout } from './layout'
 export function hud(
   setup: Setup,
@@ -29,10 +30,12 @@ export function hud(
     speed = 1,
     panel = '',
     person = 0,
+    selection = 0,
     timeout = 0
   const status = createStatus()
   const main = query('main')
   main.innerHTML = layout()
+  navHints(query('nav'))
   function renderPanel() {
     const article = query('article')
     const same = panel === article.dataset.panel
@@ -45,6 +48,7 @@ export function hud(
       g,
       setup,
       person,
+      selection,
       sound: sound.enabled,
       volume: sound.volume,
     })
@@ -109,7 +113,21 @@ export function hud(
     }
     if (key in pages) {
       cancel()
+      selection =
+        key === 'science'
+          ? panel === 'map' && !g.tech[2]
+            ? 2
+            : Math.max(
+                0,
+                g.tech.findIndex((t) => !t),
+              )
+          : 0
       show(key)
+      return
+    }
+    if (key.startsWith('inspect')) {
+      selection = i
+      renderPanel()
       return
     }
     if (key.startsWith('spot')) {
@@ -119,10 +137,8 @@ export function hud(
       return
     }
     if (key.startsWith('item')) {
+      selection = i
       show('bag')
-      const item = query('.inventory').children[i]
-      item.classList.add('inspected')
-      item.scrollIntoView({ block: 'nearest' })
       return
     }
     if (key.startsWith('speed')) {
@@ -155,7 +171,10 @@ export function hud(
       return
     }
     if (key.startsWith('zone')) {
-      if (!g.tech[2]) return show('science')
+      if (!g.tech[2]) {
+        selection = 2
+        return show('science')
+      }
       act({ type: 'travel', zone: i })
       return
     }
@@ -196,7 +215,7 @@ export function hud(
       }
       return
     }
-    if (!e.repeat && e.code === 'Space') {
+    if (!e.repeat && e.code === 'Space' && !query('nav').contains(e.target as Node)) {
       e.preventDefault()
       setSpeed(speed ? 0 : 1)
     }
@@ -222,6 +241,7 @@ export function hud(
       setSpeed(1)
       camera('reset')
       person = 0
+      selection = 0
     }
     if (!g.people.some((p) => p.health)) {
       show('end')
