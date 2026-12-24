@@ -3,7 +3,7 @@
 | Mục | DEV | PRODUCTION |
 | --- | --- | --- |
 | Nhánh | `dev` mặc định | `production` |
-| Địa chỉ dự kiến | [DEV](https://vuswaterworld-dev.tail52a635.ts.net/) | [PRODUCTION](https://vuswaterworld.tail52a635.ts.net/) |
+| Địa chỉ công khai | [DEV](https://vuswaterworld-dev.tail52a635.ts.net/) | [PRODUCTION](https://vuswaterworld.tail52a635.ts.net/) |
 | HTTP nội bộ | `127.0.0.1:19091` | `127.0.0.1:19092` |
 | SQLite | `/var/lib/vuswaterworld-dev/dev.sqlite` | `/var/lib/vuswaterworld-production/production.sqlite` |
 | Dịch vụ | `vuswaterworld-dev` | `vuswaterworld-production` |

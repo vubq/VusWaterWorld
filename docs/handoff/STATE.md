@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-24 23:37 (+07)
-- **Trạng thái công việc**: `blocked` (chỉ còn bước xác thực Tailscale của PRODUCTION)
+- **Cập nhật lần cuối**: 2026-12-24 23:40 (+07)
+- **Trạng thái công việc**: `idle` (cả hai môi trường đã hoạt động)
 - **Nhánh & Commit**: `dev` là mặc định. Hai dịch vụ chạy `73e91eb` (production, tag v0.1.0). `main` giữ mốc 0c44ad3. Log cuối phiên chỉ cập nhật trên dev.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261224-233524` · <https://vuswaterworld-dev.tail52a635.ts.net/> (3 dịch vụ systemd `active`)
-- **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547`, HTTP 127.0.0.1:19092 đạt. Node `vuswaterworld` chờ đăng nhập, chưa xác minh HTTPS.
-- **Phiên chi tiết gần nhất**: [2026-12-24-04-environments.md](sessions/2026-12-24-04-environments.md) · [Mục lục các phiên](INDEX.md)
+- **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547`, HTTP 127.0.0.1:19092 đạt. Đã xác minh <https://vuswaterworld.tail52a635.ts.net/> qua Funnel.
+- **Phiên chi tiết gần nhất**: [2026-12-24-05-production-https.md](sessions/2026-12-24-05-production-https.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -26,7 +26,7 @@
 - `npm run check` đạt 11 JS và 12 Rust. Playwright PC và hai chiều điện thoại đạt trên DB tạm. Đã đối chiếu server và web của hai bản, kiểm thử CLI riêng, kiểm tra trình duyệt chỉ đọc trên hai dịch vụ và HTTPS DEV.
 
 ## 4. Việc đang dở & Điểm cần lưu ý
-- **Chờ chủ máy** đăng nhập Tailscale qua `./deploy/production/login.sh`. Timer thử lại 30 giây. Kiểm tra HTTPS `vuswaterworld.tail52a635.ts.net` và cập nhật hồ sơ máy sau khi xác nhận. Không cần triển khai lại game.
+- **Đang dở** Không còn việc dở. Đã kiểm tra HTTPS production, tài nguyên, WebGL2 và các bảng trên PC và mobile mô phỏng.
 - **Ràng buộc quan trọng**:
   - Không dùng weight > `700` cho Signika hoặc > `800` cho Baloo 2; không kéo WebP HUD cũ vào `web/dist`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp khi có yêu cầu cụ thể; ảnh ngoài phải đưa prompt lưới cho chủ dự án theo [AGENTS.md](../../AGENTS.md).

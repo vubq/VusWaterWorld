@@ -2,7 +2,7 @@
 
 Game sinh tồn và quản lý cộng đồng trên biển dành cho một người chơi. Sau trận đại hồng thủy, Minh, An và Hải sống trên một chiếc bè. Bạn phân công từng người, vớt vật tư, mở rộng bè, nghiên cứu và tìm đường đến những vùng biển mới.
 
-**[Chơi bản dev công khai](https://vuswaterworld-dev.tail52a635.ts.net/)** · [Hướng dẫn chơi](docs/gameplay.md) · [Lộ trình](docs/roadmap.md)
+**[Chơi bản chính thức](https://vuswaterworld.tail52a635.ts.net/)** · **[Chơi bản dev công khai](https://vuswaterworld-dev.tail52a635.ts.net/)** · [Hướng dẫn chơi](docs/gameplay.md) · [Lộ trình](docs/roadmap.md)
 
 ![Bè và giao diện Biển Vô Tận trên PC](docs/desktop.png)
 
