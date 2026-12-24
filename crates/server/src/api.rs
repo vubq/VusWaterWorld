@@ -1,4 +1,4 @@
-use crate::storage::{self, Snapshot};
+use crate::App;
 use axum::{
     Json,
     extract::{Path, State},
@@ -7,6 +7,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use simulation::{Action, Stock};
 use sqlx::SqlitePool;
+use storage::Snapshot;
 #[derive(Deserialize)]
 pub(crate) struct Request {
     revision: i64,
@@ -33,33 +34,36 @@ pub(crate) struct Setup {
     travel: Stock,
 }
 pub(crate) async fn start(
-    State(db): State<SqlitePool>,
+    State(app): State<App>,
     Path(id): Path<String>,
 ) -> Result<Json<Setup>, Error> {
     Ok(Json(Setup {
-        state: load(&db, &id).await?,
-        build: simulation::BUILD,
-        research: simulation::RESEARCH,
-        travel: simulation::TRAVEL,
+        state: load(&app.db, &id).await?,
+        build: app.rules.build,
+        research: app.rules.research,
+        travel: app.rules.travel,
     }))
 }
 pub(crate) async fn update(
-    State(db): State<SqlitePool>,
+    State(app): State<App>,
     Path(id): Path<String>,
     Json(req): Json<Request>,
 ) -> Result<Json<Snapshot>, Error> {
     const CONFLICT: Error = (StatusCode::CONFLICT, "Ván chơi đã thay đổi ở cửa sổ khác");
-    let mut state = load(&db, &id).await?;
+    let mut state = load(&app.db, &id).await?;
     if state.revision != req.revision {
         return Err(CONFLICT);
     }
     state
         .game
-        .apply(req.action)
+        .apply(req.action, &app.rules)
         .map_err(|msg| (StatusCode::UNPROCESSABLE_ENTITY, msg))?;
     state.revision += 1;
 
-    if !storage::save(&db, &id, &state).await.map_err(internal)? {
+    if !storage::save(&app.db, &id, &state)
+        .await
+        .map_err(internal)?
+    {
         return Err(CONFLICT);
     }
     Ok(Json(state))

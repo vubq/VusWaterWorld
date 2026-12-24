@@ -1,0 +1,14 @@
+[Unit]
+Description=Bien Vo Tan PRODUCTION public HTTPS via dedicated Tailscale Funnel
+Requires=vuswaterworld-production-tailscale.service vuswaterworld-production.service
+After=vuswaterworld-production-tailscale.service vuswaterworld-production.service
+PartOf=vuswaterworld-production-tailscale.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/opt/vuswaterworld-production/check-node production
+ExecCondition=/usr/bin/curl --noproxy * -fsS --max-time 3 -o /dev/null http://127.0.0.1:19092/
+ExecStart=/usr/bin/tailscale --socket=/run/vuswaterworld-production-tailscale/tailscaled.sock funnel --bg --yes --https=443 http://127.0.0.1:19092
+ExecStop=/usr/bin/tailscale --socket=/run/vuswaterworld-production-tailscale/tailscaled.sock funnel --https=443 off
+TimeoutStartSec=60

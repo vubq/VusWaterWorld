@@ -14,6 +14,13 @@
 - **Tách vai trò `CHANGELOG.md`**: [CHANGELOG.md](CHANGELOG.md) chỉ ghi ngắn gọn theo mốc hoàn chỉnh/release cho người đọc (2–5 gạch đầu dòng/mốc), không chép chi tiết từng bước từ log phiên sang `CHANGELOG.md`.
 - **Mẫu báo cáo trả lời người dùng**: kết thúc mỗi đợt thực hiện, báo ngắn gọn theo thứ tự: (1) Đã làm gì & tệp chính thay đổi, (2) Bằng chứng kiểm thử / deploy thực tế, (3) Trạng thái Git & đã cập nhật `STATE.md`/log phiên, (4) Việc còn dở hoặc bước tiếp theo (nếu có).
 
+## Git, dữ liệu và phát hành
+
+- Chỉ phát triển trên `dev`. Mặc định commit, push và deploy đều là DEV. Giữ `main` làm mốc cũ. Không sửa trực tiếp trên `production`.
+- Chỉ chuyển phiên bản cụ thể từ dev sang production khi chủ dự án yêu cầu rõ. Deploy production cũng cần yêu cầu rõ. Không tự động merge hoặc deploy theo push. Sau thao tác trở về dev. Xem [quy trình](docs/release.md).
+- Hai bản cùng chức năng và giao diện. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng ván. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
+- Giữ [DB và backup](docs/environments.md) độc lập. Không sao chép dữ liệu DEV sang production. Trước khi thay schema/JSON phải kiểm tra migration và ván cũ trên bản sao. Không ghi mã ván hoặc khóa đăng nhập vào log.
+
 ## Quy ước dự án
 
 - Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.

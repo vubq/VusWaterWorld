@@ -87,4 +87,4 @@ Mỗi chuyến đến vùng khác tiêu hao 2 thức ăn và 2 nước, kể c�
 
 Game tự lưu mỗi lệnh thành công. Mở lại đúng trình duyệt, giao thức, tên miền và cổng để tiếp tục. **Cài đặt → Chơi lại** yêu cầu xác nhận và thay thế trạng thái ván hiện tại. Khi hai tab cùng thay đổi một ván, hãy giữ một tab và tải lại để xem bản đã lưu.
 
-Các con số trên bám theo [luật Rust](../crates/simulation/src/), [bảng giá](../crates/simulation/src/economy.rs) và [nhiệm vụ phía trình duyệt](../web/src/game/quests.ts).
+Các con số trên bám theo [luật Rust](../crates/simulation/src/), [bảng giá](../config/balance/default.toml) và [nhiệm vụ phía trình duyệt](../web/src/game/quests.ts).

@@ -7,7 +7,7 @@ PartOf=vuswaterworld-dev-tailscale.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecCondition=/opt/vuswaterworld-dev/check-dev-node
+ExecCondition=/opt/vuswaterworld-dev/check-node dev
 ExecCondition=/usr/bin/curl --noproxy * -fsS --max-time 3 -o /dev/null http://127.0.0.1:19091/
 ExecStart=/usr/bin/tailscale --socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock funnel --bg --yes --https=443 http://127.0.0.1:19091
 ExecStop=/usr/bin/tailscale --socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock funnel --https=443 off

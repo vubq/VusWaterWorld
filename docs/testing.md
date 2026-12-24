@@ -22,6 +22,10 @@ npm run build
 
 Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
 
+## Kiểm thử môi trường
+
+`npm run check` thử migration từ schema cũ, từ chối sai môi trường hoặc phiên bản quá mới, cô lập CLI theo ván, snapshot, cấu hình DEV và luật mặc định. Để kiểm tra bản sao DB đã sao lưu, dùng `GAME_ENV=dev target/release/server --check-db /đường/dẫn/bản-sao.sqlite` hoặc thay dev bằng production đúng nguồn DB. Lệnh có thể nâng cấp schema trên bản sao, chỉ dùng file tạm. Xem [quy trình phát hành](release.md).
+
 ## Kiểm thử trình duyệt
 
 Khởi động máy chủ từ terminal thứ nhất. Chọn thư mục mới để lần thử này độc lập với các lần trước. Giữ lại giá trị `$run` nếu cần kiểm tra bản sao SQLite.

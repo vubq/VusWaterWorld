@@ -1,15 +1,17 @@
 //! Deterministic single-raft simulation. One tick is three in-game minutes.
 use serde::{Deserialize, Serialize};
 
+mod balance;
 mod construction;
 mod crew;
 mod economy;
 mod production;
 mod salvage;
 
+pub use balance::Balance;
 pub use crew::Person;
+pub use economy::Stock;
 use economy::pay;
-pub use economy::{BUILD, RESEARCH, Stock, TRAVEL};
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -62,7 +64,7 @@ impl Game {
     pub fn ended(&self) -> bool {
         self.people.iter().all(|p| p.health == 0)
     }
-    pub fn apply(&mut self, action: Action) -> Result<(), &'static str> {
+    pub fn apply(&mut self, action: Action, rules: &Balance) -> Result<(), &'static str> {
         if matches!(action, Action::Restart) {
             *self = Self::default();
             return Ok(());
@@ -73,10 +75,10 @@ impl Game {
         match action {
             Action::Tick { steps } if (1..=12).contains(&steps) => {
                 for _ in 0..steps {
-                    self.tick()
+                    self.tick(rules)
                 }
             }
-            Action::Collect { slot } => self.collect(slot)?,
+            Action::Collect { slot } => self.collect(slot, rules)?,
             Action::Assign { person, job } if job <= 4 => {
                 let p = self
                     .people
@@ -88,14 +90,14 @@ impl Game {
                     p.progress = 0
                 }
             }
-            Action::Build { kind, x, z } => self.build(kind, x, z)?,
+            Action::Build { kind, x, z } => self.build(kind, x, z, rules)?,
             Action::Research { tech } if tech < 3 && !self.tech[tech] => {
-                pay(&mut self.stock, &RESEARCH[tech])?;
+                pay(&mut self.stock, &rules.research[tech])?;
                 self.tech[tech] = true;
                 self.record(["Đã cải tiến hệ thống lọc nước.","Đã học kỹ thuật đan lưới đôi.","Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này. Đã mở hải trình mới."][tech]);
             }
             Action::Travel { zone } if zone < 3 && self.zone != zone && self.tech[2] => {
-                pay(&mut self.stock, &TRAVEL)?;
+                pay(&mut self.stock, &rules.travel)?;
                 self.zone = zone;
                 self.record(["Trở lại Biển Lặng.", "Đã đến Rừng Chìm.", "Đã đến Eo Thép."][zone]);
             }

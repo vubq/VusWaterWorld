@@ -1,10 +1,16 @@
-use crate::{BUILD, Game, economy::pay};
+use crate::{Balance, Game, economy::pay};
 impl Game {
     fn floor(&self, x: i16, z: i16) -> bool {
         (x.abs() <= 2 && z.abs() <= 2) || self.buildings.contains(&(0, x, z))
     }
-    pub(crate) fn build(&mut self, kind: usize, x: i16, z: i16) -> Result<(), &'static str> {
-        let cost = BUILD.get(kind).ok_or("Công trình không hợp lệ")?;
+    pub(crate) fn build(
+        &mut self,
+        kind: usize,
+        x: i16,
+        z: i16,
+        rules: &Balance,
+    ) -> Result<(), &'static str> {
+        let cost = rules.build.get(kind).ok_or("Công trình không hợp lệ")?;
         if !(-5..=5).contains(&x) || !(-5..=5).contains(&z) {
             return Err("Đã đến giới hạn bè");
         }

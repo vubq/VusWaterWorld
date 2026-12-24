@@ -1,6 +1,6 @@
-use crate::{Game, economy::give};
+use crate::{Balance, Game, economy::give};
 impl Game {
-    pub(crate) fn tick(&mut self) {
+    pub(crate) fn tick(&mut self, rules: &Balance) {
         if self.ended() {
             return;
         }
@@ -23,7 +23,7 @@ impl Game {
             );
         }
         for (i, p) in self.people.iter_mut().enumerate() {
-            p.work(&mut self.stock, t, i, &self.tech, facilities[3]);
+            p.work(&mut self.stock, t, i, &self.tech, facilities[3], rules);
         }
         if t == 320 {
             self.record(

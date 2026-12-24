@@ -1,0 +1,42 @@
+# Thử nghiệm trên DEV
+
+CLI chạy trên máy chủ qua [admin.sh](../deploy/dev/admin.sh), dùng đúng tài khoản và thư mục dữ liệu của dịch vụ DEV. Không có API quản trị hay nút đặc biệt trong game. PRODUCTION không cài binary này.
+
+## Chọn ván
+
+1. Mở đúng [DEV](https://vuswaterworld-dev.tail52a635.ts.net/), chơi ít nhất một bước để tạo bản lưu rồi tạm dừng. Đóng các tab DEV khác.
+2. Trong DevTools của đúng trang DEV, xem **Application → Local Storage → ocean.save**. Mã này cho phép truy cập ván. Chỉ nhập tại lời nhắc ẩn trong terminal trên máy chủ. Không gửi qua chat, thêm vào lệnh, Git hay log.
+3. Chạy `npm run dev:admin -- show` tại gốc repo. Kiểm tra kho và số bước trước khi chỉnh. CLI từ chối mã lạ. Mỗi lần chạy chọn đúng một ván, có thể truyền mã qua stdin từ công cụ cục bộ.
+4. Sau khi chỉnh, tải lại tab DEV. Nếu ván vừa bị ghi đồng thời, tạm dừng và xem lại trước khi thử lại. Lệnh thành công tăng `revision` nên tab cũ không thể ghi đè.
+
+## Ví dụ
+
+```sh
+npm run dev:admin -- snapshot create before-build
+npm run dev:admin -- give wood 90
+npm run dev:admin -- set metal 50
+npm run dev:admin -- take food 3
+npm run dev:admin -- unlock signal
+npm run dev:admin -- person minh thirst 15
+npm run dev:admin -- time set-day 100
+npm run dev:admin -- snapshot restore before-build
+```
+
+- Kho có `wood rope metal food water science`. `give` cộng tới 99, `take` trừ tới 0, `set` đặt chính xác 0–99.
+- `unlock` bật `filter`, `net` hoặc `signal` miễn phí. Để kiểm thử đúng chi phí và nhật ký, cấp vật tư rồi tự học trong game. Chưa có hệ thống bản vẽ ngẫu nhiên.
+- `person` nhận `minh an hai`, chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
+- `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
+- Snapshot lưu trong bảng `dev_snapshots` riêng từng ván. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung ván hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
+
+## Tăng tốc tạm thời
+
+Thay đổi này ảnh hưởng **tất cả ván DEV** và khởi động lại dịch vụ DEV. Tải lại trang để nhận giá mới. Kiểm tra file đang áp dụng ở `/etc/vuswaterworld-dev/balance.toml` trước khi thay. Dữ liệu kiếm được trong lúc thử vẫn ở trong ván sau khi reset cấu hình.
+
+```sh
+npm run dev:balance -- config/examples/dev-overrides.toml
+npm run dev:balance -- reset
+```
+
+Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). Có thể dùng file TOML ngoài repo chỉ chứa một vài trường. File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước, tăng tốc ba nghề đầu 5 lần và nghiên cứu 10 lần. Mỗi người hoàn tất tối đa một lượt trong một bước.
+
+`respawn_ticks` và `needs_interval` nhận 1–4800, `work_speed` nhận bốn số 1–20. Bảng `loot` gồm bốn nhóm vật trôi cố định. Các bảng giá và sản lượng trong file dùng sáu cột theo thứ tự kho, mỗi số 0–99. Thay cả mảng khi chỉnh. PRODUCTION và local luôn dùng cấu hình biên dịch trong server.

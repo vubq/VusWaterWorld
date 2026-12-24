@@ -1,0 +1,4 @@
+# Chỉ áp dụng trên DEV khi cần thử nhanh.
+respawn_ticks = 5
+needs_interval = 100
+work_speed = [5, 5, 5, 10]

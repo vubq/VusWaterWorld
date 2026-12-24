@@ -62,11 +62,11 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 
 Mỗi `Person` có `health`, `hunger` và `thirst` trên thang 0–100. `job` lần lượt là 0 vớt, 1 câu, 2 lọc, 3 nghiên cứu, 4 nghỉ. `xp` có bốn phần tử cho bốn nghề sản xuất. `progress` là điểm công việc đang làm, được đổi thành phần trăm ở [condition.ts](../web/src/game/condition.ts).
 
-Mỗi giá là một mảng sáu số theo thứ tự kho. `build` chứa bốn giá cho sàn, máy lọc, lưới cá, bàn nghiên cứu. `research` chứa ba giá theo thứ tự công nghệ. `travel` là một giá dùng chung. [economy.rs](../crates/simulation/src/economy.rs) định nghĩa các giá.
+Mỗi giá là một mảng sáu số theo thứ tự kho. `build` chứa bốn giá cho sàn, máy lọc, lưới cá, bàn nghiên cứu. `research` chứa ba giá theo thứ tự công nghệ. `travel` là một giá dùng chung. [default.toml](../config/balance/default.toml) định nghĩa các giá.
 
 ## Ghi đồng thời và lỗi
 
-[Hàng đợi trình duyệt](../web/src/app/session.ts) gửi tuần tự. Máy chủ kiểm tra phiên bản trước khi áp dụng lệnh. [SQLite](../crates/server/src/storage.rs) kiểm tra phiên bản cũ một lần nữa trong câu lệnh ghi để tránh hai yêu cầu cùng thắng. Giữa hai tab, chỉ một yêu cầu cùng phiên bản được ghi.
+[Hàng đợi trình duyệt](../web/src/app/session.ts) gửi tuần tự. Máy chủ kiểm tra phiên bản trước khi áp dụng lệnh. [SQLite](../crates/storage/src/lib.rs) kiểm tra phiên bản cũ một lần nữa trong câu lệnh ghi để tránh hai yêu cầu cùng thắng. Giữa hai tab, chỉ một yêu cầu cùng phiên bản được ghi.
 
 | HTTP | Diễn giải | Cách xử lý |
 | --- | --- | --- |
@@ -80,6 +80,6 @@ Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đ
 
 ## SQLite và thay đổi định dạng
 
-[Schema](../crates/server/schema.sql) chỉ có bảng `saves` với `id TEXT PRIMARY KEY`, `revision INTEGER NOT NULL` và `data TEXT NOT NULL`. `data` chứa JSON của `Game`. Bảng giá, camera, trạng thái mở bảng và âm lượng nằm ngoài JSON này. SQLite dùng WAL. Xem [cách kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).
+[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` riêng cho định dạng JSON (hiện 1). Ván cũ được nhận dạng là phiên bản 1, giữ nguyên JSON và revision. [storage](../crates/storage/src/lib.rs) từ chối schema mới hơn hoặc định dạng không hỗ trợ.
 
-Hiện chưa có phiên bản định dạng riêng cho JSON. Khi thay đổi cấu trúc lưu, giữ nguyên ý nghĩa các ID cũ, bổ sung giá trị mặc định hoặc hàm chuyển đổi rõ ràng, rồi thử đọc và ghi lại một ván cũ trên DB sao chép. Với thay đổi không tương thích, thêm trường phiên bản định dạng và đường chuyển đổi trước khi triển khai. `revision` chỉ giải quyết thứ tự ghi.
+`revision` chỉ theo dõi thứ tự ghi. Chi phí, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV có thể tạo thêm bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).

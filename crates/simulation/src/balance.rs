@@ -1,0 +1,38 @@
+use crate::Stock;
+use serde::Deserialize;
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Balance {
+    pub build: [Stock; 4],
+    pub research: [Stock; 3],
+    pub travel: Stock,
+    pub(crate) loot: [Stock; 4],
+    pub(crate) respawn_ticks: u32,
+    pub(crate) needs_interval: u32,
+    pub(crate) work_speed: [u16; 4],
+}
+
+impl Balance {
+    pub fn load(overrides: &str) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
+        let mut config: toml::Table =
+            toml::from_str(include_str!("../../../config/balance/default.toml"))?;
+        config.extend(toml::from_str::<toml::Table>(overrides)?);
+        let result: Self = config.try_into()?;
+        if !(1..=4800).contains(&result.respawn_ticks)
+            || !(1..=4800).contains(&result.needs_interval)
+            || result.work_speed.iter().any(|n| !(1..=20).contains(n))
+            || result
+                .build
+                .iter()
+                .chain(&result.research)
+                .chain(&result.loot)
+                .chain([&result.travel])
+                .flatten()
+                .any(|&n| n > 99)
+        {
+            return Err("Balance outside allowed bounds".into());
+        }
+        Ok(result)
+    }
+}

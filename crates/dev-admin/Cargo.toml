@@ -1,0 +1,12 @@
+[package]
+name = "dev-admin"
+edition.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+simulation.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros","rt"] }
+sqlx.workspace = true
+storage.workspace = true

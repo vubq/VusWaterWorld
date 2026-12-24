@@ -5,6 +5,7 @@ version.workspace = true
 
 [dependencies]
 serde.workspace = true
+toml = { version = "0.9", default-features = false, features = ["parse","serde","std"] }
 
 [dev-dependencies]
 serde_json.workspace = true

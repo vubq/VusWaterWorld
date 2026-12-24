@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish Bien Vo Tan PRODUCTION after the dedicated node is authenticated
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+Unit=vuswaterworld-production-serve.service
+
+[Install]
+WantedBy=timers.target

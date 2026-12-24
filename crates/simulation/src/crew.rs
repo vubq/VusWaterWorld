@@ -1,4 +1,4 @@
-use crate::{Stock, economy::give};
+use crate::{Balance, Stock, economy::give};
 use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub struct Person {
@@ -22,11 +22,11 @@ impl Person {
             progress: 0,
         }
     }
-    fn update(&mut self, stock: &mut Stock, t: u32, id: usize) {
+    fn update(&mut self, stock: &mut Stock, t: u32, id: usize, interval: u32) {
         if self.health == 0 {
             return;
         }
-        if (t + id as u32 * 5).is_multiple_of(20) {
+        if (t + id as u32 * 5).is_multiple_of(interval) {
             self.hunger = self.hunger.saturating_sub(8);
             self.thirst = self.thirst.saturating_sub(if id == 1 { 9 } else { 10 });
             for (need, amount) in [&mut self.hunger, &mut self.thirst]
@@ -53,8 +53,9 @@ impl Person {
         i: usize,
         tech: &[bool; 3],
         benches: u16,
+        rules: &Balance,
     ) {
-        self.update(stock, t, i);
+        self.update(stock, t, i, rules.needs_interval);
         if self.health == 0 || self.job == 4 {
             return;
         }
@@ -65,7 +66,7 @@ impl Person {
             + if j == 3 { (benches * 4).min(10) } else { 0 }
             + if i == 2 && j == 3 { 2 } else { 0 };
         let duration = [360, 400, 350, 320][j];
-        self.progress = (self.progress + rate).min(duration);
+        self.progress = (self.progress + rate * rules.work_speed[j]).min(duration);
         if self.progress == duration {
             let (resource, n) = match j {
                 0 => ((self.xp[0] % 3) as usize, if i == 0 { 2 } else { 1 }),

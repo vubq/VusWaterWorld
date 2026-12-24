@@ -1,16 +1,11 @@
-use crate::{Game, economy::give};
+use crate::{Balance, Game, economy::give};
 impl Game {
-    pub(crate) fn collect(&mut self, slot: usize) -> Result<(), &'static str> {
+    pub(crate) fn collect(&mut self, slot: usize, rules: &Balance) -> Result<(), &'static str> {
         let ready = self.drift.get_mut(slot).ok_or("Vị trí không hợp lệ")?;
         if *ready > self.ticks {
             return Err("Vật phẩm đã được vớt");
         }
-        let items = match slot % 4 {
-            0 => [3, 0, 0, 0, 0, 0],
-            1 => [0, 1, 1, 1, 0, 0],
-            2 => [1, 2, 0, 0, 0, 0],
-            _ => [0, 0, 1, 0, 2, 0],
-        };
+        let items = rules.loot[slot % 4];
         let mut gained = false;
         for (i, n) in items.into_iter().enumerate() {
             gained |= give(&mut self.stock, i, n)
@@ -21,7 +16,7 @@ impl Game {
         if !gained {
             return Err("Kho đã đầy");
         }
-        *ready = self.ticks + 35;
+        *ready = self.ticks + rules.respawn_ticks;
         self.collected += 1;
         if self.collected == 3 {
             self.record(

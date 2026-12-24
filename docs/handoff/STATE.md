@@ -2,11 +2,11 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-24 23:03 (+07)
-- **Trạng thái công việc**: `idle` (không có việc làm dở)
-- **Nhánh & Commit**: `main` (đã commit & đồng bộ `origin/main` sau mốc `c7b402f`; chạy `git log -1` để xem mã gần nhất)
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261224-223414` · <https://vuswaterworld-dev.tail52a635.ts.net/> (3 dịch vụ systemd `active`)
-- **Phiên chi tiết gần nhất**: [2026-12-24-03-handoff-log-rules.md](sessions/2026-12-24-03-handoff-log-rules.md) · [Mục lục các phiên](INDEX.md)
+- **Cập nhật lần cuối**: 2026-12-24 23:35 (+07)
+- **Trạng thái công việc**: `in_progress` (tách DEV và PRODUCTION trên dev)
+- **Nhánh & Commit**: `dev` (mặc định), `production`, `main` giữ mốc 0c44ad3.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261224-233314` · <https://vuswaterworld-dev.tail52a635.ts.net/> (3 dịch vụ systemd `active`)
+- **Phiên chi tiết gần nhất**: [2026-12-24-04-environments.md](sessions/2026-12-24-04-environments.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -23,7 +23,7 @@
 - Ngay trước đó (`2026-12-24-02`, commit `c7b402f`): hoàn thiện tinh giản HUD, chuyển font sang **Baloo 2 + Signika** (~97.2 KB), bổ sung [docs/world.md](../world.md), deploy dev `20261224-223414` và push lên `origin/main`.
 
 ## 4. Việc đang dở & Điểm cần lưu ý
-- **Đang dở**: Không còn việc dở.
+- **Đang dở**: DEV đã nâng cấp và đối chiếu 23 ván. Còn triển khai production lần đầu và xác thực node riêng.
 - **Ràng buộc quan trọng**:
   - Không dùng weight > `700` cho Signika hoặc > `800` cho Baloo 2; không kéo WebP HUD cũ vào `web/dist`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp khi có yêu cầu cụ thể; ảnh ngoài phải đưa prompt lưới cho chủ dự án theo [AGENTS.md](../../AGENTS.md).

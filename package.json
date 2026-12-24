@@ -7,7 +7,11 @@
     "dev": "node scripts/cargo.mjs build --locked -p server && concurrently -k \"node scripts/cargo.mjs run -p server\" \"vite web --host 0.0.0.0\"",
     "build": "tsc -p web && vite build web && node scripts/compress.mjs && node scripts/cargo.mjs build --release -p server --locked",
     "start": "node scripts/cargo.mjs run --release --locked -p server",
-    "check": "tsc -p web && node scripts/check-architecture.mjs && node --experimental-strip-types --test tests/client.test.mjs && node scripts/cargo.mjs test --workspace --locked && node scripts/cargo.mjs clippy --all-targets --locked -- -D warnings"
+    "check": "tsc -p web && node scripts/check-architecture.mjs && node --experimental-strip-types --test tests/client.test.mjs && node scripts/cargo.mjs test --workspace --locked && node scripts/cargo.mjs clippy --all-targets --locked -- -D warnings",
+    "dev:admin": "./deploy/dev/admin.sh",
+    "dev:balance": "./deploy/dev/balance.sh",
+    "deploy": "./deploy/release-dev.sh",
+    "deploy:production": "./deploy/release-production.sh"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

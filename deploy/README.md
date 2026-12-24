@@ -1,85 +1,45 @@
-# Biển Vô Tận DEV
+# Vận hành Biển Vô Tận trên máy QuangVu
 
-Bản thử nghiệm công khai tại <https://vuswaterworld-dev.tail52a635.ts.net/> dùng Tailscale Funnel HTTPS 443. Chỉ chuyển đến game đóng gói trên `127.0.0.1:19091`. Máy chủ dev có SQLite riêng, độc lập với dữ liệu chơi cục bộ cổng 3100. Ai có đường dẫn đều có thể chơi. Mã ván chơi là thông tin riêng, tránh chia sẻ URL API và log yêu cầu.
+[Địa chỉ và DB](../docs/environments.md) · [Phát hành và rollback](../docs/release.md) · [CLI DEV](../docs/dev-admin.md)
 
-## Cập nhật bản dev trên QuangVu
+## Cấu trúc
 
-Chạy từ gốc dự án bằng tài khoản phát triển sau khi đã cài các gói npm.
+[dev](dev/) và [production](production/) chứa unit riêng. Mỗi môi trường dùng một dịch vụ game chỉ nghe loopback, một node Tailscale userspace riêng và một timer thử bật Funnel HTTPS 443 sau khi node xác thực. [check-node](shared/check-node) kiểm tra DNS chính xác và quyền Funnel. Mọi người có URL public đều có thể chơi. Không chia sẻ mã ván, log yêu cầu, khóa đăng nhập hoặc DB.
+
+Các lệnh bên dưới chạy tại gốc repo. Chỉ cài unit lần đầu hoặc sau khi đã duyệt thay đổi cấu hình hệ thống.
 
 ```sh
-npm run check
-./deploy/release-dev.sh
+./deploy/shared/install.sh dev
+./deploy/shared/install.sh production
 ```
 
-Lệnh trên tạo một thư mục phiên bản dưới `/opt/vuswaterworld-dev/releases`, thay liên kết `current` rồi khởi động lại dịch vụ game. Dữ liệu ở `/var/lib/vuswaterworld-dev/world.sqlite` do systemd quản lý qua StateDirectory. Khi quay lại bản cũ, kiểm tra tính tương thích dữ liệu trước khi trỏ lại `current`. Giữ nguyên thư mục trạng thái Tailscale khi cập nhật.
+Khi cần đăng nhập node production, chạy `./deploy/production/login.sh` trên máy chủ. Mở liên kết Tailscale tại máy đó, duyệt thiết bị `vuswaterworld` vào đúng mạng của DEV. Nếu cần, cấp quyền Funnel cho node trong mạng. Không thay đổi node chính hoặc dùng lại trạng thái đăng nhập DEV. Timer tự thử lại mỗi 30 giây khi tuyến chưa hoạt động.
 
 ## Kiểm tra
 
-```sh
-systemctl status vuswaterworld-dev{,-tailscale,-serve}.service vuswaterworld-dev-serve.timer
-sudo tailscale --socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock funnel status
-curl -fsSI http://127.0.0.1:19091/
-curl -fsSI https://vuswaterworld-dev.tail52a635.ts.net/
+```bash
+role=dev # hoặc production
+case "$role" in
+  dev) port=19091; host=vuswaterworld-dev.tail52a635.ts.net ;;
+  production) port=19092; host=vuswaterworld.tail52a635.ts.net ;;
+  *) exit 2 ;;
+esac
+unit=vuswaterworld-$role
+base=/opt/$unit/current
+readlink -f "$base"
+cat "$base/REVISION"
+systemctl is-active "$unit.service" "$unit-tailscale.service" "$unit-serve.service" "$unit-serve.timer"
+sudo tailscale --socket="/run/$unit-tailscale/tailscaled.sock" funnel status
+curl --noproxy '*' -fsS "http://127.0.0.1:$port/" | cmp - "$base/web/dist/index.html"
+curl -fsS "https://$host/" | cmp - "$base/web/dist/index.html"
 ```
 
-Các tệp unit trong thư mục này tương ứng với bản cài trong `/etc/systemd/system`. Tệp `check-dev-node` ở `/opt/vuswaterworld-dev` kiểm tra quyền Funnel và đúng DNS trước khi bật. Timer thử lại khi node chưa sẵn sàng. Máy dùng Tailscale có thể phân giải MagicDNS về IP riêng. Khi kiểm tra Internet từ máy đó, tra bản ghi A bằng DNS công cộng, sau đó dùng curl với `--resolve` và giữ nguyên hostname HTTPS.
+Kiểm tra thêm từ mạng ngoài khi máy dùng MagicDNS. Trang nội bộ có thể chạy trước khi domain được duyệt. Chỉ báo public sau khi xác minh HTTPS. Không chạy các bài POST trên ván public.
+
+## Sao lưu
+
+Chạy `sudo python3 deploy/shared/backup.py dev` hoặc `sudo python3 deploy/shared/backup.py production`. Bản sao SQLite nhất quán gồm phần đã ghi trong WAL, kiểm tra bằng `integrity_check` và lưu riêng trong `/var/backups/vuswaterworld-<role>/`. Chỉ root đọc được. Các bản sao trên cùng máy không bảo vệ khi hỏng ổ đĩa. Theo dõi dung lượng, chưa có cơ chế tự xóa.
 
 ## Dừng hoặc bật lại công khai
 
-```sh
-sudo systemctl disable --now vuswaterworld-dev-serve.timer
-sudo systemctl stop vuswaterworld-dev-serve.service
-sudo tailscale --socket=/run/vuswaterworld-dev-tailscale/tailscaled.sock funnel status
-```
-
-Nếu vẫn còn tuyến đã lưu, tắt riêng tuyến 443 trên socket trên bằng `funnel --https=443 off`. Để bật lại, chạy `sudo systemctl enable --now vuswaterworld-dev-serve.timer`. Không thay đổi Tailscale của máy chính.
-
-## Phạm vi và các thành phần
-
-Đây là quy trình cho máy dev đã cấu hình. Push lên GitHub không tự chạy [release-dev.sh](release-dev.sh). Script giả định máy đã có quyền sudo cần thiết, các unit systemd và node Tailscale riêng đã xác thực. Để chạy trên máy phát triển mới, bắt đầu bằng [hướng dẫn cục bộ](../README.md#chạy-dự-án).
-
-| Thành phần | Trách nhiệm |
-| --- | --- |
-| [vuswaterworld-dev.service](vuswaterworld-dev.service) | Chạy bản Rust và phục vụ `web/dist` tại `127.0.0.1:19091`, dùng DynamicUser và StateDirectory |
-| [vuswaterworld-dev-tailscale.service](vuswaterworld-dev-tailscale.service) | Chạy node mạng riêng của game với socket và thư mục trạng thái riêng |
-| [vuswaterworld-dev-serve.service](vuswaterworld-dev-serve.service) | Kiểm tra node bằng [check-dev-node](check-dev-node) và HTTP nội bộ trước khi bật Funnel |
-| [vuswaterworld-dev-serve.timer](vuswaterworld-dev-serve.timer) | Thử khởi động sau 5 giây và thử lại sau khi dịch vụ ngừng hoạt động 30 giây |
-
-## Trước và sau phát hành
-
-1. Kiểm tra `git status -sb`, `git rev-parse HEAD` và `readlink -f /opt/vuswaterworld-dev/current`. Ghi lại bản đang chạy để có thể quay về. Script đóng gói thư mục làm việc hiện tại, bao gồm cả sửa đổi chưa commit.
-2. Chạy [kiểm thử](../docs/testing.md). Nếu đổi schema hoặc cấu trúc JSON, chuẩn bị bản sao DB có thể khôi phục và thử đọc ván cũ bằng bản mới trước khi chuyển dịch vụ.
-3. Chạy quy trình cập nhật ở đầu trang. Bản phát hành chứa `server` và `web/dist` cùng phiên bản. Script đặt quyền đọc tệp tĩnh và quyền đi qua thư mục để DynamicUser phục vụ được cả khi máy build có umask chặt.
-4. Kiểm tra nội bộ trước, sau đó kiểm tra qua HTTPS. So sánh trang gốc để phát hiện trường hợp domain đang phục vụ gói JS/CSS cũ. Mở game trong hồ sơ trình duyệt thử, kiểm tra hình HUD, phản hồi thao tác và tải lại ván.
-
-```sh
-set -o pipefail
-curl --noproxy '*' -fsS http://127.0.0.1:19091/ | cmp - web/dist/index.html
-curl -fsS https://vuswaterworld-dev.tail52a635.ts.net/ | cmp - web/dist/index.html
-```
-
-Nếu cả hai không in khác biệt và trả mã 0, trang gốc khớp. Khi cần kiểm tra asset, đối chiếu thêm các tệp có tên kèm mã băm trong `web/dist/assets/`. Không chạy các bài POST kiểm thử tự động trên ván public.
-
-## Khôi phục bản phát hành trước
-
-Script đổi liên kết trước khi kiểm tra HTTP nên lỗi sau bước này không tự quay lui. Xác nhận đường dẫn bản tốt đã ghi ở bước 1. Kiểm tra khả năng đọc dữ liệu hiện tại của bản cũ. Nếu định dạng chưa tương thích, dừng quy trình quay lui để lập phương án chuyển đổi và bảo toàn các ván đã ghi sau phát hành.
-
-Khi có bản tương thích, đặt biến `previous` bằng đường dẫn tuyệt đối đã xác nhận, rồi chạy trong Bash. Đoạn dưới chỉ thay liên kết chương trình và khởi động lại dịch vụ game. Không dùng đường dẫn đến DB làm giá trị cho `previous`.
-
-```sh
-(
-  set -eu
-  base=/opt/vuswaterworld-dev
-  : "${previous:?Cần đường dẫn bản phát hành trước}"
-  test "$(dirname "$(realpath "$previous")")" = "$base/releases"
-  test -x "$previous/server"
-  test -s "$previous/web/dist/index.html"
-  sudo ln -s "$(realpath "$previous")" "$base/current.rollback"
-  sudo mv -Tf "$base/current.rollback" "$base/current"
-  sudo systemctl restart vuswaterworld-dev.service
-  curl --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 \
-    http://127.0.0.1:19091/ -o /dev/null
-)
-```
-
-Kiểm tra lại trạng thái service, Funnel và trang HTTPS với `$previous/web/dist/index.html`. Nếu nhận 404 ngay tại cổng 19091, kiểm tra `current`, thư mục làm việc, quyền đọc `index.html` và quyền đi qua thư mục. Nếu HTTP nội bộ tốt nhưng HTTPS lỗi, kiểm tra điều kiện của service và timer trên đúng node. Chỉ khởi động lại tuyến public nếu đây là trạng thái mong muốn.
+Đặt biến `unit` như ở phần kiểm tra. Dừng riêng tuyến bằng `sudo systemctl disable --now "$unit-serve.timer"` và `sudo systemctl stop "$unit-serve.service"`. Kiểm tra Funnel trên đúng socket. Nếu còn tuyến, chạy `sudo tailscale --socket="/run/$unit-tailscale/tailscaled.sock" funnel --https=443 off`. Bật lại bằng `sudo systemctl enable --now "$unit-serve.timer"`. Script phát hành cũng bật timer và thử khởi động tuyến của môi trường đích.

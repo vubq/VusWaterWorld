@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-24 · Tách DEV và PRODUCTION
+
+- Tách nhánh, dịch vụ, dữ liệu và quy trình phát hành. Thêm backup, migration và phiên bản định dạng lưu.
+- Tách bảng giá, sản lượng vớt, thời gian và tốc độ làm việc sang TOML. DEV hỗ trợ ghi đè riêng ngoài Git.
+- Thêm công cụ dòng lệnh DEV để cấp tài nguyên, mở công nghệ và thử nghiệm từ snapshot của từng ván.
+
 ## 2026-12-24 · Font Baloo 2 + Signika và tinh chỉnh HUD
 
 - Chuyển cặp font sang **Baloo 2 Variable** (tiêu đề bảng, đầu mục nhật ký) và **Signika Variable** (HUD, số liệu, nhãn), gỡ gói Fraunces/Nunito cũ và chỉ đóng gói tập `vietnamese` + `latin` (~97 KB).

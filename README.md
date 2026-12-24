@@ -8,6 +8,8 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 [Điện thoại](docs/mobile.png) · [Thành viên](docs/team.png) · [Xây dựng](docs/build.png)
 
+**Nhánh phát triển mặc định là `dev`.** Xem [DEV và PRODUCTION](docs/environments.md), [CLI cấp tài nguyên thử nghiệm](docs/dev-admin.md) và [quy trình phát hành](docs/release.md). Chỉ chuyển phiên bản và deploy production khi có yêu cầu cụ thể.
+
 ## Tài liệu dự án
 
 | Bạn muốn | Đọc |
@@ -19,7 +21,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 | Đọc hợp đồng HTTP, cấu trúc ván và cách xử lý xung đột | [API và SQLite](docs/api.md) |
 | Thay model GLB, icon, chân dung, khung, VFX hoặc âm thanh | [Thư mục tài nguyên và quy trình tích hợp](docs/assets.md) |
 | Kiểm tra mã, chạy Playwright và thử đọc bản sao DB | [Kiểm thử và chẩn đoán](docs/testing.md) |
-| Cập nhật bản công khai, kiểm tra domain hoặc quay về bản cũ | [Vận hành dev](deploy/README.md) |
+| Cài dịch vụ và kiểm tra domain | [Vận hành máy chủ](deploy/README.md) |
 | Xem các mốc đã đưa lên Git | [Lịch sử thay đổi](CHANGELOG.md) |
 | Tiếp quản ngữ cảnh nhanh và xem nhật ký chi tiết từng phiên | [Trạng thái hiện tại](docs/handoff/STATE.md) · [Mục lục phiên](docs/handoff/INDEX.md) |
 
@@ -63,7 +65,9 @@ Nếu cache Cargo mặc định chỉ cho đọc, [trình gọi Cargo](scripts/c
 | Đường dẫn | Nội dung |
 | --- | --- |
 | [crates/simulation](crates/simulation/) | Trạng thái và luật mô phỏng thuần Rust |
-| [crates/server](crates/server/) | Axum, SQLx, SQLite và web tĩnh |
+| [crates/server](crates/server/) | Axum, API và web tĩnh |
+| [crates/storage](crates/storage/) · [migrations](migrations/) | SQLite, phiên bản JSON và kiểm soát ghi đồng thời |
+| [crates/dev-admin](crates/dev-admin/) · [config](config/) | CLI riêng cho DEV và cấu hình cân bằng |
 | [web/src](web/src/) | TypeScript, Three.js, WebGL2, tương tác, giao diện và âm thanh |
 | [web/src/ui/assets](web/src/ui/assets/) | Icon, chân dung, minh họa, la bàn và khung HUD vẽ bằng SVG và TypeScript |
 | [assets/ui](assets/ui/) | Bộ ảnh PNG cũ và [prompt tham khảo](assets/ui/prompts.md) |

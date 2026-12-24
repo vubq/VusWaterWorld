@@ -1,15 +1,14 @@
 [Unit]
-Description=Bien Vo Tan public DEV game
+Description=Bien Vo Tan public PRODUCTION game
 After=network.target
 
 [Service]
 DynamicUser=yes
-StateDirectory=vuswaterworld-dev
+StateDirectory=vuswaterworld-production
 StateDirectoryMode=0700
-WorkingDirectory=/opt/vuswaterworld-dev/current
-Environment=GAME_DB=/var/lib/vuswaterworld-dev/world.sqlite
-Environment=GAME_ADDR=127.0.0.1:19091
-ExecStart=/opt/vuswaterworld-dev/current/server
+WorkingDirectory=/opt/vuswaterworld-production/current
+Environment=GAME_ENV=production
+ExecStart=/opt/vuswaterworld-production/current/server
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=yes

@@ -27,15 +27,15 @@ Ví dụ khi xây sàn, [placement.ts](../web/src/game/placement.ts) tính ô xe
 ## Phân chia trách nhiệm
 
 - `web/src/main.ts` kết nối phiên chơi, cảnh 3D, HUD và sự kiện âm thanh. `game/` chỉ có dữ liệu, mô tả và logic hiển thị. `scene/` ghép địa hình, model và hiệu ứng. `ui/` và `models/` hoạt động độc lập. `scripts/check-architecture.mjs` kiểm tra chiều phụ thuộc khi chạy `npm run check`.
-- `crates/simulation/src/` tách nhu cầu và nghề trong `crew.rs`, kho và chi phí trong `economy.rs`, xây dựng trong `construction.rs`, vớt vật phẩm trong `salvage.rs` và sản xuất theo thời gian trong `production.rs`.
-- `crates/server/src/main.rs` khởi động dịch vụ, `api.rs` xử lý HTTP và `storage.rs` phụ trách SQLite, bao gồm kiểm tra phiên bản khi ghi.
+- `crates/simulation/src/` tách nhu cầu và nghề trong `crew.rs`, kho trong `economy.rs`, giá và thông số trong [default.toml](../config/balance/default.toml) qua `balance.rs`, xây dựng trong `construction.rs`, vớt vật phẩm trong `salvage.rs` và sản xuất theo thời gian trong `production.rs`.
+- `crates/server/src/main.rs` khởi động dịch vụ, `api.rs` xử lý HTTP và [crates/storage](../crates/storage/) phụ trách SQLite, bao gồm kiểm tra phiên bản khi ghi.
 
 ## Phạm vi 0.1
 
 - `crates/simulation` chứa trạng thái, chi phí và luật mô phỏng thuần Rust. Một bước là 3 phút trong thế giới. Một ngày đủ 480 bước kéo dài 8 phút ở tốc độ 1×. Ván bắt đầu lúc 08 giờ. Thanh tiến độ nghề được đặt lại khi đổi việc, kinh nghiệm từng nghề được giữ.
 - `crates/server` dùng Axum, Tokio và SQLx với SQLite ở chế độ WAL. GET `/api/world/{id}` trả trạng thái và bảng chi phí. POST nhận `{revision, action}`. Máy chủ chạy luật rồi cập nhật khi phiên bản lưu trùng khớp. HTTP 409 báo xung đột, HTTP 422 báo lệnh không hợp lệ. Một ván mới được ghi ở lệnh thành công đầu tiên.
 - `web/src/app/` tách kết nối API, hàng đợi lệnh và đồng hồ. Trình duyệt chủ động yêu cầu bước mới khi tab đang hoạt động. Không dùng cơ chế này làm đồng hồ chung cho nhiều người chơi.
-- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự kho là gỗ, dây, kim loại, thức ăn, nước ngọt và tri thức. Mỗi loại tối đa 99. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần bổ sung phiên bản định dạng và chuyển đổi ván cũ.
+- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự kho là gỗ, dây, kim loại, thức ăn, nước ngọt và tri thức. Mỗi loại tối đa 99. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần tăng phiên bản định dạng và chuyển đổi ván cũ.
 - `web/src/scene` dựng hình bằng Three.js WebGL2. Các model có bảng màu theo đỉnh, sàn mở rộng gộp theo lần xây. Bè lấy mẫu sóng tại các ô sàn để tính độ nhô và nghiêng. Nhân vật, công trình, bóng tiếp xúc và ô xem trước đi cùng bè. Camera trực giao giữ hướng nhìn ổn định. Ma trận bóng đổ được lưu theo hệ tọa độ của bè.
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, phao câu, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.

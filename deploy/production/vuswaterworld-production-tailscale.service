@@ -1,0 +1,16 @@
+[Unit]
+Description=Bien Vo Tan PRODUCTION isolated Tailscale node
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+StateDirectory=vuswaterworld-production-tailscale
+StateDirectoryMode=0700
+RuntimeDirectory=vuswaterworld-production-tailscale
+RuntimeDirectoryMode=0700
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --statedir=/var/lib/vuswaterworld-production-tailscale --state=/var/lib/vuswaterworld-production-tailscale/tailscaled.state --socket=/run/vuswaterworld-production-tailscale/tailscaled.sock --port=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
