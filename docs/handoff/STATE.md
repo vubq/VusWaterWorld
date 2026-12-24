@@ -2,10 +2,11 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-24 23:35 (+07)
-- **Trạng thái công việc**: `in_progress` (tách DEV và PRODUCTION trên dev)
-- **Nhánh & Commit**: `dev` (mặc định), `production`, `main` giữ mốc 0c44ad3.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261224-233314` · <https://vuswaterworld-dev.tail52a635.ts.net/> (3 dịch vụ systemd `active`)
+- **Cập nhật lần cuối**: 2026-12-24 23:37 (+07)
+- **Trạng thái công việc**: `blocked` (chỉ còn bước xác thực Tailscale của PRODUCTION)
+- **Nhánh & Commit**: `dev` là mặc định. Hai dịch vụ chạy `73e91eb` (production, tag v0.1.0). `main` giữ mốc 0c44ad3. Log cuối phiên chỉ cập nhật trên dev.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261224-233524` · <https://vuswaterworld-dev.tail52a635.ts.net/> (3 dịch vụ systemd `active`)
+- **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547`, HTTP 127.0.0.1:19092 đạt. Node `vuswaterworld` chờ đăng nhập, chưa xác minh HTTPS.
 - **Phiên chi tiết gần nhất**: [2026-12-24-04-environments.md](sessions/2026-12-24-04-environments.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
@@ -18,12 +19,14 @@
 - HUD đã tinh giản: menu dưới chỉ icon lớn kèm tooltip hover/Tab/nhấn giữ; nhiệm vụ bỏ tiêu đề; Xây dựng/Thành viên/Hải đồ dùng icon & chỉ số; Kho đồ/Nghiên cứu dùng lưới chọn + khung chi tiết.
 - `assets/inbox/` hiện trống (chưa có `.glb` chờ tích hợp).
 
-## 3. Phiên gần nhất vừa làm gì
-- Thiết lập hệ thống log phiên & bàn giao AI ít token dưới `docs/handoff/` (`STATE.md`, `INDEX.md`, `TEMPLATE.md`, `sessions/`) và cập nhật luật đọc ngữ cảnh/ghi log/báo cáo vào [AGENTS.md](../../AGENTS.md).
-- Ngay trước đó (`2026-12-24-02`, commit `c7b402f`): hoàn thiện tinh giản HUD, chuyển font sang **Baloo 2 + Signika** (~97.2 KB), bổ sung [docs/world.md](../world.md), deploy dev `20261224-223414` và push lên `origin/main`.
+## 3. Mốc tách môi trường
+- Chỉ phát triển, commit, push và deploy mặc định trên dev. Chuyển bản sang production hoặc deploy production khi chủ dự án yêu cầu rõ. Xem [quy trình](../release.md).
+- [DEV và PRODUCTION](../environments.md) dùng DB, tài khoản, backup, systemd và node mạng riêng. Giữ 23 ván DEV và khởi tạo production trống. Schema 2, JSON 1, kiểm tra role khi mở DB.
+- Cấp vật tư, chỉnh chỉ số và snapshot bằng [CLI DEV](../dev-admin.md). Hiện cả hai dùng thông số chuẩn. Không thêm giao diện admin.
+- `npm run check` đạt 11 JS và 12 Rust. Playwright PC và hai chiều điện thoại đạt trên DB tạm. Đã đối chiếu server và web của hai bản, kiểm thử CLI riêng, kiểm tra trình duyệt chỉ đọc trên hai dịch vụ và HTTPS DEV.
 
 ## 4. Việc đang dở & Điểm cần lưu ý
-- **Đang dở**: DEV đã nâng cấp và đối chiếu 23 ván. Còn triển khai production lần đầu và xác thực node riêng.
+- **Chờ chủ máy** đăng nhập Tailscale qua `./deploy/production/login.sh`. Timer thử lại 30 giây. Kiểm tra HTTPS `vuswaterworld.tail52a635.ts.net` và cập nhật hồ sơ máy sau khi xác nhận. Không cần triển khai lại game.
 - **Ràng buộc quan trọng**:
   - Không dùng weight > `700` cho Signika hoặc > `800` cho Baloo 2; không kéo WebP HUD cũ vào `web/dist`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp khi có yêu cầu cụ thể; ảnh ngoài phải đưa prompt lưới cho chủ dự án theo [AGENTS.md](../../AGENTS.md).
