@@ -163,7 +163,7 @@ export function hud(
       query('nav').hidden = true
       const p = query('#placing')
       p.hidden = false
-      p.innerHTML = `<b>${structures[i]}</b> · Chọn ô xanh ${btn('close', 'Hủy xây', icon(X))}`
+      p.innerHTML = `<span><b>${structures[i]}</b> · Chọn ô xanh</span>${btn('close', 'Hủy xây', icon(X))}`
       return
     }
     if (key.startsWith('tech')) {

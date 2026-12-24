@@ -7,7 +7,6 @@ article.plank,
 .error {
   --rim: 14px 21px;
   border: 2px solid transparent;
-  background: var(--cream) padding-box;
   border-radius: 10px;
   border-image: url('../../assets/frames/rail.svg') 32 48 fill / var(--rim) stretch;
   filter: drop-shadow(0 2px 2px #09263e60);

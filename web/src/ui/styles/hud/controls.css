@@ -47,11 +47,12 @@ nav button::after {
   box-shadow: 0 3px 8px #07233866;
   pointer-events: none;
 }
-nav button:is(:focus-visible, .hint)::after {
+nav:not(:has(.hint, button:hover)) button:focus-visible::after,
+nav button.hint::after {
   display: block;
 }
 @media (hover: hover) {
-  nav button:hover::after {
+  nav:not(:has(.hint)) button:hover::after {
     display: block;
   }
 }
@@ -90,6 +91,7 @@ nav button:active .art {
 #placing {
   padding: 9px 11px 11px;
   white-space: nowrap;
+  width: max-content;
   max-width: 96vw;
 }
 #placing button,
