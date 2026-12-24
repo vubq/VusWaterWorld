@@ -1,37 +1,38 @@
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   :root {
     --gap: 15px;
   }
   .time {
-    gap: 5px;
+    gap: 4px;
+    padding: 0 8px;
   }
   #speed button {
-    width: 29px;
+    width: 33px;
   }
   #sky .art {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
   .resources button {
-    padding: 0 10px;
-    font-size: 19px;
+    padding: 0 8px;
+    font-size: 18px;
     gap: 4px;
   }
   .resources {
-    left: 54%;
+    left: 56%;
   }
   .resources .art {
-    width: 31px;
-    height: 31px;
+    width: 29px;
+    height: 29px;
   }
-  nav button {
-    min-width: 89px;
-    height: 81px;
+  nav button.plank {
+    width: 89px;
+    height: 76px;
     font-size: 14px;
   }
   nav .art {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
   }
   #quest {
     width: 192px;

@@ -207,3 +207,18 @@ test('camera keeps all four sea corners visible across zoom, rotation and raft s
     else globalThis.devicePixelRatio = oldRatio
   }
 })
+
+test('crew portraits use live needs, activity and job duration', async () => {
+  const { condition, progress, urgent } = await import('../web/src/game/condition.ts')
+  const p = { health: 100, hunger: 100, thirst: 95, job: 1, progress: 200 }
+  assert.equal(progress(p), 50)
+  assert.equal(condition(p), 'Khỏe mạnh')
+  assert.equal(urgent(p), false)
+  assert.equal(condition({ ...p, thirst: 20 }), 'Khát nước')
+  assert.equal(condition({ ...p, hunger: 15 }), 'Đói')
+  assert.equal(condition({ ...p, job: 4 }), 'Nghỉ ngơi')
+  assert.equal(progress({ ...p, job: 4 }), 0)
+  assert.ok(urgent({ ...p, health: 20 }))
+  assert.equal(urgent({ ...p, health: 0 }), false)
+  assert.equal(progress({ ...p, health: 0 }), 0)
+})

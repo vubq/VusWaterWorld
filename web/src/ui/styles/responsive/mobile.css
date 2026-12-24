@@ -1,11 +1,11 @@
-@media (max-width: 750px) {
+@media (max-width: 770px) {
   .resources {
-    top: calc(var(--top) + 60px);
+    top: calc(var(--top) + 63px);
     left: 50%;
-    width: min(95vw, 425px);
-    height: 43px;
+    width: min(calc(100vw - 20px), 425px);
+    height: 46px;
     justify-content: space-around;
-    padding: 0;
+    padding: 0 4px;
   }
   .resources button {
     flex: 1;
@@ -13,66 +13,70 @@
     padding: 0;
   }
   .resources .art {
-    width: 25px;
-    height: 25px;
+    width: 26px;
+    height: 26px;
   }
   .portraits,
   #quest {
-    top: calc(var(--top) + 119px);
+    top: calc(var(--top) + 121px);
   }
   .portraits {
     gap: 15px;
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 284px);
   }
   .portraits button {
-    width: 49px;
-    height: 49px;
+    width: 51px;
+    height: 51px;
   }
   .portraits button > i {
-    width: 21px;
-    height: 21px;
-  }
-  .portraits i svg {
-    height: 13px;
-    width: 13px;
+    width: 23px;
+    height: 23px;
   }
   #quest {
-    width: 158px;
+    width: 157px;
   }
   #quest .bar {
     height: 8px;
   }
   nav {
-    gap: 4px;
-    width: calc(100vw - 14px);
-    max-width: 450px;
+    gap: 5px;
+    width: calc(100vw - 12px);
+    max-width: 470px;
   }
-  nav button {
+  nav button.plank {
     min-width: 0;
     flex: 1;
-    font-size: clamp(9px, 2.84vw, 13px);
-    height: 69px;
-    gap: 4px;
+    font-size: clamp(11px, 2.94vw, 13px);
+    height: 67px;
+    gap: 1px;
   }
   nav .art {
-    width: 34px;
-    height: 34px;
+    width: 39px;
+    height: 39px;
   }
   .camera,
   .compass {
-    bottom: calc(var(--bottom) + 85px);
+    bottom: calc(var(--bottom) + 80px);
   }
   .camera {
     gap: 6px;
     flex-direction: row;
   }
   .compass {
-    width: 57px;
+    width: 54px;
   }
   #toast {
-    bottom: calc(var(--bottom) + 155px);
+    bottom: calc(var(--bottom) + 150px);
     font-size: 14px;
   }
-  article {
-    padding: 0 12px 12px;
+  #placing {
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+@media (min-width: 351px) and (max-width: 430px) and (orientation: portrait) {
+  nav button[data-key='science'],
+  nav button[data-key='team'] {
+    flex-grow: 1.22;
   }
 }

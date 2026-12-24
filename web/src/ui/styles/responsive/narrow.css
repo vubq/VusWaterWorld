@@ -1,5 +1,96 @@
-@media (max-width: 370px) {
+@media (max-width: 380px) {
   #sky {
     display: none;
+  }
+}
+@media (max-width: 350px) {
+  :root {
+    --gap: 6px;
+  }
+  #speed button {
+    width: 32px;
+  }
+  #clock {
+    max-width: 44px;
+  }
+  #clock.long b {
+    font-size: 10px;
+  }
+  aside {
+    gap: 4px;
+  }
+  aside .square {
+    width: 43px;
+  }
+  .resources button {
+    font-size: 14px;
+  }
+  .resources .art {
+    width: 23px;
+    height: 23px;
+  }
+  nav button.plank {
+    font-size: 11px;
+    height: 71px;
+    gap: 0;
+  }
+  nav span:not(.art) {
+    max-width: 46px;
+    line-height: 1.05;
+  }
+  nav .art {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  #quest {
+    padding: 6px 10px;
+  }
+  #quest > span:first-child,
+  #quest .bar {
+    display: none;
+  }
+  .portraits button {
+    width: 46px;
+    height: 46px;
+  }
+  .portraits {
+    gap: 13px;
+  }
+}
+@media (max-width: 410px) {
+  #clock b {
+    font-size: 12px;
+    letter-spacing: -0.3px;
+  }
+  .time:has(#clock.long) #sky {
+    display: none;
+  }
+}
+@media (min-width: 771px) and (max-width: 840px) {
+  #sky {
+    display: none;
+  }
+  .resources {
+    padding-inline: 6px;
+  }
+  .resources button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 610px) and (orientation: landscape) {
+  #clock {
+    min-width: 41px;
+  }
+  #clock.long b {
+    font-size: 10px;
+  }
+  #speed button {
+    width: 30px;
+  }
+  .resources {
+    left: 59%;
+    width: 39%;
   }
 }

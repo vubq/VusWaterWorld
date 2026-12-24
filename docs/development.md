@@ -1,8 +1,30 @@
-# Kiến trúc và hướng phát triển
+# Kiến trúc và phát triển
+
+[Trang chính](../README.md) · [Luật chơi](gameplay.md) · [API và bản lưu](api.md) · [Asset](assets.md) · [Lộ trình](roadmap.md)
+
+## Luồng một thao tác
+
+```mermaid
+flowchart LR
+  Input["Chuột, cảm ứng, phím"] --> Main["main.ts"]
+  Clock["Đồng hồ"] --> Session["app/session.ts"]
+  Main --> Session
+  Session -->|POST| Server["Axum"]
+  Server -->|Đọc và ghi theo revision| DB[("SQLite")]
+  Server -->|Game.apply| Sim["simulation"]
+  Sim -->|Kết quả| Server
+  Server -->|Snapshot| Session
+  Session -->|sync| Main
+  Main --> Scene["Three.js và WebGL2"]
+  Main --> HUD["HUD và bảng quản lý"]
+  Main --> Sound["Web Audio"]
+```
+
+Khi mở trang, [main.ts](../web/src/main.ts) tải trạng thái ban đầu và chuẩn bị các model cần dùng. Client dùng bảng giá do máy chủ trả về. Dựng hình chạy độc lập với tốc độ gửi lệnh.
+
+Ví dụ khi xây sàn, [placement.ts](../web/src/game/placement.ts) tính ô xem trước. Thao tác chạm gửi một lệnh xây qua [hàng đợi](../web/src/app/session.ts). Rust xác thực lại ô, kiểm tra vật tư rồi ghi trạng thái. Khi lệnh thành công, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn thay đổi, cập nhật giới hạn camera và yêu cầu vẽ lại. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè. HUD cập nhật kho và phát phản hồi. Nếu lệnh bị từ chối, vật tư và bố cục giữ nguyên.
 
 ## Phân chia trách nhiệm
-
-[Danh sách đường dẫn model](assets.md) · [Thư mục nhận file](../assets/inbox/)
 
 - `web/src/main.ts` kết nối phiên chơi, cảnh 3D, HUD và sự kiện âm thanh. `game/` chỉ có dữ liệu, mô tả và logic hiển thị. `scene/` ghép địa hình, model và hiệu ứng. `ui/` và `models/` hoạt động độc lập. `scripts/check-architecture.mjs` kiểm tra chiều phụ thuộc khi chạy `npm run check`.
 - `crates/simulation/src/` tách nhu cầu và nghề trong `crew.rs`, kho và chi phí trong `economy.rs`, xây dựng trong `construction.rs`, vớt vật phẩm trong `salvage.rs` và sản xuất theo thời gian trong `production.rs`.
@@ -18,7 +40,13 @@
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, phao câu, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.
 - `web/src/scene/weather.ts` tính mây, mưa và gió theo vùng biển và thời gian. Hiệu ứng chỉ tác động đến hình ảnh, chưa thay đổi sản xuất hay trạng thái sinh tồn. Gió chi phối cờ, khói, mưa và vệt bọt. Mưa và gợn nước khi giọt chạm biển dùng chung một lệnh vẽ.
-- `web/src/ui` chứa hình minh họa SVG, HUD, bảng quản lý và xử lý lựa chọn. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
+- `web/src/ui` chứa các tấm ảnh WebP, hải đồ SVG, HUD, bảng quản lý và xử lý lựa chọn. [Nguồn ảnh và cách đóng gói](assets.md#thay-hình-hud) nằm riêng để thay từng hình mà vẫn giữ nguyên logic giao diện. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
+
+## Phản hồi trong game
+
+HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Vòng xanh quanh chân dung thể hiện tiến độ công việc. Cảnh báo xuất hiện khi sức khỏe dưới 35 hoặc độ no hay mức nước dưới 30. Kho báo đỏ khi thức ăn hoặc nước ngọt còn tối đa 5 đơn vị. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
+
+Hiệu ứng vớt đồ, xây dựng và nghiên cứu chỉ chạy khi nhận được phản hồi thành công. Tọa độ chạm được lưu tạm theo lệnh, tách khỏi bản lưu. Tùy chọn giảm chuyển động của hệ điều hành áp dụng cho giao diện. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
 
 ## Hiệu năng và giới hạn
 
@@ -26,13 +54,30 @@ Bản release được thử bằng Chrome headless, ANGLE trên Intel UHD Graph
 
 Đọc `document.querySelector('canvas').dataset.stats` khi đang chơi để xem số liệu trong cửa sổ đo gần nhất. Độ phân giải giới hạn ở DPR 2 và khoảng 3,25 triệu điểm ảnh, tự điều chỉnh theo FPS. Cảnh tĩnh khi tạm dừng chỉ vẽ lại khi cần. Vite cảnh báo gói Three.js trên 500 kB. Gói này được tách riêng để lưu đệm và truyền dưới dạng gzip khoảng 145 kB.
 
-Bản đầu có 25 ô gốc, mở rộng trong lưới 11×11. Ba nhân vật làm việc ở các vị trí cố định, tư thế và dụng cụ thay đổi theo việc được giao. Nhu cầu, kỹ năng, lợi thế riêng và sản xuất chạy tự động. Ba vùng biển thay đổi màu nước và lợi tức khi vớt. Hải đồ đang dùng danh sách điểm đến. Chưa có mô phỏng đường đi, chở hàng, đảo, chiến đấu hay AI phe đối địch.
+Bản đầu có 25 ô gốc, mở rộng trong lưới 11×11. Ba nhân vật làm việc ở các vị trí cố định, tư thế và dụng cụ thay đổi theo việc được giao. Nhu cầu, kỹ năng, lợi thế riêng và sản xuất chạy tự động. Ba vùng biển thay đổi màu nước và lợi tức khi vớt. Hải đồ minh họa ba điểm đến. Chạm vào vùng để xem thông tin, chọn Đi tới để xác nhận tiêu hao tài nguyên. Chưa có mô phỏng đường đi, chở hàng, đảo, chiến đấu hay AI phe đối địch.
 
-## Các mốc tiếp theo đề xuất
+## Quy tắc phụ thuộc
 
-1. **Đời sống trên bè.** Cho phép tháo dỡ và di dời công trình. Thêm đường đi giữa các ô, công việc có ưu tiên, đặt chỗ làm, giấc ngủ, tinh thần và quan hệ giữa người sống sót. Kiểm tra việc nhả chỗ khi công việc bị gián đoạn.
-2. **Thế giới sau mưa.** Sinh các khu biển từ hạt giống cố định. Lưu vùng đã khám phá, thêm sương mù, ảnh hưởng thời tiết đến sinh tồn, đảo nổi, khai thác tái tạo vô hạn theo thời gian và tuyến vận chuyển. Mở dần bí ẩn về chiều không gian nước qua nhật ký.
-3. **Các phe sống sót.** Cho phe AI dùng lại luật sản xuất và tiêu thụ của người chơi. Mô phỏng thưa hơn cho các phe ở xa. Thêm thương lượng, trao đổi, tranh chấp điểm khai thác và bảo vệ tuyến tiếp tế.
-4. **Sinh vật biến dị.** Thiết kế hệ thống sát thương, công sự và cứu hộ trước khi thêm thủy quái, trùm và các chuyến thám hiểm qua khe nứt.
+[Kiểm tra kiến trúc](../scripts/check-architecture.mjs) đọc cả import kiểu dữ liệu và import động. Các thư mục được dùng nội bộ lẫn nhau trong cùng lớp. Bảng dưới liệt kê các lớp nội bộ khác mà mỗi lớp có thể nhập trực tiếp.
 
-Nếu mở rộng sang thế giới dùng chung, hãy đo tải ghi và tranh chấp dữ liệu, tách đồng hồ mô phỏng khỏi trình duyệt, bổ sung xác thực và phân quyền trước khi mở máy chủ công cộng.
+| Lớp | Có thể nhập từ |
+| --- | --- |
+| `game`, `render` | Không phụ thuộc lớp nội bộ khác |
+| `app`, `audio`, `ui` | `game` |
+| `terrain`, `vfx`, `input` | `render` |
+| `models` | `game`, `render` |
+| `scene` | `game`, `render`, `input`, `models`, `terrain`, `vfx` |
+
+`main.ts` là điểm ghép các lớp. Truyền dữ liệu và hàm xử lý qua đây khi UI cần điều khiển cảnh hoặc âm thanh. Quy tắc riêng cho Three.js, Lucide và đường dẫn GLB được định nghĩa trong script trên.
+
+## Thêm tính năng theo từng lớp
+
+| Thay đổi | Nơi sửa và điều cần kiểm tra |
+| --- | --- |
+| Công trình | Thêm ID ở cuối bảng giá, kiểm tra giới hạn loại trong `construction.rs` và kích thước mảng đếm ở `production.rs`. Đồng bộ tên, hình, mô tả, `buildingIds`, `registry.ts` và kiểm thử vị trí đặt |
+| Nghề hoặc nhu cầu | Sửa `crew.rs`, quy tắc phân công trong `lib.rs`, dữ liệu lưu cũ, thanh tiến độ trong `condition.ts`, bảng thành viên, dụng cụ và hoạt ảnh. Chú ý ID 4 hiện là nghỉ ngơi |
+| Công nghệ hoặc vùng biển | Sửa giá và điều kiện mở trong Rust, cập nhật phần thưởng, tên, hải đồ, bảng nghiên cứu, màu nước và thời tiết theo vùng. Kiểm tra lại ván cũ và di chuyển hai chiều |
+| Loại lệnh | Cập nhật `Action` ở Rust và TypeScript, `Game::apply`, nơi gửi, phản hồi sau xác nhận, `audio/cues.ts`, tài liệu API và bài thử từ chối lệnh |
+| Chỉ thay hình hoặc âm thanh | Theo [quy trình asset](assets.md), giữ nguyên ID và kiểm tra ở kích thước thật. Nếu thay mô hình bè, kiểm tra điểm tiếp xúc với nước và khung chọn |
+
+Giữ các ID đã lưu ổn định. Đồng bộ [luật chơi](gameplay.md) và [API](api.md) khi thay giá, định dạng hoặc thứ tự. Chạy [bộ kiểm thử](testing.md) trên DB tạm trước khi [triển khai](../deploy/README.md).

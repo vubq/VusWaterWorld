@@ -21,5 +21,5 @@ const panels: Record<string, (ctx: PanelContext) => string> = {
   end,
 }
 export function renderDialog(panel: string, context: PanelContext) {
-  return dialog(pages[panel], panels[panel](context), panel !== 'end')
+  return dialog(panel, pages[panel][1], panels[panel](context), panel !== 'end')
 }

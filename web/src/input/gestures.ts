@@ -4,7 +4,8 @@ export function bindGestures(
   canvas: HTMLCanvasElement,
   view: Viewport,
   pick: (x: number, y: number) => Pick | undefined,
-  onPick: (hit: Pick) => void,
+  hover: (hit?: Pick) => void,
+  onPick: (hit: Pick, x: number, y: number) => void,
 ) {
   const { changeZoom } = view
   const pointers = new Map<number, [number, number]>()
@@ -15,7 +16,9 @@ export function bindGestures(
     const [a, b] = [...pointers.values()]
     return Math.hypot(a[0] - b[0], a[1] - b[1])
   }
+  canvas.onpointerleave = () => hover()
   canvas.onpointerdown = (e) => {
+    hover(pick(e.clientX, e.clientY))
     canvas.setPointerCapture(e.pointerId)
     startX = e.clientX
     startY = e.clientY
@@ -27,24 +30,32 @@ export function bindGestures(
       y = e.clientY,
       p = pointers.get(e.pointerId)
     if (!p) {
-      canvas.style.cursor = pick(x, y) ? 'pointer' : 'grab'
+      const hit = pick(x, y)
+      hover(hit)
+      canvas.style.cursor = hit ? 'pointer' : 'grab'
       return
     }
     const old = pointers.size === 2 ? dist() : 0
     pointers.set(e.pointerId, [x, y])
     if (Math.hypot(x - startX, y - startY) > 6) drag = true
+    if (drag) hover()
     if (old) changeZoom(dist() / old)
     else if (drag) {
       view.turn(-(x - p[0]) * 0.009)
     }
   }
   canvas.onpointerup = (e) => {
+    hover()
     pointers.delete(e.pointerId)
     const hit = pick(e.clientX, e.clientY)
-    if (!drag && hit) onPick(hit)
+    if (!drag && hit) onPick(hit, e.clientX, e.clientY)
   }
-  canvas.onpointercancel = (e) => pointers.delete(e.pointerId)
+  canvas.onpointercancel = (e) => {
+    hover()
+    pointers.delete(e.pointerId)
+  }
   canvas.onwheel = (e) => {
+    hover()
     e.preventDefault()
     changeZoom(Math.exp(-e.deltaY * 0.001))
   }

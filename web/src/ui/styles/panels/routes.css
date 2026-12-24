@@ -1,0 +1,143 @@
+.chart {
+  width: 100%;
+  aspect-ratio: 480/172;
+  background: #589998 url('../../assets/chart.svg') center/cover;
+  border-radius: 10px;
+  border: 2px solid #653919;
+  position: relative;
+  box-shadow: inset 0 0 9px #16545c88;
+  margin: 4px 0 10px;
+}
+.spot {
+  position: absolute;
+  translate: -50% 0;
+  width: 31%;
+  height: 48%;
+  align-items: end;
+  outline-offset: 1px;
+}
+.spot span {
+  font-size: 13px;
+  color: #402918;
+  background: #ffe6ab;
+  padding: 3px 7px;
+  border-radius: 5px;
+  box-shadow: 0 1px 3px #07282dab;
+  white-space: nowrap;
+  font-weight: 900;
+}
+.spot[aria-current='true'] span {
+  color: white;
+  background: var(--deep);
+  box-shadow: 0 0 0 2px #ffd36c;
+}
+.spot[aria-current='true'] span:before {
+  content: '◆ ';
+  color: #ffd368;
+}
+.zone0 {
+  left: 17%;
+  bottom: 5%;
+}
+.zone1 {
+  left: 51%;
+  bottom: 32%;
+}
+.zone2 {
+  left: 82%;
+  bottom: 5%;
+}
+.destination.inspected {
+  background: #ddf4ec;
+  box-shadow: inset 0 -2px var(--teal);
+}
+.destination > div,
+.branch > div {
+  flex: auto;
+}
+.map-index {
+  height: 27px;
+  width: 27px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #145963;
+  color: var(--cream);
+  box-shadow: 0 0 0 2px #d49c50;
+}
+.root-tech {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--deep);
+  padding: 4px 0;
+}
+.root-tech .art {
+  width: 40px;
+  height: 40px;
+}
+.branch {
+  position: relative;
+  margin-left: 36px;
+  gap: 10px;
+}
+.branch:before,
+.branch:after {
+  content: '';
+  position: absolute;
+  left: -18px;
+  background: #ac6e36;
+}
+.branch:before {
+  width: 2px;
+  top: -6px;
+  bottom: 0;
+}
+.branch:last-child:before {
+  bottom: 50%;
+}
+.branch:after {
+  height: 2px;
+  top: 50%;
+  width: 16px;
+}
+.branch > .art {
+  width: 45px;
+  height: 45px;
+}
+.learned:before,
+.learned:after {
+  background: var(--teal);
+}
+@media (max-width: 440px) {
+  .spot span {
+    font-size: 11px;
+  }
+  .branch {
+    gap: 5px;
+    margin-left: 17px;
+    font-size: 14px;
+  }
+  .branch:before,
+  .branch:after {
+    left: -12px;
+  }
+  .branch:after {
+    width: 11px;
+  }
+  .branch > .art {
+    width: 29px;
+    height: 29px;
+  }
+  .root-tech .art {
+    width: 32px;
+    height: 32px;
+  }
+  .root-tech {
+    margin-left: -5px;
+  }
+  .destination {
+    font-size: 14px;
+  }
+}

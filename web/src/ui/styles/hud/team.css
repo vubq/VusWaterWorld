@@ -1,54 +1,73 @@
 .portraits {
-  left: calc(var(--gap) + 4px);
-  top: calc(var(--top) + 94px);
+  left: var(--left);
+  top: calc(var(--top) + 91px);
   display: grid;
-  gap: 23px;
+  gap: 21px;
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 205px);
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 5px 10px 14px 5px;
 }
 .portraits button {
   position: relative;
-  width: 75px;
-  height: 75px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
   box-shadow: var(--shadow);
+  background: conic-gradient(#2adeb4 var(--work, 0deg), #f4b653 0);
+  border: 2px solid var(--ink);
+  padding: 3px;
 }
 .portraits button div {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 3px solid var(--ink);
-  background: var(--cream);
+  background: var(--paper);
   border-radius: 50%;
-  padding: 3px;
+  padding: 1px;
 }
-.portraits div svg {
-  border: 2px solid #553522;
+.portraits div .portrait {
+  border: 2px solid var(--ink);
   border-radius: 50%;
   width: 100%;
   height: 100%;
 }
-.portraits button > i {
+.portraits button > i,
+.portraits em {
   position: absolute;
-  right: -7px;
-  bottom: 4px;
-  background: #fff1c7;
-  color: #3c5271;
+  right: -8px;
+  bottom: 1px;
+  background: var(--paper);
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 31px;
+  height: 31px;
   border-radius: 50%;
-  border: 2.5px solid var(--ink);
+  border: 2px solid var(--ink);
 }
-.portraits i svg {
-  width: 17px;
-  height: 17px;
+.portraits i .art,
+.portraits em .art {
+  width: 85%;
+  height: 85%;
+}
+.portraits button.urgent {
+  outline: 3px solid #ff6339;
+}
+.portraits em {
+  top: -4px;
+  left: -5px;
+  background: #c53113;
+  color: white;
+  font-style: normal;
+  width: 25px;
+  height: 25px;
 }
 .portraits .bar {
   position: absolute;
-  bottom: -7px;
-  width: 84%;
-  height: 12px;
-  border: 3px solid var(--ink);
+  bottom: -9px;
+  width: 83%;
+  height: 11px;
+  border: 2px solid var(--ink);
 }
 .lost {
   filter: grayscale(1);

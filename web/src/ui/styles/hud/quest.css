@@ -1,12 +1,12 @@
 #quest {
-  right: var(--gap);
+  right: var(--right);
   top: calc(var(--top) + 85px);
   display: block;
-  width: 231px;
-  padding: 11px 14px 16px;
+  width: 229px;
+  padding: 11px 15px 14px;
   text-align: left;
-  border-radius: 16px;
   font-size: 15px;
+  text-shadow: 0 1px #fff6da;
 }
 #quest > span:first-child,
 #quest div {
@@ -15,24 +15,28 @@
   gap: 7px;
 }
 #quest > span:first-child {
-  font-size: 18px;
-  font-weight: 1000;
+  font-size: 17px;
+  font-weight: 950;
+  white-space: nowrap;
 }
 #quest .art {
-  height: 26px;
-  width: 26px;
+  height: 24px;
+  width: 24px;
+  stroke-width: 2.5;
 }
-#quest .lucide {
+#quest > span:first-child > svg {
   height: 18px;
-}
-#quest svg:last-child {
   margin-left: auto;
   width: 19px;
-  height: 19px;
 }
 #quest div {
   justify-content: space-between;
-  margin: 7px 0;
-  color: #6f4b31;
+  margin: 5px 0 7px;
+  color: #50616c;
   font-weight: 850;
+  line-height: 1.2;
+}
+#quest .bar i,
+.work .bar i {
+  background: #24b6ab !important;
 }

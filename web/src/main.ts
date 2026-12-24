@@ -5,6 +5,7 @@ import { turnCompass } from './ui/assets/compass'
 import { worldApi } from './app/api'
 import { session } from './app/session'
 import { startClock } from './app/clock'
+import { createSound } from './audio/player'
 import { actionAudio } from './audio/cues'
 import { prepareModels } from './models/library'
 import { characterIds, driftIds, starterIds } from './models/library/catalog'
@@ -16,15 +17,21 @@ async function start() {
     api.connect(),
     prepareModels([...starterIds, ...characterIds, ...driftIds, 'wildlife/shoal']),
   ])
-  const audio = actionAudio()
+  const sound = createSound()
+  const audio = actionAudio(sound.play)
+  const picks = new WeakMap<Action, { x: number; y: number }>()
   let ended = false
   const world = createWorld(
     document.querySelector('canvas')!,
-    (hit) => {
+    (hit, x, y) => {
       if (hit.type === 'person') ui.handle('person' + hit.person)
-      else void send(hit)
+      else {
+        picks.set(hit, { x, y })
+        void send(hit)
+      }
     },
     turnCompass,
+    (wet) => ui.rain(wet),
   )
   const send = session(api, setup, {
     sync,
@@ -41,12 +48,13 @@ async function start() {
       else world.changeZoom(key === 'plus' ? 1.16 : 1 / 1.16)
     },
     world.pause,
+    sound,
   )
 
   function sync(s: Snapshot, action?: Action) {
     ended = !s.game.people.some((p) => p.health)
     world.sync(s.game, action)
-    ui.sync(s.game, action)
+    ui.sync(s.game, action, action ? picks.get(action) : undefined)
     if (action) audio(action)
   }
   sync(setup)

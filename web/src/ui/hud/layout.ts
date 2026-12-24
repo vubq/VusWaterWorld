@@ -1,4 +1,4 @@
-import { Pause, Settings, Plus, Minus, RotateCw } from 'lucide'
+import { Pause, Plus, Minus, RotateCw } from 'lucide'
 import { btn } from '../components/button'
 import { icon } from '../components/icons'
 import { units } from '../../game/catalog'
@@ -14,7 +14,7 @@ export const layout = () => `
    .slice(0, 5)
    .map((key, i) => btn('item' + i, units[i], art(key) + '<b></b>'))
    .join('')}</section>
- <aside>${btn('log', 'Nhật ký', art('log'), 'plank square')}${btn('settings', 'Cài đặt', icon(Settings), 'plank square')}</aside>
+ <aside>${btn('log', 'Nhật ký', art('log'), 'plank square')}${btn('settings', 'Cài đặt', art('settings'), 'plank square')}</aside>
  <button id="quest" data-key="goals" class="plank"></button>
  <section class="portraits"></section>
  <nav>${navigation

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pack:ui": "node scripts/pack-ui.mjs",
     "dev": "node scripts/cargo.mjs build --locked -p server && concurrently -k \"node scripts/cargo.mjs run -p server\" \"vite web --host 0.0.0.0\"",
     "build": "tsc -p web && vite build web && node scripts/compress.mjs && node scripts/cargo.mjs build --release -p server --locked",
     "start": "node scripts/cargo.mjs run --release --locked -p server",

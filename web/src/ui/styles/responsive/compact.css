@@ -1,28 +1,30 @@
-@media (max-width: 920px), (max-height: 600px) {
+@media (max-width: 940px), (max-height: 600px) {
   :root {
     --gap: 10px;
-    --edge: 2px;
-    --radius: 13px;
-    --shadow: 0 3px #162e42, 0 5px 6px #17304344;
+    --shadow: 0 2px 4px #0b38594d;
   }
   .time,
   .resources,
   aside {
-    height: 49px;
+    height: 54px;
   }
   .time {
-    padding: 0 6px;
+    padding: 0 7px;
+    gap: 4px;
   }
   #clock {
-    min-width: 47px;
+    min-width: 45px;
   }
   #clock b,
   #clock span {
     font-size: 13px;
   }
+  #speed {
+    padding: 1px 2px;
+  }
   #speed button {
-    width: 26px;
-    height: 27px;
+    width: 36px;
+    height: 38px;
     font-size: 14px;
   }
   aside {
@@ -30,84 +32,81 @@
   }
   .square,
   .camera button {
-    height: 44px;
-    width: 44px;
-    border-radius: 13px;
+    height: 45px;
+    width: 45px;
   }
-  .square svg,
+  .square svg {
+    width: 23px;
+    height: 23px;
+  }
   .square .art {
-    width: 25px;
-    height: 25px;
+    width: 29px;
+    height: 29px;
   }
   .resources button {
-    padding: 0 7px;
+    padding: 0 6px;
     font-size: 16px;
-    gap: 3px;
+    gap: 2px;
   }
   .resources .art {
     width: 26px;
     height: 26px;
   }
   .resources {
-    left: 56%;
+    left: 57%;
   }
   .portraits {
-    top: calc(var(--top) + 72px);
-    gap: 19px;
-    left: var(--gap);
+    top: calc(var(--top) + 66px);
+    gap: 18px;
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 145px);
   }
   .portraits button {
     width: 57px;
     height: 57px;
+    padding: 2px;
   }
   .portraits button div {
     padding: 2px;
-    border-width: 2px;
   }
   .portraits button > i {
-    width: 23px;
-    height: 23px;
-    right: -5px;
-    bottom: 2px;
-    border-width: 2px;
-  }
-  .portraits i svg {
-    width: 14px;
-    height: 14px;
+    width: 25px;
+    height: 25px;
+    right: -7px;
+    bottom: 1px;
   }
   .portraits .bar {
-    height: 10px;
-    border-width: 2px;
+    height: 9px;
   }
   #quest {
-    top: calc(var(--top) + 64px);
-    width: 168px;
+    top: calc(var(--top) + 66px);
+    width: 164px;
     font-size: 12px;
-    padding: 8px 10px 12px;
+    padding: 9px 11px 13px;
   }
   #quest > span:first-child {
     font-size: 15px;
   }
   #quest .art {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
   #quest div {
     margin: 4px 0;
   }
   nav {
-    gap: 5px;
+    gap: 7px;
   }
-  nav button {
-    min-width: 77px;
-    height: 73px;
+
+  nav button.plank {
+    width: 77px;
+    height: 68px;
     font-size: 12px;
   }
   nav .art {
-    width: 37px;
-    height: 37px;
+    width: 42px;
+    height: 42px;
   }
   .compass {
-    width: 67px;
+    width: 64px;
   }
 }

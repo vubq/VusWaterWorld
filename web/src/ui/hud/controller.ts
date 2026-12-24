@@ -1,3 +1,4 @@
+import { feedback, type Point } from './feedback'
 import { X } from 'lucide'
 import type { Game, Setup, Action } from '../../game/types'
 import { structures, places } from '../../game/catalog'
@@ -16,17 +17,42 @@ export function hud(
   preview: (kind: number) => void,
   camera: (key: string) => void,
   pause: (value: boolean) => void,
+  sound: {
+    readonly enabled: boolean
+    readonly volume: number
+    setVolume(value: number): void
+    toggle(): void
+    play(cue: 'click' | 'open' | 'page' | 'close'): void
+  },
 ) {
   let g = setup.game,
     speed = 1,
     panel = '',
     person = 0,
     timeout = 0
-  const updateStatus = createStatus()
+  const status = createStatus()
   const main = query('main')
   main.innerHTML = layout()
   function renderPanel() {
-    query('article').innerHTML = renderDialog(panel, { g, setup, person })
+    const article = query('article')
+    const same = panel === article.dataset.panel
+    const top = same ? article.querySelector('.body')?.scrollTop : 0
+    const focused = article.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.key
+      : undefined
+    article.dataset.panel = panel
+    article.innerHTML = renderDialog(panel, {
+      g,
+      setup,
+      person,
+      sound: sound.enabled,
+      volume: sound.volume,
+    })
+    if (top) query('.body').scrollTop = top
+    const target =
+      (same && focused && article.querySelector<HTMLElement>('[data-key="' + focused + '"]')) ||
+      article.querySelector<HTMLElement>('header button, .body button:not(:disabled)')
+    target?.focus({ preventScroll: true })
   }
   function toast(msg: string) {
     const e = query('#toast')
@@ -35,12 +61,19 @@ export function hud(
     clearTimeout(timeout)
     timeout = window.setTimeout(() => (e.hidden = true), 2250)
   }
+  let previous: HTMLElement | null = null
   function show(next: string) {
+    if (next && !panel) previous = document.activeElement as HTMLElement
     panel = next
     query('#veil').hidden = !panel
     for (const node of main.children)
       if (node.id !== 'veil' && node.id !== 'toast') (node as HTMLElement).inert = !!panel
     if (panel) renderPanel()
+    else {
+      query('article').removeAttribute('data-panel')
+      previous?.focus({ preventScroll: true })
+      previous = null
+    }
     pause(!!panel || !speed)
   }
   function cancel() {
@@ -50,13 +83,25 @@ export function hud(
   }
   function setSpeed(value: number) {
     speed = value
-    document
-      .querySelectorAll('#speed button')
-      .forEach((b, i) => b.classList.toggle('active', i === speed))
+    document.querySelectorAll('#speed button').forEach((b, i) => {
+      b.classList.toggle('active', i === speed)
+      b.setAttribute('aria-pressed', String(i === speed))
+    })
     pause(!speed || !!panel)
   }
   function handle(key: string) {
     const i = Number(key.match(/\d+$/)?.[0])
+    if (key === 'sound') {
+      sound.toggle()
+      renderPanel()
+      return
+    }
+    if (key === 'log' || key === 'map') sound.play('page')
+    else if (key === 'close') {
+      if (panel || !query('#placing').hidden) sound.play('close')
+    } else if (key in pages || key.startsWith('item') || (!panel && key.startsWith('person')))
+      sound.play('open')
+    else if (!/^(job|tech|zone|confirm)/.test(key)) sound.play('click')
     if (key === 'close') {
       if (panel !== 'end') show('')
       cancel()
@@ -67,8 +112,17 @@ export function hud(
       show(key)
       return
     }
+    if (key.startsWith('spot')) {
+      const destinations = document.querySelectorAll<HTMLElement>('.destination')
+      destinations.forEach((row, index) => row.classList.toggle('inspected', index === i))
+      destinations[i].scrollIntoView({ block: 'nearest' })
+      return
+    }
     if (key.startsWith('item')) {
       show('bag')
+      const item = query('.inventory').children[i]
+      item.classList.add('inspected')
+      item.scrollIntoView({ block: 'nearest' })
       return
     }
     if (key.startsWith('speed')) {
@@ -111,6 +165,15 @@ export function hud(
     }
     camera(key)
   }
+  main.oninput = (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.id === 'volume') {
+      sound.setVolume(e.target.valueAsNumber)
+      query('#volume-value').textContent = sound.volume + '%'
+    }
+  }
+  main.onchange = (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.id === 'volume') sound.play('open')
+  }
   main.onclick = (e) => {
     const el = e.target as HTMLElement
     const key = el.closest<HTMLElement>('[data-key]')?.dataset.key
@@ -119,18 +182,31 @@ export function hud(
   }
   window.onkeydown = (e) => {
     if (e.key === 'Escape') handle('close')
-    if (panel) return
+    if (panel) {
+      if (e.key === 'Tab') {
+        const tabs = query('article').querySelectorAll<HTMLElement>(
+          ':is(button,input,a[href]):not(:disabled)',
+        )
+        const first = tabs[0],
+          last = tabs[tabs.length - 1]
+        if (document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault()
+          ;(e.shiftKey ? last : first)?.focus()
+        }
+      }
+      return
+    }
     if (!e.repeat && e.code === 'Space') {
       e.preventDefault()
       setSpeed(speed ? 0 : 1)
     }
     if (['1', '2', '3'].includes(e.key)) setSpeed(Number(e.key))
   }
-  function sync(next: Game, action?: Action) {
+  function sync(next: Game, action?: Action, from?: Point) {
     const before = g
     g = next
 
-    updateStatus(g)
+    status.update(g)
     if (action?.type === 'collect') toast('+' + stock(g.stock.map((v, i) => v - before.stock[i])))
     if (action?.type === 'build') {
       cancel()
@@ -152,6 +228,7 @@ export function hud(
       return
     }
     if (panel) renderPanel()
+    if (action) feedback(before, g, action, from)
     if (
       action?.type === 'tick' &&
       g.people.some((p) => p.health && (p.thirst < 30 || p.hunger < 30)) &&
@@ -162,6 +239,7 @@ export function hud(
   setSpeed(1)
   return {
     sync,
+    rain: status.sky,
     toast,
     handle,
     stop: () => setSpeed(0),

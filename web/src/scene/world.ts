@@ -17,11 +17,13 @@ import { construction } from './construction'
 import { refraction } from '../terrain/ocean/refraction'
 import { rain } from '../terrain/ocean/rain'
 import { spray } from '../vfx/spray'
+import { selection } from './selection'
 import { weather } from './weather'
 export function createWorld(
   canvas: HTMLCanvasElement,
-  onPick: (hit: Pick) => void,
+  onPick: (hit: Pick, x: number, y: number) => void,
   onTurn: (angle: number) => void,
+  onRain: (wet: boolean) => void,
 ) {
   const renderer = createRenderer(canvas)
   const scene = new T.Scene()
@@ -52,7 +54,9 @@ export function createWorld(
   )
   const shadows = contactShadows(raft.deck)
   const pick = createPicker(view, building, raft.people, drift.targets)
-  bindGestures(canvas, view, pick, onPick)
+  const hover = selection(raft.deck, raft.people, () => loop.invalidate())
+  bindGestures(canvas, view, pick, hover, onPick)
+  let wet = false
   const loop = renderLoop(renderer, view, (t) => {
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
@@ -62,6 +66,10 @@ export function createWorld(
     wildlife(t)
     drift.animate(t, view.h > view.w, building, sea.phases, sky.gain)
     sea.updateWakes(pose)
+    if (wet !== sky.rain > 0.08) {
+      wet = !wet
+      onRain(wet)
+    }
     shower(sky.rain, 2 * view.camera.right, view.w)
     splashes.animate(t, sea.uniforms.day.value)
     raft.deck.updateMatrixWorld()
@@ -109,7 +117,10 @@ export function createWorld(
   return {
     sync,
     rotate: view.rotate,
-    preview: building.preview,
+    preview: (kind: number) => {
+      hover()
+      building.preview(kind)
+    },
     changeZoom: view.changeZoom,
     reset: view.reset,
     pause: loop.pause,

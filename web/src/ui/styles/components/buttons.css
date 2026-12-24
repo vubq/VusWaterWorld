@@ -14,15 +14,15 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible {
-  outline: 4px solid #fff;
+  outline: 3px solid #19b9ca;
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  button:hover {
-    filter: brightness(1.08);
-    transform: translateY(-2px);
+  button:enabled:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
   }
 }
-button:active {
-  transform: translateY(2px);
+button:enabled:active {
+  transform: translateY(1px) scale(0.97);
 }

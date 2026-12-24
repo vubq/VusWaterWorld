@@ -15,10 +15,44 @@ def run(browser, w, h, touch=False):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.set_default_timeout(6000)
+    page.add_init_script("""{
+      window.played = []
+      const names = new WeakMap()
+      const fetchBuffer = Response.prototype.arrayBuffer
+      Response.prototype.arrayBuffer = async function() {
+        const data = await fetchBuffer.call(this)
+        if (!this.url.startsWith("data:")) names.set(data, this.url.split("/").pop().split("-")[0])
+        return data
+      }
+      const decode = AudioContext.prototype.decodeAudioData
+      AudioContext.prototype.decodeAudioData = async function(data) {
+        const buffer = await decode.call(this, data)
+        names.set(buffer, names.get(data))
+        return buffer
+      }
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function(...args) {
+        window.played.push(names.get(this.buffer) || this.buffer.duration)
+        return start.apply(this,args)
+      }
+    }""")
     page.goto(URL, wait_until="networkidle")
     page.wait_for_selector("#quest")
     page.wait_for_timeout(5200)
     print(w, h, page.locator("canvas").get_attribute("data-stats"),flush=True)
+    # Each control must show a distinct sprite from the packed UI assets.
+    def distinct_art(selector, count):
+        sprites = page.locator(selector)
+        expect(sprites).to_have_count(count)
+        assert sprites.evaluate_all("""nodes => {
+          const styles = nodes.map(node => getComputedStyle(node))
+          return styles.every(s => s.backgroundImage !== "none" && parseFloat(s.width) > 0)
+            && new Set(styles.map(s => s.backgroundPosition)).size === nodes.length
+        }"""), selector
+
+    distinct_art("nav .art", 5)
+    distinct_art(".resources .art", 5)
+    distinct_art(".portraits .portrait", 3)
     page.screenshot(path=OUT / f"ocean-{w}.png")
 
     def key(name):
@@ -39,6 +73,40 @@ def run(browser, w, h, touch=False):
         return page.request.get(endpoint).json()
 
     key("speed0")
+    key("goals")
+    expect(page.locator(".milestone.current")).to_contain_text("Vớt vật trôi nổi")
+    key("close")
+    key("build")
+    expect(page.locator("header .scene-art-build")).to_be_visible()
+    distinct_art(".plan .illustration .art", 4)
+    expect(page.locator(".plan")).to_have_count(4)
+    expect(page.locator(".plan").nth(1).get_by_role("button")).to_be_disabled()
+    key("close")
+    key("map")
+    expect(page.locator(".destination").last.get_by_role("button")).to_be_disabled()
+    key("spot2")
+    expect(page.locator(".destination.inspected")).to_contain_text("Eo Thép")
+    key("close")
+    key("item4")
+    expect(page.locator(".inspected")).to_contain_text("Nước ngọt")
+    key("close")
+    page.wait_for_function("window.played.length > 0")
+    key("settings")
+    slider = page.locator("#volume")
+    expect(slider).to_have_value("60")
+    slider.press("ArrowLeft")
+    expect(page.locator("#volume-value")).to_have_text("55%")
+    key("sound")
+    expect(slider).to_be_disabled()
+    expect(page.get_by_role("switch")).to_have_attribute("aria-checked","false")
+    count = page.evaluate("window.played.length")
+    key("close")
+    key("settings")
+    assert page.evaluate("window.played.length") == count
+    expect(slider).to_have_value("55")
+    key("sound")
+    expect(page.get_by_role("switch")).to_have_attribute("aria-checked","true")
+    key("close")
     key("team")
     key("person0")
     key("job2")
@@ -65,6 +133,7 @@ def run(browser, w, h, touch=False):
         state = snapshot()
         assert len(state["game"]["buildings"]) == 2
         assert state["game"]["people"][0]["job"] == 2
+        page.wait_for_function("window.played.includes('water') && window.played.includes('hammer')")
         # A stale revision must not overwrite progress.
         endpoint = URL + "/api/world/" + page.evaluate("localStorage.getItem('ocean.save')")
         assert page.request.post(endpoint, data={"revision":0,"action":{"type":"restart"}}).status == 409
@@ -73,10 +142,14 @@ def run(browser, w, h, touch=False):
             assert res.ok
             state=res.json()
         page.reload(wait_until="networkidle")
+        key("settings")
+        expect(slider).to_have_value("55")
+        key("close")
         key("science")
         key("tech2")
         expect(page.locator(".row").last).to_contain_text("Đã học")
         key("close")
+        page.wait_for_function("window.played.includes('discover')")
         key("map")
         key("zone1")
         expect(page.locator("#veil")).to_be_hidden()

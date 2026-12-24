@@ -1,6 +1,6 @@
 import type { Action } from '../game/types'
 
-// A future player can subscribe here. Only committed, player-driven actions produce a cue.
+// Only committed, player-driven actions produce a cue.
 const cues = {
   collect: 'salvage',
   build: 'construction',

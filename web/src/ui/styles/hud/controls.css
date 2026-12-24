@@ -12,54 +12,78 @@ nav,
   align-items: center;
   gap: 10px;
 }
-nav button {
-  height: 91px;
-  min-width: 101px;
+nav button.plank {
+  height: 85px;
+  width: 102px;
   flex-direction: column;
   font-size: 15px;
-  line-height: 1;
-  font-weight: 1000;
-  gap: 5px;
+  line-height: 1.1;
+  font-weight: 900;
+  gap: 1px;
   padding-bottom: 5px;
 }
 nav .art {
-  width: 47px;
-  height: 47px;
+  width: 56px;
+  height: 56px;
+  transition: transform 140ms ease-out;
+  filter: drop-shadow(0 2px 0 #893f1528);
+}
+@media (hover: hover) {
+  nav button:enabled:hover .art {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+}
+nav button:active .art {
+  transform: scale(0.92);
 }
 .compass {
-  width: 93px;
-  left: var(--gap);
-  filter: drop-shadow(0 4px #182e3d) drop-shadow(0 4px 5px #142d5244);
-}
-.compass svg {
-  width: 100%;
+  width: 90px;
+  left: var(--left);
+  filter: drop-shadow(0 2px 2px #193c5366);
 }
 #needle {
-  transform-origin: 50px 50px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  transform-origin: 50% 54%;
 }
 .camera {
   display: flex;
-  gap: 10px;
-  right: var(--gap);
+  gap: 9px;
+  right: var(--right);
 }
 .camera button {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
 }
 .camera button:first-child {
-  margin-right: 7px;
+  margin-right: 6px;
 }
 #placing {
-  padding: 11px 14px 14px;
+  padding: 9px 11px 11px;
   white-space: nowrap;
+  max-width: 96vw;
 }
 #placing button,
 header button {
-  background: #dd583c;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  box-shadow: inset 0 -3px #b64026;
+  background: linear-gradient(#ec7048, #c33720);
+  box-shadow: var(--button-light);
+  border: 2px solid #82351e;
+  border-radius: 50%;
   color: white;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.feedback {
+  position: fixed;
+  pointer-events: none;
+  z-index: 4;
+  translate: -50% -50%;
+  filter: drop-shadow(0 2px 3px #45202099);
+}
+.feedback.built {
+  border-radius: 50%;
+  background: radial-gradient(#fffaaa, #ffbb3788, transparent 70%);
+  padding: 10px;
 }

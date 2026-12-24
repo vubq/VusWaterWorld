@@ -1,24 +1,41 @@
 # Biển Vô Tận
 
-Game sinh tồn và quản lý trên biển cho một người chơi. Sau trận đại hồng thủy, Minh, An và Hải cùng sống trên một chiếc bè. Người chơi quyết định cách phân công, sử dụng vật tư và tìm đường đến những vùng biển khác.
+Game sinh tồn và quản lý cộng đồng trên biển dành cho một người chơi. Sau trận đại hồng thủy, Minh, An và Hải sống trên một chiếc bè. Bạn phân công từng người, vớt vật tư, mở rộng bè, nghiên cứu và tìm đường đến những vùng biển mới.
 
-![Cảnh chơi trên máy tính](docs/desktop.png)
+**[Chơi bản dev công khai](https://vuswaterworld-dev.tail52a635.ts.net/)** · [Hướng dẫn chơi](docs/gameplay.md) · [Lộ trình](docs/roadmap.md)
 
-[Xem bố cục dọc trên điện thoại](docs/mobile.png) · [Kiến trúc và lộ trình](docs/development.md)
+![Bè và giao diện Biển Vô Tận trên PC](docs/desktop.png)
 
-## Thư mục model
+[Điện thoại](docs/mobile.png) · [Thành viên](docs/team.png) · [Xây dựng](docs/build.png)
 
-Mỗi model có tệp riêng trong [web/src/models/](web/src/models/). Xem [danh sách đường dẫn](docs/assets.md) để tìm từng model, địa hình, hiệu ứng và giao diện.
+## Tài liệu dự án
 
-Thả file GLB chờ tích hợp vào [assets/inbox/](assets/inbox/). Game chỉ sử dụng model được liên kết thủ công.
+| Bạn muốn | Đọc |
+| --- | --- |
+| Hiểu cách sinh tồn, tra giá xây dựng, nghề và công nghệ | [Luật chơi và cân bằng](docs/gameplay.md) |
+| Phân biệt tính năng hiện có và kế hoạch dài hạn | [Tầm nhìn, cốt truyện và lộ trình](docs/roadmap.md) |
+| Tìm chỗ sửa luật Rust, TypeScript, WebGL2 hay HUD | [Kiến trúc và phát triển](docs/development.md) |
+| Đọc hợp đồng HTTP, cấu trúc ván và cách xử lý xung đột | [API và SQLite](docs/api.md) |
+| Thay model GLB, icon, chân dung, khung, VFX hoặc âm thanh | [Thư mục tài nguyên và quy trình tích hợp](docs/assets.md) |
+| Kiểm tra mã, chạy Playwright và thử đọc bản sao DB | [Kiểm thử và chẩn đoán](docs/testing.md) |
+| Cập nhật bản công khai, kiểm tra domain hoặc quay về bản cũ | [Vận hành dev](deploy/README.md) |
+| Xem các mốc đã đưa lên Git | [Lịch sử thay đổi](CHANGELOG.md) |
 
-## Bản dev công khai
+## Chơi lần đầu
 
-[Chơi qua HTTPS](https://vuswaterworld-dev.tail52a635.ts.net/) · [Cập nhật và quản lý dịch vụ](deploy/README.md)
+1. Chạm ba vật trôi. Vào **Xây dựng**, ghép sàn ở ô xanh sát mép bè và đặt máy lọc nước trên sàn mới.
+2. Chọn nhân vật hoặc chân dung để đổi việc. Vòng quanh chân dung cho biết tiến độ, thanh bên dưới là sức khỏe. Chạm tài nguyên để mở đúng mục trong kho.
+3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**. Đọc **Nhật ký** để tìm manh mối.
 
-## Chạy từ thư mục gốc
+Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Mở bảng quản lý sẽ tạm dừng đồng hồ. Chỉnh âm lượng trong **Cài đặt**.
 
-Dùng Rust stable có hỗ trợ edition 2024, Node.js 22.12+ và npm. Cần trình biên dịch C cho SQLite. Bản thử nghiệm dùng Rust 1.99.1, Node 26.13 và Chrome có WebGL2.
+**Giữ ván chơi.** Máy chủ lưu trạng thái trong SQLite. Trình duyệt giữ mã ván riêng cho từng giao thức, tên miền và cổng. Dùng lại cùng địa chỉ và hồ sơ trình duyệt để tiếp tục. Xóa dữ liệu trang sẽ mất liên kết với ván. Bản hiện tại chưa có tài khoản, đồng bộ thiết bị hay cơ chế lấy lại mã. Ván không chạy ngầm khi đóng trang.
+
+## Chạy dự án
+
+Dùng Node.js từ 22.12, npm, Rust stable hỗ trợ edition 2024, trình biên dịch C cho SQLite và trình duyệt WebGL2. Cài thành phần Clippy cho `npm run check`. Môi trường đã thử dùng Rust 1.99.1, Node.js 26.13 và Chrome trên Linux.
+
+Chạy các lệnh từ gốc repo. Các hình WebP đã được đóng gói sẵn.
 
 ```sh
 npm ci
@@ -26,46 +43,29 @@ npm run build
 npm start
 ```
 
-Mở <http://127.0.0.1:3100>. Để chơi trên điện thoại cùng mạng riêng, dùng lệnh dưới đây thay cho `npm start`, sau đó truy cập địa chỉ IP nội bộ của máy tính trên cổng 3100.
+Mở <http://127.0.0.1:3100>. Rust phục vụ cả web lẫn API. Sau khi sửa frontend, build lại trước khi chạy bản đóng gói. Để thử điện thoại cùng mạng riêng, thay lệnh cuối bằng `GAME_ADDR=0.0.0.0:3100 npm start` và truy cập địa chỉ IP nội bộ của máy tính trên cổng 3100.
 
-```sh
-GAME_ADDR=0.0.0.0:3100 npm start
-```
+### Khi phát triển
 
-Khi phát triển, dừng bản đóng gói và chạy `npm run dev`. Vite phục vụ web trên cổng 5173 và chuyển yêu cầu API tới Rust ở cổng 3100. Chạy lại lệnh sau khi sửa Rust. Nếu bộ nhớ đệm Cargo mặc định chỉ cho đọc, các lệnh npm tự dùng thư mục `.cargo-local`.
+Dừng bản đóng gói trước khi dùng chung cổng. Chạy `npm run dev` sau khi cài phụ thuộc. Vite thường mở ở <http://127.0.0.1:5173>, lắng nghe trên mọi giao diện mạng và chuyển API tới Rust tại `127.0.0.1:3100`. Xem URL thực tế ở terminal. Vite cập nhật giao diện khi sửa web. Khởi động lại lệnh sau khi sửa Rust.
 
-## Những phút đầu
+| Biến | Mặc định | Phạm vi |
+| --- | --- | --- |
+| `GAME_ADDR` | `127.0.0.1:3100` | Địa chỉ lắng nghe của Rust. Khi đổi cổng ở chế độ dev, đổi cả [proxy Vite](web/vite.config.ts) |
+| `GAME_DB` | `world.sqlite` | Đường dẫn DB theo thư mục chạy server. Thư mục cha cần tồn tại và cho phép ghi |
 
-1. Chạm ba vật trôi. Kiện hàng có dây và kim loại. Thùng tròn có nước uống và kim loại.
-2. Vào **Xây dựng**, chọn **Sàn bè** rồi chạm ô xanh sát mép. Tiếp tục đặt **Máy lọc nước** trên sàn vừa ghép.
-3. Chọn chân dung để đổi việc. Nhóm tự ăn uống khi độ no hoặc mức nước còn 60 trở xuống. Khi cạn dự trữ, hãy phân công câu cá và lọc nước.
-4. Tích lũy tri thức để **Giải mã tín hiệu**. Mang theo ít nhất hai phần ăn và hai nước rồi mở **Hải đồ**.
-5. Xem **Nhật ký** để đọc các manh mối về nguồn gốc trận mưa.
+Nếu cache Cargo mặc định chỉ cho đọc, [trình gọi Cargo](scripts/cargo.mjs) có thể chuyển sang `.cargo-local`. Chạy `npm run check` và xem [hướng dẫn kiểm thử](docs/testing.md) trước khi đưa bản mới lên dev. Push Git và triển khai là hai thao tác riêng.
 
-Kéo ngang để xoay, chụm hai ngón hoặc dùng con lăn để thu phóng. Chọn la bàn để đưa góc nhìn về ban đầu. Phím cách bật hoặc tắt tạm dừng. Các phím 1, 2, 3 đổi tốc độ. Esc đóng bảng hoặc hủy đặt công trình. Mở bảng quản lý sẽ tạm dừng đồng hồ.
+## Sơ đồ thư mục
 
-## Dữ liệu
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [crates/simulation](crates/simulation/) | Trạng thái và luật mô phỏng thuần Rust |
+| [crates/server](crates/server/) | Axum, SQLx, SQLite và web tĩnh |
+| [web/src](web/src/) | TypeScript, Three.js, WebGL2, tương tác, giao diện và âm thanh |
+| [assets/ui](assets/ui/) | Hình gốc tách theo từng phần, [prompt tham khảo](assets/ui/prompts.md) |
+| [assets/inbox](assets/inbox/) | GLB chờ yêu cầu tích hợp thủ công. Đặt file ở đây không tự thay model |
+| [scripts](scripts/) · [tests](tests/) | Build, đóng gói hình, kiểm tra kiến trúc và thử game |
+| [deploy](deploy/) · [docs](docs/) | Triển khai dev, tài liệu và ảnh chụp |
 
-SQLite mặc định dùng `world.sqlite`. Biến `GAME_DB` cho phép chọn tệp riêng. Mỗi trình duyệt giữ một mã ván trong localStorage theo địa chỉ web, bao gồm cả cổng. Hãy dùng lại cùng địa chỉ để tiếp tục. Xóa dữ liệu trang hoặc đổi thiết bị sẽ mất liên kết với ván. Ván không chạy ngầm khi đóng trang.
-
-Bản chơi đơn dùng mã ván ẩn danh. Bản dev công khai có kho dữ liệu riêng. Mã ván là chìa khóa truy cập. Bản này chưa có đăng nhập, đồng bộ nhiều thiết bị hay bảo vệ chống gian lận. Giữ riêng máy chủ cục bộ chứa các ván cá nhân.
-
-## Kiểm thử
-
-`npm run check` kiểm tra TypeScript, phụ thuộc giữa các module, kiểm thử logic phía máy khách, kiểm thử Rust và Clippy. `npm run build` tạo web, nén tài nguyên và biên dịch máy chủ release.
-
-Để chạy thử trình duyệt, khởi động bản đã build bằng cơ sở dữ liệu riêng.
-
-```sh
-GAME_ADDR=127.0.0.1:3111 GAME_DB=/tmp/vww-e2e.sqlite ./target/release/server
-```
-
-Trong terminal khác, chạy các lệnh sau. Có thể dùng biến `CHROME_PATH`, `CHROME_FLAGS` và `GAME_URL` để đổi trình duyệt và máy chủ.
-
-```sh
-python3 -m venv /tmp/vww-playwright
-/tmp/vww-playwright/bin/pip install playwright
-/tmp/vww-playwright/bin/playwright install chromium
-/tmp/vww-playwright/bin/python tests/smoke.py
-/tmp/vww-playwright/bin/python tests/models.py
-```
+Quy trình phối hợp khi cần tạo ảnh mới nằm trong [AGENTS.md](AGENTS.md). Xem [nguồn và giấy phép hiệu ứng âm thanh](docs/assets.md#nguồn-hiệu-ứng-âm-thanh) khi đóng gói hoặc phân phối.

@@ -1,44 +1,146 @@
+article[data-panel='team'] {
+  width: min(94vw, 665px);
+}
 .tabs {
   justify-content: space-between;
-  margin-top: 10px;
+  margin: 5px 0 14px;
 }
 .tabs button {
   flex: 1;
   font-size: 15px;
   gap: 6px;
-  padding: 7px 0;
-  background: #f4c786;
+  padding: 6px 0;
+  background: var(--paper);
 }
-.tabs svg {
-  width: 33px;
+.tabs .portrait {
+  width: 38px;
   border-radius: 50%;
   border: 2px solid var(--ink);
 }
+.crew-sheet {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 20px;
+}
+.crew-sheet h3 {
+  margin-top: 0;
+}
+.crew-sheet p {
+  font-size: 14px;
+}
+.identity {
+  color: #0c695f;
+  border-bottom: 1px solid var(--line);
+}
+.identity p {
+  margin-top: 4px;
+}
 .need {
-  margin: 6px 0;
+  margin: 12px 0;
   font-size: 14px;
   display: grid;
-  grid-template-columns: 71px 1fr 32px;
+  grid-template-columns: 69px 1fr 28px;
   text-align: right;
+  align-items: center;
 }
-.need:first-letter {
-  text-align: left;
+.work {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.work .bar {
+  grid-column: 1/-1;
+}
+.work .art {
+  width: 30px;
+  height: 30px;
 }
 .job {
   width: 100%;
   margin: 6px 0;
   justify-content: start;
-  background: #f9d494;
+  background: #fff5de;
+  padding: 5px 10px;
+  font-size: 15px;
 }
 .job small {
   margin-left: auto;
 }
 .job svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+}
+.job .art {
+  width: 27px;
+  height: 27px;
 }
 .job.selected,
 .tabs .selected {
-  background: #21847c;
+  background: var(--sea-button);
+  box-shadow: var(--button-light);
+  border-color: #105d5d;
   color: white;
+}
+@media (max-width: 610px) {
+  .crew-sheet {
+    display: block;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .tabs .portrait {
+    width: 31px;
+  }
+  .tabs button {
+    font-size: 14px;
+  }
+  .need {
+    margin: 6px 0;
+  }
+  .work {
+    margin: 7px 0 2px;
+    padding: 7px 0;
+    grid-template-columns: 24px auto auto 1fr;
+  }
+  .work .bar {
+    grid-column: auto;
+  }
+  .work .art {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-height: 550px) and (min-width: 611px) {
+  .crew-sheet {
+    gap: 12px;
+  }
+  .tabs {
+    margin: 0 0 5px;
+  }
+  .tabs button {
+    padding: 3px;
+  }
+  .tabs .portrait {
+    width: 29px;
+  }
+  .need {
+    margin: 5px 0;
+  }
+  .job {
+    margin-block: 4px;
+  }
+  .work {
+    margin: 4px 0;
+    padding: 5px 0;
+  }
+}
+
+.crew-sheet .tool {
+  margin: 0 0 10px;
+  color: var(--teal);
+  font-weight: 850;
 }

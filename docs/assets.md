@@ -22,9 +22,65 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 | Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè và phao câu](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
-| Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng](../web/src/ui/assets/icons/) |
-| Âm thanh | [audio/cues.ts](../web/src/audio/cues.ts) chứa tên sự kiện, chưa phát âm thanh |
+| Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng](../assets/ui/icons/) |
+| Minh họa HUD | [Chân dung](../web/src/ui/assets/portrait.ts) · [La bàn](../web/src/ui/assets/compass.ts) · [Hải đồ](../web/src/ui/assets/chart.svg) |
+| Chỉ báo và hiệu ứng | [Tình trạng thành viên](../web/src/game/condition.ts) · [Cảnh báo và tiến độ](../web/src/ui/hud/status.ts) · [Phản hồi thao tác](../web/src/ui/hud/feedback.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
+| Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
+
+## Tùy biến giao diện và âm thanh
+
+- [theme.css](../web/src/ui/styles/theme.css) chứa màu nền, khung, đổ bóng và font Nunito. Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
+- Biểu tượng vẽ tay, chân dung và hình minh họa tiêu đề dùng các tấm ảnh WebP ghép từ PNG. Các ký hiệu điều khiển máy ảnh, tạm dừng và đóng bảng dùng Lucide.
+- Chín hiệu ứng MP3 mono trong [audio/sounds/](../web/src/audio/sounds/) dùng Web Audio. Trình duyệt giải mã mỗi tệp khi phát lần đầu. Thanh âm lượng mặc định ở 60%. Âm lượng và chế độ tắt tiếng được lưu riêng trong trình duyệt.
+
+### Thay hình HUD
+
+| Hình gốc | Nơi dùng và cách thay |
+| --- | --- |
+| [Biểu tượng](../assets/ui/icons/) | Mỗi PNG nền trong suốt tương ứng với một tên trong [art.ts](../web/src/ui/assets/art.ts) hoặc lệnh gọi `art()`. Ánh xạ nghề và công trình nằm trong [components/icons.ts](../web/src/ui/components/icons.ts). |
+| [Chân dung](../assets/ui/portraits/) | Mỗi thành viên có ba ảnh vuông. Hậu tố `well`, `tired` và `asleep` do [portrait.ts](../web/src/ui/assets/portrait.ts) chọn theo trạng thái. |
+| [Tiêu đề](../assets/ui/panels/) | Tám minh họa tỷ lệ 2:1 dùng tên của bảng tương ứng. [frame.ts](../web/src/ui/components/frame.ts) chọn hình cho tiêu đề. |
+| [Khung và nút](../assets/ui/frames/) | `driftwood.png` là khung chín phần với các góc cố định. Ảnh đóng gói có kích thước 864 × 480. Nếu thay đổi tỷ lệ khung, điều chỉnh lát cắt 42 px dọc và 72 px ngang trong [frame.css](../web/src/ui/styles/components/frame.css). Nút nhỏ dùng `tile.png`. |
+| [Bản SVG cũ](../assets/ui/vector/) | Giữ để đối chiếu thiết kế. Các tệp này không được tải trong game. |
+
+Để thay một hình, giữ tên PNG tương ứng và chạy `npm run pack:ui` ở thư mục gốc. [Script đóng gói](../scripts/pack-ui.mjs) dùng ImageMagick (`convert`, `montage`) và `cwebp` để tạo [WebP và CSS](../web/src/ui/assets/paint/). Các biểu tượng có ba kích thước 36, 72 và 128 px. Trình duyệt chọn theo kích thước hiển thị và mật độ điểm ảnh.
+
+Khi thêm hình, dùng tên chữ thường ASCII và dấu gạch ngang. Đăng ký tên ở thành phần sử dụng rồi đóng gói lại. Lưu cả PNG nguồn và các tệp đã tạo vào Git. Build thường dùng trực tiếp bản WebP và CSS có sẵn. [Mô tả gốc dùng với ImageGen](../assets/ui/prompts.md) được lưu cùng bộ hình.
+
+### Nguồn hiệu ứng âm thanh
+
+| Bộ âm thanh | Nguồn gốc | Tệp trong game |
+| --- | --- | --- |
+| [Interface Sounds](https://opengameart.org/content/interface-sounds) của Kenney, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | `select_002`, `drop_003`, `drop_002`, `confirmation_001` | `click`, `open`, `assign`, `discover` |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) của Kenney, CC0 | `bookPlace3`, `bookFlip3`, `chop` ghép với `bookPlace2` | `close`, `page`, `hammer` |
+| [Water Splashes](https://opengameart.org/content/water-splashes) của Michel Baradari, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | `splash1.wav`, `splash2.wav` | `water`, `sail` |
+
+Các bản dùng trong game đã được cắt ngắn, lọc tần số, cân âm lượng và chuyển sang MP3. Tốc độ phát tùy theo thao tác. Giữ thông tin ghi công Water Splashes trong bảng Cài đặt khi phân phối bản game dùng các tệp này.
 
 ## File GLB chờ tích hợp
 
 Đặt file vào [assets/inbox/](../assets/inbox/) ở gốc dự án. Game không quét thư mục này. Tên file không quyết định model nào sẽ được thay thế. Khi có yêu cầu, người tích hợp tạo bản dùng cho web trong `web/assets/models/` và liên kết thủ công tại [bindings.ts](../web/src/models/library/bindings.ts). Giữ nguyên thứ tự ID công trình và nhân vật trong [catalog.ts](../web/src/models/library/catalog.ts) để tương thích ván lưu.
+
+### Liên kết GLB khi đã có yêu cầu
+
+1. Xác định đối tượng đích trong [danh sách ID](../web/src/models/library/catalog.ts). Chẳng hạn `props/barrel` là thùng đang trôi. Thùng trang trí trên bè có thể thuộc model thân bè. Xác nhận phạm vi thay qua nơi gọi `customModel` hoặc `ModelBatch.add`.
+2. Chuẩn bị bản GLB tự chứa mesh và texture. [Bộ tải](../web/src/models/library/glb.ts) hỗ trợ Meshopt, từ chối tài nguyên ngoài và kiểm tra hình học. Chưa có bộ giải mã Draco hoặc KTX2 trong cấu hình hiện tại.
+3. Đặt bản đã chọn vào `web/assets/models/` và chỉnh [bindings.ts](../web/src/models/library/bindings.ts). Ví dụ sau giả định đã có `web/assets/models/props/barrel.glb`. Thêm dòng import và ghép phần tử vào đối tượng `bindings` hiện hữu, giữ các liên kết khác.
+
+```ts
+import barrelUrl from '../../../assets/models/props/barrel.glb?url&no-inline'
+
+export const bindings: Partial<Record<ModelId, ReturnType<typeof glb>>> = {
+  'props/barrel': glb(barrelUrl, { scale: 1, yawDegrees: 0, offset: [0, 0, 0] }),
+}
+```
+
+4. Căn điểm gốc và hướng bằng `offset` theo trục X, Y, Z, `yawDegrees` quanh Y và `scale` đồng nhất. Hai tâm ô sàn kề cạnh cách nhau một đơn vị. Kiểm tra độ ngập, bóng, vùng bấm, hướng khi xoay và tỷ lệ so với nhân vật ở hai đầu mức zoom.
+5. Với nhân vật, `jobs` nhận tên clip theo thứ tự vớt, câu, lọc, nghiên cứu, nghỉ. [survivor.ts](../web/src/models/characters/survivor.ts) tìm `Idle` nếu chưa chỉ định tên, dùng clip đầu khi không tìm thấy. Model nhập không tự cầm dụng cụ của nhân vật dựng bằng code.
+6. Kiểm tra bằng [bài thử trình duyệt](testing.md) và quan sát model thật. [Thư viện model](../web/src/models/library/index.ts) dùng chung dữ liệu tĩnh theo URL, tạo từng instance riêng. Trạng thái `builtin` dùng hình dựng sẵn, `glb` dùng bản đã nạp, `fallback` dùng hình dựng sẵn sau lỗi tải. Lỗi import đường dẫn lúc build cần sửa trước khi chạy game.
+
+Để quay lại hình gốc, bỏ mục đăng ký và import tương ứng rồi build lại. Không đổi mã loại công trình trong ván.
+
+## Quy trình nhận hình mới
+
+Khi cần hình mới, chuẩn bị prompt cho chủ dự án theo [AGENTS.md](../AGENTS.md). Ưu tiên một ảnh lưới, ghi rõ thứ tự ô, khoảng trống và nền. Chủ dự án gửi ảnh được tạo từ model đã chọn. Kiểm tra hình ở kích thước thật, trả prompt sửa các ô chưa đạt, sau đó tách PNG đạt yêu cầu và đóng gói. Các [prompt trước đây](../assets/ui/prompts.md) giúp đối chiếu phong cách. Giữ chữ tiếng Việt trong HTML để có thể đổi nhãn mà không phải tạo lại ảnh.

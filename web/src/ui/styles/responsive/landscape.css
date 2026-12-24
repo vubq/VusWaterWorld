@@ -1,62 +1,73 @@
 @media (max-height: 550px) and (orientation: landscape) {
-  .time {
-    height: 42px;
+  .time,
+  .resources,
+  aside {
+    height: 47px;
   }
   .resources {
     top: var(--top);
-    left: 58%;
-    width: 41%;
-    height: 42px;
+    left: 57%;
+    width: 39%;
+    padding: 0 4px;
   }
   .resources button {
-    font-size: 13px;
+    font-size: 14px;
     flex: 1;
     padding: 0;
   }
   .resources .art {
-    width: 21px;
-    height: 21px;
+    width: 23px;
+    height: 23px;
   }
   #sky {
     display: none;
   }
+  #speed {
+    background: transparent;
+    box-shadow: none;
+  }
   #speed button {
-    width: 24px;
+    width: 34px;
+    height: 34px;
   }
   #quest {
-    top: calc(var(--top) + 53px);
-    width: 145px;
-    padding: 6px 7px;
-    font-size: 11px;
+    top: calc(var(--top) + 56px);
+    width: 147px;
+    padding: 8px 9px;
+    font-size: 12px;
   }
   #quest > span:first-child,
   #quest .bar {
     display: none;
   }
   .portraits {
-    top: calc(var(--top) + 56px);
+    top: calc(var(--top) + 51px);
     gap: 14px;
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 104px);
   }
   .portraits button {
-    width: 46px;
-    height: 46px;
+    width: 45px;
+    height: 45px;
   }
   nav {
-    max-width: 341px;
+    max-width: 375px;
   }
-  nav button {
-    height: 53px;
-    font-size: 10px;
-    min-width: 64px;
+  nav button.plank {
+    height: 54px;
+    font-size: 11px;
+    min-width: 0;
+    flex: 1;
+    padding-bottom: 3px;
     gap: 1px;
   }
   nav .art {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
+
   .compass {
     bottom: var(--bottom);
-    width: 49px;
+    width: 46px;
   }
   .camera {
     flex-direction: column;
@@ -65,10 +76,26 @@
   }
   .square,
   .camera button {
-    width: 38px;
-    height: 38px;
+    width: 41px;
+    height: 41px;
   }
   #toast {
-    bottom: 77px;
+    bottom: 84px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (max-width: 660px) {
+  .resources {
+    left: 59%;
+    width: 40%;
+  }
+  .resources button {
+    font-size: 12px;
+  }
+  .resources .art {
+    width: 19px;
+    height: 19px;
+  }
+  #speed button {
+    width: 32px;
   }
 }
