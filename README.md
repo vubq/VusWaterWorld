@@ -21,6 +21,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 | Kiểm tra mã, chạy Playwright và thử đọc bản sao DB | [Kiểm thử và chẩn đoán](docs/testing.md) |
 | Cập nhật bản công khai, kiểm tra domain hoặc quay về bản cũ | [Vận hành dev](deploy/README.md) |
 | Xem các mốc đã đưa lên Git | [Lịch sử thay đổi](CHANGELOG.md) |
+| Tiếp quản ngữ cảnh nhanh và xem nhật ký chi tiết từng phiên | [Trạng thái hiện tại](docs/handoff/STATE.md) · [Mục lục phiên](docs/handoff/INDEX.md) |
 
 ## Chơi lần đầu
 

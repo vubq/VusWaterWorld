@@ -1,9 +1,23 @@
 # Biển Vô Tận
 
+## Tiếp quản ngữ cảnh tiết kiệm token (đọc đầu mỗi phiên)
+
+1. Đọc [docs/handoff/STATE.md](docs/handoff/STATE.md) đầu tiên để nắm tổng quan dự án, mốc Git, bản dev đang chạy và việc còn dở (≤ 90 dòng).
+2. Chỉ đọc **duy nhất 1 tệp phiên gần nhất** được trỏ trong `STATE.md` nếu cần chi tiết kỹ thuật hoặc cần làm tiếp việc đang dở. Không đọc hàng loạt thư mục `docs/handoff/sessions/`; khi cần tra lịch sử cũ, xem [docs/handoff/INDEX.md](docs/handoff/INDEX.md) hoặc tìm theo từ khóa.
+3. Chỉ mở thêm đúng tài liệu chuyên môn liên quan tới nhiệm vụ hiện tại (`docs/world.md`, `docs/development.md`, `docs/assets.md`, `docs/api.md`, `docs/gameplay.md`, `docs/testing.md`, `deploy/README.md`).
+
+## Quy tắc ghi log phiên và báo cáo (bắt buộc sau khi sửa dự án)
+
+- **Ghi log chi tiết theo từng phiên**: mỗi phiên có thay đổi mã nguồn, tài liệu hoặc cấu hình phải ghi một tệp riêng tại `docs/handoff/sessions/YYYY-MM-DD-NN-<slug>.md` theo [docs/handoff/TEMPLATE.md](docs/handoff/TEMPLATE.md) (nêu rõ mục tiêu, các tệp đã tạo/sửa/xóa, quyết định kỹ thuật, lệnh kiểm thử cùng kết quả thực tế, và phần còn dở).
+- **Checkpoint khi làm việc dài**: với tác vụ nhiều bước, tạo tệp phiên (`Trạng thái: in_progress`) và cập nhật mục việc đang dở trong `STATE.md` sau mỗi mốc quan trọng để phiên sau tiếp quản được ngay nếu bị gián đoạn.
+- **Cập nhật ảnh chụp hiện trạng**: cuối mỗi phiên (hoặc trước khi dừng), **ghi đè** [docs/handoff/STATE.md](docs/handoff/STATE.md) (giữ cứng **≤ 90 dòng**, không nối dài) và thêm đúng 1 dòng vào [docs/handoff/INDEX.md](docs/handoff/INDEX.md).
+- **Tách vai trò `CHANGELOG.md`**: [CHANGELOG.md](CHANGELOG.md) chỉ ghi ngắn gọn theo mốc hoàn chỉnh/release cho người đọc (2–5 gạch đầu dòng/mốc), không chép chi tiết từng bước từ log phiên sang `CHANGELOG.md`.
+- **Mẫu báo cáo trả lời người dùng**: kết thúc mỗi đợt thực hiện, báo ngắn gọn theo thứ tự: (1) Đã làm gì & tệp chính thay đổi, (2) Bằng chứng kiểm thử / deploy thực tế, (3) Trạng thái Git & đã cập nhật `STATE.md`/log phiên, (4) Việc còn dở hoặc bước tiếp theo (nếu có).
+
 ## Quy ước dự án
 
-- Đọc [docs/world.md](docs/world.md) để nắm bối cảnh Đại Hồng Thủy, bí mật cốt truyện, ranh giới mỹ thuật và định hướng mở rộng trước khi thiết kế tính năng hoặc nội dung mới.
-- Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số).
+- Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.
+- Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
 - Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
 - Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
 
