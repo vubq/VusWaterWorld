@@ -20,7 +20,7 @@ npm run build
 | `node scripts/cargo.mjs test -p server --locked` | Đọc lại bản lưu và từ chối ghi phiên bản cũ trên SQLite trong bộ nhớ |
 | `npm run build` | Biên dịch web, tạo bản gzip cho JS/CSS, biên dịch Rust release. Chưa chạy thử trình duyệt ở bước này |
 
-Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Fraunces Variable` + `Nunito Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
+Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
 
 ## Kiểm thử trình duyệt
 
@@ -52,7 +52,7 @@ export GAME_URL=http://127.0.0.1:3111
 
 | Tình huống | Điều cần quan sát |
 | --- | --- |
-| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Fraunces + Nunito) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài cuộn được, nút đóng còn trong tầm bấm |
+| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Baloo 2 + Signika) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài cuộn được, nút đóng còn trong tầm bấm |
 | Tooltip menu dưới và khung chi tiết | Rê chuột, bấm Tab hoặc nhấn giữ trên cảm ứng hiện đúng tên nút, nổi trên la bàn/camera và không mở nhầm bảng. Chạm mục trong Kho đồ hoặc Nghiên cứu cập nhật đúng khung chi tiết |
 | Chạm, kéo, chụm và xoay màn hình | Kéo hoặc chụm không vớt nhầm. Tâm bè, góc nhìn và vị trí chọn khớp nhau |
 | Bè gốc và bè mở rộng lệch một bên | Khi thu phóng hết hai phía, không lộ mép mặt nước, đường bọt theo đúng sàn mới |

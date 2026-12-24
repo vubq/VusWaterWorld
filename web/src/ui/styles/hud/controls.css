@@ -38,7 +38,7 @@ nav button::after {
   bottom: calc(100% + 7px);
   padding: 5px 10px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 650;
   white-space: nowrap;
   color: var(--paper);
   background: var(--deep);

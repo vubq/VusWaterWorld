@@ -74,7 +74,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 - **Giao diện HUD**: Phong cách **giấy kem, khung gỗ buộc dây và nét vẽ Hải đồ** vẽ bằng SVG/code (gần gũi, đồng bộ, không mang cảm giác ảnh AI ghép rời). Nguyên tắc thiết kế:
   - *Nhìn là hiểu, chạm để tìm hiểu thêm*: giảm chữ thường trực, ưu tiên icon lớn, chỉ số gọn và tooltip/khung chi tiết khi cần.
   - Gọn khung để dành tối đa không gian cho cảnh biển và chiếc bè, đặc biệt trên điện thoại dọc và ngang.
-  - Phối 2 font hỗ trợ tiếng Việt: **Fraunces Variable** (nét mềm) cho tiêu đề bảng/sổ nhật ký và **Nunito Variable** cho HUD, số liệu và nhãn nhỏ.
+  - Phối 2 font hỗ trợ tiếng Việt: **Baloo 2 Variable** cho tiêu đề bảng/đầu mục nhật ký (đồng bộ nét bo tròn của bộ SVG) và **Signika Variable** cho HUD, số liệu và nhãn nhỏ.
   - Âm thanh thao tác dùng hiệu ứng ngắn từ nguồn mở miễn phí (Kenney CC0 và Water Splashes CC BY 3.0), đã lọc âm chói, có nút tắt âm và thanh âm lượng lưu riêng theo trình duyệt.
 
 ### Ranh giới mỹ thuật HUD (rút ra từ quá trình thử nghiệm giao diện)

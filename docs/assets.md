@@ -29,7 +29,7 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 
 ## Tùy biến giao diện và âm thanh
 
-- [theme.css](../web/src/ui/styles/theme.css) và [fonts.css](../web/src/ui/styles/fonts.css) chứa màu nền, khung, đổ bóng, font Nunito (HUD, số liệu) và Fraunces (tiêu đề bảng, nhật ký). Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
+- [theme.css](../web/src/ui/styles/theme.css) và [fonts.css](../web/src/ui/styles/fonts.css) chứa màu nền, khung, đổ bóng, font **Baloo 2** (tiêu đề bảng, đầu mục nhật ký) và **Signika** (HUD, số liệu, nhãn). Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
 - Hình HUD dùng SVG và TypeScript, theo nét viền nâu và màu nước của [Hải đồ](../web/src/ui/assets/chart.svg). Các ký hiệu điều khiển máy ảnh, tạm dừng và đóng bảng dùng Lucide.
 - Chín hiệu ứng MP3 mono trong [audio/sounds/](../web/src/audio/sounds/) dùng Web Audio. Trình duyệt giải mã mỗi tệp khi phát lần đầu. Thanh âm lượng mặc định ở 60%. Âm lượng và chế độ tắt tiếng được lưu riêng trong trình duyệt.
 

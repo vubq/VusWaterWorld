@@ -2,7 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
-## 2026-12-24 · Giao diện theo nét vẽ Hải đồ
+## 2026-12-24 · Font Baloo 2 + Signika và tinh chỉnh HUD
+
+- Chuyển cặp font sang **Baloo 2 Variable** (tiêu đề bảng, đầu mục nhật ký) và **Signika Variable** (HUD, số liệu, nhãn), gỡ gói Fraunces/Nunito cũ và chỉ đóng gói tập `vietnamese` + `latin` (~97 KB).
+- Sửa căn chỉnh thanh đặt công trình (`#placing`), tránh trùng tooltip menu dưới, căn lại huy hiệu cảnh báo trên chân dung, bỏ nền thừa sau khung `rail.svg` và giữ lưới kho đồ 3 cột trên màn hẹp (`6f1e2be`).
+
+## 2026-12-24 · Giao diện theo nét vẽ Hải đồ · `59f75c8`
 
 - Chuyển icon, chân dung, tám cảnh tiêu đề, khung và nút sang [SVG và TypeScript](docs/assets.md#thay-hình-hud). Kim la bàn xoay độc lập với mặt số.
 - Tinh giản chữ trên HUD và các bảng quản lý: thanh menu dưới chỉ giữ icon lớn kèm tên khi trỏ hoặc nhấn giữ, bỏ tiêu đề thừa ở mục nhiệm vụ, dùng icon và chỉ số cho Xây dựng, Thành viên, Hải đồ, chuyển Kho đồ và Nghiên cứu sang lưới chọn kèm khung chi tiết.

@@ -42,7 +42,7 @@
   color: #583522;
   font-size: 15px;
   vertical-align: middle;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.1;
 }
 .price .art {
@@ -60,7 +60,7 @@
   border: 1px solid var(--line);
   color: var(--deep);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }

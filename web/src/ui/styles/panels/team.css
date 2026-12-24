@@ -34,7 +34,7 @@ article[data-panel='team'] {
 }
 .perk {
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--deep);
   background: #fff7df;
   border: 1px solid var(--line);
@@ -119,7 +119,7 @@ article[data-panel='team'] {
 .rest {
   gap: 2px;
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 700;
   color: #b53224;
 }
 .rest .art {

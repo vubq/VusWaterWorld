@@ -28,7 +28,7 @@ aside {
 #clock span {
   color: #60707b;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 #speed {
   display: flex;
@@ -45,7 +45,7 @@ aside {
   height: 36px;
   width: 38px;
   font-size: 17px;
-  font-weight: 850;
+  font-weight: 700;
   color: #6a5136;
   border-radius: 7px;
 }

@@ -24,7 +24,7 @@
   border-radius: 5px;
   box-shadow: 0 1px 3px #07282dab;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 650;
 }
 .spot[aria-current='true'] span {
   color: white;
