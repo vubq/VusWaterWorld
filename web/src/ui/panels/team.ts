@@ -1,4 +1,5 @@
 import type { PanelContext } from './context'
+import { percent, siteKey } from '../../game/sites'
 import { Check } from 'lucide'
 import { crew, jobs, traits } from '../../game/catalog'
 import { condition, progress, urgent } from '../../game/condition'
@@ -29,11 +30,12 @@ export function teamPanel({ g, person }: PanelContext) {
     ['water', 'Đủ nước', p.thirst],
   ]
   const currentProgress = progress(p)
+  const site = g.sites.find((s) => s.worker === person)
   return `<div class="tabs">${crew.map((name, i) => btn('person' + i, name, portrait(i, condition(g.people[i])) + name, person === i ? 'selected' : '')).join('')}</div>
  <section class="crew-sheet">
  <div><div class="identity"><b class="${urgent(p) ? 'alert' : ''}">${condition(p)}</b><span class="perk" title="${traits[person]}">${perks[person]}</span></div>
  ${needs.map(([img, label, v]) => `<div class="need" title="${label} · ${v}/100" aria-label="${label} ${v}/100">${art(img)}${bar(v)}<b>${v}</b></div>`).join('')}
- ${p.health && p.job !== 4 ? `<div class="work" title="Dụng cụ · ${equipment[p.job]}">${art(badges[p.job])}<b>${jobs[p.job]}</b><span>${currentProgress}%</span>${bar(currentProgress)}</div>` : ''}</div>
+ ${site ? btn('site' + siteKey(site), 'Xem công trường', art('build') + 'Thi công · ' + percent(site) + '%', 'site-jump') + '<small>Chọn nghề để rời công trường.</small>' : p.health && p.job !== 4 ? `<div class="work" title="Dụng cụ · ${equipment[p.job]}">${art(badges[p.job])}<b>${jobs[p.job]}</b><span>${currentProgress}%</span>${bar(currentProgress)}</div>` : ''}</div>
  ${
    !p.health
      ? '<p class="alert">Đã qua đời.</p>'
@@ -52,8 +54,8 @@ export function teamPanel({ g, person }: PanelContext) {
            return btn(
              'job' + i,
              tip,
-             art(badges[i]) + `<span>${name}</span>` + badge + (p.job === i ? icon(Check) : ''),
-             p.job === i ? 'job selected' : 'job',
+             art(badges[i]) + `<span>${name}</span>` + badge + (!site && p.job === i ? icon(Check) : ''),
+             !site && p.job === i ? 'job selected' : 'job',
            )
          })
          .join('')}</div>`

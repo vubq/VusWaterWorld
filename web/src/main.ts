@@ -24,7 +24,8 @@ async function start() {
   const world = createWorld(
     document.querySelector('canvas')!,
     (hit, x, y) => {
-      if (hit.type === 'person') ui.handle('person' + hit.person)
+      if (hit.type === 'site') ui.handle('site' + hit.key)
+      else if (hit.type === 'person') ui.handle('person' + hit.person)
       else {
         picks.set(hit, { x, y })
         void send(hit)
@@ -32,6 +33,8 @@ async function start() {
     },
     turnCompass,
     (wet) => ui.rain(wet),
+    (key, x, y) => ui.projectSite(key, x, y),
+    () => ui.speed,
   )
   const send = session(api, setup, {
     sync,

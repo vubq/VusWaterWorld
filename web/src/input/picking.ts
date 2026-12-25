@@ -1,12 +1,14 @@
 import * as T from 'three'
 import type { Viewport } from '../render/viewport'
 export type Pick =
+  | { type: 'site'; key: number }
   | { type: 'collect'; slot: number }
   | { type: 'person'; person: number }
   | { type: 'build'; kind: number; x: number; z: number }
 
 interface Targets {
   markers: T.Group
+  sites: { root: T.Group }
   mode: number
 }
 export function createPicker(
@@ -39,6 +41,9 @@ export function createPicker(
         result = hit
       }
     }
+    construction.sites.root.children.forEach((o) =>
+      check(o, o.userData.height * 0.4, { type: 'site', key: o.userData.id }),
+    )
     people.forEach((p, i) => check(p, 0.5, { type: 'person', person: i }))
     drifts.forEach((p, i) => check(p, 0.119, { type: 'collect', slot: i }))
     return result

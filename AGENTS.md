@@ -28,6 +28,13 @@
 - Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
 - Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
 
+## Quy tắc bắt buộc khi tạo hoặc thay model xây dựng
+
+- Mỗi loại có thể xây, kể cả sàn và GLB, phải có **một model chia thành các bộ phận có tên, lắp theo tiến độ và vật tư đã dùng**. Hình mờ chỉ dùng lúc ngắm ô đặt. Sau khi đặt chỉ hiện dấu quây bằng vật liệu sinh tồn và các phần đã lắp. Bảo đảm có các hình thái nền, thân, chi tiết và hoàn thành. Từng công trình tự chọn mốc phù hợp.
+- Đăng ký [kế hoạch lắp](web/src/models/buildings/stages.ts) và dùng chung bộ phận với [model hoàn thành](web/src/models/buildings/registry.ts). Tách cọc, dây và vật tư tạm khỏi model. Giữ cùng tâm, hướng và kích thước ô. GLB liên kết thủ công bằng nhóm có tên theo [quy chuẩn model](docs/assets.md#hình-thái-thi-công-bắt-buộc).
+- Chỉ Rust được tăng tiến độ và trừ dần vật tư khi người được phân công đã đến nơi. Đặt, phân người và đổi người đều giữ nguyên kho. Chỉ khi hoàn thành mới ghép sàn, mở ô mới hoặc tính hiệu lực công trình.
+- Chạy `npm run check` và `tests/models.py`, kiểm tra chuyển mốc trong game, lưu và tải lại khi xây dở. Không gộp các mốc thành một model chỉ thay độ mờ.
+
 ## Khi cần tạo ảnh mới cho game
 
 - Theo yêu cầu của chủ dự án, hãy đưa prompt chi tiết để người dùng tự tạo ảnh bằng model họ chọn và gửi lại. Chỉ tự gọi công cụ tạo ảnh khi người dùng yêu cầu rõ.

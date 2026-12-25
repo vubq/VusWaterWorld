@@ -318,8 +318,8 @@ export function plankTile() {
       const a = rings[j - 1]
       const bRing = rings[j]
       for (let k = 0; k < a.length; k++) {
-        // Skip hidden top saddle under the planks and submerged bottom cap.
-        if (k === 0 || k === 5) continue
+        // The saddle is exposed until the planks are installed.
+        if (k === 5) continue
         const next = (k + 1) % a.length
         quad(a[k], a[next], bRing[next], bRing[k])
       }
@@ -347,12 +347,18 @@ export function plankTile() {
     }
   }
 
-  for (const x of logLines) buoyancyLog(x)
+  const ends: number[] = []
+  for (const x of logLines) {
+    buoyancyLog(x)
+    ends.push(xyz.length / 3)
+  }
   // Central longitudinal spine + recessed warm cross-slats under the 3 plank gaps.
   darkBox(-0.045, 0.045, -0.494, 0.494, -0.098, -0.05, 0.68)
   for (const gapZ of [-0.2525, 0.005, 0.246]) {
     darkBox(-0.48, 0.48, gapZ - 0.021, gapZ + 0.021, -0.064, -0.04, 0.5)
   }
+
+  ends.push(xyz.length / 3)
 
   // Neat compact forged boat spikes (8 per tile, no heavy dark pocket disks).
   const nailXyz: number[] = []
@@ -368,8 +374,9 @@ export function plankTile() {
     appendGeo(nailXyz, nailRgb, capGeo, '#a39d98', sx, sy + 0.0019, sz, rot)
   }
 
-  for (const b of boards) {
+  for (const [i, b] of boards.entries()) {
     addBoard(b)
+    if (boards[i + 1]?.z !== b.z) ends.push(xyz.length / 3)
     // One compact spike per sub-board at each buoyancy log intersection.
     for (const lx of logLines) {
       if (lx < b.x0 + 0.035 || lx > b.x1 - 0.035) continue
@@ -393,5 +400,5 @@ export function plankTile() {
   nailsMesh.castShadow = false
   nailsMesh.receiveShadow = true
 
-  return { boards: deckMesh, nails: nailsMesh }
+  return { boards: deckMesh, nails: nailsMesh, ends }
 }

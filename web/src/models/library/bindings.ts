@@ -7,6 +7,8 @@ type Options = {
   offset?: [number, number, number]
   /** Embedded clip names, in job order. Idle is the default. */
   jobs?: string[]
+  /** Assembly part key to unique static node name in a single GLB. */
+  parts?: Record<string, string>
 }
 
 // If nothing is registered, the build can omit GLTFLoader and its decoders entirely.

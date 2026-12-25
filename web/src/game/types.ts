@@ -7,7 +7,20 @@ export interface Person {
   progress: number
 }
 export type Tile = [number, number, number]
+export interface Site {
+  kind: number
+  x: number
+  z: number
+  worker: number | null
+  work: number
+  total: number
+  cost: number[]
+  spent: number[]
+  route: [number, number][]
+  arrival: number
+}
 export interface Game {
+  sites: Site[]
   ticks: number
   stock: number[]
   people: Person[]
@@ -31,6 +44,8 @@ export type Action =
   | { type: 'tick'; steps: number }
   | { type: 'collect'; slot: number }
   | { type: 'build'; kind: number; x: number; z: number }
+  | { type: 'staff'; x: number; z: number; person: number | null }
+  | { type: 'cancel_build'; x: number; z: number }
   | { type: 'assign'; person: number; job: number }
   | { type: 'restart' }
   | { type: 'research'; tech: number }

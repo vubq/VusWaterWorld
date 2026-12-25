@@ -5,6 +5,8 @@ build = [
   [5, 3, 1, 0, 0, 0],
   [8, 2, 4, 0, 0, 0],
 ]
+# Thời gian thi công sau khi đến nơi, tính theo bước mô phỏng.
+build_ticks = [20, 32, 28, 40]
 research = [[0, 0, 2, 0, 0, 4], [0, 2, 0, 0, 0, 6], [6, 0, 4, 0, 0, 8]]
 travel = [0, 0, 0, 2, 2, 0]
 loot = [

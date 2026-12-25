@@ -22,7 +22,14 @@ impl Person {
             progress: 0,
         }
     }
-    fn update(&mut self, stock: &mut Stock, t: u32, id: usize, interval: u32) {
+    pub(crate) fn update(
+        &mut self,
+        stock: &mut Stock,
+        t: u32,
+        id: usize,
+        interval: u32,
+        building: bool,
+    ) {
         if self.health == 0 {
             return;
         }
@@ -41,7 +48,8 @@ impl Person {
             if self.hunger == 0 || self.thirst == 0 {
                 self.health = self.health.saturating_sub(10);
             } else if self.hunger > 35 && self.thirst > 35 {
-                self.health = (self.health + if self.job == 4 { 12 } else { 3 }).min(100);
+                self.health =
+                    (self.health + if self.job == 4 && !building { 12 } else { 3 }).min(100);
             }
         }
     }
@@ -49,13 +57,11 @@ impl Person {
     pub(crate) fn work(
         &mut self,
         stock: &mut Stock,
-        t: u32,
         i: usize,
         tech: &[bool; 3],
         benches: u16,
         rules: &Balance,
     ) {
-        self.update(stock, t, i, rules.needs_interval);
         if self.health == 0 || self.job == 4 {
             return;
         }

@@ -2,7 +2,8 @@ import { feedback, type Point } from './feedback'
 import { X } from 'lucide'
 import type { Game, Setup, Action } from '../../game/types'
 import { structures, places } from '../../game/catalog'
-import { availableCells, canAfford } from '../../game/placement'
+import { siteControls } from './sites'
+import { availableCells } from '../../game/placement'
 import { btn } from '../components/button'
 import { icon } from '../components/icons'
 import { stock } from '../components/indicators'
@@ -36,6 +37,7 @@ export function hud(
   const main = query('main')
   main.innerHTML = layout()
   navHints(query('nav'))
+  const sites = siteControls(act)
   function renderPanel() {
     const article = query('article')
     const same = panel === article.dataset.panel
@@ -81,6 +83,7 @@ export function hud(
     pause(!!panel || !speed)
   }
   function cancel() {
+    sites.close()
     preview(-1)
     query('#placing').hidden = true
     query('nav').hidden = false
@@ -95,6 +98,13 @@ export function hud(
   }
   function handle(key: string) {
     const i = Number(key.match(/\d+$/)?.[0])
+    if (key.startsWith('site')) {
+      if (panel) show('')
+      cancel()
+      sites.open(i)
+      return
+    }
+    if (sites.handle(key)) return
     if (key === 'sound') {
       sound.toggle()
       renderPanel()
@@ -155,9 +165,9 @@ export function hud(
       return
     }
     if (key.startsWith('place')) {
-      if (!i && !availableCells(g.buildings, i).length) return toast('Đã đạt giới hạn 11 × 11 ô')
-      if (!canAfford(g.stock, setup.build[i])) return toast('Chưa đủ tài nguyên')
-      if (i && !availableCells(g.buildings, i).length) return toast('Hãy xây thêm sàn bè trước')
+      if (!i && !availableCells(g.buildings, i, g.sites).length)
+        return toast('Đã đạt giới hạn 11 × 11 ô')
+      if (i && !availableCells(g.buildings, i, g.sites).length) return toast('Hãy xây thêm sàn bè trước')
       show('')
       preview(i)
       query('nav').hidden = true
@@ -225,11 +235,21 @@ export function hud(
     const before = g
     g = next
 
+    sites.sync(g)
     status.update(g)
     if (action?.type === 'collect') toast('+' + stock(g.stock.map((v, i) => v - before.stock[i])))
     if (action?.type === 'build') {
       cancel()
-      toast('Đã xây ' + structures[action.kind].toLowerCase())
+      sites.placed(action)
+    }
+    if (action?.type === 'tick' && g.buildings.length > before.buildings.length) {
+      toast(
+        '100% · Hoàn thành ' +
+          g.buildings
+            .slice(before.buildings.length)
+            .map(([k]) => structures[k])
+            .join(', '),
+      )
     }
     if (action?.type === 'travel') {
       show('')
@@ -259,6 +279,7 @@ export function hud(
   setSpeed(1)
   return {
     sync,
+    projectSite: sites.project,
     rain: status.sky,
     toast,
     handle,

@@ -22,7 +22,7 @@ flowchart LR
 
 Khi mở trang, [main.ts](../web/src/main.ts) tải trạng thái ban đầu và chuẩn bị các model cần dùng. Client dùng bảng giá do máy chủ trả về. Dựng hình chạy độc lập với tốc độ gửi lệnh.
 
-Ví dụ khi xây sàn, [placement.ts](../web/src/game/placement.ts) tính ô xem trước. Thao tác chạm gửi một lệnh xây qua [hàng đợi](../web/src/app/session.ts). Rust xác thực lại ô, kiểm tra vật tư rồi ghi trạng thái. Khi lệnh thành công, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn thay đổi, cập nhật giới hạn camera và yêu cầu vẽ lại. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè. HUD cập nhật kho và phát phản hồi. Nếu lệnh bị từ chối, vật tư và bố cục giữ nguyên.
+Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã có công trường. Qua [hàng đợi](../web/src/app/session.ts), `build` đặt công trường và `staff` phân công người. [Rust](../crates/simulation/src/construction.rs) kiểm tra ô, tính đường và trừ vật tư từng bước làm việc. [HUD](../web/src/ui/hud/sites.ts) nhận phần trăm, lượng đã dùng và tình trạng thiếu từ dữ liệu ván. [scene/sites.ts](../web/src/scene/sites.ts) chuyển hình theo mốc, [builder.ts](../web/src/scene/builder.ts) nội suy di chuyển và thao tác búa. Khi ô hoàn thành, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn, cập nhật giới hạn camera. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè.
 
 ## Phân chia trách nhiệm
 
@@ -74,7 +74,7 @@ Bản đầu có 25 ô gốc, mở rộng trong lưới 11×11. Ba nhân vật l
 
 | Thay đổi | Nơi sửa và điều cần kiểm tra |
 | --- | --- |
-| Công trình | Thêm ID ở cuối bảng giá, kiểm tra giới hạn loại trong `construction.rs` và kích thước mảng đếm ở `production.rs`. Đồng bộ tên, hình, mô tả, `buildingIds`, `registry.ts` và kiểm thử vị trí đặt |
+| Công trình | Thêm ID ở cuối bảng giá và `build_ticks`, kiểm tra giới hạn loại trong `construction.rs` và kích thước mảng đếm ở `production.rs`. Đồng bộ tên, hình, mô tả, `buildingIds`, `registry.ts` và đủ [hình thái thi công](assets.md#hình-thái-thi-công-bắt-buộc). Kiểm thử vị trí, từng mốc và ván đang xây |
 | Nghề hoặc nhu cầu | Sửa `crew.rs`, quy tắc phân công trong `lib.rs`, dữ liệu lưu cũ, thanh tiến độ trong `condition.ts`, bảng thành viên, dụng cụ và hoạt ảnh. Chú ý ID 4 hiện là nghỉ ngơi |
 | Công nghệ hoặc vùng biển | Sửa giá và điều kiện mở trong Rust, cập nhật phần thưởng, tên, hải đồ, bảng nghiên cứu, màu nước và thời tiết theo vùng. Kiểm tra lại ván cũ và di chuyển hai chiều |
 | Loại lệnh | Cập nhật `Action` ở Rust và TypeScript, `Game::apply`, nơi gửi, phản hồi sau xác nhận, `audio/cues.ts`, tài liệu API và bài thử từ chối lệnh |

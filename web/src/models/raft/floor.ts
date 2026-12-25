@@ -4,10 +4,18 @@ import { plankTile } from './plankTile'
 export type Cell = [number, number]
 let template: ReturnType<typeof plankTile> | undefined
 
+export function tileTemplate() {
+  return (template ??= plankTile())
+}
+export function grain(x: number, z: number) {
+  const seed = Math.sin(17.31 * x + 53.71 * z) * 43758.5453
+  return seed - Math.floor(seed)
+}
+
 // Two draws for 25–121 cells. Reuse geometry, materials and the grain atlas
 // across rebuilds. Only the per-instance buffers belong to the current deck.
 export function floor(cells: Cell[]) {
-  template ??= plankTile()
+  const template = tileTemplate()
   const group = new T.Group()
   group.name = 'raft/floor'
   const boards = new T.InstancedMesh(template.boards.geometry, template.boards.material, cells.length)
@@ -17,8 +25,7 @@ export function floor(cells: Cell[]) {
   cells.forEach(([x, z], i) => {
     // Stable across reloads and placement order. Turn end-for-end only so
     // neighbouring boards always run parallel without a strong checkerboard.
-    const seed = Math.sin(17.31 * x + 53.71 * z) * 43758.5453
-    const value = seed - Math.floor(seed)
+    const value = grain(x, z)
     matrix.makeRotationY(value < 0.5 ? 0 : Math.PI).setPosition(x, 0, z)
     boards.setMatrixAt(i, matrix)
     nails.setMatrixAt(i, matrix)

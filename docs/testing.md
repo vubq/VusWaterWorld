@@ -59,6 +59,9 @@ export GAME_URL=http://127.0.0.1:3111
 | PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Baloo 2 + Signika) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài cuộn được, nút đóng còn trong tầm bấm |
 | Tooltip menu dưới và khung chi tiết | Rê chuột, bấm Tab hoặc nhấn giữ trên cảm ứng hiện đúng tên nút, nổi trên la bàn/camera và không mở nhầm bảng. Chạm mục trong Kho đồ hoặc Nghiên cứu cập nhật đúng khung chi tiết |
 | Chạm, kéo, chụm và xoay màn hình | Kéo hoặc chụm không vớt nhầm. Tâm bè, góc nhìn và vị trí chọn khớp nhau |
+| Đặt sàn, phân người, dừng, tải lại, đổi người | Không trừ khi đặt hoặc phân người. Kho và tiến độ khớp sau khi mở lại. Chỉ sàn hoàn thành mới cho xây tiếp |
+| Từng mốc theo [kế hoạch lắp](assets.md#hình-thái-thi-công-bắt-buộc) | Chỉ thấy hình mờ khi ngắm ô. Các phần đã lắp giữ nguyên, phần mới khớp nhịp búa. Tải lại không phát lại hiệu ứng. Búa dừng khi thiếu vật tư. Chạm nhãn % để quản lý. Thử xoay, zoom, màn hình dọc và ngang |
+| Hai người tranh một gỗ, hủy công trường | Không âm kho, nơi đặt trước được ưu tiên, nơi còn lại tự tiếp tục khi có vật tư. Hủy không hoàn vật tư |
 | Bè gốc và bè mở rộng lệch một bên | Khi thu phóng hết hai phía, không lộ mép mặt nước, đường bọt theo đúng sàn mới |
 | Trời mưa, ban đêm, kho cạn, thành viên nghỉ và bị đói | Mặt biển, biểu tượng, chân dung và cảnh báo khớp với trạng thái |
 | Tắt âm, đổi âm lượng, tải lại và chế độ giảm chuyển động | Tùy chọn được giữ. Không phát tiếng thao tác khi tắt âm |

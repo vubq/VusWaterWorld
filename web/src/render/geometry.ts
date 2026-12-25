@@ -8,6 +8,9 @@ const axis = new T.Vector3(0, 1, 0)
 // Bake local transforms and palette into one draw per independently moving model.
 export class Model {
   private positions: number[] = []
+  get vertexCount() {
+    return this.positions.length / 3
+  }
   get empty() {
     return this.positions.length === 0
   }

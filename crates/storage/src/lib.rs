@@ -16,7 +16,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/001_saves.sql"),
     include_str!("../../../migrations/002_environment.sql"),
 ];
-pub const FORMAT: i64 = 1;
+pub const FORMAT: i64 = 2;
 
 pub async fn open(path: &str, role: &str) -> Result<SqlitePool, Error> {
     let db = SqlitePool::connect_with(
@@ -85,7 +85,7 @@ pub async fn initialize(db: &SqlitePool, role: &str) -> Result<(), Error> {
 
 pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
     match format {
-        FORMAT => Ok(serde_json::from_str(data)?),
+        1 | FORMAT => Ok(serde_json::from_str(data)?),
         _ => Err("Unsupported game save format".into()),
     }
 }
@@ -182,7 +182,9 @@ mod tests {
             .await
             .unwrap();
         sqlx::query(MIGRATIONS[0]).execute(&db).await.unwrap();
-        let json = serde_json::to_string(&Game::default()).unwrap();
+        let mut legacy = serde_json::to_value(Game::default()).unwrap();
+        legacy.as_object_mut().unwrap().remove("sites");
+        let json = legacy.to_string();
         sqlx::query("INSERT INTO saves VALUES('test',42,?)")
             .bind(&json)
             .execute(&db)
@@ -195,7 +197,15 @@ mod tests {
         assert!(verify_environment(&db, "production").await.is_err());
         let state = load(&db, "test").await.unwrap();
         assert_eq!(state.revision, 42);
-        assert_eq!(serde_json::to_string(&state.game).unwrap(), json);
+        assert_eq!(state.game, Game::default());
+        let mut updated = state;
+        updated.revision += 1;
+        assert!(save(&db, "test", &updated).await.unwrap());
+        let format: i64 = sqlx::query_scalar("SELECT format_version FROM saves")
+            .fetch_one(&db)
+            .await
+            .unwrap();
+        assert_eq!(format, FORMAT);
         sqlx::query("UPDATE saves SET format_version=999")
             .execute(&db)
             .await

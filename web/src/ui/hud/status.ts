@@ -1,3 +1,4 @@
+import { percent } from '../../game/sites'
 import { query } from '../dom'
 import { btn } from '../components/button'
 import { badges } from '../components/icons'
@@ -49,7 +50,10 @@ export function createStatus() {
       task.setAttribute('aria-label', `Nhiệm vụ · ${title} ${n}/${total}`)
       task.innerHTML = `${art('star')}<span>${title}</span><b>${n}/${total}</b>${bar((n / total) * 100)}`
     }
-    const crewKey = g.people.map((p) => p.job + '-' + p.health + '-' + condition(p)).join(',')
+    const tasks = g.people.map((_, i) => g.sites.find((site) => site.worker === i))
+    const crewKey = g.people
+      .map((p, i) => [p.job, p.health, condition(p), !!tasks[i]].join('-'))
+      .join(',')
     if (lastCrew !== crewKey) {
       lastCrew = crewKey
       const focused = document.activeElement?.closest('.portraits button')?.getAttribute('data-key')
@@ -58,11 +62,12 @@ export function createStatus() {
           const mood = condition(p),
             warning = urgent(p)
           const state = warning ? (p.thirst < 30 ? 'water' : p.hunger < 30 ? 'food' : '') : ''
-          const label = crew[i] + ' · ' + jobs[p.job] + (warning ? ' · ' + mood : '')
+          const label =
+            crew[i] + ' · ' + (tasks[i] ? 'Thi công' : jobs[p.job]) + (warning ? ' · ' + mood : '')
           return btn(
             'person' + i,
             label,
-            `<div>${portrait(i, mood)}</div><i>${art(badges[p.job])}</i>${bar(p.health)}${warning ? '<em>' + (state ? art(state) : '!') + '</em>' : ''}`,
+            `<div>${portrait(i, mood)}</div><i>${art(tasks[i] ? 'build' : badges[p.job])}</i>${bar(p.health)}${warning ? '<em>' + (state ? art(state) : '!') + '</em>' : ''}`,
             !p.health ? 'lost' : warning ? 'urgent' : '',
           )
         })
@@ -71,7 +76,12 @@ export function createStatus() {
     }
     document
       .querySelectorAll<HTMLElement>('.portraits button')
-      .forEach((el, i) => el.style.setProperty('--work', progress(g.people[i]) * 3.6 + 'deg'))
+      .forEach((el, i) =>
+        el.style.setProperty(
+          '--work',
+          (tasks[i] ? percent(tasks[i]) : progress(g.people[i])) * 3.6 + 'deg',
+        ),
+      )
   }
   return { update, sky }
 }

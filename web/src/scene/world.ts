@@ -9,13 +9,15 @@ import { contactShadows } from '../render/contactShadows'
 import { createPicker, type Pick } from '../input/picking'
 import { bindGestures } from '../input/gestures'
 import { minuteOfDay } from '../game/time'
-import type { Game, Action } from '../game/types'
+import type { Game, Action, Site } from '../game/types'
 import { createRaft } from './raft'
 import { createWildlife } from './wildlife'
 import { createDrifts } from './drift'
+import type { ProjectSite } from './sites'
 import { construction } from './construction'
 import { refraction } from '../terrain/ocean/refraction'
 import { rain } from '../terrain/ocean/rain'
+import { woodChips } from '../vfx/woodChips'
 import { spray } from '../vfx/spray'
 import { selection } from './selection'
 import { weather } from './weather'
@@ -24,6 +26,8 @@ export function createWorld(
   onPick: (hit: Pick, x: number, y: number) => void,
   onTurn: (angle: number) => void,
   onRain: (wet: boolean) => void,
+  project: ProjectSite,
+  speed: () => number,
 ) {
   const renderer = createRenderer(canvas)
   const scene = new T.Scene()
@@ -36,6 +40,20 @@ export function createWorld(
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
+  const chips = woodChips(raft.deck)
+  let time = 0
+  function impact(site: Site, count: number, resource: number) {
+    const { x, z, kind, worker } = site
+    if (worker === null) return
+    if (kind === 0 && count <= 2) {
+      sea.splash(x, z, 0.55)
+      splashes.burst(x, -0.13, z, time, 0.54)
+    } else if (resource === 0 || kind === 0) {
+      const p = raft.people[worker].position
+      const y = kind === 0 ? 0.025 : Math.min(0.55, (site.work / site.total) * 0.65)
+      chips.hit(worker, time, x + (p.x - x) * 0.49, y, z + (p.z - z) * 0.49)
+    }
+  }
   let invalidate = () => {}
   const view = createViewport(renderer, onTurn, () => invalidate())
   const underwater = refraction(renderer, view.camera)
@@ -58,10 +76,12 @@ export function createWorld(
   bindGestures(canvas, view, pick, hover, onPick)
   let wet = false
   const loop = renderLoop(renderer, view, (t) => {
+    time = t
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
     sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ)
-    const pose = raft.animate(t, sea.uniforms.day.value, shadows.patch, sea.phases, sky)
+    const pose = raft.animate(t, sea.uniforms.day.value, shadows.patch, sea.phases, sky, speed())
+    if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
     sea.uniforms.bobber.value.set(raft.bobber.x, raft.bobber.z)
     wildlife(t)
     drift.animate(t, view.h > view.w, building, sea.phases, sky.gain)
@@ -71,8 +91,11 @@ export function createWorld(
       onRain(wet)
     }
     shower(sky.rain, 2 * view.camera.right, view.w)
+    building.sites.animate(t, impact)
+    chips.animate(t)
     splashes.animate(t, sea.uniforms.day.value)
     raft.deck.updateMatrixWorld()
+    building.sites.project(view, project)
     const bake = renderer.shadowMap.needsUpdate
     if (!bake) light.trackDeck(raft.deck, false)
     underwater.draw()
@@ -90,24 +113,26 @@ export function createWorld(
     if (reset) {
       sea.reset()
       splashes.clear()
+      chips.clear()
     }
     if (action?.type === 'collect') {
       const { x, y, z } = drift.targets[action.slot].position
       sea.splash(x, z, 1)
       splashes.burst(x, y, z, sea.uniforms.time.value, 1)
     }
-    if (action?.type === 'build' && action.kind === 0) {
-      sea.splash(action.x, action.z, 1.34)
-      splashes.burst(action.x, 0, action.z, sea.uniforms.time.value, 1.44)
-    }
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
-    building.sync(next.buildings)
+    building.sync(next.buildings, next.sites, action?.type === 'tick' ? time : undefined)
     if (oldFloors !== building.floors) {
+      if (action?.type === 'tick')
+        for (const [, x, z] of building.floors.slice(oldFloors.length)) {
+          sea.splash(x, z, 1.34)
+          splashes.burst(x, 0, z, sea.uniforms.time.value, 1.44)
+        }
       sea.updateHull(building.floors)
       raft.layout(building.floors)
     }
-    if (raft.sync(next.people)) renderer.shadowMap.needsUpdate = true
+    if (raft.sync(next, reset)) renderer.shadowMap.needsUpdate = true
     minute = minuteOfDay(next)
     sea.uniforms.zone.value = next.zone
     drift.targets.forEach((obj, i) => (obj.visible = next.drift[i] <= next.ticks))

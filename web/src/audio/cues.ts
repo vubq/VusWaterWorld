@@ -5,6 +5,8 @@ const cues = {
   collect: 'salvage',
   build: 'construction',
   assign: 'assignment',
+  staff: 'assignment',
+  cancel_build: 'assignment',
   travel: 'departure',
   research: 'discovery',
   restart: 'newJourney',

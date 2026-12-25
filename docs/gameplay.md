@@ -8,7 +8,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 1. **Tạm dừng để quan sát.** Chọn một người trên bè hoặc chân dung để xem nhu cầu và công việc. Minh đang vớt đồ, An câu cá, Hải nghiên cứu.
 2. **Vớt ba vật trôi.** Ưu tiên một thùng gỗ và một thùng tròn để lấy thêm kim loại. Chạm thanh tài nguyên để xem số lượng trong kho.
-3. **Ghép một ô sàn ở mép bè**, rồi xây máy lọc trên chính ô đó. Cả hai tốn tổng cộng 10 gỗ, 3 dây và 3 kim loại. Muốn đặt thêm lưới cá, hãy ghép một ô sàn khác.
+3. **Mở Xây dựng → Sàn bè → Đặt**, chạm một ô cạnh bè rồi chọn chân dung người xây. Cho đồng hồ chạy và đợi hoàn thành trước khi đặt máy lọc trên ô đó và phân người lần nữa. Cả hai tốn tổng cộng 10 gỗ, 3 dây và 3 kim loại. Muốn đặt thêm lưới cá, hãy ghép một ô sàn khác.
 4. **Theo dõi nước và thức ăn.** Có thể chuyển Minh sang lọc nước nếu kho cạn nhanh. Để Hải tiếp tục nghiên cứu. Khi tạm dừng, tiến độ công việc cũng dừng.
 5. **Tích lũy 8 tri thức**, giữ lại 6 gỗ và 4 kim loại để giải mã tín hiệu. Mở Hải đồ, chạm một địa điểm để xem lợi ích rồi bấm **Đi tới**. Đọc Nhật ký để tìm các manh mối.
 
@@ -68,6 +68,15 @@ Bè gốc chiếm 5 × 5 ô giữa lưới 11 × 11. Ghép ô mới cạnh một
 | Máy lọc nước | 6 | 2 | 3 | 2 nước mỗi kỳ, nâng cấp thành 3 |
 | Lưới cá | 5 | 3 | 1 | 1 thức ăn mỗi kỳ, nâng cấp thành 2 |
 | Bàn nghiên cứu | 8 | 2 | 4 | +4 điểm tiến độ mỗi bước cho từng người nghiên cứu, tổng thưởng từ các bàn tối đa +10 |
+
+### Phân công và vật tư
+
+Có thể đặt khi chưa đủ vật tư. Trỏ chuột hoặc chạm giữ ô xanh để xem hình mờ. Sau khi đặt, cọc gỗ và dây gai đánh dấu ô ở 0%. Chọn một người để đi tới cạnh công trường. Mỗi người chỉ nhận một công trường, mỗi nơi nhận một người. Trong lúc đi, xây hoặc chờ vật tư, họ tạm ngừng nghề cũ và vẫn cần ăn uống. Khi xong họ tự quay lại nghề cũ.
+
+- Chạm nhãn **%** trên bè hoặc chọn công trường trong **Xây dựng** để đổi người, dừng hay tiếp tục. Đóng thẻ vẫn cho phép thi công. Đổi nghề trong bảng thành viên cũng rút người khỏi công trường.
+- Thời gian làm việc ở 1× lần lượt khoảng 20 giây cho sàn, 32 cho máy lọc, 28 cho lưới và 40 cho bàn, cộng thêm thời gian di chuyển và chờ vật tư. Mỗi loại có trình tự lắp riêng. Sàn hiện hai thân nổi ở 10% và 20%, đà ở 30%, từng hàng ván ở 40%, 50%, 65% và 80%, đinh và dây ở 90%. Chỉ khi đạt 100% mới dùng được.
+- Thẻ hiện lượng đã dùng trên tổng cần. Kho trừ từng đợt, lần lượt gỗ, dây rồi kim loại. Sàn dùng một gỗ ở mỗi mốc 10%, 30%, 50%, 70% và một dây ở 90%. Thiếu vật tư thì dừng trước đợt đó, tự làm tiếp khi kho đủ nếu người xây vẫn được phân công. Công trường đặt trước được ưu tiên khi tranh cùng vật tư.
+- Dừng hoặc đổi người giữ nguyên phần đã xây. **Hủy** cần xác nhận, giải phóng ô và không hoàn lại vật tư đã dùng.
 
 Máy và lưới cùng sản xuất ở các mốc 60 bước tính từ đầu ván, tức mỗi 3 giờ trong game. Bàn nghiên cứu cần có người làm nghề nghiên cứu mới phát huy tác dụng.
 

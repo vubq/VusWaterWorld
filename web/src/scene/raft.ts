@@ -6,7 +6,8 @@ import { characterIds } from '../models/library/catalog'
 import { workTools } from '../models/tools'
 import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
-import type { Person } from '../game/types'
+import type { Game } from '../game/types'
+import { builder } from './builder'
 import { fishingLine } from '../models/props/fishingRod'
 import { buoyancy, floatOnWaves, freeboard } from '../terrain/ocean/waves'
 import type { Weather } from './weather'
@@ -40,18 +41,30 @@ export function createRaft(scene: T.Scene) {
     deck.add(root)
     return root
   })
+  const builders = people.map((root, i) => builder(i, stations[i], root))
   const animateFire = campfire(deck)
-  function sync(crew: Person[]) {
+  let shadowChanged = false
+  function sync(game: Game, reset: boolean) {
+    const crew = game.people
     let changed = false
     actors.forEach((actor, i) => {
       const alive = !!crew[i].health
       if (actor.root.visible !== alive) changed = true
       actor.root.visible = alive
-      actor.assign(crew[i].job)
+      if (builders[i].sync(game, reset)) changed = true
+      const active = game.sites.some((site) => site.worker === i)
+      actor.assign(active ? 5 : crew[i].job)
     })
     return changed
   }
-  function animate(t: number, day: number, patch: Patch, phases: Float32Array, weather: Weather) {
+  function animate(
+    t: number,
+    day: number,
+    patch: Patch,
+    phases: Float32Array,
+    weather: Weather,
+    speed: number,
+  ) {
     const pose = motion.sample(phases, weather.gain)
     deck.position.y = freeboard + pose.y
     deck.rotation.set(-pose.zSlope, 0, pose.xSlope)
@@ -61,7 +74,12 @@ export function createRaft(scene: T.Scene) {
     const { windX, windZ } = weather
 
     animateFire(t, day, windX, windZ)
-    for (const actor of actors) actor.animate(t)
+    shadowChanged = false
+    actors.forEach((actor, i) => {
+      const movement = builders[i].animate(t, speed)
+      if (actor.moving(!!movement)) shadowChanged = true
+      actor.animate(t, movement)
+    })
     for (const p of people) if (p.visible) patch(p.position.x, 0.006, p.position.z, 0.77)
     patch(0, 0.005, 0, 1.48)
     patch(0.041, 0.006, -0.91, 0.81)
@@ -71,5 +89,15 @@ export function createRaft(scene: T.Scene) {
     patch(1.86, 0.006, 1.833, 1.28)
     return pose
   }
-  return { deck, people, sync, animate, layout, bobber }
+  return {
+    deck,
+    people,
+    sync,
+    animate,
+    layout,
+    bobber,
+    get shadowChanged() {
+      return shadowChanged
+    },
+  }
 }

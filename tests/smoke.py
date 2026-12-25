@@ -148,15 +148,47 @@ def run(browser, w, h, touch=False):
             tap(x,y)
             expect(page.locator("#quest")).to_contain_text([ "1/3","2/3","Mở rộng"][i])
         for kind in range(2):
+            previous = snapshot()["game"]
             key("build")
             key(f"place{kind}")
             page.wait_for_timeout(180)
             tap(1001,586)
             expect(page.locator("#placing")).to_be_hidden()
+            expect(page.locator(".site-tag")).to_have_text("0%")
+            placed = snapshot()["game"]
+            assert placed["stock"] == previous["stock"]
+            assert placed["buildings"] == previous["buildings"]
+            assert placed["sites"][0]["worker"] is None
+            key("staff0")
+            expect(page.locator('[data-key="staff0"]')).to_have_attribute("aria-pressed","true")
+            assert snapshot()["game"]["stock"] == previous["stock"]
+            key("speed3")
+            page.wait_for_function("parseInt(document.querySelector('.site-tag').textContent) >= 25")
+            key("speed0")
+            partial = snapshot()["game"]
+            site = partial["sites"][0]
+            assert site["worker"] == 0 and 0 < site["work"] < site["total"]
+            assert 0 < sum(site["spent"]) < sum(site["cost"])
+            assert partial["buildings"] == previous["buildings"]
+            assert partial["stock"][:3] == [a-b for a,b in zip(previous["stock"][:3],site["spent"])]
+            if not kind:
+                page.wait_for_function("window.played.includes('water') && window.played.includes('hammer')")
+                key("pause-work")
+                expect(page.locator('[data-key="staff0"]')).to_be_enabled()
+                page.reload(wait_until="networkidle")
+                key("speed0")
+                assert snapshot()["game"]["sites"][0]["work"] == site["work"]
+                key("build")
+                page.locator(".site-list button").first.click()
+                key("staff0")
+            key("speed3")
+            expect(page.locator(".site-tag")).to_have_count(0,timeout=18000)
+            key("speed0")
+            completed = snapshot()["game"]
+            assert completed["stock"][:3] == [a-b for a,b in zip(previous["stock"][:3],site["cost"])]
         state = snapshot()
         assert len(state["game"]["buildings"]) == 2
         assert state["game"]["people"][0]["job"] == 2
-        page.wait_for_function("window.played.includes('water') && window.played.includes('hammer')")
         # A stale revision must not overwrite progress.
         endpoint = URL + "/api/world/" + page.evaluate("localStorage.getItem('ocean.save')")
         assert page.request.post(endpoint, data={"revision":0,"action":{"type":"restart"}}).status == 409

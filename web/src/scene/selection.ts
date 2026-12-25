@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { previewModel } from '../models/buildings/stages'
 import type { Pick } from '../input/picking'
 
 // One small mesh in deck space. The outline stays aligned when the raft tilts.
@@ -12,7 +13,25 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
   mesh.visible = false
   mesh.renderOrder = 1
   deck.add(mesh)
+  let preview: T.Group | undefined
   return (target?: Pick) => {
+    if (
+      preview &&
+      (target?.type !== 'build' ||
+        target.kind !== preview.userData.kind ||
+        target.x !== preview.position.x ||
+        target.z !== preview.position.z)
+    ) {
+      preview.removeFromParent()
+      preview = undefined
+    }
+    if (target?.type === 'build' && !preview) {
+      preview = previewModel(target.kind, target.x, target.z)
+      preview.userData.kind = target.kind
+      preview.position.set(target.x, 0.09, target.z)
+      deck.add(preview)
+      refresh()
+    }
     const visible = target && (target.type === 'person' || target.type === 'build')
     if (!visible) {
       if (mesh.visible) {

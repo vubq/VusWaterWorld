@@ -223,3 +223,35 @@ test('crew portraits use live needs, activity and job duration', async () => {
   assert.equal(urgent({ ...p, health: 0 }), false)
   assert.equal(progress({ ...p, health: 0 }), 0)
 })
+
+test('construction sites reserve a cell without extending the playable deck', async () => {
+  const { installed, shortage, percent } = await import('../web/src/game/sites.ts')
+  const site = {
+    kind: 0,
+    x: 3,
+    z: 0,
+    work: 0,
+    total: 20,
+    cost: [4, 1, 0, 0, 0, 0],
+    spent: [0, 0, 0, 0, 0, 0],
+  }
+  assert.equal(availableCells([], 0, [site]).length, 19)
+  assert.ok(!availableCells([], 0, [site]).some(([x, z]) => x === 4 && z === 0))
+  assert.deepEqual(availableCells([[0, 3, 0]], 1, [{ ...site, kind: 2 }]), [])
+  const { floorPlan } = await import('../web/src/models/raft/construction.ts')
+  const { parts } = floorPlan
+  const steps = [2, 4, 6, 8, 10, 13, 16, 18]
+  for (let work = 0; work < 20; work++) {
+    const paid = Math.round(work / 4)
+    const spent = [Math.min(4, paid), Math.max(0, paid - 4), 0, 0, 0, 0]
+    assert.equal(installed({ ...site, work, spent }, parts), steps.filter((n) => n <= work).length)
+    assert.equal(percent({ ...site, work }), work * 5)
+  }
+  assert.equal(installed({ ...site, work: 19, spent: [4, 0, 0, 0, 0, 0] }, parts), 7)
+  assert.equal(installed({ ...site, work: 19, spent: [1, 0, 0, 0, 0, 0] }, parts), 2)
+  assert.equal(installed({ ...site, work: 19, cost: [0, 0, 0, 0, 0, 0] }, parts), 8)
+  const empty = [0, 0, 0, 0, 0, 0]
+  assert.equal(shortage(site, empty), -1)
+  assert.equal(shortage({ ...site, work: 1 }, empty), 0)
+  assert.equal(shortage({ ...site, work: 17, spent: [4, 0, 0, 0, 0, 0] }, empty), 1)
+})

@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-11` | `done` | `f42ba81` → commit trên `dev` | Chốt và push cơ chế thi công cùng model lắp ráp của phiên 09–10 | [2026-12-25-11-construction-git.md](sessions/2026-12-25-11-construction-git.md) |
+| `2026-12-25-10` | `done` | `f42ba81` + thay đổi chưa commit | Lắp từng bộ phận theo vật tư, nhóm GLB, chuyển động búa và hiệu ứng, deploy DEV | [2026-12-25-10-assembly.md](sessions/2026-12-25-10-assembly.md) |
+| `2026-12-25-09` | `done` | `f42ba81` + thay đổi chưa commit | NPC thi công, vật tư theo tiến độ, 5 hình thái, lưu JSON 2, deploy DEV | [2026-12-25-09-construction.md](sessions/2026-12-25-09-construction.md) |
 | `2026-12-25-08` | `done` | `5298582` → commit trên `dev` | Tinh chỉnh màu gỗ sáng ấm, làm sạch vân & vỏ phao 4 cạnh, giảm đinh xuống 8 đinh nhỏ/ô (`-11k` tam giác), commit/push `dev` | [2026-12-25-08-raft-bright-clean-polish.md](sessions/2026-12-25-08-raft-bright-clean-polish.md) |
 | `2026-12-25-07` | `done` | `5298582` + thay đổi chưa commit | Bọc kín thân gỗ phao nổi + mộng đà tối + dây bện trên cả 4 cạnh bè (kể cả `±Z`), deploy DEV | [2026-12-25-07-full-perimeter-flotation-logs.md](sessions/2026-12-25-07-full-perimeter-flotation-logs.md) |
 | `2026-12-25-06` | `done` | `5298582` + thay đổi chưa commit | Sửa hướng mặt lưới viền mạn bè (hết dây/nắp lơ lửng) và căn lại mép sóng/bọt nước ôm ngoài thân gỗ | [2026-12-25-06-fix-raft-perimeter-waves.md](sessions/2026-12-25-06-fix-raft-perimeter-waves.md) |

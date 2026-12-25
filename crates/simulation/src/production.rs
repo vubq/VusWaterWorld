@@ -23,8 +23,13 @@ impl Game {
             );
         }
         for (i, p) in self.people.iter_mut().enumerate() {
-            p.work(&mut self.stock, t, i, &self.tech, facilities[3], rules);
+            let building = self.sites.iter().any(|s| s.worker == Some(i));
+            p.update(&mut self.stock, t, i, rules.needs_interval, building);
+            if !building {
+                p.work(&mut self.stock, i, &self.tech, facilities[3], rules);
+            }
         }
+        self.advance_sites();
         if t == 320 {
             self.record(
                 "Nửa đêm. La bàn quay không ngừng. Dưới đáy biển có ánh đèn của một thành phố lạ.",

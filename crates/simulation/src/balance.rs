@@ -5,6 +5,7 @@ use serde::Deserialize;
 #[serde(deny_unknown_fields)]
 pub struct Balance {
     pub build: [Stock; 4],
+    pub(crate) build_ticks: [u16; 4],
     pub research: [Stock; 3],
     pub travel: Stock,
     pub(crate) loot: [Stock; 4],
@@ -21,6 +22,7 @@ impl Balance {
         let result: Self = config.try_into()?;
         if !(1..=4800).contains(&result.respawn_ticks)
             || !(1..=4800).contains(&result.needs_interval)
+            || result.build_ticks.iter().any(|n| !(10..=4800).contains(n))
             || result.work_speed.iter().any(|n| !(1..=20).contains(n))
             || result
                 .build

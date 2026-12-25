@@ -39,4 +39,4 @@ npm run dev:balance -- reset
 
 Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). Có thể dùng file TOML ngoài repo chỉ chứa một vài trường. File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước, tăng tốc ba nghề đầu 5 lần và nghiên cứu 10 lần. Mỗi người hoàn tất tối đa một lượt trong một bước.
 
-`respawn_ticks` và `needs_interval` nhận 1–4800, `work_speed` nhận bốn số 1–20. Bảng `loot` gồm bốn nhóm vật trôi cố định. Các bảng giá và sản lượng trong file dùng sáu cột theo thứ tự kho, mỗi số 0–99. Thay cả mảng khi chỉnh. PRODUCTION và local luôn dùng cấu hình biên dịch trong server.
+`build_ticks` nhận bốn số 10–4800 theo thứ tự sàn, máy lọc, lưới và bàn. Giá và thời lượng mới chỉ áp dụng cho công trường đặt sau khi nạp cấu hình. `respawn_ticks` và `needs_interval` nhận 1–4800, `work_speed` nhận bốn số 1–20. Bảng `loot` gồm bốn nhóm vật trôi cố định. Các bảng giá và sản lượng trong file dùng sáu cột theo thứ tự kho, mỗi số 0–99. Thay cả mảng khi chỉnh. PRODUCTION và local luôn dùng cấu hình biên dịch trong server.

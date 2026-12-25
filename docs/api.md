@@ -29,7 +29,7 @@ curl -fsS "$url" -H 'Content-Type: application/json' \
 
 Kết quả lần lượt là `0 [18, 8, 5, 24, 30, 0]` và `1 [21, 8, 5, 24, 30, 0]`. Gửi lại POST với phiên bản 0 sẽ nhận 409. Dùng phiên bản 1 để vớt lại cùng vị trí ngay lập tức sẽ nhận 422 vì chưa đủ 35 bước.
 
-## Bảy loại lệnh
+## Chín loại lệnh
 
 Mỗi ví dụ trong bảng là giá trị của trường `action`. Tất cả chỉ số bắt đầu từ 0.
 
@@ -37,8 +37,10 @@ Mỗi ví dụ trong bảng là giá trị của trường `action`. Tất cả 
 | --- | --- |
 | `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game |
 | `{"type":"collect","slot":0}` | Vị trí 0–11 đã sẵn sàng và còn chỗ nhận ít nhất một tài nguyên |
-| `{"type":"assign","person":0,"job":2}` | Người 0–2 còn sống, việc 0–4. Chỉ đổi việc mới xóa tiến độ |
-| `{"type":"build","kind":0,"x":3,"z":0}` | Loại 0–3, tọa độ nguyên từ −5 đến 5, đúng quy tắc đặt ô và đủ vật tư |
+| `{"type":"assign","person":0,"job":2}` | Người 0–2 còn sống, việc 0–4. Rút khỏi công trường nếu đang xây. Chỉ đổi nghề mới xóa tiến độ nghề cũ |
+| `{"type":"build","kind":0,"x":3,"z":0}` | Loại 0–3, tọa độ nguyên từ −5 đến 5, đúng quy tắc đặt ô. Tạo công trường 0%, chưa trừ kho |
+| `{"type":"staff","x":3,"z":0,"person":1}` | Phân hoặc thay bằng người còn sống và chưa xây ở nơi khác. Gửi `person: null` để dừng |
+| `{"type":"cancel_build","x":3,"z":0}` | Hủy công trường đang có, giữ nguyên lượng đã trừ khỏi kho |
 | `{"type":"research","tech":2}` | Công nghệ 0–2 chưa học và đủ chi phí |
 | `{"type":"travel","zone":1}` | Vùng 0–2 khác nơi hiện tại, đã học công nghệ 2 và đủ khẩu phần |
 | `{"type":"restart"}` | Đặt lại toàn bộ `game` trên cùng mã ván, tăng `revision`. Đây là lệnh duy nhất hợp lệ khi cả nhóm đã mất |
@@ -53,12 +55,17 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.ticks` | Số bước kể từ 08:00 ngày 1 |
 | `game.stock` | 6 số theo thứ tự gỗ, dây, kim loại, thức ăn, nước, tri thức |
 | `game.people` | 3 người theo thứ tự Minh, An, Hải |
-| `game.buildings` | Danh sách bộ ba `[kind,x,z]`. Sàn ban đầu là ngầm định. Sàn mở rộng và công trình trên đó là hai phần tử có cùng tọa độ |
+| `game.buildings` | Chỉ gồm các công trình đã hoàn thành. Danh sách bộ ba `[kind,x,z]`. Sàn ban đầu là ngầm định. Sàn mở rộng và công trình trên đó là hai phần tử có cùng tọa độ |
+| `game.sites` | Công trường theo thứ tự đặt, tối đa một công trường mỗi tọa độ |
 | `game.tech` | 3 cờ boolean cho Lọc nhiều tầng, Lưới đôi, Giải mã tín hiệu |
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép |
 | `game.drift` | 12 mốc bước tuyệt đối. Vị trí i có thể vớt khi `drift[i] <= ticks`. Loại vật theo `i % 4` là ván, thùng gỗ, bó ván, thùng tròn |
 | `game.collected` | Tổng lần vớt thủ công thành công |
 | `game.log` | Tối đa 20 chuỗi, mới nhất trước |
+
+Mỗi công trường có `kind,x,z`, chỉ số `worker` hoặc `null`, số bước đã làm `work` trên `total`, hai mảng vật tư `spent` và `cost` cùng thứ tự kho. Giá và số bước được chốt khi đặt. `route` là các điểm `[x,z]` đến ô đứng cạnh công trường, `arrival` là bước đến nơi. Chỉ tiến hành ở bước sau khi đến. Dừng sẽ xóa đường đi, giữ nguyên tiến độ và vật tư đã dùng.
+
+Máy chủ đặt mục tiêu tổng số vật tư đã trừ ở bước làm việc thứ `n` bằng `round(sum(cost) × n / total)`, làm tròn nửa lên. Phân bổ theo thứ tự kho cho đến hết giá từng loại, chỉ trừ phần tăng kể từ bước trước. Thiếu bất kỳ phần nào thì giữ nguyên toàn bộ bước đó và thử lại vào bước sau. Khi `work == total`, công trường chuyển sang `buildings` trong cùng lệnh.
 
 Mỗi `Person` có `health`, `hunger` và `thirst` trên thang 0–100. `job` lần lượt là 0 vớt, 1 câu, 2 lọc, 3 nghiên cứu, 4 nghỉ. `xp` có bốn phần tử cho bốn nghề sản xuất. `progress` là điểm công việc đang làm, được đổi thành phần trăm ở [condition.ts](../web/src/game/condition.ts).
 
@@ -80,6 +87,6 @@ Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đ
 
 ## SQLite và thay đổi định dạng
 
-[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` riêng cho định dạng JSON (hiện 1). Ván cũ được nhận dạng là phiên bản 1, giữ nguyên JSON và revision. [storage](../crates/storage/src/lib.rs) từ chối schema mới hơn hoặc định dạng không hỗ trợ.
+[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` riêng cho định dạng JSON (hiện 2). Khi đọc ván phiên bản 1, Rust khởi tạo `sites` rỗng và giữ nguyên toàn bộ công trình hoàn thành. GET không sửa dữ liệu. Lần ghi thành công tiếp theo lưu phiên bản 2. Máy chủ cũ không đọc được ván đã ghi phiên bản 2, cần kiểm tra bản sao trước khi quay lui. [storage](../crates/storage/src/lib.rs) từ chối schema mới hơn hoặc định dạng không hỗ trợ.
 
-`revision` chỉ theo dõi thứ tự ghi. Chi phí, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV có thể tạo thêm bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).
+`revision` chỉ theo dõi thứ tự ghi. Ngoại trừ giá và thời lượng đã chốt của công trường, bảng giá, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV có thể tạo thêm bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).

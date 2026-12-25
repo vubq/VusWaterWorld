@@ -3,10 +3,11 @@ import { structures } from '../../game/catalog'
 import { choice, cost } from '../components/row'
 import { projects } from '../components/icons'
 import { art } from '../assets/art'
-import { availableCells, canAfford } from '../../game/placement'
+import { siteList } from '../hud/sites'
+import { availableCells } from '../../game/placement'
 export function buildPanel({ g, setup }: PanelContext) {
-  const free = availableCells(g.buildings, 1).length
-  const floor = availableCells(g.buildings, 0).length
+  const free = availableCells(g.buildings, 1, g.sites).length
+  const floor = availableCells(g.buildings, 0, g.sites).length
   const water = 2 + Number(g.tech[0])
   const food = 1 + Number(g.tech[1])
   const benches = g.buildings.filter(([k]) => k === 3).length
@@ -26,19 +27,13 @@ export function buildPanel({ g, setup }: PanelContext) {
   const slotTip = free
     ? `Có ${free} ô sàn trống. Mỗi ô đặt được một công trình.`
     : 'Ghép thêm sàn để có chỗ đặt công trình.'
-  return `<div class="slots ${free ? '' : 'empty'}" title="${slotTip}" aria-label="${slotTip}">${art('floor')}<b>${free}</b><span>ô trống</span></div>
+  return `${siteList(g)}<div class="slots ${free ? '' : 'empty'}" title="${slotTip}" aria-label="${slotTip}">${art('floor')}<b>${free}</b><span>ô trống</span></div>
  <section class="plans">${structures
    .map((s, i) => {
      const price = setup.build[i]
      const [badge, metric, tip] = stats[i]
-     const reason = !(i ? free : floor)
-       ? i
-         ? 'Cần sàn'
-         : 'Đã đầy'
-       : !canAfford(g.stock, price)
-         ? 'Còn thiếu'
-         : ''
-     return `<div class="plan"><div class="illustration">${art(projects[i])}</div><b>${s}</b><span class="stat" title="${tip}" aria-label="${tip}">${art(badge)}<span>${metric}</span></span>${cost(g, price)}${choice('place' + i, 'Xây', false, reason)}</div>`
+     const reason = !(i ? free : floor) ? (i ? 'Cần sàn' : 'Đã đầy') : ''
+     return `<div class="plan"><div class="illustration">${art(projects[i])}</div><b>${s}</b><span class="stat" title="${tip}" aria-label="${tip}">${art(badge)}<span>${metric}</span></span>${cost(g, price)}${choice('place' + i, 'Đặt', false, reason)}</div>`
    })
    .join('')}</section>`
 }
