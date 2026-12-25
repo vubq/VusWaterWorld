@@ -19,7 +19,7 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 
 | Loại | Các phần lắp theo thứ tự | Mốc % dự kiến |
 | --- | --- | --- |
-| [Sàn](../web/src/models/raft/construction.ts) | Hai đà bên, phần giữa, ba tấm ván và hai hàng đinh. Hoàn thành sẽ gỡ quây | 10, 20, 30, 40, 50, 65, 80, 90, 100 |
+| [Sàn](../web/src/models/raft/construction.ts) | Hai đà bên, phần giữa, bốn tấm ván gỗ vớt (hơi lệch tự nhiên) và dây buộc gai (ở 90%, dùng 1 dây). Hoàn thành sẽ gỡ quây | 10, 20, 30, 40, 50, 65, 80, 90, 100 |
 | [Máy lọc](../web/src/models/buildings/purifier.ts) | Đế, sàn đỡ, khung, hai nửa thùng, dây, lõi lọc, vòi, phễu, nước | 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 |
 | [Lưới cá](../web/src/models/buildings/net.ts) | Đế, hai cột, chống, xà, dây dọc, hai phần lưới, chì. Hoàn thành mới được tính sản lượng | 10, 20, 30, 40, 50, 60, 70, 82, 95, 100 |
 | [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) | Chân đế, trụ, khung, hai phần mặt bàn, kệ, chốt, dụng cụ, tinh thể | 10, 20, 35, 50, 55, 70, 80, 90, 100 |
@@ -44,15 +44,16 @@ Mỗi mesh phải thuộc đúng một nhóm có hình học. Giữ tên khi t�
 
 Chạy [kiểm thử model](../tests/models.py) để kiểm tra các mốc của từng loại, vùng đỉnh dùng chung, tải lại, hủy và phạm vi hiển thị GLB. Thử thêm xoay, thu phóng và ghép hai ô kề nhau. Chỉ công trình hoàn thành mới đổi viền sóng, nhiệm vụ hoặc sản lượng.
 
-### Sàn ván low-poly nâng cấp trên DEV
+### Sàn ván low-poly Bè Cấp 1 trên DEV
 
-[Ô sàn](../web/src/models/raft/plankTile.ts) giữ cấu trúc ba ván song song (`rows = [-1, 0, 1]`, `spacing = 0.33`) và tương thích 8 phần thi công của `floorPlan`, nhưng nâng cấp toàn bộ hình khối low-poly sạch không dùng texture: bảng bảy màu mật ong/tuyết tùng tươi ấm (hash chống tụ mảng vuông 1×1), mỗi ván vát mép `8` mặt (lược mặt đáy ẩn, mặt trên cùng giữ nguyên màu gốc để khớp màu thi công và `InstancedMesh`), cụm vân gỗ `3` thanh đối xứng quanh `z + 0.083`, `2` đà dọc hai tầng (`runner`), phần giữa có `2` thanh nẹp ngang (`joists`) và `6` đinh sắt/đồng hai tông (đỉnh đinh `0.0038 <= 0.0042` để nằm dưới bóng tiếp xúc). [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba `InstancedMesh` cho khung kèm đinh, ván và cụm vân.
+[Ô sàn](../web/src/models/raft/plankTile.ts) thể hiện **Bè Cấp 1** ghép từ gỗ vớt trôi nổi buộc dây gai (không dùng đinh sắt, khớp công thức `4 gỗ + 1 dây + 0 kim loại`) và giữ nguyên 8 khóa bộ phận của `floorPlan`: bốn làn ván song song (`rows = [0, 1, 2, 3]`, `laneCenters = [-0.375, -0.125, 0.125, 0.375]`) với bảng bảy màu mật ong/tuyết tùng tươi ấm. Mỗi ván vát mép `8` mặt bất đối xứng nhẹ (lược mặt đáy ẩn, mặt trên xuất đầu tiên với màu gốc để khớp màu thi công và `InstancedMesh`), chia ba nhóm độ dài/bám mép (`len ∈ [0.875, 0.995]`, `w ∈ [0.196, 0.222]`, lệch X/Z an toàn, góc xoay nhẹ `±1°`, cao độ vi mô `[-0.004, 0]`) giúp xóa dịu rãnh chia cột 1×1 nhưng luôn nằm gọn trong ô `[-0.5, 0.5]`. Cụm vân gỗ `2` thanh nằm dưới `y = 0` và kẹp giữa hai dây buộc. Hai đà dọc hai tầng (`runner` tại `±0.39`, `#a86538`, rộng `0.22` kín khe biên `±0.50`) và thanh nẹp ngang (`joists`, `#b26d3e`) đỡ phía dưới; toàn bộ `4` ván được buộc chặt bằng `8` cụm dây gai đôi đầm tay lệch nhịp (đặt độc lập hai bên mỗi ván trong vùng chồng lên đà đỡ, góc quấn tay nhẹ, đỉnh dây `<= 0.0038 <= 0.0042` để nằm dưới bóng tiếp xúc). [Ghép sàn](../web/src/models/raft/floor.ts) dùng bốn `InstancedMesh` cho khung, ván, vân và dây buộc.
 
-[Thanh gỗ nổi và đai buộc](../web/src/models/raft/floats.ts) tách riêng hình học thân gỗ khỏi đai dây để không bao giờ bị co/dãn méo khi ghép ô:
-- `raft/floats` (`1` `InstancedMesh`): thân gỗ tròn `10` cạnh trơn gọn kiểu `87dcdc3`, tô bóng hổ phách/đất nung sáng ấm (`#cb7a40`/`#bc6c35`/`#9c5527`), đầu vát rìu với mặt cắt `5` vòng gỗ. Các cạnh thẳng liền nhau nối khít (`0.500`), góc lồi dùng đầu gỗ ngang bịt mép, góc lõm rút ngắn thanh vuông góc.
-- `raft/lashings` (`1` `InstancedMesh` không scale, `max.y < 0`): mỗi cạnh tiếp nước đặt `2` đai dây đôi vát mép (`x = ±0.275`, nằm gọn trên cạnh rút ngắn góc lõm) ôm sát thân gỗ trên ống đệm nâu ấm thuôn đầu. Không có chốt góc hay mấu lồi trên mặt bè. Cả `floats` và `lashings` đều bỏ qua cạnh chung và sàn GLB. Thông số `floatReach` bù mép tiếp nước cho shader và vệt bọt.
+[Thanh gỗ nổi, đầu vát và dây neo](../web/src/models/raft/floats.ts) tách thành ba `InstancedMesh` độc lập để không bao giờ bị co/dãn méo hoặc tạo vết thắt khi ghép ô:
+- `raft/floats` (`1` `InstancedMesh`): thân gỗ tròn `10` cạnh thẳng liền mạch từ `-0.5` đến `+0.5` (tô bóng hổ phách/đất nung sáng ấm `#ce7e43`/`#bc6d36`/`#9a5427`), nối khít `0.500` dọc cạnh thẳng nên không còn vết chia đốt `1m`.
+- `raft/floatCaps` (`1` `InstancedMesh` không scale, `max.y < 0`): đầu vát rìu (`capLen = 0.032`) kèm mặt cắt `5` vòng gỗ đồng tâm, chỉ gắn tại các đầu mút lộ thực sự ở góc ngoài. Cạnh vuông góc ở góc lồi chui khít vào tâm thanh `X`, góc lõm rút ngắn sát thân thanh vuông góc.
+- `raft/lashings` (`1` `InstancedMesh` không scale, `max.y <= -0.012 < 0`): mỗi cạnh tiếp nước đặt `1` cụm dây gai `3` tao chính giữa (`x = 0`) kèm `2` dây neo chéo trên và `2` dây giằng chéo dưới ăn ngược vào dưới sàn/đà bè. Cả ba lớp đều bỏ qua cạnh chung và sàn GLB. Thông số `floatReach` bù mép tiếp nước cho shader và vệt bọt.
 
-Giữ nguyên các khóa GLB của sàn cho tương thích. `PlanksD` tương ứng hàng đinh đầu tiên của mẫu ba ván. Chỉ có cọc và dây tạm ở công trường. Cần câu cố định, dây và phao câu đã tách khỏi cảnh. NPC vẫn có cần câu cầm tay. Khi thay model thủ công, `raft/hull` áp dụng cho bè 5×5 ban đầu, `raft/floor` áp dụng cho từng ô mở rộng.
+Giữ nguyên các khóa GLB của sàn cho tương thích. `PlanksD` tương ứng tấm ván gỗ vớt thứ tư của Bè Cấp 1, và `Fasteners` tương ứng toàn bộ dây buộc gai (dùng `1` dây ở mốc 90%). Chỉ có cọc và dây tạm ở công trường. Cần câu cố định, dây và phao câu đã tách khỏi cảnh. NPC vẫn có cần câu cầm tay. Khi thay model thủ công, `raft/hull` áp dụng cho bè 5×5 ban đầu, `raft/floor` áp dụng cho từng ô mở rộng.
 
 Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần câu cố định](../web/src/models/props/fishingRod.ts), [lan can](../web/src/models/raft/railing.ts), [thang](../web/src/models/raft/ladder.ts), [cột](../web/src/models/raft/mast.ts), [cờ](../web/src/models/raft/flag.ts) và [phao cứu sinh](../web/src/models/props/lifeRings.ts).
 

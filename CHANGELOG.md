@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-25 · Bè Cấp 1 gỗ vớt buộc dây gai, gỗ phao liền thân và lộ trình nâng cấp bè
+
+- Nâng cấp sàn Bè Cấp 1 sang `4` làn ván gỗ vớt so le tự nhiên (`0.875–0.995`), bỏ hoàn toàn đinh sắt và buộc bằng `8` cụm dây gai đôi đầm tay lệch nhịp mỗi ô (`y <= 0.0038`, khớp `4 gỗ + 1 dây + 0 kim loại`), đà dọc rộng `0.22` kín khe biên `±0.50` (mobile `390×844` DPR 2: `29` calls / `83.8k` tris).
+- Tách gỗ phao mép `raft/floats` liền thân `10` cạnh (xóa vết chia đốt `1m`, góc lõm kín khít), `raft/floatCaps` mặt cắt `5` vòng gỗ ở đầu mút góc ngoài và `raft/lashings` (`1` cụm dây `3` tao + dây neo chéo dưới sàn).
+- Ghi nhận lộ trình nâng cấp cấp độ bè (Cấp 1 gỗ vớt buộc dây → Cấp 2 trồng cây, xưởng gỗ xẻ ván chuẩn, chế tạo đinh → Cấp 3+ gia cố kim loại) và chuẩn mỹ thuật *High-Craft Stylized Low-Poly Diorama* trong tài liệu.
+
 ## 2026-12-25 · Nâng cấp bè ghép Low-Poly vát mép và đai gỗ phao không scale
 
 - Nâng cấp sàn `3` ván thuần Low-Poly trên nền `87dcdc3` (`8` mặt vát mép tông gỗ mật ong/tuyết tùng, cụm vân `3` thanh, đà dọc `2` tầng kèm nẹp ngang và `6` đinh sắt/đồng hai tông `y <= 0.0038`), giữ nguyên `8` mốc thi công và khóa GLB.

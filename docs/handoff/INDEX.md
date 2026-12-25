@@ -4,6 +4,8 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-18` | `done` | `a4b2221` → commit trên `dev` | Tinh chỉnh cuối Bè Cấp 1 (dây gai đầm tay lệch nhịp, ván so le xóa rãnh 1×1, đà rộng `0.22` kín khe nước), deploy DEV, commit/push `dev` | [2026-12-25-18-tier1-raft-polish.md](sessions/2026-12-25-18-tier1-raft-polish.md) |
+| `2026-12-25-17` | `done` | `a4b2221` → gộp commit trên `dev` | Ghi nhận lộ trình nâng cấp bè Cấp 1→2→3+, làm lại Bè Cấp 1 (4 ván gỗ vớt lệch buộc dây gai, bỏ đinh, phao liền thân, góc lõm kín), deploy DEV | [2026-12-25-17-tier1-salvaged-raft.md](sessions/2026-12-25-17-tier1-salvaged-raft.md) |
 | `2026-12-25-16` | `done` | `87dcdc3` → commit trên `dev` | Đưa gỗ phao mép về dáng trơn gọn kiểu `87dcdc3`, màu hổ phách sáng ấm, đai dây đôi không scale (`89.8k` tris mobile), commit/push `dev` | [2026-12-25-16-clean-floating-logs.md](sessions/2026-12-25-16-clean-floating-logs.md) |
 | `2026-12-25-15` | `done` | `87dcdc3` + thay đổi chưa commit | Nâng cấp bè ghép Low-Poly (ván vát mép, vân 3 thanh, đinh 2 tông, thân gỗ gờ nổi, dây buộc & chốt góc không scale) | [2026-12-25-15-sculpted-lowpoly-raft.md](sessions/2026-12-25-15-sculpted-lowpoly-raft.md) |
 | `2026-12-25-14` | `done` | `5c65dfd` → commit trên `dev` | Chốt và push sàn ba ván, viền gỗ nổi và bọt sóng của phiên 12–13 | [2026-12-25-14-raft-git.md](sessions/2026-12-25-14-raft-git.md) |

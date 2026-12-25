@@ -74,7 +74,7 @@ Bè gốc chiếm 5 × 5 ô giữa lưới 11 × 11. Ghép ô mới cạnh một
 Có thể đặt khi chưa đủ vật tư. Trỏ chuột hoặc chạm giữ ô xanh để xem hình mờ. Sau khi đặt, cọc gỗ và dây gai đánh dấu ô ở 0%. Chọn một người để đi tới cạnh công trường. Mỗi người chỉ nhận một công trường, mỗi nơi nhận một người. Trong lúc đi, xây hoặc chờ vật tư, họ tạm ngừng nghề cũ và vẫn cần ăn uống. Khi xong họ tự quay lại nghề cũ.
 
 - Chạm nhãn **%** trên bè hoặc chọn công trường trong **Xây dựng** để đổi người, dừng hay tiếp tục. Đóng thẻ vẫn cho phép thi công. Đổi nghề trong bảng thành viên cũng rút người khỏi công trường.
-- Thời gian làm việc ở 1× lần lượt khoảng 20 giây cho sàn, 32 cho máy lọc, 28 cho lưới và 40 cho bàn, cộng thêm thời gian di chuyển và chờ vật tư. Mỗi loại có trình tự lắp riêng. Sàn hiện hai đà bên ở 10% và 20%, phần giữa ở 30%, ba tấm ván ở 40%, 50% và 65%, hai hàng đinh ở 80% và 90%. Chỉ khi đạt 100% mới dùng được.
+- Thời gian làm việc ở 1× lần lượt khoảng 20 giây cho sàn, 32 cho máy lọc, 28 cho lưới và 40 cho bàn, cộng thêm thời gian di chuyển và chờ vật tư. Mỗi loại có trình tự lắp riêng. Sàn Bè Cấp 1 hiện hai đà bên ở 10% và 20%, phần giữa ở 30%, bốn tấm ván gỗ vớt (hơi lệch tự nhiên) ở 40%, 50%, 65% và 80%, dây buộc gai ở 90% (dùng 1 dây, không dùng đinh). Chỉ khi đạt 100% mới dùng được.
 - Thẻ hiện lượng đã dùng trên tổng cần. Kho trừ từng đợt, lần lượt gỗ, dây rồi kim loại. Sàn dùng một gỗ ở mỗi mốc 10%, 30%, 50%, 70% và một dây ở 90%. Thiếu vật tư thì dừng trước đợt đó, tự làm tiếp khi kho đủ nếu người xây vẫn được phân công. Công trường đặt trước được ưu tiên khi tranh cùng vật tư.
 - Dừng hoặc đổi người giữ nguyên phần đã xây. **Hủy** cần xác nhận, giải phóng ô và không hoàn lại vật tư đã dùng.
 

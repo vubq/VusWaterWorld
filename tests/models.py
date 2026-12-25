@@ -94,53 +94,67 @@ def check_deck(browser, url):
         const extra = []
         for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++)
             if (Math.max(Math.abs(x), Math.abs(z)) > 2) extra.push([0, x, z])
-        let shared, logGeometry, lashGeometry
+        let shared, logGeometry, capGeometry, lashGeometry
         const notch = [[0,3,0],[0,3,2],[0,4,0],[0,4,1],[0,4,2]]
         for (const tiles of [[], [[0,3,0],[1,3,0]], notch, extra, []]) {
             const batch = deckModels(tiles)
             const parts = batch.root.getObjectByName('raft/floor').children
             const total = 25 + tiles.filter(([kind]) => !kind).length
-            if (parts.length !== 3 || batch.root.getObjectByName('raft/rim'))
+            if (parts.length !== 4 || batch.root.getObjectByName('raft/rim'))
                 throw Error('unexpected perimeter or floor draw count')
-            const [frames,boards,marks] = parts
+            const [frames,boards,marks,ties] = parts
             if (shared && parts.some((part,i)=>part.geometry!==shared[i]))
                 throw Error('tile geometry rebuilt')
             shared = parts.map(part=>part.geometry)
             let disposed = 0
             for (const part of parts) {
-                const count = part===frames ? total : total*3
+                const count = part===frames ? total : part===ties ? total*8 : total*4
                 if (!part.isInstancedMesh || part.count !== count) throw Error('wrong floor count')
                 part.geometry.computeBoundingBox()
-                const {min,max} = part.geometry.boundingBox
-                if (Math.max(-min.x, max.x, -min.z, max.z) > 0.5 || max.y>0.0042)
-                    throw Error('overlapping cells or raised fittings')
                 part.addEventListener('dispose', () => disposed++)
             }
-            const grainZ = (marks.geometry.boundingBox.min.z + marks.geometry.boundingBox.max.z)/2
             const positions = new Set()
+            const lengths = new Set()
+            const offsets = new Set()
+            const tieOffsets = new Set()
+            const inst = frames.matrix.clone()
             for (let i = 0; i < total; i++) {
-                const frame=frames.matrix.clone()
-                frames.getMatrixAt(i,frame)
-                const x=frame.elements[12],z=frame.elements[14]
+                frames.getMatrixAt(i, inst)
+                const x = inst.elements[12], z = inst.elements[14]
                 positions.add(x + ',' + z)
-                const tile=segment(0,0,8,x,z).children[0].geometry
-                const expected=tile.attributes.color
-                for(let j=0;j<3;j++){
-                    const index=3*i+j, plank=frame.clone(),mark=frame.clone()
-                    boards.getMatrixAt(index,plank)
-                    marks.getMatrixAt(index,mark)
-                    const row=z+(j-1)*.33
-                    if(plank.elements[12]!==x || Math.abs(plank.elements[14]-row)>1e-5 ||
-                        Math.abs(mark.elements[14]+grainZ-row-.083)>1e-5 ||
-                        Math.abs(mark.elements[12]-x)+mark.elements[0]/2>.49)
-                        throw Error('misaligned classic plank or grain')
-                    const color=boards.material.color.clone()
-                    boards.getColorAt(index,color)
-                    const start=segment(0,0,3+j,x,z).children[0].geometry.drawRange.count
-                    if(!color.equals(color.clone().fromBufferAttribute(expected,start)))
+                const fbox = frames.geometry.boundingBox.clone().applyMatrix4(inst)
+                if (Math.max(x-fbox.min.x, fbox.max.x-x, z-fbox.min.z, fbox.max.z-z) > 0.5001 || fbox.max.y > 0.0042)
+                    throw Error('frame out of cell bounds')
+                const tile = segment(0,0,8,x,z).children[0].geometry
+                const expected = tile.attributes.color
+                for (let j = 0; j < 4; j++) {
+                    const index = 4*i + j
+                    for (const mesh of [boards, marks]) {
+                        mesh.getMatrixAt(index, inst)
+                        const box = mesh.geometry.boundingBox.clone().applyMatrix4(inst)
+                        if (Math.max(x-box.min.x, box.max.x-x, z-box.min.z, box.max.z-z) > 0.5001 || box.max.y > 0.0042)
+                            throw Error('plank part overlaps neighbor or exceeds shadow clearance')
+                        if (mesh === boards) {
+                            lengths.add(Math.hypot(inst.elements[0], inst.elements[2]).toFixed(4))
+                            offsets.add((inst.elements[12] - x).toFixed(4))
+                        }
+                    }
+                    for (let side = 0; side < 2; side++) {
+                        ties.getMatrixAt(index*2 + side, inst)
+                        const box = ties.geometry.boundingBox.clone().applyMatrix4(inst)
+                        if (Math.max(x-box.min.x, box.max.x-x, z-box.min.z, box.max.z-z) > 0.5001 || box.max.y > 0.0042)
+                            throw Error('tie overlaps neighbor or exceeds shadow clearance')
+                        tieOffsets.add((inst.elements[12] - x).toFixed(3))
+                    }
+                    const color = boards.material.color.clone()
+                    boards.getColorAt(index, color)
+                    const start = segment(0,0,3+j,x,z).children[0].geometry.drawRange.count
+                    if (!color.equals(color.clone().fromBufferAttribute(expected, start)))
                         throw Error('construction and finished plank colours differ')
                 }
             }
+            if (lengths.size <= 4 || offsets.size <= 4 || tieOffsets.size <= 6)
+                throw Error('missing salvaged plank or lashing variation')
             if (positions.size !== total || !positions.has('0,0') ||
                 (total > 25 && !positions.has('3,0'))) throw Error('incorrect layout')
             const logs=batch.root.getObjectByName('raft/floats')
@@ -171,6 +185,21 @@ def check_deck(browser, url):
             }
             if (exposed.size) throw Error('missing edge log')
             logs.addEventListener('dispose', () => disposed++)
+            const caps = batch.root.getObjectByName('raft/floatCaps')
+            if (!caps?.isInstancedMesh)
+                throw Error('unexpected floatCaps draw count')
+            if (capGeometry && caps.geometry !== capGeometry)
+                throw Error('floatCaps geometry rebuilt')
+            capGeometry = caps.geometry
+            capGeometry.computeBoundingBox()
+            if (caps.count < 4) throw Error('wrong floatCaps count')
+            for (let i = 0; i < caps.count; i++) {
+                caps.getMatrixAt(i, matrix)
+                const box = capGeometry.boundingBox.clone().applyMatrix4(matrix)
+                if (box.max.y >= 0 || box.min.y >= -0.222)
+                    throw Error('floatCap outside waterline')
+            }
+            caps.addEventListener('dispose', () => disposed++)
             const lash = batch.root.getObjectByName('raft/lashings')
             if (!lash?.isInstancedMesh)
                 throw Error('unexpected lashings draw count')
@@ -182,7 +211,7 @@ def check_deck(browser, url):
                 throw Error('wrong lashings count or height')
             lash.addEventListener('dispose', () => disposed++)
             batch.dispose()
-            if (disposed !== 5) throw Error('instance buffers retained')
+            if (disposed !== 7) throw Error('instance buffers retained')
         }
         const {prepareModels} = await import('/src/models/library/index.ts')
         await prepareModels(['raft/floor'])

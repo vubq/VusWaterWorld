@@ -61,6 +61,10 @@ Mỗi thành viên dần phát triển thành một cá thể có đời sống 
 ### Các tầng nội dung trong tầm nhìn dài hạn
 
 1. **Sinh tồn, xây dựng và quản lý bè**: Tự chủ nước, thức ăn, tối ưu bố trí sàn bè hữu hạn, phân công công việc, nghiên cứu công nghệ mới và nâng cấp công trình.
+   - **Hệ thống nâng cấp cấp độ bè (định hướng tương lai, chưa triển khai code gameplay)**:
+     - **Bè Cấp 1 (Bè ghép sơ khai — đang hoàn thiện đồ họa)**: ghép từ ván gỗ vớt trôi nổi không đều, lệch tự nhiên, buộc bằng dây gai/dây thừng trên khung đà & gỗ phao (không dùng đinh sắt, khớp công thức `4 gỗ + 1 dây + 0 kim loại`).
+     - **Bè Cấp 2 (Bè gỗ đóng chuẩn — tương lai)**: mở chuỗi trồng cây lấy gỗ đẹp → xưởng gỗ xẻ ván thẳng chuẩn → chế tạo đinh → nâng cấp sàn lên ván gỗ phẳng, đều, sạch sẽ và đóng đinh chắc chắn.
+     - **Bè Cấp 3+ (Bè gia cố kim loại & công nghệ cao — tương lai)**: bọc/gia cố khung kim loại, tăng sức bền chịu bão dị thường, sức tải và khả năng chiến đấu trước phe phái / thủy quái.
 2. **Vùng biển chưa khai phá & Đảo nổi tài nguyên vô hạn**: Mở dần sương mù hải đồ sang các khu vực xa; phát hiện các hòn đảo nhỏ nổi có mỏ/nguồn tài nguyên khai thác vô hạn. Người chơi phải **chiếm giữ, dựng tiền đồn, bảo vệ điểm khai thác** và duy trì tuyến vận chuyển về bè (tài nguyên không tự nhảy vào kho nếu tuyến tiếp tế bị cắt).
 3. **Các phe sống sót khác (AI điều khiển)**: Trên biển có nhiều cộng đồng sống sót khác do AI điều khiển, cùng tuân theo luật sinh tồn, sản xuất, nghiên cứu và mở rộng bè như người chơi. Hai bên có thể gặp gỡ, giao thương, thương lượng hoặc đụng độ tranh giành đảo tài nguyên.
 4. **Hiểm họa đại dương, sinh vật biến dị và trùm**: Sự giao thoa từ chiều không gian nước sinh ra bão dị thường, sinh vật biến dị, thủy quái và các con trùm canh giữ vùng biển sâu — đòi hỏi công sự, vũ khí phòng thủ, sửa chữa bè và cứu hộ thành viên.
@@ -69,7 +73,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 
 ## 5. Định hướng mỹ thuật và giao diện
 
-- **Đồ họa 3D**: *Stylized 3D Low Poly – Isometric Diorama* kết hợp **mặt nước bán hiện thực (Semi-Realistic Water)** trên Three.js / WebGL2. Bè, công trình và nhân vật giữ dáng khối low-poly tỷ lệ dễ thương, dễ đọc ở góc nhìn isometric trên cả màn hình nhỏ.
+- **Đồ họa 3D**: *High-Craft Stylized Low-Poly Diorama* (khối gọn vát mép sạch, màu nắng ấm, nhận diện rõ qua hình dáng/silhouette thay vì texture tối hoặc nhiễu) kết hợp **mặt nước bán hiện thực (Semi-Realistic Water)** trên Three.js / WebGL2. Bè, công trình và nhân vật giữ dáng khối low-poly tỷ lệ dễ thương, dễ đọc ở góc nhìn isometric trên cả màn hình nhỏ.
 - **Mặt biển**: Hướng tới cảm giác biển thật — sóng uốn lượn tự nhiên (tránh lộ mặt tam giác), bọt quanh thân bè và vệt bọt trôi theo gió, phản chiếu bầu trời, khúc xạ nhìn thấy đáy/cá bên dưới, ánh sáng theo giờ trong ngày, mưa gió và hài hòa ở mọi mức phóng to/thu nhỏ.
 - **Giao diện HUD**: Phong cách **giấy kem, khung gỗ buộc dây và nét vẽ Hải đồ** vẽ bằng SVG/code (gần gũi, đồng bộ, không mang cảm giác ảnh AI ghép rời). Nguyên tắc thiết kế:
   - *Nhìn là hiểu, chạm để tìm hiểu thêm*: giảm chữ thường trực, ưu tiên icon lớn, chỉ số gọn và tooltip/khung chi tiết khi cần.

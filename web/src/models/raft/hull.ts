@@ -1,6 +1,6 @@
 import type { Tile } from '../../game/types'
 import type { ModelBatch } from '../library/batch'
-import { floats, lashings } from './floats'
+import { floatCaps, floats, lashings } from './floats'
 import { floor, type Cell } from './floor'
 
 // A manually bound hull covers the starter only. The floor binding covers
@@ -13,5 +13,6 @@ export function hull(batch: ModelBatch, tiles: Tile[]) {
   for (const [kind, x, z] of tiles) {
     if (kind === 0) batch.add('raft/floor', [x, 0, z], () => cells.push([x, z]))
   }
-  if (cells.length) batch.root.add(floor(cells), floats(cells, tiles), lashings(cells, tiles))
+  if (cells.length)
+    batch.root.add(floor(cells), floats(cells, tiles), floatCaps(cells, tiles), lashings(cells, tiles))
 }

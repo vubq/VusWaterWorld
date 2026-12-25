@@ -1,6 +1,6 @@
 import type { Requirement } from '../../game/sites'
 
-// Keep the eight GLB part keys stable. The classic tile uses three boards and two sets of fasteners.
+// Keep the eight GLB part keys stable. Tier-1 uses four salvaged planks (PlanksA..D) bound with hemp lashings (Fasteners).
 export const floorPlan = {
   height: 0.39,
   parts: [

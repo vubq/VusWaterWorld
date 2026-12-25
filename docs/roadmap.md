@@ -31,6 +31,7 @@ Thứ tự dưới đây là đề xuất phát triển, chưa ấn định lị
 | Mốc | Phần cần xây | Tình huống kiểm chứng |
 | --- | --- | --- |
 | Đời sống trên bè | Di dời và tháo dỡ, tìm đường trên sàn, ưu tiên và đặt chỗ làm việc, giấc ngủ, tinh thần, tính cách và quan hệ | Khi đổi việc giữa đường hoặc mất lối đi, thành viên nhả vị trí cũ, chọn việc phù hợp và không nhận sản phẩm hai lần |
+| Nâng cấp cấp độ bè | (Định hướng, chưa triển khai) Bè Cấp 1 (gỗ vớt lệch buộc dây, không đinh) → Cấp 2 (trồng cây lấy gỗ đẹp, xưởng gỗ xẻ ván chuẩn, chế tạo đinh) → Cấp 3+ (gia cố/bọc kim loại chịu bão và chiến đấu) | Nâng cấp sàn đổi hình thái, độ bền và giữ nguyên công trình đặt trên ô sau khi tải lại ván |
 | Thế giới sau mưa | Khu biển sinh từ hạt giống, lưu vùng đã mở, sương mù, thời tiết ảnh hưởng sản xuất, đảo nổi và tuyến vận chuyển | Rời đảo rồi quay lại sau khi tải ván vẫn thấy đúng địa hình, quyền kiểm soát và hàng hóa |
 | Điểm khai thác | Nguồn tài nguyên tái tạo vô hạn theo thời gian, giới hạn tốc độ khai thác và chở hàng, chiếm giữ và bảo vệ điểm | Tuyến tiếp tế bị ngắt thì sản lượng trên đảo không tự xuất hiện trong kho bè |
 | Các phe sống sót | Phe AI tự tiêu thụ, sản xuất, nghiên cứu, giao thương, thương lượng và cạnh tranh với người chơi | Phe ở xa vẫn phát triển theo luật kinh tế chung. Tải lại ván giữ được trạng thái quan hệ và quyền kiểm soát |

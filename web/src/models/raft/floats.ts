@@ -6,16 +6,16 @@ import type { Tile } from '../../game/types'
 const radius = 0.126
 const inset = 0.061
 const y = -0.157
+const capLen = 0.032
 export const floatReach = inset + radius
 
-// Clean smooth 10-sided faceted floating log along local X matching the 87dcdc3 silhouette,
-// with elevated warm amber-terracotta facet shading and crisp concentric tree-ring end-caps.
-// Binding bands live in their own un-scaled mesh so log scaling never distorts them.
+// Seamless straight 10-sided floating log shaft along local X [-0.5, +0.5].
+// Axe-cut caps live in their own un-scaled mesh so straight runs have zero sausage seams.
 function logTemplate() {
   const m = new Model()
   const sides = 10
-  const x0 = -0.476,
-    x1 = 0.476
+  const x0 = -0.5,
+    x1 = 0.5
 
   function quad(color: string, a: Point, b: Point, c: Point, d: Point) {
     m.tri(color, a, b, c)
@@ -26,7 +26,7 @@ function logTemplate() {
     const a0 = (k / sides) * Math.PI * 2
     const a1 = ((k + 1) / sides) * Math.PI * 2
     const midY = Math.sin((a0 + a1) / 2)
-    const color = midY > 0.35 ? '#cb7a40' : midY > -0.3 ? '#bc6c35' : '#9c5527'
+    const color = midY > 0.35 ? '#ce7e43' : midY > -0.3 ? '#bc6d36' : '#9a5427'
     const p0a: Point = [x0, Math.sin(a0) * radius, Math.cos(a0) * radius]
     const p0b: Point = [x0, Math.sin(a1) * radius, Math.cos(a1) * radius]
     const p1a: Point = [x1, Math.sin(a0) * radius, Math.cos(a0) * radius]
@@ -34,42 +34,34 @@ function logTemplate() {
     // Outward winding along +X with angle sweeping +Z -> +Y -> -Z -> -Y.
     quad(color, p0b, p0a, p1a, p1b)
   }
+  return m.mesh()
+}
 
-  function sleeve(a: number, b: number, r0: number, r1: number, color: string) {
-    m.add(
-      new T.CylinderGeometry(r1, r0, b - a, sides, 1, true),
-      color,
-      [(a + b) / 2, 0, 0],
-      [1, 1, 1],
-      [0, 0, -Math.PI / 2],
-    )
-  }
-
-  for (const s of [-1, 1]) {
-    if (s < 0) sleeve(-0.5, x0, 0.11, radius, '#9c5328')
-    else sleeve(x1, 0.5, radius, 0.11, '#9c5328')
-    // Five-ring concentric tree-ring end-cap.
-    for (const [r, offset, color] of [
-      [0.11, 0, '#f2b365'],
-      [0.082, 0.001, '#c47238'],
-      [0.066, 0.002, '#e8a356'],
-      [0.044, 0.003, '#bc6c35'],
-      [0.022, 0.004, '#8a4a24'],
-    ] as const) {
-      m.add(
-        new T.CircleGeometry(r, sides),
-        color,
-        [s * (0.5 + offset), 0, 0],
-        [1, 1, 1],
-        [0, (s * Math.PI) / 2, 0],
-      )
-    }
+// Un-scaled axe-beveled cap with crisp 5-ring tree-ring grain extending from x = 0 toward +X.
+function capTemplate() {
+  const m = new Model()
+  const sides = 10
+  m.add(
+    new T.CylinderGeometry(0.109, radius, capLen, sides, 1, true),
+    '#a45a2c',
+    [capLen / 2, 0, 0],
+    [1, 1, 1],
+    [0, 0, -Math.PI / 2],
+  )
+  for (const [r, offset, color] of [
+    [0.109, 0, '#f2b568'],
+    [0.082, 0.001, '#c47238'],
+    [0.066, 0.002, '#e8a356'],
+    [0.044, 0.003, '#bc6c35'],
+    [0.022, 0.004, '#8a4a24'],
+  ] as const) {
+    m.add(new T.CircleGeometry(r, sides), color, [capLen + offset, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0])
   }
   return m.mesh()
 }
 
-// Sleek un-scaled double-cord binding bands wrapping only the floating log shaft (max.y < 0).
-// Positioned at x = ±0.275 so both sit cleanly on even the shortest concave-trimmed edge (0.327).
+// Single centered 3-strand rope wrap with upper & lower diagonal anchor cords tying the float to the deck.
+// Entire geometry remains strictly below y = 0 (max.y <= -0.012) and fits every concave-trimmed edge.
 function edgeLashingTemplate() {
   const m = new Model()
   const sides = 10
@@ -83,26 +75,38 @@ function edgeLashingTemplate() {
       [0, 0, -Math.PI / 2],
     )
   }
-  for (const x of [-0.275, 0.275]) {
-    // Tapered warm-brown seat sleeve hugging the log cleanly.
-    band(x - 0.041, x - 0.037, radius, 0.131, '#8c4b25')
-    band(x - 0.037, x + 0.037, 0.131, 0.131, '#8c4b25')
-    band(x + 0.037, x + 0.041, 0.131, radius, '#8c4b25')
-    // Double beveled golden-hemp cords spaced neatly at ±0.017.
-    for (const [dx, color] of [
-      [-0.017, '#f4c778'],
-      [0.017, '#e0a856'],
-    ] as const) {
-      const c = x + dx
-      band(c - 0.011, c - 0.007, 0.131, 0.1365, color)
-      band(c - 0.007, c + 0.007, 0.1365, 0.1365, color)
-      band(c + 0.007, c + 0.011, 0.1365, 0.131, color)
-    }
+  for (const [x, color] of [
+    [-0.027, '#f0ca80'],
+    [0, '#dba559'],
+    [0.027, '#c99247'],
+  ] as const) {
+    band(x - 0.011, x - 0.006, radius, 0.136, color)
+    band(x - 0.006, x + 0.006, 0.136, 0.136, color)
+    band(x + 0.006, x + 0.011, 0.136, radius, color)
+  }
+  for (const s of [-1, 1]) {
+    // Upper diagonal anchor cords tucking from the float wrap beneath the deck rim.
+    m.rod(
+      s < 0 ? '#e0b062' : '#c99247',
+      [s * 0.024, -0.046, cz - 0.045],
+      [s * 0.06, -0.028, 0.415],
+      0.0155,
+      6,
+    )
+    // Lower diagonal brace cords pulling inward to the runner underside.
+    m.rod(
+      s < 0 ? '#c99247' : '#b67f39',
+      [s * 0.024, -0.165, cz - 0.105],
+      [s * 0.06, -0.135, 0.41],
+      0.0155,
+      6,
+    )
   }
   return m.mesh()
 }
 
 let logShared: ReturnType<typeof logTemplate> | undefined
+let capShared: ReturnType<typeof capTemplate> | undefined
 let edgeLashShared: ReturnType<typeof edgeLashingTemplate> | undefined
 
 function occupiedCheck(tiles: Tile[]) {
@@ -121,15 +125,15 @@ export function floats(cells: Cell[], tiles: Tile[]) {
         const nx = alongX ? 0 : side,
           nz = alongX ? side : 0
         if (solid(x + nx, z + nz)) continue
-        // X logs cap exposed corners. The perpendicular log stops against
-        // the cap, or is trimmed back at an inside corner. Straight runs join flush (0.5).
+        // Straight runs meet seamlessly at 0.5. Exposed X ends stop at floatReach - capLen for the cap.
+        // Perpendicular Z logs tuck cleanly into the center axis of X caps or trim back at inside corners.
         function end(sign: number) {
           const tx = x + (alongX ? sign : 0),
             tz = z + (alongX ? 0 : sign)
           const diagonal = solid(tx + nx, tz + nz)
-          if (!alongX && diagonal) return 0.5 - floatReach + 0.014
+          if (!alongX && diagonal) return 0.5 - inset
           if (solid(tx, tz) || diagonal) return 0.5
-          return alongX ? 0.5 + floatReach : 0.5 + inset - radius + 0.018
+          return alongX ? 0.5 + floatReach - capLen : 0.5 + inset
         }
         const left = end(-1),
           right = end(1)
@@ -154,6 +158,31 @@ export function floats(cells: Cell[], tiles: Tile[]) {
   return mesh
 }
 
+// Un-scaled axe-cut tree-ring caps placed only at true exposed ends of X-axis float runs.
+export function floatCaps(cells: Cell[], tiles: Tile[]) {
+  const solid = occupiedCheck(tiles)
+  const caps: T.Matrix4[] = []
+  for (const [x, z] of cells) {
+    for (const side of [-1, 1]) {
+      if (solid(x, z + side)) continue
+      for (const sign of [-1, 1]) {
+        const tx = x + sign
+        if (solid(tx, z) || solid(tx, z + side)) continue
+        const matrix = new T.Matrix4()
+          .makeRotationY(sign > 0 ? 0 : Math.PI)
+          .setPosition(x + sign * (0.5 + floatReach - capLen), y, z + side * (0.5 + inset))
+        caps.push(matrix)
+      }
+    }
+  }
+  capShared ??= capTemplate()
+  const mesh = new T.InstancedMesh(capShared.geometry, capShared.material, caps.length)
+  mesh.name = 'raft/floatCaps'
+  mesh.castShadow = mesh.receiveShadow = true
+  caps.forEach((matrix, index) => mesh.setMatrixAt(index, matrix))
+  return mesh
+}
+
 const edgeDirs: [number, number, number][] = [
   [0, 1, 0], // +Z
   [1, 0, Math.PI / 2], // +X
@@ -161,7 +190,7 @@ const edgeDirs: [number, number, number][] = [
   [-1, 0, -Math.PI / 2], // -X
 ]
 
-// Single un-scaled InstancedMesh of double-cord binding bands for every exposed built-in edge.
+// Single un-scaled InstancedMesh of centered rope wraps + diagonal anchors for every exposed edge.
 export function lashings(cells: Cell[], tiles: Tile[]) {
   const solid = occupiedCheck(tiles)
   const edges: [number, number, number][] = []
