@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import { core, arm, shoulderCap } from '../body'
 import { sides } from '../rig'
 import { tone, type Ring } from '../sculpt'
@@ -9,7 +10,16 @@ export const top: Garment = (m, b, o, a) => {
   const vest = o.top === 'vest',
     jacket = o.top === 'jacket',
     stripe = o.top === 'striped'
-  const dye = stripe ? c.linen : a.shirt
+  const wrap = o.top === 'wrapshirt'
+  const salvaged = wrap || o.top === 'workshirt'
+  // Most of the weave has bleached in the sun; a trace of the old dye
+  // distinguishes two people wearing the exact same pattern.
+  const dye = salvaged
+    ? '#' +
+      new Color(wrap ? '#bfd0c8' : '#aaa891').lerp(new Color(a.shirt), wrap ? 0.06 : 0.26).getHexString()
+    : stripe
+      ? c.linen
+      : a.shirt
   const edge = tone(dye, 0.59)
   const tucked = !!(o.bottom || o.waist)
   m.use(core).loft(
@@ -23,7 +33,7 @@ export const top: Garment = (m, b, o, a) => {
       [0.707 - drop * 0.36, q * 0.87, 0.074 * z],
       [0.734, 0.065, 0.06],
     ],
-    12,
+    16,
     0.8,
   )
   if (stripe) {
@@ -36,20 +46,67 @@ export const top: Garment = (m, b, o, a) => {
           (0.096 + t * (t < 0 ? 0.011 : 0.018)) * z + 0.002,
         ]
       }
-      m.loft(c.blue, [band(y), band(y + 0.018)], 12, 0.8)
+      m.loft(c.blue, [band(y), band(y + 0.018)], 16, 0.8)
     }
   }
-  if (!o.neck || o.neck === 'compass') {
+  if (!salvaged && (!o.neck || o.neck === 'compass')) {
     m.loft(
       stripe ? c.blue : vest ? c.linen : edge,
       [
         [0.709 - drop * 0.3, q * 0.84, 0.081 * z],
         [jacket ? 0.748 : 0.738, jacket ? 0.083 : 0.065, jacket ? 0.078 : 0.062],
       ],
-      12,
+      16,
     )
   }
-  if (vest || jacket) {
+  if (salvaged) {
+    // Flat raglan/placket on the pullover. The other cut overlaps diagonally
+    // in one broad panel, tied off at the hip; never a low neckline.
+    if (wrap) {
+      const rows = [
+        [0.484, -0.85, -0.4, w * 1.16, 0.091 * z],
+        [0.557, -0.51, -0.06, w * 1.18, 0.096 * z],
+        [0.648, 0.01, 0.46, q * 1.055, 0.115 * z],
+        [0.685 - drop * 0.4, 0.32, 0.71, q * 1.03, 0.097 * z],
+        [0.709 - drop * 0.36, 0.39, 0.67, q * 0.87, 0.076 * z],
+        [0.731, 0.28, 0.59, 0.067, 0.064],
+      ]
+      const fabric = tone(dye, 0.62)
+      const strip = rows.map(([y, left, right, width, depth]) =>
+        [left, (left + right) / 2, right].map((x): [number, number, number] => [
+          x * width,
+          y,
+          depth * (1 - Math.abs(x) ** 2.5) ** 0.4 + 0.0053,
+        ]),
+      )
+      for (let i = 1; i < strip.length; i++)
+        for (let j = 0; j < 2; j++) {
+          const a = strip[i - 1],
+            b = strip[i]
+          m.tri(fabric, a[j], a[j + 1], b[j + 1])
+          m.tri(fabric, a[j], b[j + 1], b[j])
+        }
+      m.lock(
+        tone(dye, 0.56),
+        strip.map((row) => [...row[0], 0.004]),
+        0.48,
+        6,
+      )
+      m.gem('#7a705b', [-w * 0.79, 0.485, 0.084 * z], [0.026, 0.018, 0.015])
+    } else {
+      m.lock(
+        tone(dye, 0.66),
+        [
+          [0.02, 0.727, 0.064, 0.011],
+          [0.004, 0.708 - drop * 0.36, 0.075 * z, 0.012],
+          [0, 0.688 - drop * 0.4, 0.093 * z, 0.007],
+          [0, 0.665, 0.11 * z, 0.004],
+        ],
+        0.42,
+        6,
+      )
+    }
+  } else if (vest || jacket) {
     const width = vest ? 0.036 : 0.009
     m.lock(
       vest ? c.linen : edge,
@@ -122,7 +179,7 @@ export const top: Garment = (m, b, o, a) => {
   for (const [s, d] of sides) {
     const x = b.arm * d,
       span = (b.elbow - b.arm) * d
-    const y = jacket ? 0.489 : vest ? 0.605 : 0.585
+    const y = salvaged ? (wrap ? 0.599 : 0.566) : jacket ? 0.489 : vest ? 0.605 : 0.585
     const offset = jacket ? b.elbow * d : x + span * (vest ? 0.48 : 0.68)
     const cloth = vest ? c.linen : stripe ? c.blue : dye
     const ease = jacket ? 0.008 : 0.005
@@ -140,16 +197,16 @@ export const top: Garment = (m, b, o, a) => {
         [0.623, 0.045 * l + ease, 0.052 * l + ease, x + span * 0.33],
         ...shoulderCap(b, d, ease),
       ],
-      10,
+      14,
     )
     const cuff = jacket ? 0.052 * b.forearm : 0.045 * l + ease + 0.002
     m.loft(
-      vest ? c.light : jacket ? edge : c.linen,
+      salvaged ? tone(dye, d > 0 ? 0.79 : 0.91) : vest ? c.light : jacket ? edge : c.linen,
       [
         [y - 0.003, cuff, cuff + 0.005, offset],
         [y + 0.015, cuff + 0.001, cuff + 0.006, offset - 0.001 * d],
       ],
-      10,
+      14,
     )
   }
 }

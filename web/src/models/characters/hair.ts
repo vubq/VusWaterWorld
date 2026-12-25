@@ -21,7 +21,7 @@ export function hair(m: Sculpt, a: Appearance, outfit: Outfit) {
       [1.123 + lift, 0.118, 0.131, 0, -0.017],
       [1.136 + lift, 0.049, 0.061, 0, -0.015],
     ],
-    14,
+    20,
     0.82,
   )
   m.loft(
@@ -32,7 +32,7 @@ export function hair(m: Sculpt, a: Appearance, outfit: Outfit) {
       [1.018, 0.21, 0.132, 0, -0.068],
       [1.085, 0.182, 0.126, 0, -0.058],
     ],
-    12,
+    16,
     0.8,
   )
   for (const d of [-1, 1]) {
@@ -57,7 +57,7 @@ export function hair(m: Sculpt, a: Appearance, outfit: Outfit) {
         [0.981, 0.209, 0.134, 0, -0.084],
         [1.065, 0.18, 0.116, 0, -0.067],
       ],
-      12,
+      16,
     )
     for (const d of [-1, 1]) {
       m.lock(
@@ -110,7 +110,7 @@ export function hair(m: Sculpt, a: Appearance, outfit: Outfit) {
           [0, 0, d * 0.52],
         )
       }
-      m.cyl('#da8342', [-0.195, y - 0.391, -0.1], 0.037, 0.028, 8)
+      m.cyl('#da8342', [-0.195, y - 0.391, -0.1], 0.037, 0.028, 12)
       m.gem(mid, [-0.204, y - 0.435, -0.1], [0.083, 0.099, 0.083])
     }
   }
@@ -132,7 +132,7 @@ export function hair(m: Sculpt, a: Appearance, outfit: Outfit) {
     const bun = style === 'bun'
     const x = bun ? -0.059 : 0,
       y = bun ? 1.133 : 1.109
-    m.cyl('#219387', [x, y, -0.126], bun ? 0.106 : 0.071, 0.046, 10)
+    m.cyl('#219387', [x, y, -0.126], bun ? 0.106 : 0.071, 0.046, 14)
     m.gem(mid, [x, y + 0.061, -0.143], bun ? [0.244, 0.2, 0.226] : [0.154, 0.128, 0.157])
     if (bun)
       m.lock(light, [

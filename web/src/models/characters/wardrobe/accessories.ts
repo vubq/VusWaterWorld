@@ -13,7 +13,7 @@ export const neck: Garment = (m, b, o) => {
         [0.72, 0.119 * z, 0.112 * z],
         [0.756, 0.081, 0.079],
       ],
-      12,
+      16,
     )
     m.lock('#24a59a', [
       [0.076, 0.722, 0.069 * z, 0.028],
@@ -39,8 +39,8 @@ export const neck: Garment = (m, b, o) => {
         ],
         1,
       )
-    m.cyl(c.brass, [0, 0.609, 0.126 * z], 0.031, 0.014, 10, 0.031, [Math.PI / 2, 0, 0])
-    m.cyl(c.blue, [0, 0.609, 0.136 * z], 0.023, 0.008, 10, 0.023, [Math.PI / 2, 0, 0])
+    m.cyl(c.brass, [0, 0.609, 0.126 * z], 0.031, 0.014, 16, 0.031, [Math.PI / 2, 0, 0])
+    m.cyl(c.blue, [0, 0.609, 0.136 * z], 0.023, 0.008, 16, 0.023, [Math.PI / 2, 0, 0])
     m.gem(c.linen, [0, 0.609, 0.143 * z], [0.014, 0.038, 0.009], [0, 0, -0.46])
   }
 }
@@ -55,7 +55,7 @@ export const waist: Garment = (m, b, o) => {
         [0.447, Math.max(1.36 * b.waist, 1.12 * b.hip), 0.114 * b.depth],
         [0.49, 1.33 * b.waist, 0.113 * b.depth],
       ],
-      12,
+      16,
       0.77,
     )
   m.box(c.seam, [x, 0.436, z], [0.082, 0.084, 0.045], [0, 0.38, 0])
@@ -69,7 +69,7 @@ export const wrist: Garment = (m, b) => {
       [0.433, 0.036 * b.hand, 0.04 * b.hand, -b.wrist, 0.01],
       [0.467, 0.042 * b.hand, 0.046 * b.hand, -b.wrist, 0.005],
     ],
-    9,
+    14,
   )
   m.loft(
     c.light,
@@ -77,7 +77,7 @@ export const wrist: Garment = (m, b) => {
       [0.443, 0.04 * b.hand, 0.043 * b.hand, -b.wrist, 0.009],
       [0.451, 0.043 * b.hand, 0.046 * b.hand, -b.wrist, 0.008],
     ],
-    9,
+    14,
   )
 }
 export const back: Garment = (m, b) => {
@@ -91,7 +91,7 @@ export const back: Garment = (m, b) => {
       [0.667, 0.122, 0.075, 0, -0.154 * z],
       [0.696, 0.091, 0.056, 0, -0.154 * z],
     ],
-    10,
+    14,
     0.53,
   )
   m.loft(
@@ -101,7 +101,7 @@ export const back: Garment = (m, b) => {
       [0.683, 0.125, 0.078, 0, -0.158 * z],
       [0.705, 0.096, 0.061, 0, -0.158 * z],
     ],
-    10,
+    14,
     0.53,
   )
   for (const [, d] of sides) {

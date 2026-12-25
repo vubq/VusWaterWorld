@@ -4,6 +4,11 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-32` | `done` | `10ceae2` + thay đổi chưa commit | Làm mềm bàn tay, chân trần và nét mặt; deploy DEV | [2026-12-25-32-soft-extremities-face.md](sessions/2026-12-25-32-soft-extremities-face.md) |
+| `2026-12-25-31` | `done` | `10ceae2` + chưa commit | Dáng đứng thư giãn, bốn biến thể riêng từng người; deploy DEV | [2026-12-25-31-relaxed-idle.md](sessions/2026-12-25-31-relaxed-idle.md) |
+| `2026-12-25-30` | `done` | `10ceae2` + chưa commit | Hai bộ vải sinh tồn khởi đầu nam/nữ, dùng rập trang phục cũ; deploy DEV | [2026-12-25-30-starter-outfits.md](sessions/2026-12-25-30-starter-outfits.md) |
+| `2026-12-25-29` | `done` | `10ceae2` + chưa commit | Cân nhẹ đầu/thân và vai–hông–chi trên 8 thể hình; kiểm thử và deploy DEV | [2026-12-25-29-avatar-proportions.md](sessions/2026-12-25-29-avatar-proportions.md) |
+| `2026-12-25-28` | `done` | `10ceae2` + chưa commit | Làm mềm nhân vật 3D (smooth normals góc gãy `64°`, `flatShading: false` riêng, chia mượt `lock` Catmull-Rom, cầu đều cho mắt/tai/búi tóc, tăng nhẹ số cạnh) & deploy DEV | [2026-12-25-28-smooth-characters.md](sessions/2026-12-25-28-smooth-characters.md) |
 | `2026-12-25-27` | `done` | `560c20d` → commit trên `dev` | Gỡ 14 tệp nhị phân xuất tham khảo `assets/characters/` (~18 MB) khỏi Git, thêm `.gitignore`, cập nhật liên kết tài liệu & push `origin/dev` | [2026-12-25-27-prune-generated-character-exports.md](sessions/2026-12-25-27-prune-generated-character-exports.md) |
 | `2026-12-25-26` | `done` | `6183354` → commit trên `dev` | Kiểm tra, cập nhật CHANGELOG/handoff, commit & push hoạt ảnh Idle/Walk và bám sàn/bo góc (phiên 25) lên `origin/dev` | [2026-12-25-26-motion-git.md](sessions/2026-12-25-26-motion-git.md) |
 | `2026-12-25-25` | `done` | `6183354` + thay đổi chưa commit | Idle, Walk, chuyển hướng và bám sàn khi đi xây, 7 GLB, 2 cảnh Blender, MP4 và deploy DEV | [2026-12-25-25-motion.md](sessions/2026-12-25-25-motion.md) |

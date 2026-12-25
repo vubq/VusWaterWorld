@@ -16,7 +16,8 @@ scene.render.fps = 60
 scene.frame_start = 0
 scene.frame_end = 359
 wardrobe = '--wardrobe' in argv
-names = ['minh', 'an', 'hai', 'navigator', 'scout'] if wardrobe else ['male', 'female']
+starter = ['starter-male', 'starter-female']
+names = ['minh', 'an', 'hai', 'navigator', 'scout', *starter] if wardrobe else ['male', 'female']
 for index, name in enumerate(names):
     x = (index - (len(names) - 1) / 2) * .74
     path = ASSETS / 'outfits' / f'{name}.glb' if wardrobe else ASSETS / f'base-{name}.glb'
@@ -81,7 +82,9 @@ for index, name in enumerate(names):
     if wardrobe:
         layers = [obj for obj in objects if '_Wear_' in obj.name]
         assert all(any('_Wear_' + slot + '_' in obj.name for obj in layers)
-                   for slot in ['top', 'bottom', 'boots'])
+                   for slot in (['top', 'bottom'] if name in starter else ['top', 'bottom', 'boots']))
+        if name in starter:
+            assert len(layers) == 2  # deliberately barefoot and without accessories
         assert all(obj.find_armature() == rig for obj in layers)
 if not wardrobe:
     assert len(scene.objects) == 2 * (1 + 4 + 14)
@@ -94,7 +97,7 @@ for area in bpy.context.screen.areas:
         view.shading.color_type = 'VERTEX'
         view.shading.light = 'STUDIO'
         view.overlay.show_overlays = False
-        view.region_3d.view_distance = 3.75 if wardrobe else 2.2
+        view.region_3d.view_distance = 5.25 if wardrobe else 2.2
         view.region_3d.view_location = (0, 0, .64)
         view.region_3d.view_rotation = Euler((pi / 2, 0, 0)).to_quaternion()
         view.region_3d.view_perspective = 'ORTHO'

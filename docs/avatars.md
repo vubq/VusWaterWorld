@@ -15,8 +15,9 @@
 | [Idle](../web/src/models/characters/animation/idle.ts) | 6 giây | Thở, nghiêng vai, đổi trọng tâm, nhìn quanh và chớp mắt. Các NPC có độ lệch thời gian riêng. |
 | [Walk](../web/src/models/characters/animation/walk.ts) | 0,8 giây | Hai bước mỗi chu kỳ. Hông chuyển trọng tâm, chân trụ bám sàn, cổ chân nghiêng lúc nhấc, tay đánh ngược chân. |
 
+- **Dáng đứng trong game** (nhân vật dựng bằng code) khác clip GLB hữu hạn: chân giữ chỗ, vai hạ và khuỷu tay không đối xứng, thở/chớp mắt lệch nhịp. [Bộ chọn động tác](../web/src/models/characters/animation/standing.ts) dùng ID nhân vật và thời gian hiển thị để lần lượt rút bốn động tác: đổi chân trụ, nhìn ngang, thả cổ tay, nhấc rồi thả một vai. Mỗi nhân vật có cửa sổ riêng 11,5–14 giây với một động tác dài 3,1–4,8 giây; còn lại chỉ thở và chớp mắt. Không lặp liền động tác kể cả lúc đổi nhóm. Chuyển sang đi, làm xây dựng hay nghỉ thì dáng đứng tan dần. Không tạo hành vi mới cho nghề, không dùng RNG của mô phỏng và không lưu lịch hoạt ảnh. Clip GLB trong bảng trên giữ vòng lặp sáu giây cũ để tiếp tục dùng trong Blender.
 - Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc và tính độ dài cung. [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
-- Hai base và năm GLB xuất cục bộ trong `assets/characters/outfits/` đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
+- Hai base, năm bộ mẫu cũ và hai bộ khởi đầu xuất cục bộ trong `assets/characters/outfits/` đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
 - Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle` hoặc `an_Walk`. Đặt vùng phát từ 0 đến 359 cho Idle hoặc 0 đến 47 cho Walk. Khung 360 hoặc 48 lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
 - [tests/animation.ts](../tests/animation.ts) lấy mẫu từ cùng mã chuyển động để tạo clip khi xuất GLB, kiểm tra điểm nối, tiếp xúc sàn, dừng và đổi tuyến. Video là bản xem trước riêng, không được tạo lại bởi lệnh xuất GLB.
 
@@ -33,11 +34,11 @@ Mã nằm ở [web/src/models/characters](../web/src/models/characters/). Chỉn
 | `style` nữ | `bun`, `bob`, `pony`, `braid`, `waves`, `pixie` |
 | `beard` nam | `none`, `stache`, `goatee`, `trim`, `full` |
 
-[appearance.ts](../web/src/models/characters/appearance.ts) tính tỷ lệ cơ thể. [body.ts](../web/src/models/characters/body.ts) và [underwear.ts](../web/src/models/characters/underwear.ts) dựng lớp gốc. [face.ts](../web/src/models/characters/face.ts) và [hair.ts](../web/src/models/characters/hair.ts) dựng đầu, mắt, miệng, râu và tóc. Game ghép hình thể và đồ mặc vào một `SkinnedMesh` cho mỗi nhân vật. Hai tay để trống ở mọi nghề, kể cả thi công. Model dụng cụ được giữ ở [tools](../web/src/models/tools/).
+[appearance.ts](../web/src/models/characters/appearance.ts) tính tỷ lệ cơ thể. [sculpt.ts](../web/src/models/characters/sculpt.ts) dựng khối mượt với vật liệu `MeshLambertMaterial` riêng (`flatShading: false`), tính pháp tuyến mượt theo ngưỡng góc gãy `64°` (giữ cạnh sắc ở mũ, đế giày, đai lưng, túi), chia mượt đường cong `lock` bằng Catmull-Rom và dùng khối cầu mịn cho mắt/tai/búi tóc. [body.ts](../web/src/models/characters/body.ts) và [underwear.ts](../web/src/models/characters/underwear.ts) dựng lớp gốc. [face.ts](../web/src/models/characters/face.ts) và [hair.ts](../web/src/models/characters/hair.ts) dựng đầu, mắt, miệng, râu và tóc. Game ghép hình thể và đồ mặc vào một `SkinnedMesh` cho mỗi nhân vật. Hai tay để trống ở mọi nghề, kể cả thi công. Model dụng cụ được giữ ở [tools](../web/src/models/tools/).
 
 ## So sánh bốn thể hình
 
-Chạy `python3 tests/avatars.py --export` để xuất cục bộ các ảnh đối chiếu `assets/characters/lineup.webp`, `builds.webp` (nam trên, nữ dưới từ trái sang phải: `slim`, `balanced`, `athletic`, `broad`), `builds-dressed.webp` (cả 8 dáng mặc áo thủy thủ) và `wardrobe.webp`.
+Chạy `python3 tests/avatars.py --export` để xuất cục bộ các ảnh đối chiếu `assets/characters/lineup.webp`, `builds.webp` (nam trên, nữ dưới từ trái sang phải: `slim`, `balanced`, `athletic`, `broad`), `builds-dressed.webp` (cả 8 dáng mặc áo thủy thủ) cùng `wardrobe.webp` (năm bộ cũ) và `starters.webp` (hai bộ khởi đầu trên đủ tám dáng).
 
 | Dáng | Đặc điểm | Nhân vật trên bè |
 | --- | --- | --- |
@@ -54,12 +55,15 @@ Bảng `frames` trong [appearance.ts](../web/src/models/characters/appearance.ts
 
 - Trục thân đi từ `Root` qua `Hips → Spine → Chest → Neck → Head`. Đầu điều khiển `Jaw` và hai mắt.
 - Mỗi bên `Left` hoặc `Right` có `Clavicle → UpperArm → Forearm → Hand`, năm ngón `Thumb/Index/Middle/Ring/Little` với ba đốt mỗi ngón, cùng `Thigh → Shin → Foot → Toes`.
+- Bàn tay trong game dùng một lòng bàn tay bo tròn, không tách ngón. Ba đốt mỗi ngón vẫn có trong rig để tương thích nhưng không kéo riêng lưới bàn tay này. Chân trần là một lưới da liền từ gót tới mũi (cũng dùng khi mang dép); vùng chuyển trọng số theo trục Z quanh khớp `Toes` cho phép uốn đầu bàn chân khi bước. Đế giày kín không đổi.
 - 14 điểm gắn mang tiền tố `Socket_`. Tám điểm giữa là `Hat`, `Hair`, `Face`, `Beard`, `Collar`, `Chest`, `Back`, `Belt`. Mỗi bên có `Shoulder`, `Grip`, `Boot`. Đồ cứng dùng gốc cục bộ của điểm gắn. Xem [cách đặt cán dụng cụ](../web/src/models/tools/index.ts).
 - Đồ mềm dùng chung xương và trọng số với thân tại đường tiếp giáp. Dùng các dải trọng số `arm`, `leg`, `core` trong [body.ts](../web/src/models/characters/body.ts). Khi bổ sung đồ, kiểm tra cả lúc đứng, bước, cúi xây và nghỉ trên bốn dáng nam lẫn nữ.
 
 ## Trang phục cơ bản
 
-Năm bộ mẫu trong [wardrobe/catalog.ts](../web/src/models/characters/wardrobe/catalog.ts) tương ứng với `minh`, `an`, `hai`, `navigator` (hoa tiêu) và `scout` (trinh sát) — xuất ra `assets/characters/outfits/*.glb` khi chạy `--export`. Ba bộ đầu được áp dụng trên bè. Hai bộ sau để tham khảo khi thiết kế. Mỗi bộ giữ nguyên mã món đồ, màu vải có thể theo nhân vật.
+Hai mẫu **bậc khởi đầu, miễn phí** ở `starterOutfits` trong [wardrobe/catalog.ts](../web/src/models/characters/wardrobe/catalog.ts). Minh và Hải mặc `workshirt` (áo vải bạc màu, tay xắn); An mặc `wrapshirt` (áo vạt chéo kín buộc bên hông). Cả hai dùng `breeches` (quần lửng vá một gối) và chân trần. Hai bộ dùng lại rập tay áo, thân, quần và khớp của hệ trang phục có sẵn; tóc, mặt, râu, màu da và dáng người không đổi. Chi tiết bản vá lớn thay vì hoa văn li ti để còn đọc được trên bè.
+
+Năm bộ trước (`minh`, `an`, `hai`, `navigator`, `scout`) vẫn giữ đủ mã và có thể lắp lại bằng `setOutfit`. Hai mẫu mới xuất riêng thành `starter-male.glb` và `starter-female.glb` khi chạy `--export`. Mỗi áo, quần là một mesh riêng khi xuất GLB; trong game chúng ghép chung một lượt vẽ với người. Bản lưu chưa chứa quần áo: thay mẫu trên client đổi **hiển thị** của cả ván cũ và mới, không cấp/trừ vật tư, mở khóa hay ghi lại ván. “Miễn phí” nghĩa là mặc sẵn, không phải một giao dịch. Những bậc sau, nếu có, chỉ cần tạo món/bộ riêng; chưa có kho đồ, cơ chế đổi/nâng cấp hay giá bán.
 
 **Chỉnh trong Blender** bằng cách xuất cục bộ `assets/characters/wardrobe.blend` rồi chọn collection, tìm `Wear_<vị trí>_<mã>` trong Outliner. Mỗi món có lưới riêng và dùng chung bộ xương với người mặc. GLB xuất theo hình thể mẫu với chiều cao 1. Phần da và đồ lót bị che đã được lược bỏ. Dùng `assets/characters/survivors.blend` khi cần base đầy đủ. Để đổi hình thể, dựng lại bằng cấu hình game hoặc căn lại lưới và trọng số trong Blender.
 
@@ -67,8 +71,8 @@ Năm bộ mẫu trong [wardrobe/catalog.ts](../web/src/models/characters/wardrob
 
 | Vị trí | Mã mẫu | Tệp dựng hình |
 | --- | --- | --- |
-| `top` | `sailor` áo thủy thủ, `vest` gile, `jacket` áo khoác, `striped` áo sọc | [tops.ts](../web/src/models/characters/wardrobe/tops.ts) |
-| `bottom` | `shorts` quần ngắn, `cargo` quần lửng túi hộp, `trousers` quần dài | [bottoms.ts](../web/src/models/characters/wardrobe/bottoms.ts) |
+| `top` | `sailor` áo thủy thủ, `vest` gile, `jacket` áo khoác, `striped` áo sọc, `workshirt` áo tay xắn, `wrapshirt` áo vạt chéo | [tops.ts](../web/src/models/characters/wardrobe/tops.ts) |
+| `bottom` | `shorts` quần ngắn, `cargo` quần lửng túi hộp, `trousers` quần dài, `breeches` quần lửng vá | [bottoms.ts](../web/src/models/characters/wardrobe/bottoms.ts) |
 | `boots` | `sandals` dép quai, `canvas` giày vải, `deck` ủng da | [footwear.ts](../web/src/models/characters/wardrobe/footwear.ts) |
 | `head` | `bandana` khăn đầu, `straw` mũ rơm, `cap` mũ hoa tiêu, `beanie` mũ len | [hats.ts](../web/src/models/characters/wardrobe/hats.ts) |
 | `neck` | `scarf` khăn cổ, `compass` dây chuyền la bàn | [accessories.ts](../web/src/models/characters/wardrobe/accessories.ts) |
@@ -93,4 +97,4 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/avatars-blender.py
 blender -b --factory-startup --python-exit-code 1 -P scripts/avatars-blender.py -- --wardrobe
 ```
 
-Lệnh đầu kiểm tra 12 diện mạo, 8 mẫu hình thể, 5 bộ đồ, từng món riêng, dáng đi, tay trống, trọng số và vòng xuất rồi nạp GLB. Ba lệnh sau ghi đè các bản mẫu ở `assets/characters/`, hãy lưu bản chỉnh tay riêng. Blender đã được kiểm tra ở phiên bản 4.0.2. Các file này nằm ngoài gói tải của game. GLB do bạn thiết kế vẫn đặt trong [assets/inbox](../assets/inbox/) và chỉ tích hợp [theo yêu cầu](assets.md).
+Lệnh đầu kiểm tra 12 diện mạo, 8 mẫu hình thể, 5 bộ mẫu cũ và 2 bộ khởi đầu, từng món riêng, dáng đi, tay trống, trọng số và vòng xuất rồi nạp GLB. Ba lệnh sau ghi đè các bản mẫu ở `assets/characters/`, hãy lưu bản chỉnh tay riêng. Blender đã được kiểm tra ở phiên bản 4.0.2. Các file này nằm ngoài gói tải của game. GLB do bạn thiết kế vẫn đặt trong [assets/inbox](../assets/inbox/) và chỉ tích hợp [theo yêu cầu](assets.md).

@@ -7,6 +7,7 @@ import { survivor } from '../web/src/models/characters/survivor'
 import {
   wardrobe,
   outfits as kits,
+  starterOutfits,
   type Outfit,
   type Slot,
 } from '../web/src/models/characters/wardrobe/catalog'
@@ -40,6 +41,31 @@ function inspect(mesh: T.SkinnedMesh) {
     check(Number.isFinite(p.getX(n) + p.getY(n) + p.getZ(n)), 'vertex')
   }
 }
+// Compatibility bones for individual fingers stay in the rig, but the single
+// soft palm does not inherit their independent curls. Each continuous bare
+// foot keeps a stable heel and flexes across the joint into the forefoot.
+function inspectSoftExtremities(actor: ReturnType<typeof createAvatar>) {
+  const body = actor.meshes.find((mesh) => mesh.name === 'Body')!
+  const { position: p, skinIndex: i, skinWeight: w } = body.geometry.attributes
+  for (const side of ['Left', 'Right'] as const) {
+    const foot = actor.indices[`${side}Foot`], toes = actor.indices[`${side}Toes`]
+    const hand = actor.indices[`${side}Hand`]
+    let heel = false, forefoot = false, blended = false, palm = false
+    for (let n = 0; n < p.count; n++) {
+      const a = i.getX(n), b = i.getY(n)
+      for (const index of [a, ...(w.getY(n) > 0 ? [b] : [])]) {
+        check(!/(Thumb|Index|Middle|Ring|Little)[123]$/.test(body.skeleton.bones[index].name), 'single palm')
+      }
+      const sole = Math.abs(p.getY(n) - 0.004) < 1e-6
+      if (a === foot && w.getX(n) > 0.999 && sole && p.getZ(n) < 0) heel = true
+      if (a === toes && w.getX(n) > 0.999 && sole && p.getZ(n) > actor.rest[`${side}Toes`][2]) forefoot = true
+      if (a === foot && b === toes && w.getX(n) > 0 && w.getY(n) > 0) blended = true
+      if (a === hand && p.getY(n) < actor.rest[`${side}Hand`][1] - 0.06) palm = true
+    }
+    check(heel && forefoot && blended && palm, 'soft hand and articulated planted foot: ' + side)
+  }
+}
+
 // Exclude the head and cuffs. A sleeve should follow the silhouette at the shoulder.
 function shoulderWidth(mesh: T.SkinnedMesh) {
   const pos = mesh.geometry.attributes.position
@@ -79,7 +105,22 @@ async function exportBase(look: Appearance, outfit: Outfit = {}) {
   return btoa(s)
 }
 
+function verifyStarterDefaults() {
+  const legacy = ['minh', 'an', 'hai', 'navigator', 'scout']
+  check(legacy.every((name) => name in kits), 'legacy outfits retained')
+  const looks = [minh, an, hai]
+  for (const [i, look] of looks.entries()) {
+    const expected = createAvatar(look, starterOutfits[look.sex])
+    const actual = survivor(i).root.getObjectByProperty('isSkinnedMesh', true) as T.SkinnedMesh
+    for (const key of ['position', 'color', 'skinIndex', 'skinWeight']) {
+      const a = actual.geometry.getAttribute(key).array
+      const b = expected.meshes[0].geometry.getAttribute(key).array
+      check(a.length === b.length && a.every((v, j) => v === b[j]), 'crew starter ' + i + ': ' + key)
+    }
+  }
+}
 async function verifyAvatars() {
+  verifyStarterDefaults()
   checkRoutes()
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   renderer.setSize(1680, 1120)
@@ -176,7 +217,7 @@ async function verifyAvatars() {
   camera.right = 1.48
   camera.updateProjectionMatrix()
   renderer.setSize(1120, 1120)
-  const lineupActors: ReturnType<typeof createAvatar>[] = []
+  const lineupActors: { actor: ReturnType<typeof createAvatar>; outfit: Outfit }[] = []
   for (const base of [minh, an]) {
     let previousWidth = 0
     for (const [i, build] of builds.entries()) {
@@ -190,7 +231,19 @@ async function verifyAvatars() {
       if (build === 'broad') check(shoulder > previousWidth * 1.15, 'distinct broad profile')
       previousWidth = shoulder
       check(actor.rest.LeftHand[0] > actor.rest.LeftThigh[0] * 2, 'wrist outside hip')
-      for (const outfit of Object.values(kits)) {
+      const starter = starterOutfits[base.sex]
+      check(Object.keys(starter).sort().join() === 'bottom,top', 'plain two-piece starter')
+      check(starterOutfits.male.top !== (starterOutfits.female as Outfit).top, 'distinct starter tops')
+      const split = createAvatar({ ...base, build, height: 1 }, starter, true)
+      inspectSoftExtremities(split)
+      const wear = split.meshes.filter((mesh) => mesh.name.startsWith('Wear_'))
+      check(wear.length === 2 && !split.root.getObjectByName('Underwear'), 'two detached starter pieces')
+      for (const [slot, id] of Object.entries(starter)) {
+        const mesh = wear.find((m) => m.name === 'Wear_' + slot + '_' + id)
+        check(!!mesh && mesh.skeleton === split.meshes[0].skeleton, 'starter slot ' + slot + ' shares rig')
+        inspect(mesh!)
+      }
+      for (const outfit of [...Object.values(kits), starter]) {
         actor.setOutfit(outfit)
         inspect(meshes[0])
         const dressed = shoulderWidth(meshes[0])
@@ -200,17 +253,20 @@ async function verifyAvatars() {
         )
       }
       actor.setOutfit({})
-      lineupActors.push(actor)
+      lineupActors.push({ actor, outfit: starter })
       root.position.set((i - 1.5) * 0.73, base.sex === 'male' ? 0.745 : -0.735, 0)
       place(root)
     }
   }
   renderer.render(scene, camera)
   const comparison = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
-  for (const actor of lineupActors)
+  for (const { actor } of lineupActors)
     actor.setOutfit({ top: 'sailor', bottom: 'trousers', boots: 'canvas' })
   renderer.render(scene, camera)
   const dressedComparison = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
+  for (const { actor, outfit } of lineupActors) actor.setOutfit(outfit)
+  renderer.render(scene, camera)
+  const starters = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
   group.clear()
   camera.left = -1.85
   camera.right = 1.85
@@ -231,10 +287,13 @@ async function verifyAvatars() {
       place(actor.root)
     }
   }
+  for (const look of [minh, an]) {
+    models['outfits/starter-' + look.sex + '.glb'] = await exportBase(look, starterOutfits[look.sex])
+  }
   for (const slot of Object.keys(wardrobe) as Slot[]) {
     for (const id of wardrobe[slot]) {
       check(
-        Object.values(kits).some((o: Outfit) => o[slot] === id),
+        [...Object.values(kits), ...Object.values(starterOutfits)].some((o: Outfit) => o[slot] === id),
         'missing sample ' + id,
       )
       const single = createAvatar(an, { [slot]: id }, true)
@@ -249,6 +308,7 @@ async function verifyAvatars() {
   return {
     ...models,
     'wardrobe.webp': wardrobeImage,
+    'starters.webp': starters,
     'lineup.webp': lineup,
     'builds.webp': comparison,
     'builds-dressed.webp': dressedComparison,

@@ -28,7 +28,15 @@ export function bake(rig: Rig) {
       const u = i / frames
       times.push(u * seconds)
       const walking = name === 'Walk'
-      pose(rig, u * seconds, 0, walking ? 5 : 0, walking ? { yaw: 0, strike: 0, stride: u } : undefined)
+      pose(
+        rig,
+        u * seconds,
+        0,
+        walking ? 5 : 0,
+        walking ? { yaw: 0, strike: 0, stride: u } : undefined,
+        undefined,
+        'clip',
+      )
       for (const channel of channels) channel.values.push(...channel.bone[channel.key].toArray())
     }
     const tracks: T.KeyframeTrack[] = []

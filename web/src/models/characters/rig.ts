@@ -32,6 +32,16 @@ export type Slot =
   | 'Chest'
   | `${Side}${'Grip' | 'Boot' | 'Shoulder'}`
 
+// Keep a single head size for all faces and hats. Bake the same transform
+// into bind vertices, facial joint pivots and sockets (no runtime bone scaling).
+const headPivotY = 0.79
+const headRatio = 0.93
+const headJoints: ReadonlySet<Joint> = new Set(['Head', 'Jaw', 'LeftEye', 'RightEye'])
+export function fitHead(p: T.Vector3, influence = 1) {
+  const k = 1 + (headRatio - 1) * influence
+  return p.set(p.x * k, headPivotY + (p.y - headPivotY) * k, p.z * k)
+}
+
 // Absolute bind coordinates. +Y up, +Z forward, origin between the soles.
 export function makeRig(shape: Shape) {
   const root = new T.Group()
@@ -47,27 +57,31 @@ export function makeRig(shape: Shape) {
     const node = parent ? bones[parent] : root
     node.add(o)
   }
+  // All authored coordinates below are absolute, before fitting.
+  function fitted(parent: Joint | undefined, x: number, y: number, z: number): Point {
+    return parent && headJoints.has(parent) ? fitHead(new T.Vector3(x, y, z)).toArray() : [x, y, z]
+  }
   function joint(name: Joint, parent: Joint | undefined, x: number, y: number, z = 0) {
     const bone = new T.Bone()
     bone.name = name
     indices[name] = ordered.length
     ordered.push(bone)
-    rest[name] = [x, y, z]
+    rest[name] = fitted(parent, x, y, z)
     bones[name] = bone
-    place(bone, parent, x, y, z)
+    place(bone, parent, ...rest[name])
   }
   function slot(name: Slot, parent: Joint, x: number, y: number, z = 0) {
     const group = new T.Group()
     group.name = 'Socket_' + name
     slots[name] = group
-    place(group, parent, x, y, z)
+    place(group, parent, ...fitted(parent, x, y, z))
   }
   joint('Root', undefined, 0, 0)
   joint('Hips', 'Root', 0, 0.417)
   joint('Spine', 'Hips', 0, 0.508)
   joint('Chest', 'Spine', 0, 0.609)
   joint('Neck', 'Chest', 0, 0.717)
-  joint('Head', 'Neck', 0, 0.79)
+  joint('Head', 'Neck', 0, headPivotY)
   joint('Jaw', 'Head', 0, 0.881, 0.055)
   slot('Belt', 'Hips', 0, 0.48)
   slot('Back', 'Chest', 0, 0.645, -0.101 * shape.depth)
@@ -117,7 +131,8 @@ export function makeRig(shape: Shape) {
     slot(`${s}Boot`, `${s}Foot`, u, 0)
   }
   root.updateMatrixWorld(true)
+  const headInfluence = ordered.map((b) => Number(headJoints.has(b.name as Joint)))
   const skeleton = new T.Skeleton(ordered)
-  return { root, bones, rest, indices, slots, skeleton }
+  return { root, bones, rest, indices, slots, skeleton, headInfluence }
 }
 export type Rig = ReturnType<typeof makeRig>

@@ -18,7 +18,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.474, w * 1.18, 0.088 * depth],
         [0.488, w * 1.11, 0.085 * depth],
       ],
-      12,
+      16,
       0.79,
     )
     m.loft(
@@ -27,7 +27,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.457, w * 1.21, 0.093 * depth],
         [0.486, w * 1.15, 0.09 * depth],
       ],
-      12,
+      16,
       0.79,
     )
     m.loft(
@@ -36,7 +36,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.476, w * 1.18, 0.092 * depth],
         [0.484, w * 1.17, 0.092 * depth],
       ],
-      12,
+      16,
       0.79,
     )
     for (const [s, d] of sides) {
@@ -47,7 +47,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
           [0.369, h * 0.55, 0.087 * depth, u * d],
           [0.409, h * 0.52, 0.083 * depth, u * d],
         ],
-        10,
+        14,
         0.74,
       )
       m.loft(
@@ -56,7 +56,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
           [0.325, h * 0.543, 0.082 * depth, u * d],
           [0.34, h * 0.55, 0.084 * depth, u * d],
         ],
-        10,
+        14,
         0.74,
       )
     }
@@ -74,7 +74,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.664, q * 1.05, 0.101 * depth],
         [0.678, q * 0.98, 0.089 * depth],
       ],
-      12,
+      16,
       0.83,
     )
     m.loft(
@@ -83,7 +83,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.565, w * 1.18, 0.086 * depth],
         [0.587, w * 1.22, 0.093 * depth],
       ],
-      12,
+      16,
       0.83,
     )
     m.loft(
@@ -92,7 +92,7 @@ export function underlayer(m: Sculpt, a: Appearance, b: Shape, outfit: Outfit) {
         [0.57, w * 1.19, 0.088 * depth],
         [0.578, w * 1.213, 0.09 * depth],
       ],
-      12,
+      16,
       0.83,
     )
     for (const d of [-1, 1]) {

@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { standing } from '../web/src/models/characters/animation/standing.ts'
 import assert from 'node:assert/strict'
 import { availableCells } from '../web/src/game/placement.ts'
 import { minuteOfDay, day } from '../web/src/game/time.ts'
@@ -254,4 +255,41 @@ test('construction sites reserve a cell without extending the playable deck', as
   assert.equal(shortage(site, empty), -1)
   assert.equal(shortage({ ...site, work: 1 }, empty), 0)
   assert.equal(shortage({ ...site, work: 17, spent: [4, 0, 0, 0, 0, 0] }, empty), 1)
+})
+
+test('standing has quiet gaps, all four singles, no repeats, and independent actor clocks', () => {
+  const sequences = []
+  for (let id = 0; id < 3; id++) {
+    const sequence = []
+    let previous = '',
+      quiet = 0
+    for (let frame = 0; frame < 480 * 30; frame++) {
+      const t = frame / 30
+      const a = standing(t, id)
+      const acts = [
+        Math.abs(a.shift - 0.72 * a.side) > 0.001 && 'weight',
+        Math.abs(a.gaze) > 0.001 && 'look',
+        Math.abs(a.wrist) > 0.001 && 'wrist',
+        Math.abs(a.shoulder) > 0.001 && 'shoulder',
+      ].filter(Boolean)
+      assert.ok(acts.length <= 1, 'overlapping gestures')
+      const active = acts[0] || ''
+      if (active && !previous) {
+        assert.notEqual(active, sequence.at(-1)?.[0], 'immediate repeat')
+        sequence.push([active, frame])
+      }
+      if (!active) quiet++
+      previous = active
+      if (frame % 15 === 0) {
+        // No call history: sampling the intervening 144 Hz timeline or another
+        // actor does not mutate either the motion or its random sequence.
+        standing(t - 1 / 144, (id + 1) % 3)
+        assert.deepEqual(standing(t, id), a)
+      }
+    }
+    assert.equal(new Set(sequence.map(([name]) => name)).size, 4)
+    assert.ok(quiet / (480 * 30) > 0.6)
+    sequences.push(JSON.stringify(sequence))
+  }
+  assert.equal(new Set(sequences).size, 3)
 })

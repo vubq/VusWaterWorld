@@ -1,7 +1,7 @@
 // Stable visual IDs. Each slot may be omitted independently.
 export const wardrobe = {
-  top: ['sailor', 'vest', 'jacket', 'striped'],
-  bottom: ['shorts', 'cargo', 'trousers'],
+  top: ['sailor', 'vest', 'jacket', 'striped', 'workshirt', 'wrapshirt'],
+  bottom: ['shorts', 'cargo', 'trousers', 'breeches'],
   boots: ['sandals', 'canvas', 'deck'],
   head: ['bandana', 'straw', 'cap', 'beanie'],
   neck: ['scarf', 'compass'],
@@ -33,6 +33,13 @@ export const outfits = {
   },
   scout: { top: 'vest', bottom: 'cargo', boots: 'deck', head: 'beanie', back: 'pack', wrist: 'wrap' },
 } as const satisfies Record<string, Outfit>
+
+// Free starting looks, not inventory items or an unlock table. The five older
+// sample kits above still keep their original IDs and appearance.
+export const starterOutfits = {
+  male: { top: 'workshirt', bottom: 'breeches' },
+  female: { top: 'wrapshirt', bottom: 'breeches' },
+} as const satisfies Record<'male' | 'female', Outfit>
 
 export const cloth = {
   linen: '#fff0ca',

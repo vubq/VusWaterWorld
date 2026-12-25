@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { outfits } from './wardrobe/catalog'
+import { starterOutfits } from './wardrobe/catalog'
 import { createAvatar } from './avatar'
 import { pose, type ConstructionMotion } from './motion'
 import { minh } from './minh'
@@ -10,14 +10,15 @@ import { customModel } from '../library'
 import { characterIds } from '../library/catalog'
 
 const crew = {
-  'characters/minh': { look: minh, outfit: outfits.minh },
-  'characters/an': { look: an, outfit: outfits.an },
-  'characters/hai': { look: hai, outfit: outfits.hai },
+  'characters/minh': minh,
+  'characters/an': an,
+  'characters/hai': hai,
 }
 export function survivor(id: number) {
   const key = characterIds[id]
   const imported = customModel(key)
-  const avatar = imported ? undefined : createAvatar(crew[key].look, crew[key].outfit)
+  const look = crew[key]
+  const avatar = imported ? undefined : createAvatar(look, starterOutfits[look.sex])
   const root = imported ?? avatar!.root
   const mixer = imported?.animations.length ? new T.AnimationMixer(imported) : undefined
   const blend = { walk: 0, build: 0, rest: 0 }
