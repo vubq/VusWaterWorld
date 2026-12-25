@@ -4,6 +4,11 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-24` | `done` | `cdb27b3` → commit trên `dev` | Chốt và push hệ thống nhân vật 3D tách lớp, 8 thể hình, 19 món trang phục và chỉnh vai/tay áo (phiên 20–23) lên `origin/dev` | [2026-12-25-24-avatars-git.md](sessions/2026-12-25-24-avatars-git.md) |
+| `2026-12-25-23` | `done` | `cdb27b3` + thay đổi chưa commit | Làm mềm vai và ôm tay áo trên tám dáng kể cả broad, cập nhật GLB, Blender và triển khai DEV | [2026-12-25-23-shoulders.md](sessions/2026-12-25-23-shoulders.md) |
+| `2026-12-25-22` | `done` | `cdb27b3` + thay đổi chưa commit | Tạm bỏ dụng cụ cầm tay, 19 món lắp ghép theo 8 vị trí, 5 bộ mẫu có GLB và Blender, deploy DEV | [2026-12-25-22-wardrobe.md](sessions/2026-12-25-22-wardrobe.md) |
+| `2026-12-25-21` | `done` | `cdb27b3` + thay đổi chưa commit | Chỉnh 4 thể hình mỗi giới, khớp, trang phục, ảnh đối chiếu và file 3D, deploy DEV | [2026-12-25-21-builds.md](sessions/2026-12-25-21-builds.md) |
+| `2026-12-25-20` | `done` | `cdb27b3` + thay đổi chưa commit | Avatar nam/nữ, 55 xương, 14 điểm gắn, diện mạo và trang phục tách lớp, GLB và Blender, deploy DEV | [2026-12-25-20-avatars.md](sessions/2026-12-25-20-avatars.md) |
 | `2026-12-25-19` | `done` | `3ce4780` → commit trên `dev` | Ghi chi tiết tầm nhìn dân cư (cứu vớt/sinh sản/tuổi tác/sinh tên đa văn hóa), gacha RPG, trang bị/độ bền/mùa, AI tự chủ và Avatar 3D 3 lớp (base nam/nữ mặc đồ lót, chưa làm trẻ em), commit/push `dev` | [2026-12-25-19-npc-systems-design-docs.md](sessions/2026-12-25-19-npc-systems-design-docs.md) |
 | `2026-12-25-18` | `done` | `a4b2221` → commit trên `dev` | Tinh chỉnh cuối Bè Cấp 1 (dây gai đầm tay lệch nhịp, ván so le xóa rãnh 1×1, đà rộng `0.22` kín khe nước), deploy DEV, commit/push `dev` | [2026-12-25-18-tier1-raft-polish.md](sessions/2026-12-25-18-tier1-raft-polish.md) |
 | `2026-12-25-17` | `done` | `a4b2221` → gộp commit trên `dev` | Ghi nhận lộ trình nâng cấp bè Cấp 1→2→3+, làm lại Bè Cấp 1 (4 ván gỗ vớt lệch buộc dây gai, bỏ đinh, phao liền thân, góc lõm kín), deploy DEV | [2026-12-25-17-tier1-salvaged-raft.md](sessions/2026-12-25-17-tier1-salvaged-raft.md) |

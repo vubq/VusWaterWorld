@@ -1,9 +1,8 @@
+import { crewColours } from '../../../game/appearance'
 export const hai = {
   name: 'hai',
   sea: '#82b9cd',
-  skin: '#d58b57',
-  shirt: '#f4ae35',
-  hair: '#4b332e',
+  ...crewColours.hai,
   back: `
     <path fill="#4b332e" d="M12 42q-6-28 25-28t31 27l-1 13-8 8-36 2Z"/>`,
   front: `

@@ -69,8 +69,11 @@ export function builder(id: number, home: readonly [number, number, number], roo
         : arrived && !blocked && arrived.arrival <= previousTick
           ? 0.1 * (1 - Math.cos(t * 8 + id))
           : 0
-    if (!arrived) root.position.y = 0.043 * Math.abs(Math.sin(distance * Math.PI * 2))
-    return { yaw: Math.atan2(dx, dz), strike }
+    return {
+      yaw: Math.atan2(dx, dz),
+      strike,
+      stride: arrived ? undefined : returning ? -distance : distance,
+    }
   }
   return { sync, animate }
 }

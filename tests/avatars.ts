@@ -1,0 +1,249 @@
+import * as T from 'three'
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { createAvatar } from '../web/src/models/characters/avatar'
+import { survivor } from '../web/src/models/characters/survivor'
+import {
+  wardrobe,
+  outfits as kits,
+  type Outfit,
+  type Slot,
+} from '../web/src/models/characters/wardrobe/catalog'
+import { pose } from '../web/src/models/characters/motion'
+import {
+  hairstyles,
+  faces,
+  beards,
+  builds,
+  type Appearance,
+} from '../web/src/models/characters/appearance'
+import { hairTones, skinTones } from '../web/src/game/appearance'
+import { minh } from '../web/src/models/characters/minh'
+import { an } from '../web/src/models/characters/an'
+import { hai } from '../web/src/models/characters/hai'
+
+function check(ok: boolean, label: string) {
+  if (!ok) throw new Error(label)
+}
+function inspect(mesh: T.SkinnedMesh) {
+  const { skinIndex: i, skinWeight: w, position: p } = mesh.geometry.attributes
+  check(
+    mesh.skeleton.bones.length === 55 && new Set(mesh.skeleton.bones.map((b) => b.name)).size === 55,
+    'rig',
+  )
+  check(i.count === p.count && w.count === p.count, 'skin count')
+  for (let n = 0; n < p.count; n++) {
+    check(Math.abs(w.getX(n) + w.getY(n) + w.getZ(n) + w.getW(n) - 1) < 1e-5, 'weight sum')
+    check(i.getX(n) < 55 && i.getY(n) < 55, 'bone index')
+    check(!w.getY(n) || i.getX(n) !== i.getY(n), 'unique influences')
+    check(Number.isFinite(p.getX(n) + p.getY(n) + p.getZ(n)), 'vertex')
+  }
+}
+// Exclude the head and cuffs. A sleeve should follow the silhouette at the shoulder.
+function shoulderWidth(mesh: T.SkinnedMesh) {
+  const pos = mesh.geometry.attributes.position
+  let outside = 0
+  for (let n = 0; n < pos.count; n++) {
+    if (pos.getY(n) > 0.63 && pos.getY(n) < 0.7) outside = Math.max(outside, Math.abs(pos.getX(n)))
+  }
+  return outside * 2
+}
+
+async function exportBase(look: Appearance, outfit: Outfit = {}) {
+  const { root, meshes } = createAvatar({ ...look, height: 1 }, outfit, true)
+  const matte = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1 })
+  const exportMeshes: T.SkinnedMesh[] = meshes
+  for (const mesh of exportMeshes) mesh.material = matte
+  const data = (await new GLTFExporter().parseAsync(root, { binary: true, trs: true })) as ArrayBuffer
+  const { scene } = await new GLTFLoader().parseAsync(data, '')
+  const names = [
+    'Body',
+    'Face',
+    'Hair',
+    ...Object.entries(outfit).map(([key, id]) => 'Wear_' + key + '_' + id),
+  ]
+  if (!outfit.bottom) names.push('Underwear')
+  for (const name of names) inspect(scene.getObjectByName(name) as T.SkinnedMesh)
+  check(!!scene.getObjectByName('Socket_LeftGrip'), 'grip')
+  let s = ''
+  const bytes = new Uint8Array(data)
+  for (let offset = 0; offset < bytes.length; offset += 8192)
+    s += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
+  return btoa(s)
+}
+
+async function verifyAvatars() {
+  const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+  renderer.setSize(1680, 1120)
+  renderer.setClearColor(0xd4e7e4)
+  const scene = new T.Scene()
+  const group = new T.Group()
+  scene.add(group)
+  function place(root: T.Group) {
+    const shade = new T.Mesh(
+      new T.CircleGeometry(1, 32),
+      new T.MeshBasicMaterial({ color: 0x43756b, transparent: true, opacity: 0.19 }),
+    )
+    shade.scale.set(0.245, 0.151, 1)
+    shade.rotation.x = -Math.PI / 2
+    shade.position.copy(root.position)
+    group.add(root, shade)
+  }
+  const camera = new T.OrthographicCamera(-2.22, 2.22, 1.48, -1.48, 0.1, 20)
+  camera.position.set(0, 1.9, 6)
+  camera.lookAt(0, 0.61, 0)
+  const key = new T.DirectionalLight(0xfff3de, 2.16)
+  key.position.set(-4, 7, 4)
+  const rim = new T.DirectionalLight(0xfff8ef, 1.8)
+  rim.position.set(3, 5, -4)
+  scene.add(key, rim, new T.HemisphereLight(0xfffaff, 0xffe2cf, 1.82))
+  for (let i = 0; i < 3; i++) {
+    const npc = survivor(i)
+    for (let job = 0; job <= 5; job++) {
+      npc.assign(job)
+      npc.animate(1, job === 5 ? { yaw: 0, strike: 1 } : undefined)
+      for (const side of ['Left', 'Right'])
+        check(npc.root.getObjectByName('Socket_' + side + 'Grip')?.children.length === 0, 'empty hands')
+    }
+  }
+  const outfits = {
+    top: 'sailor',
+    bottom: 'trousers',
+    boots: 'deck',
+    neck: 'scarf',
+    head: 'straw',
+  } as const
+  for (const sex of ['male', 'female'] as const) {
+    for (let i = 0; i < 6; i++) {
+      const attrs = {
+        skin: Object.values(skinTones)[(3 * i + (sex === 'male' ? 0 : 2)) % 8],
+        hair: Object.values(hairTones)[(i * 3 + (sex === 'male' ? 2 : 4)) % 8],
+        face: faces[(i + (sex === 'male' ? 0 : 2)) % 6],
+        build: builds[(i + 1) % 4],
+      }
+      const look: Appearance =
+        sex === 'male'
+          ? i === 0
+            ? minh
+            : i === 5
+              ? hai
+              : { ...minh, ...attrs, sex, style: hairstyles.male[i], beard: beards[[0, 3, 1, 0, 2][i]] }
+          : i === 0
+            ? an
+            : { ...an, ...attrs, sex, style: hairstyles.female[i] }
+      const avatar = createAvatar(look)
+      const { root, meshes, bones, slots } = avatar
+      check(meshes.length === 1 && Object.keys(slots).length === 14, 'draw count and slots')
+      inspect(meshes[0])
+      pose(avatar, 0.5, 0, 5, { yaw: 0, strike: 1 })
+      root.updateMatrixWorld()
+      const strike = slots.LeftGrip.getWorldPosition(new T.Vector3())
+      pose(avatar, 0.5, 0, 5, { yaw: 0, strike: 0 })
+      root.updateMatrixWorld()
+      check(strike.distanceTo(slots.LeftGrip.getWorldPosition(new T.Vector3())) > 0.12, 'swing')
+      avatar.setOutfit(outfits)
+      inspect(meshes[0])
+      avatar.setOutfit({})
+      for (const stride of [0.2, 0.55, 0.89]) {
+        pose(avatar, 0.5, 0, 5, { yaw: 0, strike: 0, stride })
+        root.updateMatrixWorld()
+        const feet = [slots.LeftBoot, slots.RightBoot].map(
+          (slot) => slot.getWorldPosition(new T.Vector3()).y,
+        )
+        check(Math.abs(Math.min(...feet)) < 0.014, 'ground contact')
+      }
+      pose(avatar, i * 0.7, 0, -1)
+      check(bones.LeftHand === slots.LeftGrip.parent, 'retained socket')
+      root.rotation.y = [0.32, -0.54, 0.53, -0.28, 0.46, -0.43][i]
+      root.position.set((i - 2.5) * 0.73, sex === 'male' ? 0.745 : -0.735, 0)
+      place(root)
+    }
+  }
+  renderer.render(scene, camera)
+  console.log(renderer.info.render.triangles + ' triangles')
+  const lineup = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
+  // Compare each build with the same pose, height, head and camera.
+  group.clear()
+  camera.left = -1.48
+  camera.right = 1.48
+  camera.updateProjectionMatrix()
+  renderer.setSize(1120, 1120)
+  const lineupActors: ReturnType<typeof createAvatar>[] = []
+  for (const base of [minh, an]) {
+    let previousWidth = 0
+    for (const [i, build] of builds.entries()) {
+      const actor = createAvatar({ ...base, build, height: 1 })
+      const { root, meshes } = actor
+      inspect(meshes[0])
+      const shoulder = shoulderWidth(meshes[0])
+      check(shoulder > previousWidth, 'increasing shoulder width')
+      if (build === 'broad') check(shoulder > previousWidth * 1.15, 'distinct broad profile')
+      previousWidth = shoulder
+      check(actor.rest.LeftHand[0] > actor.rest.LeftThigh[0] * 2, 'wrist outside hip')
+      for (const outfit of Object.values(kits)) {
+        actor.setOutfit(outfit)
+        inspect(meshes[0])
+        const dressed = shoulderWidth(meshes[0])
+        check(
+          dressed >= shoulder && dressed <= shoulder * 1.07,
+          `sleeve fit: ${base.sex} ${build} ${outfit.top}: ${dressed / shoulder}`,
+        )
+      }
+      actor.setOutfit({})
+      lineupActors.push(actor)
+      root.position.set((i - 1.5) * 0.73, base.sex === 'male' ? 0.745 : -0.735, 0)
+      place(root)
+    }
+  }
+  renderer.render(scene, camera)
+  const comparison = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
+  for (const actor of lineupActors)
+    actor.setOutfit({ top: 'sailor', bottom: 'trousers', boots: 'canvas' })
+  renderer.render(scene, camera)
+  const dressedComparison = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
+  group.clear()
+  camera.left = -1.85
+  camera.right = 1.85
+  camera.updateProjectionMatrix()
+  renderer.setSize(1400, 1120)
+  const models: Record<string, string> = {}
+  for (const [i, [id, outfit]] of Object.entries(kits).entries()) {
+    const first = [minh, an, hai, minh, an][i]
+    const other = first.sex === 'male' ? an : minh
+    models['outfits/' + id + '.glb'] = await exportBase(first, outfit)
+    for (const [row, look] of [first, other].entries()) {
+      const actor = createAvatar({ ...look, height: 1 }, outfit)
+      actor.root.rotation.y = (
+        row === 0 ? [0.34, -0.34, 0.3, -0.46, 0.43] : [-0.69, 0.8, -0.76, 0.61, 2.56]
+      )[i]
+      actor.root.position.set((i - 2) * 0.74, row === 0 ? 0.745 : -0.735, 0)
+      pose(actor, 0.18 * i, 0, -1)
+      place(actor.root)
+    }
+  }
+  for (const slot of Object.keys(wardrobe) as Slot[]) {
+    for (const id of wardrobe[slot]) {
+      check(
+        Object.values(kits).some((o: Outfit) => o[slot] === id),
+        'missing sample ' + id,
+      )
+      const single = createAvatar(an, { [slot]: id }, true)
+      const mesh = single.meshes.find((m) => m.name === 'Wear_' + slot + '_' + id)
+      check(!!mesh, 'missing item ' + id)
+      inspect(mesh!)
+    }
+  }
+  renderer.render(scene, camera)
+  const wardrobeImage = renderer.domElement.toDataURL('image/webp', 0.96).split(',')[1]
+  check(renderer.getContext().getError() === 0, 'WebGL')
+  return {
+    ...models,
+    'wardrobe.webp': wardrobeImage,
+    'lineup.webp': lineup,
+    'builds.webp': comparison,
+    'builds-dressed.webp': dressedComparison,
+    'base-male.glb': await exportBase(minh),
+    'base-female.glb': await exportBase(an),
+  }
+}
+Object.assign(window, { verifyAvatars })

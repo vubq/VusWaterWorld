@@ -3,7 +3,6 @@ import * as T from 'three'
 import { raft } from '../models/raft/starter'
 import { survivor } from '../models/characters/survivor'
 import { characterIds } from '../models/library/catalog'
-import { workTools } from '../models/tools'
 import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
 import type { Game } from '../game/types'
@@ -21,8 +20,7 @@ export function createRaft(scene: T.Scene) {
   deck.add(raft())
 
   scene.add(deck)
-  const tools = workTools()
-  const actors = characterIds.map((_, i) => survivor(i, tools))
+  const actors = characterIds.map((_, i) => survivor(i))
   const people = actors.map(({ root }, i) => {
     root.position.fromArray(stations[i])
     root.layers.enable(1)

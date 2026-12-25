@@ -1,9 +1,8 @@
+import { crewColours } from '../../../game/appearance'
 export const an = {
   name: 'an',
   sea: '#ffcf75',
-  skin: '#ffcf99',
-  shirt: '#dc5537',
-  hair: '#883c27',
+  ...crewColours.an,
   back: `
     <path fill="#923d23" d="M12 56Q2 53 12 39 5 12 36 10q30-4 33 27-1 9 5 13l-7 1q7 15-18 18l-32-4-11-8Z"/>
     <circle cx="27" cy="13" r="13" fill="#b8542d"/>

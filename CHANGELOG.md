@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-25 · Hệ thống nhân vật 3D tách lớp, 8 thể hình và tủ trang phục cơ bản
+
+- Xây mới hệ thống nhân vật 3D low-poly cho cả hai giới trưởng thành mặc đồ lót với **55 xương** và **14 điểm gắn**, gồm 4 thể hình mỗi giới (`slim / standard / athletic / broad`), 8 màu da, 8 màu tóc, 12 kiểu tóc, 4 kiểu râu (+ không râu) và 6 nét mặt, đồng bộ bảng màu với chân dung SVG Hải đồ.
+- Tách lớp **19 món trang phục theo 8 vị trí hiển thị** và 5 bộ mẫu (Minh, An, Hải, hoa tiêu, trinh sát); dùng chung đường vai mềm `shoulderCap` cho cả thân và áo, tạm để trống hai tay ở mọi nghề (giữ sẵn model dụng cụ & `mountTool` cho giai đoạn sau).
+- Bổ sung bộ kiểm thử ngoại hình/vai ([tests/avatars.ts](tests/avatars.ts), [tests/avatars.py](tests/avatars.py)), kịch bản xuất GLB/Blender ([scripts/avatars-blender.py](scripts/avatars-blender.py)) cùng tệp đối chiếu trong `assets/characters/` (mobile giả lập `390×844` DPR 2: `26` calls / `94.2k` tris).
+
 ## 2026-12-25 · Bè Cấp 1 gỗ vớt buộc dây gai, gỗ phao liền thân và lộ trình nâng cấp bè
 
 - Nâng cấp sàn Bè Cấp 1 sang `4` làn ván gỗ vớt so le tự nhiên (`0.875–0.995`), bỏ hoàn toàn đinh sắt và buộc bằng `8` cụm dây gai đôi đầm tay lệch nhịp mỗi ô (`y <= 0.0038`, khớp `4 gỗ + 1 dây + 0 kim loại`), đà dọc rộng `0.22` kín khe biên `±0.50` (mobile `390×844` DPR 2: `29` calls / `83.8k` tris).

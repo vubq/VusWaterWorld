@@ -1,35 +1,176 @@
-import { Model } from '../../render/geometry'
+import type { Appearance, Shape, Outfit } from './appearance'
+import { sides, digits, type Rig, type Side } from './rig'
+import { Sculpt, tone, type Ring } from './sculpt'
 
-export interface Appearance {
-  skin: string
-  top: string
-  hair: string
-  scarf: string
-  accessories: (m: Model, hair: string) => void
+export const core = [
+  ['Hips', 0.462],
+  ['Spine', 0.541],
+  ['Chest', 0.644],
+] as const
+export function arm(s: Side, drop: number) {
+  return [
+    [`${s}Hand`, 0.402],
+    [`${s}Forearm`, 0.454],
+    [`${s}Forearm`, 0.512],
+    [`${s}UpperArm`, 0.577],
+    [`${s}UpperArm`, 0.661 - drop],
+    [`${s}Clavicle`, 0.714 - drop * 0.45],
+  ] as const
 }
-export function body({ skin, top, hair, scarf, accessories }: Appearance) {
-  const m = new Model()
-  for (const i of [-1, 1]) {
-    m.box('#303756', [i * 0.088, 0.148, 0], [0.142, 0.235, 0.17])
-    m.box('#5d3428', [i * 0.095, 0.066, 0.03], [0.159, 0.12, 0.22])
-    m.cyl(top, [i * 0.195, 0.385, 0], 0.076, 0.18, 7, 0.087, [0, 0, i * 0.19])
-    m.gem(skin, [i * 0.215, 0.27, 0.015], [0.155, 0.188, 0.168])
-  }
-  m.cyl(top, [0, 0.35, 0], 0.189, 0.3, 8, 0.168)
-  m.cyl('#573429', [0, 0.25, 0], 0.19, 0.048, 8)
-  m.box('#ffca54', [0, 0.25, 0.187], [0.075, 0.055, 0.025])
-  m.cyl(scarf, [0, 0.49, 0], 0.191, 0.08, 9)
-  m.gem(skin, [0, 0.707, 0.015], [0.524, 0.527, 0.51])
-  m.box(skin, [0, 0.69, 0.055], [0.394, 0.276, 0.347])
-  m.gem(hair, [0, 0.847, -0.037], [0.583, 0.476, 0.57])
-  for (const i of [-1, 1]) {
-    m.gem(skin, [i * 0.225, 0.687, 0], [0.099, 0.106, 0.108])
-    m.box('#301f29', [i * 0.102, 0.707, 0.235], [0.036, 0.065, 0.021])
-    m.box('#ff8b60', [i * 0.135, 0.657, 0.23], [0.063, 0.025, 0.014])
-    m.gem(hair, [i * 0.207, 0.789, 0.068], [0.11, 0.248, 0.25])
-  }
-  m.box('#683322', [0, 0.616, 0.23], [0.062, 0.015, 0.016])
+// Skin and sleeve follow the same sloping profile. The last ring sits inside
+// the torso so there is no separate, flat-topped ball above the joint.
+export function shoulderCap(b: Shape, d: number, ease = 0): Ring[] {
+  const { arm: x, shoulder: q, upper: l, drop } = b
+  return [
+    [0.656 - drop * 0.65, 0.046 * l + ease, 0.054 * l + ease, x * d],
+    [0.682 - drop * 0.78, 0.049 * l + ease, 0.053 * l + ease, (x - 0.012 * l) * d],
+    [0.702 - drop * 0.68, 0.044 * l + ease, 0.046 * l + ease, (q - 0.009 * l) * d],
+    [0.715 - drop * 0.48, 0.023 * l, 0.033 * l, q * 0.64 * d],
+  ]
+}
 
-  accessories(m, hair)
-  return m.mesh()
+export function leg(s: Side) {
+  return [
+    [`${s}Foot`, 0.044],
+    [`${s}Shin`, 0.09],
+    [`${s}Shin`, 0.205],
+    [`${s}Thigh`, 0.265],
+    [`${s}Thigh`, 0.385],
+    ['Hips', 0.454],
+  ] as const
+}
+
+export function anatomy(m: Sculpt, a: Appearance, b: Shape, rig: Rig, outfit: Outfit) {
+  const { skin } = a
+  const { female, waist: w, shoulder: q, upper, forearm, calf: l, hand, drop, depth } = b
+  if (!outfit.top) {
+    m.use(core).loft(
+      skin,
+      [
+        [0.446, w * 1.11, 0.084 * depth],
+        [0.506, w, 0.073 * depth],
+        [0.554, w * 1.03, 0.075 * depth],
+        [0.606, (q + w) * 0.48, 0.088 * depth],
+        [0.645, q * 0.97, 0.098 * depth],
+        [0.679 - drop * 0.36, q, 0.08 * depth],
+        [0.705 - drop * 0.42, q * 0.86, 0.068 * depth],
+        [0.73, 0.062, 0.054],
+      ],
+      12,
+      0.88,
+    )
+    if (!female && (a.build === 'athletic' || a.build === 'broad')) {
+      for (const [, d] of sides) {
+        m.lock(tone(skin, 0.94), [
+          [d * 0.016, 0.675 - drop * 0.36, 0.081 * depth, 0.003],
+          [d * 0.052, 0.677 - drop * 0.36, 0.079 * depth, 0.005],
+          [d * q * 0.56, 0.69 - drop * 0.42, 0.06 * depth, 0.002],
+        ])
+      }
+    }
+  }
+  m.use([
+    ['Chest', 0.705],
+    ['Neck', 0.745],
+    ['Head', 0.794],
+  ]).loft(tone(skin, 0.9), [
+    [0.703, 0.063, 0.054],
+    [0.75, 0.05 * depth, 0.05 * depth],
+    [0.807, 0.063, 0.057],
+  ])
+  for (const [s, d] of sides) {
+    const x = b.arm * d,
+      u = b.leg * d
+    const wrist = b.wrist * d,
+      elbow = b.elbow * d
+    // Stop covered skin one ring inside the cuff to avoid piercing the garment.
+    const armRings: Ring[] = [
+      [0.404, 0.028 * hand, 0.03 * hand, wrist, 0.016],
+      [0.439, 0.03 * forearm, 0.033 * forearm, wrist, 0.009],
+      [0.5, 0.041 * forearm, 0.043 * forearm, (wrist + elbow) * 0.5, -0.004],
+      [0.545, 0.039 * forearm, 0.04 * forearm, elbow, -0.009],
+      [0.574, 0.043 * upper, 0.046 * upper, x + (elbow - x) * 0.79, -0.004],
+      [0.618, 0.045 * upper, 0.052 * upper, x + (elbow - x) * 0.37],
+      ...shoulderCap(b, d),
+    ]
+    const sleeve = outfit.top === 'jacket' ? 0.5 : outfit.top ? 0.62 : 1
+    m.use(arm(s, drop)).loft(
+      skin,
+      armRings.filter(([y]) => y <= sleeve),
+      10,
+    )
+    m.use(`${s}Hand`).loft(
+      skin,
+      [
+        [0.372, 0.023 * hand, 0.035 * hand, wrist + 0.001 * d, 0.014],
+        [0.393, 0.032 * hand, 0.043 * hand, wrist, 0.014],
+        [0.416, 0.03 * hand, 0.039 * hand, wrist, 0.014],
+        [0.435, 0.026 * hand, 0.028 * hand, wrist, 0.012],
+      ],
+      8,
+      0.84,
+    )
+    for (const [i, finger] of digits.entries()) {
+      const a = rig.rest[`${s}${finger}1`],
+        b = rig.rest[`${s}${finger}2`],
+        c = rig.rest[`${s}${finger}3`]
+      const r = hand * (i === 0 ? 0.014 : 0.0105)
+      m.use([
+        [`${s}${finger}3`, c[1]],
+        [`${s}${finger}2`, b[1]],
+        [`${s}${finger}1`, a[1]],
+      ]).loft(
+        tone(skin, 0.96),
+        [
+          [c[1] - (i === 4 ? 0.002 : 0.01), r * 0.68, r * 0.7, c[0] - 0.006 * d * hand, c[2]],
+          [c[1], r * 0.88, r * 0.9, c[0], c[2]],
+          [b[1], r, r, b[0], b[2]],
+          [a[1] + 0.008, r * 1.06, r, a[0], a[2]],
+        ],
+        5,
+      )
+    }
+
+    if (outfit.bottom !== 'trousers') {
+      const legRings: Ring[] = [
+        [0.048, 0.035 * l, 0.034 * l, u],
+        [0.1, 0.036 * l, 0.036 * l, u],
+        [0.155, 0.05 * l, 0.052 * l, u, -0.009],
+        [0.205, 0.045 * l, 0.045 * l, u, 0.004],
+        [0.234, 0.049 * l, 0.05 * l, u, 0.012],
+        [0.268, 0.053 * l, 0.054 * l, u, 0.007],
+        [0.333, 0.065 * l, 0.066 * l, u],
+        [0.394, 0.064 * l, 0.067 * l, u],
+      ]
+      const hem = outfit.bottom === 'cargo' ? 0.205 : outfit.bottom === 'shorts' ? 0.333 : 1
+      m.use(leg(s)).loft(
+        skin,
+        legRings.filter(([y]) => y <= hem),
+        9,
+      )
+    }
+    if (!outfit.boots || outfit.boots === 'sandals') {
+      m.use(`${s}Foot`).loft(
+        skin,
+        [
+          [0.004, 0.043 * b.foot, 0.065 * b.foot, u, 0.019],
+          [0.024, 0.047 * b.foot, 0.071 * b.foot, u, 0.019],
+          [0.052, 0.044 * b.foot, 0.063 * b.foot, u, 0.015],
+          [0.078, 0.035 * l, 0.038 * l, u, 0],
+        ],
+        8,
+        0.7,
+      )
+      m.use(`${s}Toes`).loft(
+        skin,
+        [
+          [0.004, 0.043 * b.foot, 0.034 * b.foot, u, 0.083 * b.foot],
+          [0.023, 0.046 * b.foot, 0.04 * b.foot, u, 0.082 * b.foot],
+          [0.043, 0.038 * b.foot, 0.036 * b.foot, u, 0.08 * b.foot],
+        ],
+        8,
+        0.67,
+      )
+    }
+  }
 }
