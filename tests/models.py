@@ -94,46 +94,92 @@ def check_deck(browser, url):
         const extra = []
         for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++)
             if (Math.max(Math.abs(x), Math.abs(z)) > 2) extra.push([0, x, z])
-        let shared
-        for (const tiles of [[], [[0,3,0],[1,3,0]], extra, []]) {
+        let shared, logGeometry
+        const notch = [[0,3,0],[0,3,2],[0,4,0],[0,4,1],[0,4,2]]
+        for (const tiles of [[], [[0,3,0],[1,3,0]], notch, extra, []]) {
             const batch = deckModels(tiles)
             const parts = batch.root.getObjectByName('raft/floor').children
             const total = 25 + tiles.filter(([kind]) => !kind).length
-            if (parts.length !== 2) throw Error('unexpected floor draw count')
-            const [boards,nails] = parts
-            if (shared && shared !== boards.geometry) throw Error('tile geometry rebuilt')
-            shared = boards.geometry
+            if (parts.length !== 3 || batch.root.getObjectByName('raft/rim'))
+                throw Error('unexpected perimeter or floor draw count')
+            const [frames,boards,marks] = parts
+            if (shared && parts.some((part,i)=>part.geometry!==shared[i]))
+                throw Error('tile geometry rebuilt')
+            shared = parts.map(part=>part.geometry)
             let disposed = 0
             for (const part of parts) {
-                if (!part.isInstancedMesh || part.count !== total) throw Error('wrong floor count')
+                const count = part===frames ? total : total*3
+                if (!part.isInstancedMesh || part.count !== count) throw Error('wrong floor count')
                 part.geometry.computeBoundingBox()
                 const {min,max} = part.geometry.boundingBox
-                if (Math.max(-min.x, max.x, -min.z, max.z) > 0.5) throw Error('overlapping cells')
+                if (Math.max(-min.x, max.x, -min.z, max.z) > 0.5 || max.y>0.0042)
+                    throw Error('overlapping cells or raised fittings')
                 part.addEventListener('dispose', () => disposed++)
             }
+            const grainZ = (marks.geometry.boundingBox.min.z + marks.geometry.boundingBox.max.z)/2
             const positions = new Set()
             for (let i = 0; i < total; i++) {
-                const matrix = boards.matrix.clone()
-                boards.getMatrixAt(i, matrix)
-                const other = nails.matrix.clone()
-                nails.getMatrixAt(i, other)
-                if (!matrix.equals(other)) throw Error('misaligned fasteners')
-                positions.add(matrix.elements[12] + ',' + matrix.elements[14])
+                const frame=frames.matrix.clone()
+                frames.getMatrixAt(i,frame)
+                const x=frame.elements[12],z=frame.elements[14]
+                positions.add(x + ',' + z)
+                const tile=segment(0,0,8,x,z).children[0].geometry
+                const expected=tile.attributes.color
+                for(let j=0;j<3;j++){
+                    const index=3*i+j, plank=frame.clone(),mark=frame.clone()
+                    boards.getMatrixAt(index,plank)
+                    marks.getMatrixAt(index,mark)
+                    const row=z+(j-1)*.33
+                    if(plank.elements[12]!==x || Math.abs(plank.elements[14]-row)>1e-5 ||
+                        Math.abs(mark.elements[14]+grainZ-row-.083)>1e-5 ||
+                        Math.abs(mark.elements[12]-x)+mark.elements[0]/2>.49)
+                        throw Error('misaligned classic plank or grain')
+                    const color=boards.material.color.clone()
+                    boards.getColorAt(index,color)
+                    const start=segment(0,0,3+j,x,z).children[0].geometry.drawRange.count
+                    if(!color.equals(color.clone().fromBufferAttribute(expected,start)))
+                        throw Error('construction and finished plank colours differ')
+                }
             }
             if (positions.size !== total || !positions.has('0,0') ||
                 (total > 25 && !positions.has('3,0'))) throw Error('incorrect layout')
-            const rim = batch.root.getObjectByName('raft/rim').children
-            if (rim.length !== 3) throw Error('unexpected rim draw count')
-            const expectedEdges = total === 25 ? 20 : total === 26 ? 22 : 44
-            const expectedCorners = total === 26 ? 6 : 4
-            if (rim[0].count + rim[1].count !== expectedEdges || rim[2].count !== expectedCorners)
-                throw Error('wrong rim count: ' + rim.map(p => p.count).join(','))
-            for (const part of rim) part.addEventListener('dispose', () => disposed++)
+            const logs=batch.root.getObjectByName('raft/floats')
+            if(!logs?.isInstancedMesh || (logGeometry && logGeometry!==logs.geometry))
+                throw Error('expected one shared log mesh')
+            logGeometry=logs.geometry
+            logGeometry.computeBoundingBox()
+            const exposed=new Set()
+            for(const pos of positions){
+                const [x,z]=pos.split(',').map(Number)
+                for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                    if(!positions.has((x+dx)+','+(z+dz))) exposed.add([x,z,dx,dz].join())
+                }
+            }
+            const matrix=logs.matrix.clone()
+            for(let i=0;i<logs.count;i++){
+                logs.getMatrixAt(i,matrix)
+                const e=matrix.elements
+                const horizontal=Math.abs(e[0])>.5
+                const dx=horizontal?0:Math.sign(e[12]-Math.floor(e[12])-.5)
+                const dz=horizontal?Math.sign(e[14]-Math.floor(e[14])-.5):0
+                const x=Math.round(e[12]-.5*dx),z=Math.round(e[14]-.5*dz)
+                if(!exposed.delete([x,z,dx,dz].join())) throw Error('internal or duplicate log')
+                const box=logGeometry.boundingBox.clone().applyMatrix4(matrix)
+                if(box.max.y>=0 || box.min.y>=-.222) throw Error('log outside waterline')
+                const reach=horizontal ? (dz>0?box.max.z-z:z-box.min.z) : (dx>0?box.max.x-x:x-box.min.x)
+                if(reach<.65 || reach>.71) throw Error('unexpected overhang')
+            }
+            if(exposed.size) throw Error('missing edge log')
+            logs.addEventListener('dispose',()=>disposed++)
             batch.dispose()
-            if (disposed !== 5) throw Error('instance buffers retained')
+            if (disposed !== 4) throw Error('instance buffers retained')
         }
         const {prepareModels}=await import('/src/models/library/index.ts')
         await prepareModels(['raft/floor'])
+        const customDeck=deckModels([[0,3,0]])
+        if(customDeck.root.getObjectByName('raft/floats').count!==19)
+            throw Error('a built-in log crosses the GLB floor')
+        customDeck.dispose()
         const first=segment(0,0,2),next=segment(0,2,4)
         const visible=g=>{const names=[];g.traverseVisible(o=>{if(o.isMesh)names.push(o.name)});return names}
         if(visible(first).join()!=='Part0,Part1' || visible(next).join()!=='Part2,Part3')

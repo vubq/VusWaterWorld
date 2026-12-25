@@ -8,7 +8,7 @@ import { hullField } from './hull'
 import { foamTrails } from './trails'
 import { floatOnWaves, waves, wavePhases } from './waves'
 
-export function ocean(drifts: T.Object3D[]) {
+export function ocean(drifts: T.Object3D[], overhang: number) {
   const phases = new Float32Array(waves.length)
   const hull = hullField()
   const trails = foamTrails()
@@ -22,7 +22,6 @@ export function ocean(drifts: T.Object3D[]) {
     gain: { value: 1 },
     cloud: { value: 0 },
     wind: { value: new T.Vector2() },
-    bobber: { value: new T.Vector2() },
     deckPlane: { value: new T.Vector3() },
     waveX: { value: waves.map((w) => w.x) },
     waveZ: { value: waves.map((w) => w.z) },
@@ -34,6 +33,7 @@ export function ocean(drifts: T.Object3D[]) {
     detail: { value: waterDetail() },
     hull: { value: hull.texture },
     hullSpan: { value: hull.span },
+    overhang: { value: overhang },
     trails: { value: trails.texture },
     trailSpan: { value: trails.span },
     mirror: { value: null as T.Texture | null },
@@ -93,7 +93,7 @@ export function ocean(drifts: T.Object3D[]) {
   }
   function updateHull(floors: Parameters<typeof hull.update>[0]) {
     hull.update(floors)
-    trails.layout(hull.texture, hull.span)
+    trails.layout(hull.texture, hull.span, overhang)
   }
   return { mesh, uniforms, advance, phases, updateWakes, updateHull, splash, reset }
 }

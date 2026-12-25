@@ -1,5 +1,6 @@
 import * as T from 'three'
 
+import { floatReach } from '../models/raft/floats'
 import { ocean } from '../terrain/ocean/surface'
 import { reflection } from '../terrain/ocean/reflection'
 import { createRenderer, renderLoop } from '../render/loop'
@@ -36,7 +37,7 @@ export function createWorld(
   let minute = 480
   const raft = createRaft(scene)
   const drift = createDrifts(scene)
-  const sea = ocean(drift.targets)
+  const sea = ocean(drift.targets, floatReach)
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
@@ -82,7 +83,6 @@ export function createWorld(
     sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ)
     const pose = raft.animate(t, sea.uniforms.day.value, shadows.patch, sea.phases, sky, speed())
     if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
-    sea.uniforms.bobber.value.set(raft.bobber.x, raft.bobber.z)
     wildlife(t)
     drift.animate(t, view.h > view.w, building, sea.phases, sky.gain)
     sea.updateWakes(pose)

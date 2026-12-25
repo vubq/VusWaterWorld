@@ -1,21 +1,6 @@
 import { Model } from '../../render/geometry'
 import { light, wood, cream, rope, dark } from '../palette'
 
-export function lashings() {
-  const m = new Model()
-  for (const x of [-0.34, 0.34])
-    for (const sign of [-1, 1]) {
-      for (const dx of [-0.021, 0.021]) {
-        m.rod(cream, [x + dx, 0.013, sign * 0.403], [x + dx, 0.013, sign * 0.483], 0.012, 6)
-        m.rod(rope, [x + dx, 0.013, sign * 0.483], [x + dx, -0.157, sign * 0.492], 0.012, 6)
-      }
-      m.rod(rope, [x - 0.041, 0.022, sign * 0.422], [x + 0.041, 0.022, sign * 0.432], 0.014, 6)
-    }
-  const mesh = m.mesh()
-  mesh.castShadow = false
-  return mesh
-}
-
 // Temporary hemp guides and timber pegs. On open water the pegs sit in
 // little cork floats. Keep the centre clear for the arriving parts.
 export function rigging(floating: boolean) {

@@ -11,14 +11,14 @@ export function foamTrails() {
   texture.magFilter = texture.minFilter = T.LinearFilter
   let last = -1
   const rim: number[] = []
-  function layout(hull: T.DataTexture, width: number) {
+  function layout(hull: T.DataTexture, width: number, overhang = 0) {
     rim.length = 0
     const { data, width: n } = hull.image
     if (!data) return
     for (let z = 0; z < n; z += 4)
       for (let x = 0; x < n; x += 4) {
-        const d = data[z * n + x] / 127.5 - 0.5
-        if (d >= 0.08 && d < 0.34) rim.push(((x + 0.5) / n - 0.5) * width, ((z + 0.5) / n - 0.5) * width)
+        const d = data[z * n + x] / 127.5 - 0.5 - overhang
+        if (d >= 0 && d < 0.24) rim.push(((x + 0.5) / n - 0.5) * width, ((z + 0.5) / n - 0.5) * width)
       }
   }
   function stamp(x: number, z: number, radius: number, amount: number) {

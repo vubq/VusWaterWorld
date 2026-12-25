@@ -1,5 +1,3 @@
-uniform vec2 bobber;
-
 // At most four recent gameplay impacts. The two expanding wave fronts
 // deform the reflected image as well as depositing transient white water.
 vec3 splashWaves(vec2 p,float pixel) {
@@ -42,9 +40,5 @@ float foamCoverage(vec2 p, vec2 warped, vec2 current, vec4 swell, vec4 chop,
   float crest = smoothstep(0.23,0.47,fold+0.23*(chop.b-0.5)+0.12*(swell.b-0.5));
   foam = max(foam,crest*smoothstep(0.37,0.65,lace)*0.86);
   float lingering = history*smoothstep(0.42,0.69,lace+0.14*history);
-  float d = length(p-bobber);
-  float bob = fract(time*0.84);
-  float circle = 1.0-smoothstep(0.0,0.015+aa,abs(d-0.055-bob*0.22));
-  float floatRing = (1.0-bob)*circle*0.72;
-  return min(1.0,max(floatRing,max(foam,lingering*0.85)));
+  return min(1.0,max(foam,lingering*0.85));
 }

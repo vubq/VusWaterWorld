@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-14` | `done` | `5c65dfd` → commit trên `dev` | Chốt và push sàn ba ván, viền gỗ nổi và bọt sóng của phiên 12–13 | [2026-12-25-14-raft-git.md](sessions/2026-12-25-14-raft-git.md) |
+| `2026-12-25-13` | `done` | `5c65dfd` + thay đổi chưa commit | Thanh gỗ nổi sát mép bè, tự nối theo sàn hoàn thành và căn bọt sóng trên DEV | [2026-12-25-13-edge-logs.md](sessions/2026-12-25-13-edge-logs.md) |
+| `2026-12-25-12` | `done` | `5c65dfd` + thay đổi chưa commit | Khôi phục sàn ba ván theo production, bỏ phụ kiện mạn và cần câu cố định, giữ thi công, deploy DEV | [2026-12-25-12-classic-raft.md](sessions/2026-12-25-12-classic-raft.md) |
 | `2026-12-25-11` | `done` | `f42ba81` → commit trên `dev` | Chốt và push cơ chế thi công cùng model lắp ráp của phiên 09–10 | [2026-12-25-11-construction-git.md](sessions/2026-12-25-11-construction-git.md) |
 | `2026-12-25-10` | `done` | `f42ba81` + thay đổi chưa commit | Lắp từng bộ phận theo vật tư, nhóm GLB, chuyển động búa và hiệu ứng, deploy DEV | [2026-12-25-10-assembly.md](sessions/2026-12-25-10-assembly.md) |
 | `2026-12-25-09` | `done` | `f42ba81` + thay đổi chưa commit | NPC thi công, vật tư theo tiến độ, 5 hình thái, lưu JSON 2, deploy DEV | [2026-12-25-09-construction.md](sessions/2026-12-25-09-construction.md) |

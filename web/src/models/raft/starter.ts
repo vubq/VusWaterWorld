@@ -4,7 +4,6 @@ import { farm } from '../buildings/farm'
 import { fireRing } from '../buildings/fireRing'
 import { barrel } from '../props/barrel'
 import { crate } from '../props/crate'
-import { fishingRod } from '../props/fishingRod'
 
 export function raft() {
   const batch = new ModelBatch()
@@ -19,6 +18,5 @@ export function raft() {
   barrel(m, 1.943, 0, 0.884, 0.263, true)
   crate(m, 1.86, 0, 1.833, 0.665)
 
-  fishingRod(m)
   return batch.finish()
 }

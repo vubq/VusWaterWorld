@@ -8,8 +8,7 @@ import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
 import type { Game } from '../game/types'
 import { builder } from './builder'
-import { fishingLine } from '../models/props/fishingRod'
-import { buoyancy, floatOnWaves, freeboard } from '../terrain/ocean/waves'
+import { buoyancy, freeboard } from '../terrain/ocean/waves'
 import type { Weather } from './weather'
 const stations = [
   [-1.242, 0, 0.537],
@@ -22,17 +21,6 @@ export function createRaft(scene: T.Scene) {
   deck.add(raft())
 
   scene.add(deck)
-  const tackle = fishingLine()
-  deck.add(tackle.line)
-  const bobber = new T.Vector3(),
-    end = new T.Vector3(),
-    tilt = new T.Vector3()
-  let castX = 3.457
-  function layout(floors: Parameters<typeof motion.layout>[0]) {
-    motion.layout(floors)
-    castX = 3.457
-    for (const [, x, z] of floors) if (z === 0 || z === -1) castX = Math.max(castX, x + 1.02)
-  }
   const tools = workTools()
   const actors = characterIds.map((_, i) => survivor(i, tools))
   const people = actors.map(({ root }, i) => {
@@ -68,9 +56,6 @@ export function createRaft(scene: T.Scene) {
     const pose = motion.sample(phases, weather.gain)
     deck.position.y = freeboard + pose.y
     deck.rotation.set(-pose.zSlope, 0, pose.xSlope)
-    floatOnWaves(castX, -0.467, phases, bobber, tilt, weather.gain)
-    bobber.y += 0.036
-    tackle.move(deck.worldToLocal(end.copy(bobber)))
     const { windX, windZ } = weather
 
     animateFire(t, day, windX, windZ)
@@ -94,8 +79,7 @@ export function createRaft(scene: T.Scene) {
     people,
     sync,
     animate,
-    layout,
-    bobber,
+    layout: motion.layout,
     get shadowChanged() {
       return shadowChanged
     },

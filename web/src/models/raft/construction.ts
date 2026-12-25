@@ -1,6 +1,6 @@
 import type { Requirement } from '../../game/sites'
 
-// Order matches the timber ranges in plankTile, followed by the nail mesh.
+// Keep the eight GLB part keys stable. The classic tile uses three boards and two sets of fasteners.
 export const floorPlan = {
   height: 0.39,
   parts: [

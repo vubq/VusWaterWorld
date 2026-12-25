@@ -6,10 +6,10 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 
 | Nhóm | Tệp |
 | --- | --- |
-| [Bè](../web/src/models/raft/) | [Bố trí ban đầu](../web/src/models/raft/starter.ts) · [Thân bè](../web/src/models/raft/hull.ts) · [Ghép sàn](../web/src/models/raft/floor.ts) · [Viền mạn và dây buộc](../web/src/models/raft/perimeter.ts) · [Model một ô](../web/src/models/raft/plankTile.ts) · [Vân gỗ](../web/src/models/raft/timber.ts) |
+| [Bè](../web/src/models/raft/) | [Bố trí ban đầu](../web/src/models/raft/starter.ts) · [Thân bè](../web/src/models/raft/hull.ts) · [Ghép sàn](../web/src/models/raft/floor.ts) · [Gỗ nổi ngoài mép](../web/src/models/raft/floats.ts) · [Model một ô](../web/src/models/raft/plankTile.ts) |
 | [Công trình](../web/src/models/buildings/) | [Lều](../web/src/models/buildings/tent.ts) · [Luống rau](../web/src/models/buildings/farm.ts) · [Bếp lửa](../web/src/models/buildings/fireRing.ts) · [Máy lọc nước](../web/src/models/buildings/purifier.ts) · [Lưới cá](../web/src/models/buildings/net.ts) · [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) · [Danh sách công trình xây thêm](../web/src/models/buildings/registry.ts) |
 | [Nhân vật](../web/src/models/characters/) | [Minh](../web/src/models/characters/minh.ts) · [An](../web/src/models/characters/an.ts) · [Hải](../web/src/models/characters/hai.ts) · [Thân người dùng chung](../web/src/models/characters/body.ts) · [Cử động và dụng cụ](../web/src/models/characters/survivor.ts) |
-| [Đồ vật](../web/src/models/props/) | [Thùng tròn](../web/src/models/props/barrel.ts) · [Thùng gỗ](../web/src/models/props/crate.ts) · [Ván trôi](../web/src/models/props/planks.ts) · [Vật trôi](../web/src/models/props/drift.ts) · [Cần câu trên bè](../web/src/models/props/fishingRod.ts) |
+| [Đồ vật](../web/src/models/props/) | [Thùng tròn](../web/src/models/props/barrel.ts) · [Thùng gỗ](../web/src/models/props/crate.ts) · [Ván trôi](../web/src/models/props/planks.ts) · [Vật trôi](../web/src/models/props/drift.ts) |
 | [Dụng cụ cầm tay](../web/src/models/tools/) | [Móc vớt](../web/src/models/tools/hook.ts) · [Cần câu](../web/src/models/tools/pole.ts) · [Bình nước](../web/src/models/tools/flask.ts) · [Sách](../web/src/models/tools/book.ts) |
 | [Sinh vật](../web/src/models/wildlife/) | [Đàn cá](../web/src/models/wildlife/shoal.ts) |
 
@@ -19,7 +19,7 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 
 | Loại | Các phần lắp theo thứ tự | Mốc % dự kiến |
 | --- | --- | --- |
-| [Sàn](../web/src/models/raft/construction.ts) | Hai thân nổi, đà, bốn hàng ván, đinh và dây. Hoàn thành sẽ nối viền mạn | 10, 20, 30, 40, 50, 65, 80, 90, 100 |
+| [Sàn](../web/src/models/raft/construction.ts) | Hai đà bên, phần giữa, ba tấm ván và hai hàng đinh. Hoàn thành sẽ gỡ quây | 10, 20, 30, 40, 50, 65, 80, 90, 100 |
 | [Máy lọc](../web/src/models/buildings/purifier.ts) | Đế, sàn đỡ, khung, hai nửa thùng, dây, lõi lọc, vòi, phễu, nước | 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 |
 | [Lưới cá](../web/src/models/buildings/net.ts) | Đế, hai cột, chống, xà, dây dọc, hai phần lưới, chì. Hoàn thành mới được tính sản lượng | 10, 20, 30, 40, 50, 60, 70, 82, 95, 100 |
 | [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) | Chân đế, trụ, khung, hai phần mặt bàn, kệ, chốt, dụng cụ, tinh thể | 10, 20, 35, 50, 55, 70, 80, 90, 100 |
@@ -33,9 +33,9 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 ```ts
 'raft/floor': glb(floorUrl, {
   parts: {
-    PortLog: 'LogLeft', StarboardLog: 'LogRight', Joists: 'Frame',
-    PlanksA: 'Row1', PlanksB: 'Row2', PlanksC: 'Row3', PlanksD: 'Row4',
-    Fasteners: 'NailsAndRope',
+    PortLog: 'LeftBeam', StarboardLog: 'RightBeam', Joists: 'Frame',
+    PlanksA: 'Row1', PlanksB: 'Row2', PlanksC: 'Row3', PlanksD: 'NailsLeft',
+    Fasteners: 'NailsRight',
   },
 }),
 ```
@@ -44,13 +44,15 @@ Mỗi mesh phải thuộc đúng một nhóm có hình học. Giữ tên khi t�
 
 Chạy [kiểm thử model](../tests/models.py) để kiểm tra các mốc của từng loại, vùng đỉnh dùng chung, tải lại, hủy và phạm vi hiển thị GLB. Thử thêm xoay, thu phóng và ghép hai ô kề nhau. Chỉ công trình hoàn thành mới đổi viền sóng, nhiệm vụ hoặc sản lượng.
 
-### Sàn ván ghép và viền mạn động
+### Sàn ván nguyên bản trên DEV
 
-Atlas vân thủ công `timber.ts` (`1024×2048`, `16` dải) gồm `11` dải ván gỗ sàn tông mật ong/thông sáng ấm với vân bản rộng dịu mắt (tiết chế theo hướng *Stylized Hand-Painted*), `3` dải vỏ thân gỗ nâu ấm mượt kèm mặt cắt vòng cây, `1` dải đà gỗ ấm và `1` dải dây thừng gai bện `3` tao vàng rơm nối liền theo chiều `U`. `timberMaterial()` dùng `MeshStandardMaterial` (`roughness: 0.72`, gỗ ẩm `0.36`, sẫm nhẹ `0.90..1.0`) kết hợp shader hoán đổi ngẫu nhiên dải ván/thân gỗ theo từng ô.
+[Ô sàn](../web/src/models/raft/plankTile.ts) dùng bảng bảy màu, ba ván song song, sáu đinh và ba nét vân theo tọa độ của bản production `73e91eb`. Đế liền đặt sâu để luôn tiếp nước. Đỉnh đinh cao `0.004` để nằm dưới bóng tiếp xúc. [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba nhóm `InstancedMesh` cho đế kèm đinh, ván và nét vân trên toàn bè.
 
-Mỗi ô 1×1 trong `plankTile.ts` gồm `6` đoạn ván ghép so le theo `4` hàng (`leftFlush`/`rightFlush` xóa đường kẻ lưới 1×1), khe vát nâu ấm, khung đà + thanh nẹp ấm bên dưới khe ván, `2` thân gỗ tròn nổi (`logLines`) và `8` đinh thuyền nhỏ gọn bằng sắt/đồng (đã bỏ đĩa hốc đen, mọi đỉnh mặt ván & đầu đinh đều `<= 0.0042` để không cắt bóng tiếp xúc ở `y = 0.005/0.006`). `floor.ts` dùng hai `InstancedMesh` cho gỗ và đinh với biên độ sáng tối `±2%`. `perimeter.ts` dựng động `3` nhóm `InstancedMesh` bọc kín **cả 4 cạnh tiếp giáp mặt nước** bằng thân gỗ tròn phao mạn liền mạch (`r = 0.118`, `cz = 0.516`, `cy = -0.144`, `x ∈ [-0.5, 0.5]`): đầu `±Z` thắt eo buộc dây tại `logLines` (`±0.34`) kèm đuôi dây ngắn, mạn `±X` thắt eo tại `±0.31`, cả hai đều kẹp mộng đà gỗ tối (`beamZ`) và buộc `3` vòng dây gai bện `3` tao + cổ xiết; góc ngoài lồi khóa bằng trụ gỗ chốt góc bát giác có nắp chốt sắt và dây quấn chữ X. Đường sóng & bọt nước trong `water.frag.glsl` bù `-0.12` (và `trails.ts` lấy mẫu `[0.08, 0.34]`) để vỗ đúng mặt ngoài thân gỗ. Khi tích hợp GLB thủ công, `raft/hull` thay phần 5×5 ban đầu và `raft/floor` thay từng ô sàn mở rộng.
+[Thanh gỗ nổi](../web/src/models/raft/floats.ts) dùng thêm một `InstancedMesh`. Mỗi cạnh tiếp nước của ô sàn mặc định nhận một thanh gỗ tròn với mặt cắt, mép vát và hai đai nhỏ. Góc lồi dùng đầu gỗ ngang bịt mép, góc lõm rút ngắn thanh vuông góc. Khi ô bên cạnh hoàn thành, kể cả sàn GLB, cạnh chung sẽ bỏ gỗ. Sàn GLB tự quản phần viền của nó. Thông số `floatReach` bù mép tiếp nước cho shader và vệt bọt, giữ nguyên diện tích xây dựng.
 
-Các model cũ được giữ trong mã nguồn để tham khảo, gồm [phao đỡ](../web/src/models/raft/floats.ts), [lan can](../web/src/models/raft/railing.ts), [thang](../web/src/models/raft/ladder.ts), [cột](../web/src/models/raft/mast.ts), [cờ](../web/src/models/raft/flag.ts) và [phao cứu sinh](../web/src/models/props/lifeRings.ts).
+Giữ nguyên các khóa GLB của sàn cho tương thích. `PlanksD` tương ứng hàng đinh đầu tiên của mẫu ba ván. Chỉ có cọc và dây tạm ở công trường. Cần câu cố định, dây và phao câu đã tách khỏi cảnh. NPC vẫn có cần câu cầm tay. Khi thay model thủ công, `raft/hull` áp dụng cho bè 5×5 ban đầu, `raft/floor` áp dụng cho từng ô mở rộng.
+
+Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần câu cố định](../web/src/models/props/fishingRod.ts), [lan can](../web/src/models/raft/railing.ts), [thang](../web/src/models/raft/ladder.ts), [cột](../web/src/models/raft/mast.ts), [cờ](../web/src/models/raft/flag.ts) và [phao cứu sinh](../web/src/models/props/lifeRings.ts).
 
 ## Các phần khác trong web/src/
 
@@ -60,7 +62,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [phao �
 | Sóng và bọt nước | [Thông số sóng](../web/src/terrain/ocean/waves.ts) · [Chuyển động](../web/src/terrain/ocean/water.vert.glsl) · [Bọt nước](../web/src/terrain/ocean/foam.glsl) · [Đường viền bè](../web/src/terrain/ocean/hull.ts) |
 | Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
-| Chuyển động | [Bè và phao câu](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
+| Chuyển động | [Bè](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
 | Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng và font](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng SVG](../web/src/ui/assets/icons/) |
 | Minh họa HUD | [Chân dung](../web/src/ui/assets/portrait.ts) · [La bàn](../web/src/ui/assets/compass.ts) · [Hải đồ](../web/src/ui/assets/chart.svg) |
 | Chỉ báo và hiệu ứng | [Tình trạng thành viên](../web/src/game/condition.ts) · [Cảnh báo và tiến độ](../web/src/ui/hud/status.ts) · [Phản hồi thao tác](../web/src/ui/hud/feedback.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |

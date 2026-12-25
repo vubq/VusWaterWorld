@@ -3,9 +3,9 @@ import { Model } from '../../render/geometry'
 import { buildingIds } from '../library/catalog'
 import { customModel } from '../library'
 import { bindings } from '../library/bindings'
-import { tileTemplate, grain } from '../raft/floor'
+import { plankTile } from '../raft/plankTile'
 import { floorPlan } from '../raft/construction'
-import { rigging, lashings, timberStack } from '../construction/rigging'
+import { rigging, timberStack } from '../construction/rigging'
 import type { Assembly } from '../construction/parts'
 import { net } from './net'
 import { purifier } from './purifier'
@@ -20,13 +20,12 @@ export const plans = {
 } satisfies Record<Exclude<Id, 'raft/floor'>, Assembly> & { 'raft/floor': typeof floorPlan }
 
 type Source = { mesh: T.Mesh; ends: number[] }
-const sources = new Map<Id, Source>()
-function source(id: Id) {
-  let cached = sources.get(id)
+const sources = new Map<string, Source>()
+function source(id: Id, key: string, x: number, z: number) {
+  let cached = sources.get(key)
   if (!cached) {
     if (id === 'raft/floor') {
-      const { boards, ends } = tileTemplate()
-      cached = { mesh: boards, ends }
+      cached = plankTile(x, z)
     } else {
       const model = new Model()
       const ends = plans[id].parts.map((piece) => {
@@ -35,19 +34,20 @@ function source(id: Id) {
       })
       cached = { mesh: model.mesh(), ends }
     }
-    sources.set(id, cached)
+    sources.set(key, cached)
   }
   return cached
 }
 
 // Range views share the original GPU attributes. Each resting assembly needs
-// one draw for all its installed parts (plus fasteners on a finished deck).
+// one draw for all its installed parts.
 const ranges = new Map<string, T.Group>()
-function builtIn(id: Id, from: number, to: number) {
-  const key = id + '-' + from + '-' + to
+function builtIn(id: Id, from: number, to: number, x: number, z: number) {
+  const variant = id === 'raft/floor' ? id + ':' + (17 * x + 13 * z) : id
+  const key = variant + '-' + from + '-' + to
   let group = ranges.get(key)
   if (!group) {
-    const { mesh, ends } = source(id)
+    const { mesh, ends } = source(id, variant, x, z)
     group = new T.Group()
     const begin = ends[from - 1] ?? 0,
       end = ends[Math.min(to, ends.length) - 1] ?? 0
@@ -59,7 +59,6 @@ function builtIn(id: Id, from: number, to: number) {
       part.receiveShadow = true
       group.add(part)
     }
-    if (id === 'raft/floor' && to > ends.length) group.add(tileTemplate().nails.clone(), lashings())
     ranges.set(key, group)
   }
   return group.clone()
@@ -99,9 +98,7 @@ export function segment(kind: number, from: number, to: number, x = 0, z = 0) {
   const id = buildingIds[kind]
   const custom = imported(id, from, to)
   if (custom) return custom
-  const result = builtIn(id, from, to)
-  if (id === 'raft/floor' && grain(x, z) >= 0.5) result.rotation.y = Math.PI
-  return result
+  return builtIn(id, from, to, x, z)
 }
 
 const guides = new Map<boolean, T.Mesh>()
