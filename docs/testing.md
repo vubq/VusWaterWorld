@@ -20,7 +20,7 @@ npm run build
 | `node scripts/cargo.mjs test -p server --locked` | Đọc lại bản lưu và từ chối ghi phiên bản cũ trên SQLite trong bộ nhớ |
 | `npm run build` | Biên dịch web, tạo bản gzip cho JS/CSS, biên dịch Rust release. Chưa chạy thử trình duyệt ở bước này |
 
-Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
+HUD dùng cùng bề mặt WebGL với game. Bài smoke thao tác bằng tọa độ canvas và đối chiếu trạng thái máy chủ, không dùng DOM giả cho nút. Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
 
 ## Kiểm thử môi trường
 
@@ -28,27 +28,18 @@ Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, b
 
 ## Kiểm thử trình duyệt
 
-Khởi động máy chủ từ terminal thứ nhất. Chọn thư mục mới để lần thử này độc lập với các lần trước. Giữ lại giá trị `$run` nếu cần kiểm tra bản sao SQLite.
-
-```sh
-run=$(mktemp -d)
-export GAME_DB="$run/test.sqlite"
-GAME_ADDR=127.0.0.1:3111 ./target/release/server
-```
-
-Trong terminal thứ hai, tạo môi trường Python riêng rồi chạy hai bài thử. Dừng máy chủ bằng Ctrl+C khi xong.
+Sau khi build, chạy trình khởi động cô lập. Nó **tự tạo** SQLite rỗng và địa chỉ loopback riêng, kiểm tra môi trường local cùng PID đang lắng nghe trước khi cho trình duyệt nhận lệnh. Không trỏ smoke vào DEV, production hoặc ván mở sẵn.
 
 ```sh
 venv=$(mktemp -d)
 python3 -m venv "$venv"
 "$venv/bin/pip" install playwright
 "$venv/bin/playwright" install chromium
-export GAME_URL=http://127.0.0.1:3111
-"$venv/bin/python" tests/smoke.py
+"$venv/bin/python" tests/smoke_local.py
 "$venv/bin/python" tests/models.py
 ```
 
-- [smoke.py](../tests/smoke.py) mở bản release, tạo ván mới cho từng kích thước, kiểm tra HUD, SVG, âm thanh, lưu ván và thao tác. Luồng PC kiểm tra thêm vớt, xây, phiên bản cũ, nghiên cứu, đi biển và chơi lại. Hai luồng cảm ứng mô phỏng 390 × 844 và 844 × 390 ở DPR 2. Ảnh `ocean-1440.png`, `ocean-390.png` và `ocean-844.png` nằm trong thư mục tạm của Python. Nếu lỗi, tìm thêm `ocean-failure.png`.
+- [smoke.py](../tests/smoke.py) trong [trình chạy cô lập](../tests/smoke_local.py) thao tác bằng tọa độ thật trên 1440×900, 390×844 và 844×390. Kiểm tra thêm kích thước hẹp 320×640, 667×375, lật trang bằng nút, phím và vuốt ngang, vùng chạm chính ≥44 px, ghi/lưu/tải lại và từ chối phiên cũ. QA dùng vùng vẽ chỉ đọc để tìm nút; mỗi lệnh đi qua sự kiện chuột, bàn phím hoặc cảm ứng, không có DOM thay thế. Test lỗi 409/mất kết nối/WebGL và thử lại. Ảnh kiểm tra opening-*, build-*, compact-* hoặc failure-* ở QA_OUT, mặc định thư mục tạm.
 - [models.py](../tests/models.py) tự khởi động Vite trên cổng cục bộ khả dụng, dùng API giả trong bản sao tạm. Test tạo GLB mẫu, kiểm tra model chưa liên kết, model hỏng, dùng chung hình học và số lần tải. Bài thử hiện giả định danh sách liên kết ban đầu rỗng. Khi tích hợp GLB thật lần đầu, cập nhật fixture để tiếp tục kiểm tra độc lập.
 - `GAME_URL` chỉ dùng cho smoke. Cả hai script hỗ trợ `CHROME_PATH` và `CHROME_FLAGS`. Mặc định chạy Chromium với SwiftShader. Nếu đã có Chrome tương thích, có thể đặt `CHROME_PATH` tới tệp thực thi và bỏ bước cài Chromium. Để đo GPU trên máy Linux có màn hình đồ họa, có thể dùng `CHROME_FLAGS='--enable-gpu --use-gl=angle --use-angle=gl'` và xác minh GPU thực tế được dùng.
 
@@ -56,9 +47,11 @@ export GAME_URL=http://127.0.0.1:3111
 
 | Tình huống | Điều cần quan sát |
 | --- | --- |
-| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Baloo 2 + Signika) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài cuộn được, nút đóng còn trong tầm bấm |
+| Lật trang trong Cài đặt | Bấm Tiếp rồi quay lại giữa chừng. Tiêu đề đứng yên, bảng luôn rõ, mép dưới đổi hướng từ chiều cao hiện tại và hai mũi tên bấm được đúng vị trí. Bật giảm chuyển động để kiểm tra chiều cao đổi ngay. |
+| PC, màn hình dọc, ngang và màn hình hẹp 320 px | Chữ tiếng Việt (Baloo 2 + Signika) đủ nét, nút không đè nhau trên nhiều kích thước màn hình, bảng dài giữ nguyên hàng khi đổi trang, trang ẩn không có vùng bấm, kéo âm lượng không lật trang, nút đóng còn trong tầm bấm |
 | Tooltip menu dưới và khung chi tiết | Rê chuột, bấm Tab hoặc nhấn giữ trên cảm ứng hiện đúng tên nút, nổi trên la bàn/camera và không mở nhầm bảng. Chạm mục trong Kho đồ hoặc Nghiên cứu cập nhật đúng khung chi tiết |
 | Chạm, kéo, chụm và xoay màn hình | Kéo hoặc chụm không vớt nhầm. Tâm bè, góc nhìn và vị trí chọn khớp nhau |
+| Kiểm tra thời gian trong bảng | `live_panel` đối chiếu bước mô phỏng trên máy chủ và ảnh vùng biển ở 3×. Tạm dừng ngay trong bảng, kiểm tra ván đứng yên và giữ người đang chọn. Chuột và cảm ứng không có viền vàng. Tab vẫn có dấu chọn và Enter kích hoạt |
 | Đặt sàn, phân người, dừng, tải lại, đổi người | Không trừ khi đặt hoặc phân người. Kho và tiến độ khớp sau khi mở lại. Chỉ sàn hoàn thành mới cho xây tiếp |
 | Từng mốc theo [kế hoạch lắp](assets.md#hình-thái-thi-công-bắt-buộc) | Chỉ thấy hình mờ khi ngắm ô. Các phần đã lắp giữ nguyên, phần mới khớp nhịp búa. Tải lại không phát lại hiệu ứng. Búa dừng khi thiếu vật tư. Chạm nhãn % để quản lý. Thử xoay, zoom, màn hình dọc và ngang |
 | Hai người tranh một gỗ, hủy công trường | Không âm kho, nơi đặt trước được ưu tiên, nơi còn lại tự tiếp tục khi có vật tư. Hủy không hoàn vật tư |

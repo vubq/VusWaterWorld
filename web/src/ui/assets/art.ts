@@ -6,6 +6,8 @@ const icons = import.meta.glob<string>('./icons/*.svg', {
   query: '?url',
 })
 
+export const iconNames = Object.keys(icons).map((path) => path.slice(8, -4))
+
 export function iconUrl(name: string) {
   return icons[`./icons/${name}.svg`]
 }

@@ -44,7 +44,7 @@ export function createSound() {
     }
   }
   for (const event of ['pointerdown', 'keydown'])
-    window.addEventListener(event, unlock, { passive: true })
+    window.addEventListener(event, unlock, { passive: true, capture: true })
 
   async function play(cue: keyof typeof sounds) {
     const output = master

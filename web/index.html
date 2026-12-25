@@ -2,17 +2,20 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
-    />
-    <meta name="theme-color" content="#138abb" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#142f37" />
     <link rel="icon" href="/compass.svg" />
     <title>Biển Vô Tận</title>
   </head>
-  <body style="margin: 0">
-    <canvas style="width: 100vw; height: 100dvh; display: block; touch-action: none"></canvas>
-    <main></main>
+  <body>
+    <canvas
+      id="voyage"
+      tabindex="0"
+      aria-label="Biển Vô Tận. Dùng Tab để chọn điều khiển, Enter để kích hoạt, Escape để đóng."
+      >Trình duyệt cần hỗ trợ canvas.</canvas
+    >
+    <span id="hud-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+    <noscript>Biển Vô Tận cần JavaScript để mở hải trình.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

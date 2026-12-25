@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · HUD Canvas Hải đồ gỗ ấm, lưới icon ít chữ và lật trang mượt
+
+- Chuyển toàn bộ HUD sang vẽ trực tiếp trong cùng canvas Three.js bằng atlas động 1 lượt vẽ (`web/src/render/canvasUi.ts`, `web/src/ui/canvas/`), gỡ bỏ các module/CSS HUD DOM cũ.
+- Thiết kế lại giao diện theo phong cách **gỗ mật ong – đồng – giấy kem – mực nâu `#3d271d`**, vẽ lại 23 icon SVG sinh tồn, khôi phục la bàn 32 vạch xoay kim và bản đồ biển minh họa `chart.svg` có 3 ghim chạm trực tiếp; ưu tiên lưới icon/chip và 1 khung chi tiết đáy bảng.
+- Bổ sung thanh lệnh 5 nút tròn, cơ chế lật trang thay cuộn (nút, vuốt ngang, phím), hiệu ứng giữ tiêu đề/co giãn thân bảng mượt (`175 ms`, tôn trọng giảm chuyển động) và sửa `deck.updateMatrixWorld(true)` trong `preview()`.
+
 ## 2026-12-25 · Hoạt ảnh Idle và Walk mượt cho nhân vật trên bè
 
 - Tách bộ hoạt ảnh `Idle` (6 giây) và `Walk` (0,8 giây) trong `web/src/models/characters/animation/` (`idle.ts`, `walk.ts`), phối hợp nhịp thở, chớp mắt, chuyển tư thế, xoay góc ngắn và bám sàn theo quãng đường khi di chuyển/bo góc/đổi công trường (`builder.ts`, `motion.ts`, `survivor.ts`), hỗ trợ phát `Walk` cho cả GLB nhập.

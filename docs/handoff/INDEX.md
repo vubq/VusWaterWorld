@@ -4,6 +4,12 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-39` | `done` | `a88ce33` → commit trên `dev` | Chốt, cập nhật CHANGELOG, commit & push cụm HUD Canvas Hải đồ (phiên 34–38) lên `origin/dev` | [2026-12-26-39-canvas-hud-git.md](sessions/2026-12-26-39-canvas-hud-git.md) |
+| `2026-12-26-38` | `done` | `a88ce33` + local | Đổi nội dung tại chỗ, giữ tiêu đề và co giãn thân bảng theo trang, deploy DEV | [2026-12-26-38-sheet-motion.md](sessions/2026-12-26-38-sheet-motion.md) |
+| `2026-12-26-37` | `done` | `a88ce33` + local | Lật trang thay cuộn, vẽ lại 23 SVG sinh tồn, kiểm thử và deploy DEV | [2026-12-26-37-pages-icons.md](sessions/2026-12-26-37-pages-icons.md) |
+| `2026-12-26-36` | `done` | `a88ce33` + local | Căn HUD, thêm chuyển động WebGL, dấu chọn bàn phím, giữ thời gian khi mở bảng, deploy DEV | [2026-12-26-36-hud.md](sessions/2026-12-26-36-hud.md) |
+| `2026-12-26-35` | `done` | `a88ce33` + local | Nâng cấp HUD Canvas sang phong cách gỗ ấm – giấy kem – lưới icon ít chữ (la bàn 32 vạch, hải đồ `chart.svg`, preload SVG), sửa `deck.updateMatrixWorld(true)` trong `preview()`, deploy DEV | [2026-12-26-35-game-hud-polish.md](sessions/2026-12-26-35-game-hud-polish.md) |
+| `2026-12-26-34` | `done` | `a88ce33` + local | HUD Hải đồ trong canvas; 5 khổ kiểm thử, DEV 003746 | [2026-12-26-34-canvas-hud.md](sessions/2026-12-26-34-canvas-hud.md) |
 | `2026-12-25-33` | `done` | `10ceae2` → `c7864c4` | Chốt bộ nhân vật của các phiên 28–32 và đẩy Git dev; không deploy lại | [2026-12-25-33-character-git.md](sessions/2026-12-25-33-character-git.md) |
 | `2026-12-25-32` | `done` | `10ceae2` + thay đổi chưa commit | Làm mềm bàn tay, chân trần và nét mặt; deploy DEV | [2026-12-25-32-soft-extremities-face.md](sessions/2026-12-25-32-soft-extremities-face.md) |
 | `2026-12-25-31` | `done` | `10ceae2` + chưa commit | Dáng đứng thư giãn, bốn biến thể riêng từng người; deploy DEV | [2026-12-25-31-relaxed-idle.md](sessions/2026-12-25-31-relaxed-idle.md) |

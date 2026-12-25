@@ -69,28 +69,27 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
-| Giao diện | [HUD](../web/src/ui/hud/) · [Khung và nút](../web/src/ui/components/) · [Kiểu dáng và font](../web/src/ui/styles/) · [Bảng quản lý](../web/src/ui/panels/) · [Biểu tượng SVG](../web/src/ui/assets/icons/) |
-| Minh họa HUD | [Chân dung](../web/src/ui/assets/portrait.ts) · [La bàn](../web/src/ui/assets/compass.ts) · [Hải đồ](../web/src/ui/assets/chart.svg) |
-| Chỉ báo và hiệu ứng | [Tình trạng thành viên](../web/src/game/condition.ts) · [Cảnh báo và tiến độ](../web/src/ui/hud/status.ts) · [Phản hồi thao tác](../web/src/ui/hud/feedback.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
+| Giao diện | [Hải đồ trong cùng canvas](../web/src/ui/canvas/deck.ts) · [Nét vẽ, màu, icon](../web/src/ui/canvas/paint.ts) · [Bảng](../web/src/ui/canvas/panels.ts) · [Ghép lên WebGL](../web/src/render/canvasUi.ts) |
+| Minh họa HUD | [23 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Nền hải đồ tham khảo](../web/src/ui/assets/chart.svg) |
+| Chỉ báo và tương tác | [Tình trạng thành viên](../web/src/game/condition.ts) · [Công trường](../web/src/ui/canvas/workCard.ts) · [Vùng nhận phím/chạm](../web/src/ui/canvas/input.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
 
 ## Tùy biến giao diện và âm thanh
 
-- [theme.css](../web/src/ui/styles/theme.css) và [fonts.css](../web/src/ui/styles/fonts.css) chứa màu nền, khung, đổ bóng, font **Baloo 2** (tiêu đề bảng, đầu mục nhật ký) và **Signika** (HUD, số liệu, nhãn). Quy tắc cho màn hình hẹp và ngang nằm trong [responsive/](../web/src/ui/styles/responsive/).
-- Hình HUD dùng SVG và TypeScript, theo nét viền nâu và màu nước của [Hải đồ](../web/src/ui/assets/chart.svg). Các ký hiệu điều khiển máy ảnh, tạm dừng và đóng bảng dùng Lucide.
+- HUD không cần ảnh mới: khung giấy, thước, đồng hồ, la bàn, thanh tiến độ và trạng thái nút vẽ bằng code; icon SVG/ảnh chân dung địa phương được dựng thành texture. Font [Baloo 2 + Signika](../web/src/ui/styles/fonts.css) có bộ dấu tiếng Việt.
+- [Bảng bố trí](../web/src/ui/canvas/deck.ts) dùng CSS pixel cho cả tọa độ vẽ và vùng bấm, tính cả safe area. CSS chỉ còn cho vỏ trang, font và màn phục hồi khi chưa vào được WebGL.
 - Chín hiệu ứng MP3 mono trong [audio/sounds/](../web/src/audio/sounds/) dùng Web Audio. Trình duyệt giải mã mỗi tệp khi phát lần đầu. Thanh âm lượng mặc định ở 60%. Âm lượng và chế độ tắt tiếng được lưu riêng trong trình duyệt.
 
 ### Thay hình HUD
 
 | Phần giao diện | Nơi dùng và cách thay |
 | --- | --- |
-| [Biểu tượng](../web/src/ui/assets/icons/) | 23 tệp SVG (`viewBox="0 0 64 64"`, chừa chỗ cho nét viền), tên tệp khớp với khóa truyền cho [art()](../web/src/ui/assets/art.ts). Ánh xạ nghề và công trình nằm trong [components/icons.ts](../web/src/ui/components/icons.ts). |
-| [Chân dung](../web/src/ui/assets/portraits/) | Mỗi người có một tệp định nghĩa màu, tóc, trang phục và phụ kiện. [portrait.ts](../web/src/ui/assets/portrait.ts) vẽ khuôn mặt và đổi biểu cảm theo [tình trạng thành viên](../web/src/game/condition.ts). |
-| [Tiêu đề](../web/src/ui/assets/scenes.ts) | Tám cảnh tỷ lệ 2:1. Hàm `prop()` đặt icon theo tọa độ, kích thước và góc xoay. [frame.ts](../web/src/ui/components/frame.ts) chọn cảnh theo tên bảng. |
-| [Khung và nút](../web/src/ui/assets/frames/) | `rail.svg` dùng khung chín phần. Giữ góc có dây buộc trong lát cắt 32 px dọc và 48 px ngang của [frame.css](../web/src/ui/styles/components/frame.css). Nút nhỏ dùng `tile.svg`. |
-| [La bàn](../web/src/ui/assets/compass.ts) | Mặt số cố định, nhóm `#needle` xoay quanh tâm theo góc nhìn. |
+| [Biểu tượng](../web/src/ui/assets/icons/) | Bộ 23 SVG dùng viewBox 64×64, nét chính màu `#402732` rộng 3,6 đơn vị, mảng sáng lớn và bóng đậm. Ưu tiên hình dáng rõ khi thu nhỏ. Xem thử ở 18, 24 và 38 px. [paint.ts](../web/src/ui/canvas/paint.ts) sử dụng iconUrl và lưu ảnh sau lần đầu vẽ. |
+| [Chân dung](../web/src/ui/assets/portraits/) | Biểu cảm dùng tình trạng thật của thành viên; huy hiệu công việc, tiến độ và cảnh báo vẽ tách. |
+| [Khung, nút](../web/src/ui/canvas/paint.ts) | Dùng cùng bảng màu gỗ, đồng và xanh biển đậm. Chuột và chạm đổi ánh sáng trên hình. Chỉ điều hướng bằng Tab mới có hai dấu chỉ màu vàng. Không thêm button HTML hoặc chụp ảnh HTML. |
+| [Bảng hải đồ](../web/src/ui/canvas/chartPage.ts) | Nội dung lấy từ panels.ts. [Phân trang](../web/src/ui/canvas/pagination.ts) giữ nguyên từng hàng và cụm ghim bản đồ. Vùng bấm khớp với trang đang mở. |
 
-Sửa tệp SVG hoặc TypeScript rồi xem kết quả bằng `npm run dev`. Khi thêm icon, dùng tên chữ thường ASCII và dấu gạch ngang, sau đó gọi `art('ten-icon')` ở thành phần tương ứng. Kiểm tra cả kích thước huy hiệu nhỏ và hình lớn trong bảng.
+Sửa SVG hoặc TypeScript rồi kiểm thử trên game thật ở màn hình ngang và dọc; không cần PNG mới. Không đặt thông tin quan trọng chỉ trong tooltip hay chỉ thể hiện bằng màu.
 
 [Bộ PNG cũ](../assets/ui/) và [WebP cùng CSS](../web/src/ui/assets/paint/) được giữ để đối chiếu. Game không nạp bộ này và bản build `web/dist` không chứa các tệp WebP HUD. Lệnh `npm run pack:ui` chỉ đóng gói lại bộ cũ.
 

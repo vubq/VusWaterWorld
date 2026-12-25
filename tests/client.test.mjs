@@ -1,3 +1,5 @@
+import { hudMotion } from '../web/src/ui/canvas/motion.ts'
+import { paginate } from '../web/src/ui/canvas/pagination.ts'
 import { test } from 'node:test'
 import { standing } from '../web/src/models/characters/animation/standing.ts'
 import assert from 'node:assert/strict'
@@ -292,4 +294,85 @@ test('standing has quiet gaps, all four singles, no repeats, and independent act
     sequences.push(JSON.stringify(sequence))
   }
   assert.equal(new Set(sequences).size, 3)
+})
+
+test('HUD pages keep complete rows, headers and related actions together', () => {
+  const bands = [
+    { y: 0, h: 75 },
+    { y: 80, h: 24, keepNext: true },
+    { y: 108, h: 50 },
+    { y: 164, h: 58 },
+  ]
+  assert.deepEqual(paginate(bands, 222, 50), [{ start: 0, end: 222 }])
+  assert.deepEqual(paginate(bands, 198, 50), [
+    { start: 0, end: 75 },
+    { start: 80, end: 222 },
+  ])
+  assert.deepEqual(
+    paginate(
+      [
+        { y: 0, h: 45 },
+        { y: 50, h: 50, breakBefore: true },
+      ],
+      300,
+      50,
+    ),
+    [
+      { start: 0, end: 45 },
+      { start: 50, end: 100 },
+    ],
+  )
+  const sites = Array.from({ length: 121 }, (_, i) => ({ y: i * 58, h: 54 }))
+  const sheets = paginate(sites, 270, 50)
+  assert.ok(sheets.every((p) => p.end - p.start <= 220))
+  assert.ok(sites.every((b) => sheets.filter((p) => p.start <= b.y && p.end >= b.y + b.h).length === 1))
+})
+
+test('turning a sheet keeps the window opaque and resizes only the body, including rapid reversals', (t) => {
+  const original = globalThis.window
+  const reduce = { matches: false }
+  globalThis.window = { matchMedia: () => reduce }
+  t.after(() => {
+    if (original === undefined) delete globalThis.window
+    else globalThis.window = original
+  })
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const animate = hudMotion(() => {})
+  const sheet = (h) => ({
+    sheetCount: 2,
+    sheetBody: { x: 50, y: 120, h, w: 300 },
+    regions: [
+      { id: 'chart-sheet', x: 50, y: 60, w: 300, h: 60 },
+      { id: 'chart-body', x: 50, y: 120, w: 300, h, textureHeight: 270 },
+      { id: 'chart-footer', x: 50, y: 120 + h, w: 300, h: 60 },
+    ],
+    hits: [
+      { key: 'next-page', x: 230, y: 124 + h, w: 48, h: 46 },
+      { key: 'close', x: 300, y: 65, w: 44, h: 44 },
+    ],
+  })
+  const draw = (frame, time) => {
+    now = time
+    const f = animate(frame, { panel: 'settings', sheet: frame.sheetBody.h === 270 ? 0 : 1 }, 400, 700)
+    const [header, body, footer] = f.regions
+    assert.deepEqual(header, frame.regions[0])
+    assert.ok(f.regions.every((r) => (r.opacity ?? 1) === 1 && r.x === 50))
+    assert.equal(footer.y, body.y + body.h)
+    assert.equal(f.hits[0].y, footer.y + 4)
+    assert.equal(f.hits[1].y, 65)
+    return body.h
+  }
+  const a = sheet(270),
+    b = sheet(130)
+  assert.equal(draw(a, 0), 270)
+  assert.equal(draw(b, 10), 270)
+  const middle = draw(b, 90)
+  assert.ok(middle > 130 && middle < 270)
+  assert.equal(draw(a, 90), middle)
+  assert.equal(draw(a, 300), 270)
+  assert.equal(draw(b, 310), 270)
+  assert.equal(draw(b, 510), 130)
+  reduce.matches = true
+  assert.equal(draw(a, 520), 270)
 })

@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#503529" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round">
-<g transform="rotate(-29 32 32)">
-<path fill="#aa4b23" d="M10 25h41q18 9 2 23H10Z"/>
-<path d="M17 38h12m7 5h15" stroke="#e28733"/>
-<ellipse fill="#ffcb75" cx="10" cy="36" rx="7.5" ry="11.2"/>
-<path d="M10 30q6 7 0 12M6 33v4" stroke="#9c4b27" stroke-width="2"/>
-<path d="M19 11h32c13 0 13 23 1 23H19Z" fill="#bc692e"/>
-<path d="M21 13h30q6 1 6 8L24 23Z" fill="#ec984a" stroke="none"/>
-<path d="M32 16h14" stroke="#ffd065"/><path d="M30 28h10m8-4h6" stroke="#853721" stroke-width="2"/>
-<ellipse cx="19" cy="22.5" rx="8.5" ry="11.5" fill="#ffdf8d"/>
-<path d="M16 27q-4-9 3-11 7 0 3 11-2 5-4-4" stroke-width="2" stroke="#ad5226"/>
-<path fill="#eba14c" d="M36 11h6q10 7 6 22l2 13-6 2-2-15q4-14-6-22Z" stroke-width="1.9"/>
-<path d="m41 14 3 4m2 4v7m-1 6 1 9" stroke="#ffe8a2" stroke-width="2"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#402732" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 34L35 16Q49 14 54 27L59 34Q62 41 54 46L30 60Z" fill="#9e492e"/>
+  <path d="M24 45L52 28L58 36L30 53Z" fill="#ef8734" stroke-width="2.8"/>
+  <path d="M11 35Q24 28 31 42Q39 59 25 60Q14 62 7 49Q2 39 11 35Z" fill="#ffbf61"/>
+  <path d="M7 26L38 6Q51 0 57 13Q65 27 54 33L32 45Z" fill="#c36b32"/>
+  <path d="M12 25L39 8Q50 4 54 14L25 34Z" fill="#f7963a" stroke="none"/>
+  <path d="M23 22L36 13" stroke="#ffcd65" stroke-width="3"/>
+  <path d="M35 36L49 27M48 20L56 16" stroke="#884029" stroke-width="2.5"/>
+  <path d="M5 30Q3 18 16 18Q28 19 34 34Q38 49 24 48Q7 47 5 30Z" fill="#ffe090"/>
+  <path d="M14 34Q10 25 17 26Q25 27 27 38Q26 44 20 38L18 34" stroke="#b7592f" stroke-width="3"/>
+  <path d="M14 47Q17 54 22 54" stroke="#ae542e" stroke-width="2.4"/>
+  <path d="M24 13L30 10Q47 18 46 36L50 48L44 52L40 39Q40 20 24 13Z" fill="#62c6a1" stroke-width="2.7"/>
+  <path d="M31 14L37 20" stroke="#baf1b4" stroke-width="2"/>
 </svg>

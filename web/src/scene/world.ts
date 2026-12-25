@@ -5,6 +5,7 @@ import { ocean } from '../terrain/ocean/surface'
 import { reflection } from '../terrain/ocean/reflection'
 import { createRenderer, renderLoop } from '../render/loop'
 import { createViewport } from '../render/viewport'
+import { createCanvasUi, type HudFrame } from '../render/canvasUi'
 import { lighting } from '../render/lighting'
 import { contactShadows } from '../render/contactShadows'
 import { createPicker, type Pick } from '../input/picking'
@@ -29,8 +30,10 @@ export function createWorld(
   onRain: (wet: boolean) => void,
   project: ProjectSite,
   speed: () => number,
+  hudFrame?: HudFrame,
 ) {
   const renderer = createRenderer(canvas)
+  const uiPass = hudFrame ? createCanvasUi(renderer) : undefined
   const scene = new T.Scene()
   const light = lighting(scene)
   const climate = weather()
@@ -103,6 +106,8 @@ export function createWorld(
     shadows.flush()
     renderer.render(scene, view.camera)
     if (bake) light.trackDeck(raft.deck, true)
+    // Never reflect/refract UI, and leave the world depth/color buffers intact.
+    if (uiPass && hudFrame) uiPass.draw(view.w, view.h, hudFrame(view.w, view.h).regions)
   })
   invalidate = () => {
     loop.invalidate()
@@ -149,5 +154,10 @@ export function createWorld(
     changeZoom: view.changeZoom,
     reset: view.reset,
     pause: loop.pause,
+    invalidateUi: loop.invalidate,
+    refreshUiAssets() {
+      uiPass?.invalidatePaint()
+      loop.invalidate()
+    },
   }
 }

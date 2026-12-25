@@ -41,6 +41,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       mesh.position.set(x, 0.045, z)
       markers.add(mesh)
     }
+    deck.updateMatrixWorld(true)
   }
   function rebuild() {
     batch?.dispose()

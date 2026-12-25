@@ -236,13 +236,13 @@ def check(browser, url):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("request", lambda r: requests.append(r.url) if r.resource_type == "fetch" else None)
     # Run the actual world with repeated objects and an already placed floor.
-    people = [{"health": 100, "job": i} for i in range(3)]
+    people = [dict(health=100, hunger=100, thirst=100, job=i, progress=0, xp=[0]*4) for i in range(3)]
     game = dict(sites=[], ticks=0, stock=[1]*6, people=people, buildings=[[0, 3, 0], [0, 4, 0]],
                 tech=[False]*3, zone=0, drift=[0]*12, collected=0, log=[])
-    page.route("**/api/world/*", lambda route: route.fulfill(json={"revision": 0, "game": game}))
-    page.add_init_script("window.setInterval=()=>0")
+    page.route("**/api/world/*", lambda route: route.fulfill(json={"revision": 0, "game": game, "build": [[0]*6 for _ in range(4)], "research": [[0]*6 for _ in range(3)], "travel": [0]*6}))
+    page.add_init_script("window.setInterval=()=>0; window.__VUS_HUD_PROBE__=true")
     page.goto(url, wait_until="networkidle")
-    page.wait_for_selector("#quest")
+    page.wait_for_function("window.__vusHud?.().regions.some(r=>r.id==='objective')")
     page.wait_for_function("document.querySelector('canvas').dataset.stats")
     assert page.evaluate("""async () => {
         const {customModel,modelSource}=await import('/src/models/library/index.ts')

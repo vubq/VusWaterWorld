@@ -22,7 +22,7 @@ flowchart LR
 
 Khi mở trang, [main.ts](../web/src/main.ts) tải trạng thái ban đầu và chuẩn bị các model cần dùng. Client dùng bảng giá do máy chủ trả về. Dựng hình chạy độc lập với tốc độ gửi lệnh.
 
-Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã có công trường. Qua [hàng đợi](../web/src/app/session.ts), `build` đặt công trường và `staff` phân công người. [Rust](../crates/simulation/src/construction.rs) kiểm tra ô, tính đường và trừ vật tư từng bước làm việc. [HUD](../web/src/ui/hud/sites.ts) nhận phần trăm, lượng đã dùng và tình trạng thiếu từ dữ liệu ván. [scene/sites.ts](../web/src/scene/sites.ts) chuyển hình theo mốc, [builder.ts](../web/src/scene/builder.ts) nội suy di chuyển và thao tác búa. Khi ô hoàn thành, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn, cập nhật giới hạn camera. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè.
+Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã có công trường. Qua [hàng đợi](../web/src/app/session.ts), `build` đặt công trường và `staff` phân công người. [Rust](../crates/simulation/src/construction.rs) kiểm tra ô, tính đường và trừ vật tư từng bước làm việc. [HUD](../web/src/ui/canvas/worksite.ts) nhận phần trăm, lượng đã dùng và tình trạng thiếu từ dữ liệu ván. [scene/sites.ts](../web/src/scene/sites.ts) chuyển hình theo mốc, [builder.ts](../web/src/scene/builder.ts) nội suy di chuyển và thao tác búa. Khi ô hoàn thành, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn, cập nhật giới hạn camera. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè.
 
 ## Phân chia trách nhiệm
 
@@ -46,7 +46,11 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã 
 
 HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Vòng xanh quanh chân dung thể hiện tiến độ công việc. Cảnh báo xuất hiện khi sức khỏe dưới 35 hoặc độ no hay mức nước dưới 30. Kho báo đỏ khi thức ăn hoặc nước ngọt còn tối đa 5 đơn vị. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
 
-Hiệu ứng vớt đồ, xây dựng và nghiên cứu chỉ chạy khi nhận được phản hồi thành công. Tọa độ chạm được lưu tạm theo lệnh, tách khỏi bản lưu. Tùy chọn giảm chuyển động của hệ điều hành áp dụng cho giao diện. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
+Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ở ngoài canvas chỉ giữ thông báo ngắn cho công cụ đọc màn hình và đường tải lại khẩn cấp nếu không thể khởi động. Điều khiển và JSON ván không đổi; phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
+
+Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở bảng khỏi đồng hồ và vòng vẽ. Bảng chặn tương tác với vật thể bên dưới, giữ cụm điều khiển thời gian. [motion.ts](../web/src/ui/canvas/motion.ts) dùng thời gian thực, cập nhật tọa độ và độ mờ của các vùng đã vẽ. [canvasUi.ts](../web/src/render/canvasUi.ts) ghép chúng trong một lượt vẽ, chỉ gửi lại ảnh khi nội dung, kích thước, bố cục atlas hoặc tài nguyên thay đổi. Khi tạm dừng, HUD yêu cầu vẽ thêm đến hết hiệu ứng. Thiết lập giảm chuyển động của hệ điều hành bỏ qua các hiệu ứng này.
+
+[Phân trang](../web/src/ui/canvas/pagination.ts) nhận chiều cao từng hàng sau khi đo chữ và giá vật tư. Các hàng cùng lưới hoặc ghim cùng bản đồ được đo theo hàng ngang. `keepNext` giữ tiêu đề với nội dung tiếp theo nếu đủ chỗ. `breakBefore` bắt đầu một nhóm trên trang mới. Trang dài nhất quyết định vị trí tiêu đề và dung lượng texture dự phòng. Nội dung đổi tại chỗ. [motion.ts](../web/src/ui/canvas/motion.ts) co giãn thân bảng theo trang đang xem trong 175 ms, đưa chân bảng và vùng bấm đi cùng mép dưới. WebGL chỉ thay đổi phần texture được hiển thị trong lúc co giãn. Chế độ giảm chuyển động đổi chiều cao ngay. [chartPage.ts](../web/src/ui/canvas/chartPage.ts) chỉ vẽ, đăng ký vùng bấm và lập thứ tự Tab cho các hàng hiện tại.
 
 ## Hiệu năng và giới hạn
 

@@ -31,7 +31,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 2. Chọn nhân vật hoặc chân dung để đổi việc. Vòng quanh chân dung cho biết tiến độ, thanh bên dưới là sức khỏe. Chạm tài nguyên để mở đúng mục trong kho.
 3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**. Đọc **Nhật ký** để tìm manh mối.
 
-Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Mở bảng quản lý sẽ tạm dừng đồng hồ. Chỉnh âm lượng trong **Cài đặt**.
+Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Trên DEV, đồng hồ tiếp tục chạy khi mở bảng quản lý. Dùng nút tạm dừng cạnh đồng hồ nếu cần thời gian suy nghĩ. Bảng dài có nút lật trang ở chân bảng. Bạn cũng có thể vuốt ngang hoặc nhấn ← và →. Chỉnh âm lượng trong **Cài đặt**.
 
 **Giữ ván chơi.** Máy chủ lưu trạng thái trong SQLite. Trình duyệt giữ mã ván riêng cho từng giao thức, tên miền và cổng. Dùng lại cùng địa chỉ và hồ sơ trình duyệt để tiếp tục. Xóa dữ liệu trang sẽ mất liên kết với ván. Bản hiện tại chưa có tài khoản, đồng bộ thiết bị hay cơ chế lấy lại mã. Ván không chạy ngầm khi đóng trang.
 

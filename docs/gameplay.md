@@ -16,7 +16,7 @@ Bảng Nhiệm vụ gợi ý việc tiếp theo dựa trên trạng thái hiện
 
 ## Đồng hồ và kho chung
 
-Ván bắt đầu lúc 08:00 ngày 1. Mỗi bước mô phỏng tương ứng 3 phút trong game và khoảng 1 giây thực ở tốc độ 1×. Đến nửa đêm đầu tiên sau 320 bước. Một ngày trọn vẹn dài 480 bước, khoảng 8 phút ở 1×. Mở bảng quản lý hoặc chuyển sang tab ẩn sẽ ngừng gửi bước mới. Đóng trang không tạo sản lượng ngoại tuyến.
+Ván bắt đầu lúc 08:00 ngày 1. Mỗi bước mô phỏng tương ứng 3 phút trong game và khoảng 1 giây thực ở tốc độ 1×. Đến nửa đêm đầu tiên sau 320 bước. Một ngày trọn vẹn dài 480 bước, khoảng 8 phút ở 1×. Trên DEV, mở bảng giữ nguyên tốc độ đang chọn. Khi bạn đọc Nhật ký hoặc chọn nghề, nhân vật vẫn làm việc và dùng khẩu phần. Dùng nút tạm dừng cạnh đồng hồ để dừng cả thế giới. Bấm lại để trở về tốc độ trước đó. Các phím 1–3 vẫn dùng được trong bảng. Tab trình duyệt bị ẩn sẽ ngừng gửi bước mới. Đóng trang không tạo sản lượng ngoại tuyến.
 
 | Tài nguyên | Gỗ | Dây thừng | Kim loại | Thức ăn | Nước ngọt | Tri thức |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
