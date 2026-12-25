@@ -4,6 +4,8 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-16` | `done` | `87dcdc3` → commit trên `dev` | Đưa gỗ phao mép về dáng trơn gọn kiểu `87dcdc3`, màu hổ phách sáng ấm, đai dây đôi không scale (`89.8k` tris mobile), commit/push `dev` | [2026-12-25-16-clean-floating-logs.md](sessions/2026-12-25-16-clean-floating-logs.md) |
+| `2026-12-25-15` | `done` | `87dcdc3` + thay đổi chưa commit | Nâng cấp bè ghép Low-Poly (ván vát mép, vân 3 thanh, đinh 2 tông, thân gỗ gờ nổi, dây buộc & chốt góc không scale) | [2026-12-25-15-sculpted-lowpoly-raft.md](sessions/2026-12-25-15-sculpted-lowpoly-raft.md) |
 | `2026-12-25-14` | `done` | `5c65dfd` → commit trên `dev` | Chốt và push sàn ba ván, viền gỗ nổi và bọt sóng của phiên 12–13 | [2026-12-25-14-raft-git.md](sessions/2026-12-25-14-raft-git.md) |
 | `2026-12-25-13` | `done` | `5c65dfd` + thay đổi chưa commit | Thanh gỗ nổi sát mép bè, tự nối theo sàn hoàn thành và căn bọt sóng trên DEV | [2026-12-25-13-edge-logs.md](sessions/2026-12-25-13-edge-logs.md) |
 | `2026-12-25-12` | `done` | `5c65dfd` + thay đổi chưa commit | Khôi phục sàn ba ván theo production, bỏ phụ kiện mạn và cần câu cố định, giữ thi công, deploy DEV | [2026-12-25-12-classic-raft.md](sessions/2026-12-25-12-classic-raft.md) |

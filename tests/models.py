@@ -94,7 +94,7 @@ def check_deck(browser, url):
         const extra = []
         for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++)
             if (Math.max(Math.abs(x), Math.abs(z)) > 2) extra.push([0, x, z])
-        let shared, logGeometry
+        let shared, logGeometry, lashGeometry
         const notch = [[0,3,0],[0,3,2],[0,4,0],[0,4,1],[0,4,2]]
         for (const tiles of [[], [[0,3,0],[1,3,0]], notch, extra, []]) {
             const batch = deckModels(tiles)
@@ -169,16 +169,28 @@ def check_deck(browser, url):
                 const reach=horizontal ? (dz>0?box.max.z-z:z-box.min.z) : (dx>0?box.max.x-x:x-box.min.x)
                 if(reach<.65 || reach>.71) throw Error('unexpected overhang')
             }
-            if(exposed.size) throw Error('missing edge log')
-            logs.addEventListener('dispose',()=>disposed++)
+            if (exposed.size) throw Error('missing edge log')
+            logs.addEventListener('dispose', () => disposed++)
+            const lash = batch.root.getObjectByName('raft/lashings')
+            if (!lash?.isInstancedMesh)
+                throw Error('unexpected lashings draw count')
+            if (lashGeometry && lash.geometry !== lashGeometry)
+                throw Error('lashings geometry rebuilt')
+            lashGeometry = lash.geometry
+            lashGeometry.computeBoundingBox()
+            if (lash.count !== logs.count || lashGeometry.boundingBox.max.y >= 0)
+                throw Error('wrong lashings count or height')
+            lash.addEventListener('dispose', () => disposed++)
             batch.dispose()
-            if (disposed !== 4) throw Error('instance buffers retained')
+            if (disposed !== 5) throw Error('instance buffers retained')
         }
-        const {prepareModels}=await import('/src/models/library/index.ts')
+        const {prepareModels} = await import('/src/models/library/index.ts')
         await prepareModels(['raft/floor'])
-        const customDeck=deckModels([[0,3,0]])
-        if(customDeck.root.getObjectByName('raft/floats').count!==19)
+        const customDeck = deckModels([[0, 3, 0]])
+        if (customDeck.root.getObjectByName('raft/floats').count !== 19)
             throw Error('a built-in log crosses the GLB floor')
+        if (customDeck.root.getObjectByName('raft/lashings').count !== 19)
+            throw Error('a built-in lashing crosses the GLB floor')
         customDeck.dispose()
         const first=segment(0,0,2),next=segment(0,2,4)
         const visible=g=>{const names=[];g.traverseVisible(o=>{if(o.isMesh)names.push(o.name)});return names}

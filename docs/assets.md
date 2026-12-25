@@ -44,11 +44,13 @@ Mỗi mesh phải thuộc đúng một nhóm có hình học. Giữ tên khi t�
 
 Chạy [kiểm thử model](../tests/models.py) để kiểm tra các mốc của từng loại, vùng đỉnh dùng chung, tải lại, hủy và phạm vi hiển thị GLB. Thử thêm xoay, thu phóng và ghép hai ô kề nhau. Chỉ công trình hoàn thành mới đổi viền sóng, nhiệm vụ hoặc sản lượng.
 
-### Sàn ván nguyên bản trên DEV
+### Sàn ván low-poly nâng cấp trên DEV
 
-[Ô sàn](../web/src/models/raft/plankTile.ts) dùng bảng bảy màu, ba ván song song, sáu đinh và ba nét vân theo tọa độ của bản production `73e91eb`. Đế liền đặt sâu để luôn tiếp nước. Đỉnh đinh cao `0.004` để nằm dưới bóng tiếp xúc. [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba nhóm `InstancedMesh` cho đế kèm đinh, ván và nét vân trên toàn bè.
+[Ô sàn](../web/src/models/raft/plankTile.ts) giữ cấu trúc ba ván song song (`rows = [-1, 0, 1]`, `spacing = 0.33`) và tương thích 8 phần thi công của `floorPlan`, nhưng nâng cấp toàn bộ hình khối low-poly sạch không dùng texture: bảng bảy màu mật ong/tuyết tùng tươi ấm (hash chống tụ mảng vuông 1×1), mỗi ván vát mép `8` mặt (lược mặt đáy ẩn, mặt trên cùng giữ nguyên màu gốc để khớp màu thi công và `InstancedMesh`), cụm vân gỗ `3` thanh đối xứng quanh `z + 0.083`, `2` đà dọc hai tầng (`runner`), phần giữa có `2` thanh nẹp ngang (`joists`) và `6` đinh sắt/đồng hai tông (đỉnh đinh `0.0038 <= 0.0042` để nằm dưới bóng tiếp xúc). [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba `InstancedMesh` cho khung kèm đinh, ván và cụm vân.
 
-[Thanh gỗ nổi](../web/src/models/raft/floats.ts) dùng thêm một `InstancedMesh`. Mỗi cạnh tiếp nước của ô sàn mặc định nhận một thanh gỗ tròn với mặt cắt, mép vát và hai đai nhỏ. Góc lồi dùng đầu gỗ ngang bịt mép, góc lõm rút ngắn thanh vuông góc. Khi ô bên cạnh hoàn thành, kể cả sàn GLB, cạnh chung sẽ bỏ gỗ. Sàn GLB tự quản phần viền của nó. Thông số `floatReach` bù mép tiếp nước cho shader và vệt bọt, giữ nguyên diện tích xây dựng.
+[Thanh gỗ nổi và đai buộc](../web/src/models/raft/floats.ts) tách riêng hình học thân gỗ khỏi đai dây để không bao giờ bị co/dãn méo khi ghép ô:
+- `raft/floats` (`1` `InstancedMesh`): thân gỗ tròn `10` cạnh trơn gọn kiểu `87dcdc3`, tô bóng hổ phách/đất nung sáng ấm (`#cb7a40`/`#bc6c35`/`#9c5527`), đầu vát rìu với mặt cắt `5` vòng gỗ. Các cạnh thẳng liền nhau nối khít (`0.500`), góc lồi dùng đầu gỗ ngang bịt mép, góc lõm rút ngắn thanh vuông góc.
+- `raft/lashings` (`1` `InstancedMesh` không scale, `max.y < 0`): mỗi cạnh tiếp nước đặt `2` đai dây đôi vát mép (`x = ±0.275`, nằm gọn trên cạnh rút ngắn góc lõm) ôm sát thân gỗ trên ống đệm nâu ấm thuôn đầu. Không có chốt góc hay mấu lồi trên mặt bè. Cả `floats` và `lashings` đều bỏ qua cạnh chung và sàn GLB. Thông số `floatReach` bù mép tiếp nước cho shader và vệt bọt.
 
 Giữ nguyên các khóa GLB của sàn cho tương thích. `PlanksD` tương ứng hàng đinh đầu tiên của mẫu ba ván. Chỉ có cọc và dây tạm ở công trường. Cần câu cố định, dây và phao câu đã tách khỏi cảnh. NPC vẫn có cần câu cầm tay. Khi thay model thủ công, `raft/hull` áp dụng cho bè 5×5 ban đầu, `raft/floor` áp dụng cho từng ô mở rộng.
 

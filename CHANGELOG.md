@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-25 · Nâng cấp bè ghép Low-Poly vát mép và đai gỗ phao không scale
+
+- Nâng cấp sàn `3` ván thuần Low-Poly trên nền `87dcdc3` (`8` mặt vát mép tông gỗ mật ong/tuyết tùng, cụm vân `3` thanh, đà dọc `2` tầng kèm nẹp ngang và `6` đinh sắt/đồng hai tông `y <= 0.0038`), giữ nguyên `8` mốc thi công và khóa GLB.
+- Đưa thân gỗ phao mép về dáng trơn gọn màu hổ phách sáng ấm kèm mặt cắt `5` vòng gỗ nối khít cạnh thẳng; tách riêng `raft/lashings` (`1` `InstancedMesh` không scale) gồm `2` đai dây đôi vát mép mỗi cạnh để hết co/dãn méo ở góc và ô mở rộng.
+
 ## 2026-12-25 · Bè gỗ nổi ghép so le, viền mạn kín và căn sóng bọt
 
 - Chuyển sàn bè gốc và ô mở rộng sang mô-đun `1×1` dùng chung (`6` đoạn ván ghép so le, `8` đinh sắt/đồng nhỏ gọn, `2` thân gỗ tròn nổi bên dưới), atlas vân gỗ `16` dải `1024×2048` kết hợp `MeshStandardMaterial` tông mật ong/thông sáng ấm và biến thiên theo từng ô.
