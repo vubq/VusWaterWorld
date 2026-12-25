@@ -41,12 +41,68 @@ Sự thật này **không được kể thẳng ở màn mở đầu**. Người
 | **An** | *Dẻo dai* · Lâu khát hơn | Câu cá | Giữ nhịp nguồn thực phẩm và sức bền cho nhóm |
 | **Hải** | *Tò mò* · Nghiên cứu nhanh hơn | Nghiên cứu | Tích lũy tri thức, giải mã tín hiệu và dẫn đường khám phá |
 
-### Chiều sâu nhân vật hướng tới
+### Hệ thống dân cư, chỉ số, trang bị và AI sinh hoạt (định hướng tương lai, chưa triển khai)
 
-Mỗi thành viên dần phát triển thành một cá thể có đời sống riêng trên bè:
-- **Chỉ số & trạng thái**: sức khỏe, độ no, mức nước (đã có); mở rộng thêm giấc ngủ, tinh thần, chấn thương, bệnh tật.
-- **Tính cách & quan hệ**: ảnh hưởng đến hiệu suất làm việc, phản ứng khi thiếu thốn, mâu thuẫn hoặc gắn kết giữa các thành viên.
-- **Nghề & kỹ năng**: lên cấp theo kinh nghiệm (hiện tối đa cấp 5), mở khóa kỹ năng chuyên sâu và dụng cụ nâng cao.
+Phần này ghi nhận kiến trúc mở rộng dài hạn cho cộng đồng NPC; bản `0.1.0` hiện chỉ có 3 thành viên cố định (Minh, An, Hải) với sức khỏe, độ no, mức nước và cấp nghề.
+
+#### 1. Mở rộng dân số qua hai nguồn (Cứu vớt & Sinh sản)
+
+Dân số sẽ tăng dần từ 3 thành viên ban đầu theo hướng chân thực thay vì chỉ mua/sinh unit kiểu RTS truyền thống:
+
+- **Cứu vớt trên biển (*Encounter / Gacha mở rộng nguồn gen*)**: khi bè di chuyển hoặc neo đậu gần các mảnh bè trôi dạt / đảo nhỏ, có thể gặp người sống sót mắc kẹt. Thẻ sự kiện Hải đồ hé lộ một phần thông tin (tuổi, giới tính, tình trạng chấn thương/khát, 1–2 nghề hoặc tính cách nổi bật và chi phí cứu hộ ngay) cùng **3 lựa chọn**: **Nhận lên bè**, **Tiếp tế rồi đi tiếp** *(tăng uy tín với các phe phái ngoài khơi sau này)* hoặc **Bỏ qua**. Nguồn này mang về các dòng gen/chỉ số hiếm mới và đóng vai trò van an toàn tránh kẹt giới tính hoặc sụp lao động.
+- **Sinh sản tự nhiên (Nam × Nữ)**: chỉ diễn ra khi bè còn **chỗ ở / lều đôi trống**, dự trữ nước–thức ăn vượt ngưỡng an toàn và người chơi cho phép trong chính sách cộng đồng. Con sinh trên bè được kế thừa nền gen bố–mẹ (kèm biến dị) và có cơ hội sở hữu tính cách *"Sinh ra trên biển"* (lâu khát, ít say sóng, thích nghi tốt hơn người lạ).
+- **Hệ thống sinh tên đa văn hóa (phiên âm chữ cái chuẩn)**: phản ánh thế giới sau Đại Hồng Thủy gồm nhiều cộng đồng hòa trộn, lấy từ kho tên **Việt, Anh (Âu–Mỹ), Hàn, Trung...** (có thể mở rộng thêm Nhật/khu vực khác). **Bắt buộc hiển thị bằng chữ cái Latinh / tiếng Việt phiên âm chuẩn** (ví dụ: *Minh, Linh, Thảo; Leo, Clara, Noah; Min-jun, Ji-won, Seo-yeon; Wei, Mei, Kai...*), **không dùng hệ chữ riêng/tượng hình** (Hán tự, Hangul, Kana...) để đồng bộ tuyệt đối bộ font `Baloo 2 + Signika` (chỉ đóng gói `vietnamese` + `latin`), giữ nhẹ dung lượng font trên mobile và dễ đọc/gọi tên. Kho tên phân theo giới tính (`male` / `female` / trung tính), chống trùng tên giữa các thành viên đang sống trên bè và sẵn sàng hỗ trợ kế thừa họ/tên lót khi có sinh sản.
+
+#### 2. Tuổi tác và vòng đời
+
+Thang tuổi được nén thành **"năm biển"** phù hợp đồng hồ `480 bước/ngày` (gợi ý tổng vòng đời khoảng `120–180 ngày` chơi thực tế):
+
+| Giai đoạn | Vai trò & Đặc điểm |
+| --- | --- |
+| **Trẻ em** | Ăn/uống ít hơn (`~50%`), chưa làm việc nặng hay chiến đấu; phụ việc nhẹ và học việc để vào tuổi trưởng thành ở sẵn cấp nghề `2–3`. |
+| **Trưởng thành** | Lực lượng lao động, xây dựng, thám hiểm, chiến đấu và sinh sản chính. |
+| **Cao tuổi** | Giảm tốc độ di chuyển và sức bền, nhưng **tăng tốc nghiên cứu** và có vai trò **truyền nghề (*Mentor*)** giúp trẻ em/thợ mới lên cấp nhanh hơn, rồi qua đời vì tuổi già. |
+
+Cái chết vì tuổi già giữ vai trò cân bằng dài hạn (ngăn siêu nhân bất tử làm bão hòa endgame và tạo động lực duy trì thế hệ nối tiếp). Để tránh *xoáy chết già đồng loạt* kiểu *Banished*, nhịp sinh bị điều tiết bởi chỗ ở và xác suất gặp người trôi dạt tự tăng nhẹ khi bè thiếu lao động trẻ hoặc mất cân bằng giới tính.
+
+#### 3. Gacha chỉ số RPG, cấp độ (LV) và tính cách
+
+Tham khảo sự kết hợp giữa ***Evil Hunter Tycoon*** (phẩm chất chỉ số + cấp độ chiến đấu) và ***RimWorld*** (tính cách hai mặt + đời sống cộng đồng). Áp dụng từ **thành viên thứ 4 trở đi** (Minh, An, Hải giữ nền chỉ số khởi đầu cân bằng cố định):
+
+- **Người cứu vớt**: roll biên độ rộng toàn bộ chỉ số, cấp bậc tiềm năng và tính cách để săn các mảnh gen hiếm.
+- **Thế hệ sinh sản**: roll có kế thừa từ nền bố–mẹ kèm xác suất đột phá lên bậc cao hơn hoặc xuất hiện đột biến hiếm.
+
+| Tầng hiển thị | Chỉ số | Vai trò & Ghi chú |
+| --- | --- | --- |
+| **Tầng sinh tồn** *(hiện gọn trên HUD)* | HP, Độ no, Mức nước, Giấc ngủ, Tinh thần, Thân nhiệt, Tuổi, Nghề & Cấp nghề | Cấp nghề tăng nhờ lao động trên bè; mở dần cảnh báo theo nấc khi thiếu thốn. |
+| **Tầng RPG / chiến đấu** *(mở ở bảng chi tiết / khi ra khơi)* | **LV**, **HP**, **Mana** *(Năng lượng dị thường)*, **ATK**, **DEF**, **Tốc độ**, **May mắn (LUCK)** | Gắn bối cảnh Đại Hồng Thủy liên chiều; mỗi chỉ số có bậc phẩm chất/tiềm năng (kiểu `C → B → A → S`). **LUCK** có ích ngay từ sinh tồn (tăng tỉ lệ vớt đồ hiếm, chế tạo tốt, né đòn và rơi vật phẩm hiếm khi đánh trùm). |
+
+- **Tính cách (*Traits*)**: mỗi NPC roll `1–3` tính cách, gồm cả nhóm **ưu thế mạnh** (*Cơ bắp*, *Cảm ứng dị thường*, *Bàn tay vàng*, *Bản lĩnh biển*...) và nhóm **hai mặt / tật** (*Háu ăn*, *Nóng tính*, *Cầu toàn*, *Sợ bão*...) ảnh hưởng năng suất, mức tiêu hao, hòa khí trên bè và hiệu quả chiến đấu.
+
+#### 4. Trang bị riêng, độ bền và tác động của mùa / thời tiết
+
+Mỗi NPC có **5 ô trang bị riêng**: **Mũ / Đầu**, **Áo & Quần (Thân)**, **Giày / Ủng**, **Dụng cụ nghề hoặc Vũ khí**, **Phụ kiện**.
+
+- **Chỉ số & Độ bền (*Durability*)**: mỗi món mang chỉ số riêng (giữ ấm / chống nóng, thưởng tốc độ nghề, cộng HP/Mana/ATK/DEF/LUCK) và **hao mòn độ bền** theo thời gian mặc, thời tiết khắc nghiệt, lao động hoặc giao tranh. Khi về `0%`, đồ hỏng và biến mất — tạo đầu ra ổn định cho chuỗi xưởng may, xưởng gỗ và xưởng rèn.
+- **Tách bạch 2 nhóm trang bị**:
+  - **Trang bị thường (theo nghề / theo mùa)**: cất sẵn trong kho chung; khi đồ cũ hỏng mất hoặc khi thời tiết chuyển mùa, NPC **tự đến kho lấy bộ phù hợp mặc vào** nếu kho còn hàng.
+  - **Trang bị đặc biệt (đồ hiếm, bậc cao, đồ trùm / dị thường)**: chỉ được trang bị khi **người chơi điều phối trực tiếp**, tránh dân mới tự lấy mất đồ của nhân vật chủ lực.
+- **Tác động mùa vụ & thân nhiệt**: mặc sai đồ theo mùa (ví dụ đồ hè giữa mùa đông hoặc thiếu đồ chống bão) khiến NPC **tụt chỉ số / năng suất, hạ thân nhiệt, mắc bệnh và có nguy cơ tử vong** nếu kho không sản xuất kịp. Hệ thống phải cảnh báo sớm bằng biểu tượng trên chân dung (lạnh, nóng, đồ sắp hỏng) trước khi rút máu.
+
+#### 5. AI tự chủ sinh hoạt & lấy trang bị (tham khảo *Evil Hunter Tycoon*)
+
+NPC tự vận hành theo nhu cầu gắn với **công trình thực trên bè** để người chơi tập trung quy hoạch không gian và chuỗi cung ứng:
+
+- **Vòng sinh hoạt tự động**: đói → tự đi tới bếp/hàng ăn; khát → máy lọc/thùng nước; mệt/tụt tinh thần → lều ngủ hoặc khu giải trí/lửa trại; hỏng đồ thường hoặc chuyển mùa → kho trang bị tự lấy đồ phù hợp.
+- **Ràng buộc kỹ thuật bắt buộc cho AI**:
+  - **Đặt chỗ nguyên tử (*Atomic Reservation*)**: khóa ngay suất ăn, chỗ nghỉ, vị trí làm việc hoặc món đồ trong kho ngay khi NPC bắt đầu di chuyển; giải phóng sạch khi hoàn tất, bị ngắt, hủy công trình hoặc NPC qua đời để tránh tranh trùng / âm kho.
+  - **Ngưỡng hồi đầy (*Hysteresis*)**: chỉ ngắt việc khi nhu cầu xuống dưới ngưỡng cảnh báo (ví dụ `< ~40%`), và đã vào công trình thì hồi đầy lên `~90–100%` mới quay lại làm việc để tránh chạy đi chạy lại liên tục.
+  - **Quy hoạch mặt bằng thành chiến thuật**: khoảng cách giữa lều, bếp, kho, máy lọc và khu làm việc quyết định trực tiếp năng suất cả bè.
+- **Hệ quả kỹ thuật cho 3D & HUD**: khi nâng cấp model nhân vật 3D, chuyển sang **kiến trúc lắp ghép 3 lớp (Modular Paper-Doll 3D)** *(giai đoạn hiện tại chưa có sinh sản nên chỉ dựng người trưởng thành, chưa làm model trẻ em)*:
+  1. **Lớp gốc (*Base Body*)**: 2 khung **`male`** và **`female`** có khớp cử động (`hips → torso → head`, `leftArm/rightArm`, `leftLeg/rightLeg`), **chỉ mặc quần áo lót sinh tồn tối giản, lịch sự** (nam: quần lót ngắn vải thô; nữ: bộ 2 mảnh kín đáo) để khi tháo hoặc hỏng trang bị về `0%` sẽ lộ đúng lớp nền này; hỗ trợ biến thiên **hình thể** (*mảnh / cân đối / vạm vỡ*, chiều cao nhẹ) và **nhiều màu da**.
+  2. **Lớp cá thể bẩm sinh**: đa dạng **loại khuôn mặt** (dáng mắt, lông mày, miệng, sắc thái trên đầu vát khối tròn gọn), **kiểu tóc** riêng cho nam/nữ (tính sẵn khoảng hở cho mũ) và **kiểu râu** (không râu, râu cằm, râu quai nón gọn, ria mép...).
+  3. **Lớp trang bị tách rời lắp ghép được**: mọi món **áo/thân trên, quần/váy, giày/dép/ủng, nón/mũ/phụ kiện đầu, khăn cổ và công cụ/vũ khí** tính sẵn độ phồng phủ ngoài khớp với cả base nam & nữ, bám đúng khớp chuyển động và không xuyên da/đồ lót. Dùng chung dữ liệu ngoại hình với chân dung SVG Hải đồ.
+- Khi dân số vượt `5–6` người, cột chân dung bên trái trên HUD cần thu gọn và ưu tiên hiển thị người đang cảnh báo đói/bệnh/lạnh/rảnh để giữ thoáng màn mobile.
 
 ## 4. Thế giới mở rộng theo từng lớp
 

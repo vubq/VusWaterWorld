@@ -13,6 +13,8 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 | [Dụng cụ cầm tay](../web/src/models/tools/) | [Móc vớt](../web/src/models/tools/hook.ts) · [Cần câu](../web/src/models/tools/pole.ts) · [Bình nước](../web/src/models/tools/flask.ts) · [Sách](../web/src/models/tools/book.ts) |
 | [Sinh vật](../web/src/models/wildlife/) | [Đàn cá](../web/src/models/wildlife/shoal.ts) |
 
+> **Định hướng nâng cấp nhân vật 3D (chưa triển khai):** chuyển sang **kiến trúc lắp ghép 3 lớp (Modular Paper-Doll 3D)** *(giai đoạn hiện tại chưa có sinh sản nên chưa làm model trẻ em)*: (1) **2 base trưởng thành `male` / `female`** chỉ mặc đồ lót sinh tồn tối giản, phân khớp cử động (`hips/torso/head/arms/legs`), hỗ trợ nhiều **hình thể** và **màu da**; (2) thư viện **khuôn mặt, kiểu tóc nam/nữ, râu** tách riêng; (3) lớp **trang bị tách rời** (áo, quần/váy, giày/dép/ủng, nón/mũ, khăn cổ, công cụ/vũ khí) tính sẵn độ phồng phủ ngoài khớp với base để lắp ghép không xuyên lưới, dùng chung dữ liệu với chân dung SVG. Xem chi tiết tại [world.md](world.md#hệ-thống-dân-cư-chỉ-số-trang-bị-và-ai-sinh-hoạt-định-hướng-tương-lai-chưa-triển-khai).
+
 ### Hình thái thi công bắt buộc
 
 Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, trỏ chuột hoặc chạm giữ ô xanh để thấy bản xem trước mờ. Sau khi đặt, ô 0% có cọc gỗ và dây gai. Chỉ hiện những phần đã lắp. Khi đạt 100%, bỏ quây và nhãn, ghép vào [model chính thức](../web/src/models/buildings/registry.ts).
