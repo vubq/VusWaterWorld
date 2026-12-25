@@ -85,6 +85,7 @@ test('the hull foam field follows extensions and clears removed floors', async (
   const distance = (x, z) => data[pixel(z) * width + pixel(x)] / 127.5 - 0.5
   field.update([])
   assert.ok(distance(2, 0) < 0 && distance(3, 0) > 0)
+  assert.ok(Math.abs(distance(2.5, 0)) < 0.04)
   field.update([
     [0, 3, 0],
     [0, 4, 0],
@@ -96,7 +97,7 @@ test('the hull foam field follows extensions and clears removed floors', async (
 })
 
 test('rough seas keep the rigid deck clear of crests even on one-sided layouts', async () => {
-  const { buoyancy, wavePhases, waves } = await import('../web/src/terrain/ocean/waves.ts')
+  const { buoyancy, wavePhases, waves, freeboard } = await import('../web/src/terrain/ocean/waves.ts')
   const motion = buoyancy()
   const phases = new Float32Array(4)
   const full = []
@@ -114,7 +115,7 @@ test('rough seas keep the rigid deck clear of crests even on one-sided layouts',
       const { y, xSlope, zSlope } = motion.sample(phases, gain)
       maxHeave = Math.max(maxHeave, Math.abs(y))
       assert.ok(Math.hypot(xSlope, zSlope) < 0.025)
-      assert.ok(0.337 + y - radius * (Math.abs(xSlope) + Math.abs(zSlope)) > highest)
+      assert.ok(freeboard + y - radius * (Math.abs(xSlope) + Math.abs(zSlope)) > highest)
     }
     assert.ok(maxHeave > 0.002)
   }

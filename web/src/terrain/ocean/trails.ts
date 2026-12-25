@@ -18,7 +18,7 @@ export function foamTrails() {
     for (let z = 0; z < n; z += 4)
       for (let x = 0; x < n; x += 4) {
         const d = data[z * n + x] / 127.5 - 0.5
-        if (d >= 0 && d < 0.24) rim.push(((x + 0.5) / n - 0.5) * width, ((z + 0.5) / n - 0.5) * width)
+        if (d >= 0.08 && d < 0.34) rim.push(((x + 0.5) / n - 0.5) * width, ((z + 0.5) / n - 0.5) * width)
       }
   }
   function stamp(x: number, z: number, radius: number, amount: number) {

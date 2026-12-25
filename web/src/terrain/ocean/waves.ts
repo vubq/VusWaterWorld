@@ -52,6 +52,9 @@ export function floatOnWaves(
   }
 }
 
+export const freeboard = 0.222
+const maxCrest = waves.reduce((sum, wave) => sum + wave.amplitude, 0)
+
 // Fit the deck to the water under its footprint. Heave uses the mean height,
 // pitch and roll use the first moments, damped for a rigid, loaded raft.
 export function buoyancy() {
@@ -105,7 +108,10 @@ export function buoyancy() {
     const damping = Math.min(0.52, 0.084 / (radius * Math.hypot(dx, dz)))
     pose.xSlope = dx * damping
     pose.zSlope = dz * damping
-    pose.y = 0.76 * mean - (pose.xSlope * mx + pose.zSlope * mz) / count
+    const heave = 0.76 * mean - (pose.xSlope * mx + pose.zSlope * mz) / count
+    // Even the low corner of a long asymmetric deck must clear the crests.
+    const drop = radius * Math.hypot(pose.xSlope, pose.zSlope)
+    pose.y = Math.max(heave, gain * maxCrest + drop + 0.009 - freeboard)
     return pose
   }
   return { layout, sample }

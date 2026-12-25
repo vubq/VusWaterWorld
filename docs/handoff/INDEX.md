@@ -4,6 +4,15 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-08` | `done` | `5298582` → commit trên `dev` | Tinh chỉnh màu gỗ sáng ấm, làm sạch vân & vỏ phao 4 cạnh, giảm đinh xuống 8 đinh nhỏ/ô (`-11k` tam giác), commit/push `dev` | [2026-12-25-08-raft-bright-clean-polish.md](sessions/2026-12-25-08-raft-bright-clean-polish.md) |
+| `2026-12-25-07` | `done` | `5298582` + thay đổi chưa commit | Bọc kín thân gỗ phao nổi + mộng đà tối + dây bện trên cả 4 cạnh bè (kể cả `±Z`), deploy DEV | [2026-12-25-07-full-perimeter-flotation-logs.md](sessions/2026-12-25-07-full-perimeter-flotation-logs.md) |
+| `2026-12-25-06` | `done` | `5298582` + thay đổi chưa commit | Sửa hướng mặt lưới viền mạn bè (hết dây/nắp lơ lửng) và căn lại mép sóng/bọt nước ôm ngoài thân gỗ | [2026-12-25-06-fix-raft-perimeter-waves.md](sessions/2026-12-25-06-fix-raft-perimeter-waves.md) |
+| `2026-12-25-05` | `done` | `5298582` + thay đổi chưa commit | Nâng cấp sâu sàn bè gỗ (atlas 16 dải + shader, ván ghép so le, đinh rèn 3D, viền mạn có hướng & dây bện 3 tao) | [2026-12-25-05-handcrafted-raft-detail.md](sessions/2026-12-25-05-handcrafted-raft-detail.md) |
+| `2026-12-25-04` | `done` | `5298582` + thay đổi chưa commit | Nâng cấp sàn thành bè thân gỗ tròn nổi, xóa bàn cờ 1×1, thêm viền mạn & dây buộc động ở mép nước | [2026-12-25-04-log-raft-perimeter.md](sessions/2026-12-25-04-log-raft-perimeter.md) |
+| `2026-12-25-03` | `done` | `5298582` + thay đổi chưa commit | Áp dụng ván ghép cho sàn ban đầu và mở rộng, khôi phục game đầy đủ | [2026-12-25-03-deck-integration.md](sessions/2026-12-25-03-deck-integration.md) |
+| `2026-12-25-02` | `done` | `5298582` + thay đổi chưa commit | Mẫu ô 1×1 đúng tỉ lệ, bốn ván và hai thanh kê | [2026-12-25-02-plank-module.md](sessions/2026-12-25-02-plank-module.md) |
+| `2026-12-25-01` | `done` | `5298582` + thay đổi chưa commit | Bè buộc dây, bật lại HUD và chức năng game trên DEV | [2026-12-25-01-raft-lashing.md](sessions/2026-12-25-01-raft-lashing.md) |
+| `2026-12-24-06` | `done` | `5298582` + thay đổi chưa commit | Một ô bè gỗ mới trên DEV chờ duyệt | [2026-12-24-06-raft-preview.md](sessions/2026-12-24-06-raft-preview.md) |
 | `2026-12-24-05` | `done` | `d140c72` → docs trên dev | Xác thực và kiểm tra HTTPS công khai cho bản chính thức | [2026-12-24-05-production-https.md](sessions/2026-12-24-05-production-https.md) |
 | `2026-12-24-04` | `blocked` | `0c44ad3` → `73e91eb` | Hai bản chạy độc lập, chờ login Funnel production | [2026-12-24-04-environments.md](sessions/2026-12-24-04-environments.md) |
 | `2026-12-24-03` | `done` | sau `c7b402f` | Xây dựng cấu trúc log phiên, mẫu báo cáo và quy tắc bàn giao AI ít token (`docs/handoff/` + `AGENTS.md`) | [2026-12-24-03-handoff-log-rules.md](sessions/2026-12-24-03-handoff-log-rules.md) |

@@ -2,7 +2,7 @@ import * as T from 'three'
 
 import type { Tile } from '../game/types'
 import { availableCells } from '../game/placement'
-import { extensions } from '../models/buildings/registry'
+import { deckModels } from '../models/buildings/registry'
 import { buildingIds } from '../models/library/catalog'
 import { needsModel, prepareModels } from '../models/library'
 
@@ -18,7 +18,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   let layout = '',
     mode = -1,
     extent = 0
-  let batch: ReturnType<typeof extensions> | undefined
+  let batch: ReturnType<typeof deckModels> | undefined
   function preview(kind: number) {
     mode = kind
     markers.clear()
@@ -32,8 +32,8 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   }
   function rebuild() {
     batch?.dispose()
-    batch = tiles.length ? extensions(tiles) : undefined
-    if (batch) additions.add(batch.root)
+    batch = deckModels(tiles)
+    additions.add(batch.root)
     refresh()
   }
   function sync(next: Tile[]) {

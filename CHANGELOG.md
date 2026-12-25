@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-25 · Bè gỗ nổi ghép so le, viền mạn kín và căn sóng bọt
+
+- Chuyển sàn bè gốc và ô mở rộng sang mô-đun `1×1` dùng chung (`6` đoạn ván ghép so le, `8` đinh sắt/đồng nhỏ gọn, `2` thân gỗ tròn nổi bên dưới), atlas vân gỗ `16` dải `1024×2048` kết hợp `MeshStandardMaterial` tông mật ong/thông sáng ấm và biến thiên theo từng ô.
+- Dựng động viền mạn bọc kín cả `4` cạnh tiếp giáp mặt nước (`±Z` và `±X`) bằng thân gỗ phao liền mạch, mộng đà gỗ tối, dây gai bện `3` tao và trụ chốt góc bát giác có dây chữ X.
+- Sửa hướng mặt lưới viền mạn để bỏ lỗi lộn mặt/dây lơ lửng, đồng thời bù lệch mép sóng và vệt bọt trắng (`water.frag.glsl`, `trails.ts`) ôm đúng mặt ngoài thân gỗ; tách lan can, cột buồm/cờ, thang, phao cứu sinh làm phụ kiện xây thêm sau này.
+
 ## 2026-12-24 · Tách DEV và PRODUCTION
 
 - Tách nhánh, dịch vụ, dữ liệu và quy trình phát hành. Thêm backup, migration và phiên bản định dạng lưu.

@@ -55,10 +55,10 @@ void main() {
                  dot(slope,vec2(-0.33,0.72)),0.41,1.67);
   water += vec3(0.002,0.055,0.035)*smoothstep(0.06,0.29,fold);
 
-  float edge = texture2D(hull,p/hullSpan+0.5).r*2.0-0.5;
-  float churning = 0.20*(chop.b-0.5) + 0.10*(fine.b-0.5);
+  float edge = texture2D(hull,p/hullSpan+0.5).r*2.0-0.5 - 0.12;
+  float churning = 0.22*(chop.b-0.5) + 0.11*(fine.b-0.5);
   float relativeHeight = height-dot(deckPlane,vec3(p,1.0));
-  float shore = edge + churning - 0.64*relativeHeight;
+  float shore = 1.08*edge + churning - 0.72*relativeHeight;
   float wake = wakeDistance + churning + 0.045*(swell.b-0.5);
   float shade = max(1.0-smoothstep(0.0,0.86,shore), 1.0-smoothstep(0.17,0.61,wake));
   water *= mix(vec3(1.0),vec3(0.37,0.4,0.52),shade);

@@ -30,6 +30,58 @@ def triangle():
     return struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks
 
 
+def check_deck(browser, url):
+    # Exercise built-in geometry before loading any custom GLB in the game.
+    page = browser.new_page()
+    page.route("**/deck-test", lambda route: route.fulfill(content_type="text/html", body="<html></html>"))
+    page.goto(url + "/deck-test")
+    page.evaluate("""async () => {
+        const {deckModels} = await import('/src/models/buildings/registry.ts')
+        const extra = []
+        for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++)
+            if (Math.max(Math.abs(x), Math.abs(z)) > 2) extra.push([0, x, z])
+        let shared
+        for (const tiles of [[], [[0,3,0],[1,3,0]], extra, []]) {
+            const batch = deckModels(tiles)
+            const parts = batch.root.getObjectByName('raft/floor').children
+            const total = 25 + tiles.filter(([kind]) => !kind).length
+            if (parts.length !== 2) throw Error('unexpected floor draw count')
+            const [boards,nails] = parts
+            if (shared && shared !== boards.geometry) throw Error('tile geometry rebuilt')
+            shared = boards.geometry
+            let disposed = 0
+            for (const part of parts) {
+                if (!part.isInstancedMesh || part.count !== total) throw Error('wrong floor count')
+                part.geometry.computeBoundingBox()
+                const {min,max} = part.geometry.boundingBox
+                if (Math.max(-min.x, max.x, -min.z, max.z) > 0.5) throw Error('overlapping cells')
+                part.addEventListener('dispose', () => disposed++)
+            }
+            const positions = new Set()
+            for (let i = 0; i < total; i++) {
+                const matrix = boards.matrix.clone()
+                boards.getMatrixAt(i, matrix)
+                const other = nails.matrix.clone()
+                nails.getMatrixAt(i, other)
+                if (!matrix.equals(other)) throw Error('misaligned fasteners')
+                positions.add(matrix.elements[12] + ',' + matrix.elements[14])
+            }
+            if (positions.size !== total || !positions.has('0,0') ||
+                (total > 25 && !positions.has('3,0'))) throw Error('incorrect layout')
+            const rim = batch.root.getObjectByName('raft/rim').children
+            if (rim.length !== 3) throw Error('unexpected rim draw count')
+            const expectedEdges = total === 25 ? 20 : total === 26 ? 22 : 44
+            const expectedCorners = total === 26 ? 6 : 4
+            if (rim[0].count + rim[1].count !== expectedEdges || rim[2].count !== expectedCorners)
+                throw Error('wrong rim count: ' + rim.map(p => p.count).join(','))
+            for (const part of rim) part.addEventListener('dispose', () => disposed++)
+            batch.dispose()
+            if (disposed !== 5) throw Error('instance buffers retained')
+        }
+    }""")
+    page.close()
+
+
 def check(browser, url):
     page = browser.new_page()
     errors, requests = [], []
@@ -101,8 +153,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         try:
             flags = environ.get("CHROME_FLAGS", "--enable-unsafe-swiftshader --use-angle=swiftshader")
             browser = pw.chromium.launch(executable_path=environ.get("CHROME_PATH"), args=flags.split())
-            check(browser, vite.stdout.readline().strip())
+            url = vite.stdout.readline().strip()
+            check_deck(browser, url)
+            check(browser, url)
             browser.close()
-            print("GLB replacement, fallback, shared geometry and request counts passed")
+            print("Deck layouts, GLB replacement, fallback, shared geometry and request counts passed")
         finally:
             vite.terminate()

@@ -24,7 +24,7 @@ export function hullField() {
   }
   function update(floors: ReadonlyArray<readonly [number, number, number]>) {
     data.fill(255)
-    stamp(0, 0, 2.59)
+    stamp(0, 0, 2.5)
     for (const [, x, z] of floors) stamp(x, z, 0.5)
     texture.needsUpdate = true
   }

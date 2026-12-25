@@ -25,9 +25,10 @@ export class ModelBatch {
     return this.root
   }
   dispose() {
-    // GLB geometry is shared across batches. Only release the generated mesh and local skeletons.
+    // Tile and GLB geometry are shared. Release per-batch buffers only.
     this.baked?.dispose()
     this.root.traverse((node) => {
+      if (node instanceof T.InstancedMesh) node.dispose()
       if (node instanceof T.SkinnedMesh) node.skeleton.dispose()
     })
     this.root.removeFromParent()

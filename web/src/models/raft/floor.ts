@@ -1,19 +1,33 @@
-import { Model } from '../../render/geometry'
-export function floor(m: Model, x: number, z: number) {
-  m.box('#683724', [x, -0.132, z], [1, 0.169, 1])
-  for (let i = -1; i <= 1; i++) {
-    const a = z + i * 0.33,
-      seed = Math.abs(17 * x + 13 * z + 7 * i)
-    m.box(
-      ['#d98843', '#e8a356', '#da9046', '#eca956', '#eb9850', '#ce7939', '#f2b362'][seed % 7],
-      [x, -0.056, a],
-      [0.984, 0.11, 0.314],
-    )
-    for (let j of [-1, 1]) m.cyl('#8b5130', [x + j * 0.411, 0.002, a + 0.061 * j], 0.016, 0.01, 5)
-    m.box(
-      '#bc6d36',
-      [x + Math.sin(seed) * 0.159, 0.001, a + 0.083],
-      [0.12 + (seed % 5) * 0.043, 0.003, 0.01],
-    )
-  }
+import * as T from 'three'
+import { plankTile } from './plankTile'
+
+export type Cell = [number, number]
+let template: ReturnType<typeof plankTile> | undefined
+
+// Two draws for 25–121 cells. Reuse geometry, materials and the grain atlas
+// across rebuilds. Only the per-instance buffers belong to the current deck.
+export function floor(cells: Cell[]) {
+  template ??= plankTile()
+  const group = new T.Group()
+  group.name = 'raft/floor'
+  const boards = new T.InstancedMesh(template.boards.geometry, template.boards.material, cells.length)
+  const nails = new T.InstancedMesh(template.nails.geometry, template.nails.material, cells.length)
+  const matrix = new T.Matrix4()
+  const tint = new T.Color()
+  cells.forEach(([x, z], i) => {
+    // Stable across reloads and placement order. Turn end-for-end only so
+    // neighbouring boards always run parallel without a strong checkerboard.
+    const seed = Math.sin(17.31 * x + 53.71 * z) * 43758.5453
+    const value = seed - Math.floor(seed)
+    matrix.makeRotationY(value < 0.5 ? 0 : Math.PI).setPosition(x, 0, z)
+    boards.setMatrixAt(i, matrix)
+    nails.setMatrixAt(i, matrix)
+    // Subtle whole-tile drift (±2%); per-plank variation is shifted in timberMaterial().
+    const shade = 0.98 + 0.04 * value
+    boards.setColorAt(i, tint.setScalar(shade))
+  })
+  boards.castShadow = boards.receiveShadow = nails.receiveShadow = true
+  nails.castShadow = false
+  group.add(boards, nails)
+  return group
 }

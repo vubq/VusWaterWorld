@@ -1,7 +1,6 @@
 import * as T from 'three'
 
 import { raft } from '../models/raft/starter'
-import { createFlag } from '../models/raft/flag'
 import { survivor } from '../models/characters/survivor'
 import { characterIds } from '../models/library/catalog'
 import { workTools } from '../models/tools'
@@ -9,7 +8,7 @@ import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
 import type { Person } from '../game/types'
 import { fishingLine } from '../models/props/fishingRod'
-import { buoyancy, floatOnWaves } from '../terrain/ocean/waves'
+import { buoyancy, floatOnWaves, freeboard } from '../terrain/ocean/waves'
 import type { Weather } from './weather'
 const stations = [
   [-1.242, 0, 0.537],
@@ -41,9 +40,6 @@ export function createRaft(scene: T.Scene) {
     deck.add(root)
     return root
   })
-  const banner = createFlag()
-  banner.layers.enable(1)
-  deck.add(banner)
   const animateFire = campfire(deck)
   function sync(crew: Person[]) {
     let changed = false
@@ -57,14 +53,12 @@ export function createRaft(scene: T.Scene) {
   }
   function animate(t: number, day: number, patch: Patch, phases: Float32Array, weather: Weather) {
     const pose = motion.sample(phases, weather.gain)
-    deck.position.y = 0.337 + pose.y
+    deck.position.y = freeboard + pose.y
     deck.rotation.set(-pose.zSlope, 0, pose.xSlope)
     floatOnWaves(castX, -0.467, phases, bobber, tilt, weather.gain)
     bobber.y += 0.036
     tackle.move(deck.worldToLocal(end.copy(bobber)))
     const { windX, windZ } = weather
-    banner.rotation.y = -Math.atan2(windZ, windX) + 0.12 * Math.sin(t * 3.1)
-    banner.rotation.z = 0.055 * Math.sin(3 * t) * windX
 
     animateFire(t, day, windX, windZ)
     for (const actor of actors) actor.animate(t)
