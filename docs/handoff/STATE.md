@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-25 23:18 (+07)
-- **Trạng thái công việc**: `done` · Tay, chân và nét mặt mềm hơn đã kiểm thử và deploy DEV; chưa commit. Production không đổi.
-- **Nhánh & Commit**: `dev` tại `10ceae2` + thay đổi làm mềm nhân vật và tinh chỉnh tỷ lệ cùng hai bộ đồ khởi đầu và dáng đứng tự nhiên, tay/chân/mặt mềm hơn chưa commit. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Cập nhật lần cuối**: 2026-12-25 23:25 (+07)
+- **Trạng thái công việc**: `done` · Đã chốt và đẩy bản nhân vật đang chạy trên DEV lên Git; không triển khai lại.
+- **Nhánh & Commit**: Mã nhân vật `dev` tại `c7864c4` đã khớp `origin/dev`; phiên 33 tiếp sau chỉ cập nhật bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261225-231837` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-25-32-soft-extremities-face.md](sessions/2026-12-25-32-soft-extremities-face.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-25-33-character-git.md](sessions/2026-12-25-33-character-git.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -30,7 +30,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: DEV đang dùng model tay/chân/mặt mềm hơn phiên 32, chờ chủ dự án xem; chưa commit/push. Production giữ nguyên.
+- **Đang dở**: Không còn việc dở cho bản nhân vật đã chốt. Ý tưởng hoạt ảnh nghề chưa được giao triển khai.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; không kéo WebP HUD cũ vào `web/dist`; không commit tệp xuất/xem trước trong `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps` & `raft/lashings` nằm dưới `y = 0`; giữ nguyên `hull.ts` (`edge = 0` tại `±2.50`) và `floatReach` (`0.187`).
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-33` | `done` | `10ceae2` → `c7864c4` | Chốt bộ nhân vật của các phiên 28–32 và đẩy Git dev; không deploy lại | [2026-12-25-33-character-git.md](sessions/2026-12-25-33-character-git.md) |
 | `2026-12-25-32` | `done` | `10ceae2` + thay đổi chưa commit | Làm mềm bàn tay, chân trần và nét mặt; deploy DEV | [2026-12-25-32-soft-extremities-face.md](sessions/2026-12-25-32-soft-extremities-face.md) |
 | `2026-12-25-31` | `done` | `10ceae2` + chưa commit | Dáng đứng thư giãn, bốn biến thể riêng từng người; deploy DEV | [2026-12-25-31-relaxed-idle.md](sessions/2026-12-25-31-relaxed-idle.md) |
 | `2026-12-25-30` | `done` | `10ceae2` + chưa commit | Hai bộ vải sinh tồn khởi đầu nam/nữ, dùng rập trang phục cũ; deploy DEV | [2026-12-25-30-starter-outfits.md](sessions/2026-12-25-30-starter-outfits.md) |
