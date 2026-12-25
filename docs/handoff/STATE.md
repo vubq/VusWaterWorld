@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-25 20:11 (+07)
-- **Trạng thái công việc**: `done` · Đã kiểm tra, commit & push hoạt ảnh `Idle` (6s) và `Walk` (0,8s) cùng chuyển động bám sàn/bo góc (phiên `25`) lên `origin/dev`.
-- **Nhánh & Commit**: `dev` (đã đồng bộ `origin/dev`, ngay sau `6183354`). Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Cập nhật lần cuối**: 2026-12-25 20:20 (+07)
+- **Trạng thái công việc**: `done` · Đã gỡ `14` tệp nhị phân xuất tham khảo (`~18 MB` trong `assets/characters/`) khỏi Git, thêm `assets/characters/` vào `.gitignore`, cập nhật liên kết tài liệu và push `origin/dev`.
+- **Nhánh & Commit**: `dev` (đã đồng bộ `origin/dev`, ngay sau `560c20d`). Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261225-200706` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-25-26-motion-git.md](sessions/2026-12-25-26-motion-git.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-25-27-prune-generated-character-exports.md](sessions/2026-12-25-27-prune-generated-character-exports.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -19,9 +19,8 @@
 - **Thi công trên DEV** · `build` giữ ô, `staff` phân người, `cancel_build` hủy. Mỗi nơi một người, trừ dần vật tư, dừng khi thiếu, giữ nghề cũ. [Quy tắc bắt buộc cho model](../assets.md#hình-thái-thi-công-bắt-buộc) theo từng bộ phận, mốc và lượng vật tư đã dùng riêng cho từng loại. Hình mờ chỉ lúc chọn ô. GLB dùng nhóm tĩnh khai báo thủ công qua `parts`. [Cách chơi](../gameplay.md#phân-công-và-vật-tư).
 - Máy chủ đọc JSON 1 và 2, ghi JSON 2 khi lưu tiếp. Bản trước không đọc được JSON 2. Trước khi quay lui phải đối chiếu bản sao [theo quy trình](../release.md).
 - **Bè Cấp 1 DEV** · Thuần Low-Poly: `4` làn ván gỗ vớt so le (`0.875–0.995`), `8` cụm dây gai đôi đầm tay lệch nhịp (`y <= 0.0038`, không đinh sắt), đà rộng `0.22` kín khe biên `±0.50`; `raft/floats` liền thân `10` cạnh (góc lõm kín), `raft/floatCaps` `5` vòng gỗ, `raft/lashings` neo chéo dưới `y = 0`.
-- **[Nhân vật DEV](../avatars.md)** · Hai base trưởng thành mặc đồ lót, 55 xương, 14 điểm gắn, 12 tóc, 4 kiểu râu và tùy chọn không râu, 8 màu da, 8 màu tóc, [4 dáng mỗi giới](../../assets/characters/builds.webp), 6 nét mặt. Dùng chung đường vai cho thân và áo, [ảnh so sánh](../../assets/characters/builds-dressed.webp). Broad vẫn vạm vỡ nhất. [GLB, Blender và ảnh](../../assets/characters/). Mobile giả lập 390×844 DPR 2, 26 lượt vẽ / 94.173 tam giác.
-- [Trang phục](../avatars.md#trang-phục-cơ-bản) · 19 món theo 8 vị trí hiển thị. Minh, An, Hải mặc 3 trong [5 bộ](../../assets/characters/wardrobe.webp). Hai tay để trống ở mọi nghề, giữ model dụng cụ cho sau này.
-- [Hoạt ảnh](../avatars.md#hoạt-ảnh-idle-và-walk) · Idle 6 giây và Walk 0,8 giây đã có trong 7 GLB và 2 cảnh Blender. Bước theo quãng đường, bo góc, chuyển dáng khi thi công. [Video](../../assets/characters/idle-walk.mp4).
+- **[Nhân vật DEV](../avatars.md)** · Dựng trực tiếp bằng Three.js (`web/src/models/characters/`): hai base trưởng thành mặc đồ lót, 55 xương, 14 điểm gắn, 12 tóc, 4 kiểu râu (+ không râu), 8 màu da, 8 màu tóc, 4 dáng mỗi giới (`slim / balanced / athletic / broad`), 6 nét mặt, chung đường vai cho thân và áo (`shoulderCap`). Mobile giả lập 390×844 DPR 2: 26 lượt vẽ / 94.173 tam giác.
+- [Trang phục](../avatars.md#trang-phục-cơ-bản) & [Hoạt ảnh](../avatars.md#hoạt-ảnh-idle-và-walk) · 19 món theo 8 vị trí (5 bộ mẫu, 3 bộ dùng trên bè), hai tay để trống ở mọi nghề; `Idle` 6s và `Walk` 0,8s bám sàn, bo góc khi thi công. Bản xuất tham khảo `.glb`/`.blend`/`.webp`/`.mp4` nằm ngoài Git (`.gitignore` `assets/characters/`), tái tạo cục bộ qua `tests/avatars.py --export` & `scripts/avatars-blender.py`.
 - **Định hướng tương lai (đã ghi chi tiết tài liệu, chưa code)**:
   - Bè Cấp 1 (gỗ vớt buộc dây) → Cấp 2 (trồng cây, xưởng gỗ xẻ ván, chế đinh) → Cấp 3+ (gia cố kim loại).
   - Dân cư mở rộng: cứu vớt / sinh sản nam×nữ, sinh tên đa văn hóa (Việt, Anh, Hàn, Trung... phiên âm chữ cái chuẩn), vòng đời tuổi tác nén "năm biển", gacha chỉ số RPG (`LV, HP, Mana, ATK, DEF, Tốc độ, LUCK`) & tính cách từ người thứ 4, `5` ô trang bị + độ bền + mùa/thân nhiệt, AI tự chủ sinh hoạt. Chưa có model trẻ em, kho trang bị hay lưu diện mạo NPC.
@@ -33,7 +32,7 @@
 ## 4. Việc đang dở & Ràng buộc quan trọng
 - **Đang dở**: Không còn việc dở.
 - **Ràng buộc**:
-  - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; không kéo WebP HUD cũ vào `web/dist`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps` & `raft/lashings` nằm dưới `y = 0`; giữ nguyên `hull.ts` (`edge = 0` tại `±2.50`) và `floatReach` (`0.187`).
+  - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; không kéo WebP HUD cũ vào `web/dist`; không commit tệp xuất/xem trước trong `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps` & `raft/lashings` nằm dưới `y = 0`; giữ nguyên `hull.ts` (`edge = 0` tại `±2.50`) và `floatReach` (`0.187`).
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).
   - Giữ ổn định thứ tự ID tài nguyên/công trình/nghề trong Rust & JSON lưu ván ([docs/api.md](../api.md)).
 

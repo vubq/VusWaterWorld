@@ -5,7 +5,7 @@ Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày 
 ## 2026-12-25 · Hoạt ảnh Idle và Walk mượt cho nhân vật trên bè
 
 - Tách bộ hoạt ảnh `Idle` (6 giây) và `Walk` (0,8 giây) trong `web/src/models/characters/animation/` (`idle.ts`, `walk.ts`), phối hợp nhịp thở, chớp mắt, chuyển tư thế, xoay góc ngắn và bám sàn theo quãng đường khi di chuyển/bo góc/đổi công trường (`builder.ts`, `motion.ts`, `survivor.ts`), hỗ trợ phát `Walk` cho cả GLB nhập.
-- Xuất kèm 2 clip `Idle`/`Walk` trong toàn bộ `7` tệp `.glb` và `2` cảnh `.blend` cùng kiểm thử [tests/animation.ts](tests/animation.ts) và video đối chiếu `assets/characters/idle-walk.mp4` (không đóng gói vào `web/dist`).
+- Hỗ trợ xuất cục bộ 2 clip `Idle`/`Walk` ra `.glb`/`.blend` qua [tests/avatars.py](tests/avatars.py) & [scripts/avatars-blender.py](scripts/avatars-blender.py) cùng kiểm thử [tests/animation.ts](tests/animation.ts); loại thư mục xuất tham khảo `assets/characters/` (`.glb`, `.blend`, `.webp`, `.mp4`) khỏi Git để giữ repo nhẹ.
 
 ## 2026-12-25 · Hệ thống nhân vật 3D tách lớp, 8 thể hình và tủ trang phục cơ bản
 

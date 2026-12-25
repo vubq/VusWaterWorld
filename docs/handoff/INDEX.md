@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-25-27` | `done` | `560c20d` → commit trên `dev` | Gỡ 14 tệp nhị phân xuất tham khảo `assets/characters/` (~18 MB) khỏi Git, thêm `.gitignore`, cập nhật liên kết tài liệu & push `origin/dev` | [2026-12-25-27-prune-generated-character-exports.md](sessions/2026-12-25-27-prune-generated-character-exports.md) |
 | `2026-12-25-26` | `done` | `6183354` → commit trên `dev` | Kiểm tra, cập nhật CHANGELOG/handoff, commit & push hoạt ảnh Idle/Walk và bám sàn/bo góc (phiên 25) lên `origin/dev` | [2026-12-25-26-motion-git.md](sessions/2026-12-25-26-motion-git.md) |
 | `2026-12-25-25` | `done` | `6183354` + thay đổi chưa commit | Idle, Walk, chuyển hướng và bám sàn khi đi xây, 7 GLB, 2 cảnh Blender, MP4 và deploy DEV | [2026-12-25-25-motion.md](sessions/2026-12-25-25-motion.md) |
 | `2026-12-25-24` | `done` | `cdb27b3` → commit trên `dev` | Chốt và push hệ thống nhân vật 3D tách lớp, 8 thể hình, 19 món trang phục và chỉnh vai/tay áo (phiên 20–23) lên `origin/dev` | [2026-12-25-24-avatars-git.md](sessions/2026-12-25-24-avatars-git.md) |

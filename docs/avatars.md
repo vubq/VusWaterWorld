@@ -1,16 +1,14 @@
 # Nhân vật 3D trưởng thành
 
-[![12 mẫu dựng bằng Three.js](../assets/characters/lineup.webp)](../assets/characters/lineup.webp)
+> Các tệp xuất tham khảo trong `assets/characters/` (`.glb`, `.blend`, `.webp`, `.mp4`) **không cần cho mã nguồn game** và được loại khỏi Git (`.gitignore`). Khi cần xem hoặc chỉnh ngoài Blender, tạo lại cục bộ bằng các lệnh ở mục [Kiểm tra và xuất lại](#kiểm-tra-và-xuất-lại).
 
 ## Mở và tạo dáng
 
-- [Cảnh Blender](../assets/characters/survivors.blend) có hai collection `male` và `female`. Chọn `male_Avatar` hoặc `female_Avatar` trong Outliner, bật **Overlays** bằng Shift + Alt + Z và chuyển sang **Pose Mode** bằng Ctrl + Tab. Chọn xương, nhấn R để xoay. Alt + R trả góc xoay về ban đầu.
-- [GLB nam](../assets/characters/base-male.glb) và [GLB nữ](../assets/characters/base-female.glb) dùng diện mạo Minh và An với hệ số chiều cao 1. Hai file giữ tư thế gốc, tay hơi mở, tách `Body`, `Underwear`, `Face` (cả đầu) và `Hair`. Màu nằm trên đỉnh lưới. Có thể ẩn tóc để thử tóc mới. Đồ lót là một phần của bộ nền, giữ lại khi thiết kế đồ ngoài.
+- Cảnh Blender `assets/characters/survivors.blend` (tạo bằng [avatars-blender.py](../scripts/avatars-blender.py)) có hai collection `male` và `female`. Chọn `male_Avatar` hoặc `female_Avatar` trong Outliner, bật **Overlays** bằng Shift + Alt + Z và chuyển sang **Pose Mode** bằng Ctrl + Tab. Chọn xương, nhấn R để xoay. Alt + R trả góc xoay về ban đầu.
+- Hai tệp `assets/characters/base-male.glb` và `assets/characters/base-female.glb` (xuất bằng `python3 tests/avatars.py --export`) dùng diện mạo Minh và An với hệ số chiều cao 1. Hai file giữ tư thế gốc, tay hơi mở, tách `Body`, `Underwear`, `Face` (cả đầu) và `Hair`. Màu nằm trên đỉnh lưới. Có thể ẩn tóc để thử tóc mới. Đồ lót là một phần của bộ nền, giữ lại khi thiết kế đồ ngoài.
 - Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Hai clip đã xuất thành keyframe. Blender giữ các xương FK để chỉnh tiếp. Phần tính góc khớp chân chạy trong Three.js.
 
 ## Hoạt ảnh Idle và Walk
-
-[Xem video 12 giây ở 60 fps](../assets/characters/idle-walk.mp4). Minh đứng yên bên trái, An đi bộ bên phải. Cảnh minh họa dùng nhân vật và sàn bè của game, camera bám theo bước đi.
 
 | Clip trong GLB | Chu kỳ | Hoạt động |
 | --- | --- | --- |
@@ -18,7 +16,7 @@
 | [Walk](../web/src/models/characters/animation/walk.ts) | 0,8 giây | Hai bước mỗi chu kỳ. Hông chuyển trọng tâm, chân trụ bám sàn, cổ chân nghiêng lúc nhấc, tay đánh ngược chân. |
 
 - Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc và tính độ dài cung. [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
-- Hai base và năm GLB trong [outfits](../assets/characters/outfits/) đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
+- Hai base và năm GLB xuất cục bộ trong `assets/characters/outfits/` đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
 - Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle` hoặc `an_Walk`. Đặt vùng phát từ 0 đến 359 cho Idle hoặc 0 đến 47 cho Walk. Khung 360 hoặc 48 lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
 - [tests/animation.ts](../tests/animation.ts) lấy mẫu từ cùng mã chuyển động để tạo clip khi xuất GLB, kiểm tra điểm nối, tiếp xúc sàn, dừng và đổi tuyến. Video là bản xem trước riêng, không được tạo lại bởi lệnh xuất GLB.
 
@@ -39,9 +37,7 @@ Mã nằm ở [web/src/models/characters](../web/src/models/characters/). Chỉn
 
 ## So sánh bốn thể hình
 
-[![Nam ở trên, nữ ở dưới. Từ trái qua phải là slim, balanced, athletic, broad](../assets/characters/builds.webp)](../assets/characters/builds.webp)
-
-Ảnh dùng cùng tư thế, chiều cao và góc máy. [So sánh khi cả tám nhân vật mặc áo thủy thủ](../assets/characters/builds-dressed.webp). Cả hai hàng theo thứ tự từ trái sang phải.
+Chạy `python3 tests/avatars.py --export` để xuất cục bộ các ảnh đối chiếu `assets/characters/lineup.webp`, `builds.webp` (nam trên, nữ dưới từ trái sang phải: `slim`, `balanced`, `athletic`, `broad`), `builds-dressed.webp` (cả 8 dáng mặc áo thủy thủ) và `wardrobe.webp`.
 
 | Dáng | Đặc điểm | Nhân vật trên bè |
 | --- | --- | --- |
@@ -63,11 +59,9 @@ Bảng `frames` trong [appearance.ts](../web/src/models/characters/appearance.ts
 
 ## Trang phục cơ bản
 
-[![Năm bộ đồ trên hai giới](../assets/characters/wardrobe.webp)](../assets/characters/wardrobe.webp)
+Năm bộ mẫu trong [wardrobe/catalog.ts](../web/src/models/characters/wardrobe/catalog.ts) tương ứng với `minh`, `an`, `hai`, `navigator` (hoa tiêu) và `scout` (trinh sát) — xuất ra `assets/characters/outfits/*.glb` khi chạy `--export`. Ba bộ đầu được áp dụng trên bè. Hai bộ sau để tham khảo khi thiết kế. Mỗi bộ giữ nguyên mã món đồ, màu vải có thể theo nhân vật.
 
-Các cột từ trái qua phải tương ứng với [Minh](../assets/characters/outfits/minh.glb), [An](../assets/characters/outfits/an.glb), [Hải](../assets/characters/outfits/hai.glb), [hoa tiêu](../assets/characters/outfits/navigator.glb) và [trinh sát](../assets/characters/outfits/scout.glb). Ba bộ đầu được áp dụng trên bè. Hai bộ sau để tham khảo khi thiết kế. Mỗi cột giữ nguyên mã món đồ, màu vải có thể theo nhân vật.
-
-**Chỉnh trong Blender** bằng cách mở [wardrobe.blend](../assets/characters/wardrobe.blend), chọn collection, tìm `Wear_<vị trí>_<mã>` trong Outliner. Mỗi món có lưới riêng và dùng chung bộ xương với người mặc. GLB xuất theo hình thể mẫu với chiều cao 1. Phần da và đồ lót bị che đã được lược bỏ. Dùng [survivors.blend](../assets/characters/survivors.blend) khi cần base đầy đủ. Để đổi hình thể, dựng lại bằng cấu hình game hoặc căn lại lưới và trọng số trong Blender.
+**Chỉnh trong Blender** bằng cách xuất cục bộ `assets/characters/wardrobe.blend` rồi chọn collection, tìm `Wear_<vị trí>_<mã>` trong Outliner. Mỗi món có lưới riêng và dùng chung bộ xương với người mặc. GLB xuất theo hình thể mẫu với chiều cao 1. Phần da và đồ lót bị che đã được lược bỏ. Dùng `assets/characters/survivors.blend` khi cần base đầy đủ. Để đổi hình thể, dựng lại bằng cấu hình game hoặc căn lại lưới và trọng số trong Blender.
 
 **Chỉnh bằng mã** tại [wardrobe/catalog.ts](../web/src/models/characters/wardrobe/catalog.ts). Các vị trí dưới đây chỉ phục vụ dựng hình. Chưa thêm kho đồ, giao diện thay đồ hay chỉ số trang bị.
 
