@@ -2,66 +2,122 @@ import * as T from 'three'
 import type { Game, Site } from '../game/types'
 import { settleTime } from './sites'
 import { shortage } from '../game/sites'
+import { strideLength } from '../models/characters/animation/walk'
 
-// Follow the server's route over finished tiles. Interpolation is visual only.
+// Round corners locally within the server's tiles. Sample in units of deck
+// length so the short first segment doesn't take as long as an entire tile.
+function route(points: T.Vector3[]) {
+  const curve = new T.CurvePath<T.Vector3>()
+  let start = points[0]
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i],
+      prev = points[i - 1],
+      next = points[i + 1]
+    const radius = Math.min(0.17, p.distanceTo(prev) * 0.3, p.distanceTo(next) * 0.3)
+    if (radius < 1e-5) continue
+    const before = p.clone().lerp(prev, radius / p.distanceTo(prev))
+    const after = p.clone().lerp(next, radius / p.distanceTo(next))
+    curve.add(new T.LineCurve3(start, before))
+    const turn = new T.QuadraticBezierCurve3(before, p, after)
+    turn.arcLengthDivisions = 12
+    curve.add(turn)
+    start = after
+  }
+  curve.add(new T.LineCurve3(start, points[points.length - 1]))
+  return curve
+}
+
+// Trapezoidal velocity with a short acceleration and braking interval.
+function travel(u: number): number {
+  const ramp = 0.13
+  if (u < ramp) return (u * u) / (2 * ramp * (1 - ramp))
+  if (u > 1 - ramp) return 1 - travel(1 - u)
+  return (u - ramp / 2) / (1 - ramp)
+}
+
 export function builder(id: number, home: readonly [number, number, number], root: T.Object3D) {
   const base = new T.Vector3(...home)
-  let site: Site | undefined,
-    path: T.Vector3[] = [base],
-    distance = 0,
+  const behind = new T.Vector3(),
+    ahead = new T.Vector3()
+  let site: Site | undefined
+  let outbound: T.CurvePath<T.Vector3>
+  let retreat: T.CurvePath<T.Vector3> | undefined
+  let distance = 0,
     duration = 1,
-    blocked = false,
-    returning = false
-  let workStart = -1
-  let last = 0,
     elapsed = 0,
+    confirmed = 0,
+    cycle = 0,
+    returnFrom = 0
+  let blocked = false,
+    workStart = -1,
+    last = 0,
     previousTick = -1
+
   function sync(game: Game, reset: boolean) {
     const next = game.sites.find((s) => s.worker === id)
     const changed =
       reset || next?.x !== site?.x || next?.z !== site?.z || next?.arrival !== site?.arrival
     if (changed) workStart = -1
     else if (next && site && next.work > site.work) workStart = last
-    if (next) {
-      if (changed) {
-        path = [base, ...next.route.map(([x, z]) => new T.Vector3(x, 0, z))]
-        const end = path[path.length - 1]
-        end.lerp(new T.Vector3(next.x, 0, next.z), 0.24)
-        duration = Math.ceil(next.route.length / 2)
-        returning = false
-      }
-      if (changed || game.ticks !== previousTick) elapsed = duration - (next.arrival - game.ticks)
-      blocked = shortage(next, game.stock) >= 0
-    } else if (reset || !game.people[id].health) {
-      returning = false
+    if (reset || !game.people[id].health) {
       root.position.copy(base)
-    } else if (site) {
-      returning = true
+      distance = cycle = 0
+      retreat = undefined
+    }
+    if (changed) {
+      // Keep the old route only until the worker is back at the station.
+      // This also handles reassignment or cancellation during the return.
+      if (!retreat && distance > 0) retreat = outbound
+      returnFrom = distance
+      elapsed = 0
+      duration = Math.max(0.28, returnFrom / 1.85)
+      if (next) {
+        const points = next.route.map(([x, z]) => new T.Vector3(x, 0, z))
+        const end = points[points.length - 1]
+        end.lerp(new T.Vector3(next.x, 0, next.z), 0.24)
+        outbound = route([base, ...points])
+        duration = Math.ceil(next.route.length / 2)
+        if (reset) {
+          elapsed = T.MathUtils.clamp(duration - (next.arrival - game.ticks), 0, duration)
+          distance = outbound.getLength() * travel(elapsed / duration)
+        }
+      }
+    }
+    if (next) {
+      confirmed = duration - (next.arrival - game.ticks)
+      blocked = shortage(next, game.stock) >= 0
     }
     previousTick = game.ticks
     site = next
     return changed
   }
   function animate(t: number, speed: number) {
-    const dt = (t - last) * speed
+    const dt = Math.max(0, t - last) * speed
     last = t
-    if (!site && !returning) return undefined
-    if (site) {
-      elapsed += dt
-      distance = Math.min(1, elapsed / duration) * (path.length - 1)
-    } else distance = Math.max(0, distance - 3 * dt)
-    const i = Math.min(path.length - 2, Math.floor(distance))
-    const a = path[i],
-      b = path[i + 1]
-    root.position.lerpVectors(a, b, distance - i)
-    if (!site && distance === 0) {
-      returning = false
+    if (!site && !retreat) return undefined
+    // Catch a tick that arrived early without rewinding or teleporting the feet.
+    const catchUp = site ? Math.min(1, Math.max(0, confirmed - elapsed)) : 0
+    elapsed = Math.min(duration, elapsed + dt * (1 + catchUp))
+    const progress = travel(elapsed / duration)
+    const target = site ? outbound.getLength() : 0
+    const signed = (target + returnFrom) * progress - returnFrom
+    const delta = Math.abs(signed - (retreat ? -distance : distance))
+    cycle = (cycle + delta / (strideLength * root.scale.x)) % 1
+    distance = Math.abs(signed)
+    if (signed >= 0) retreat = undefined
+    if (!site && !retreat) {
+      root.position.copy(base)
       return undefined
     }
-    const arrived = distance >= path.length - 1 ? site : undefined
-    const dx = arrived ? arrived.x - b.x : (b.x - a.x) * (returning ? -1 : 1)
-    const dz = arrived ? arrived.z - b.z : (b.z - a.z) * (returning ? -1 : 1)
-    // The hammer lands as the new geometry settles, even at 3× speed.
+    const path = retreat ?? outbound
+    const length = path.getLength()
+    path.getPoint(distance / length, root.position)
+    const arrived = elapsed >= duration ? site : undefined
+    path.getPoint(Math.max(0, (distance - 0.12) / length), behind)
+    path.getPoint(Math.min(1, (distance + 0.12) / length), ahead)
+    const direction = retreat ? -1 : 1
+    const dx = arrived ? arrived.x - root.position.x : (ahead.x - behind.x) * direction
+    const dz = arrived ? arrived.z - root.position.z : (ahead.z - behind.z) * direction
     const phase = (t - workStart) / settleTime
     const strike =
       arrived && phase <= 1.5
@@ -69,11 +125,7 @@ export function builder(id: number, home: readonly [number, number, number], roo
         : arrived && !blocked && arrived.arrival <= previousTick
           ? 0.1 * (1 - Math.cos(t * 8 + id))
           : 0
-    return {
-      yaw: Math.atan2(dx, dz),
-      strike,
-      stride: arrived ? undefined : returning ? -distance : distance,
-    }
+    return { yaw: Math.atan2(dx, dz), strike, stride: arrived ? undefined : cycle }
   }
   return { sync, animate }
 }

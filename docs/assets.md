@@ -123,7 +123,7 @@ export const bindings: Partial<Record<ModelId, ReturnType<typeof glb>>> = {
 ```
 
 4. Căn điểm gốc và hướng bằng `offset` theo trục X, Y, Z, `yawDegrees` quanh Y và `scale` đồng nhất. Hai tâm ô sàn kề cạnh cách nhau một đơn vị. Kiểm tra độ ngập, bóng, vùng bấm, hướng khi xoay và tỷ lệ so với nhân vật ở hai đầu mức zoom.
-5. Với nhân vật, `jobs` nhận tên clip theo thứ tự vớt, câu, lọc, nghiên cứu, nghỉ. [survivor.ts](../web/src/models/characters/survivor.ts) tìm `Idle` nếu chưa chỉ định tên, dùng clip đầu khi không tìm thấy. Model nhập không tự cầm dụng cụ của nhân vật dựng bằng code.
+5. Với nhân vật, `jobs` nhận tên clip theo thứ tự vớt, câu, lọc, nghiên cứu, nghỉ. [survivor.ts](../web/src/models/characters/survivor.ts) ưu tiên `Walk` lúc di chuyển, nếu đứng yên thì chọn clip theo nghề. Khi thiếu clip, dùng `Idle` rồi đến clip đầu tiên. Xem [chuẩn hoạt ảnh](avatars.md#hoạt-ảnh-idle-và-walk). Model nhập không tự cầm dụng cụ của nhân vật dựng bằng code.
 6. Kiểm tra bằng [bài thử trình duyệt](testing.md) và quan sát model thật. [Thư viện model](../web/src/models/library/index.ts) dùng chung dữ liệu tĩnh theo URL, tạo từng instance riêng. Trạng thái `builtin` dùng hình dựng sẵn, `glb` dùng bản đã nạp, `fallback` dùng hình dựng sẵn sau lỗi tải. Lỗi import đường dẫn lúc build cần sửa trước khi chạy game.
 
 Để quay lại hình gốc, bỏ mục đăng ký và import tương ứng rồi build lại. Không đổi mã loại công trình trong ván.

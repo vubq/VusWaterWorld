@@ -12,6 +12,9 @@ if not bpy.app.background:
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+scene.render.fps = 60
+scene.frame_start = 0
+scene.frame_end = 359
 wardrobe = '--wardrobe' in argv
 names = ['minh', 'an', 'hai', 'navigator', 'scout'] if wardrobe else ['male', 'female']
 for index, name in enumerate(names):
@@ -44,6 +47,16 @@ for index, name in enumerate(names):
         if obj.type == 'MESH':
             assert obj.find_armature() == rig and obj.data.color_attributes
             obj.data.color_attributes.active_color_index = 0
+    actions = {track.name: track.strips[0].action for track in rig.animation_data.nla_tracks}
+    assert set(actions) == {'Idle', 'Walk'}
+    rig.animation_data.action = None
+    for track in rig.animation_data.nla_tracks:
+        track.mute = True
+    for label, action in actions.items():
+        action.name = name + '_' + label
+        assert abs(action.frame_range[1] - (360 if label == 'Idle' else 48)) < .01
+    for bone in rig.pose.bones:
+        bone.matrix_basis.identity()
     # Exercise the actual armature modifier, then restore the neutral pose.
     body = group.objects[name + '_Body']
     def positions():
@@ -56,7 +69,15 @@ for index, name in enumerate(names):
     assert max((a - b).length for a, b in zip(rest, positions())) > .05
     bone.rotation_euler.x = 0
     assert max((a - b).length for a, b in zip(rest, positions())) < 1e-5
-    print(name, 'rig and forearm deformation verified')
+    bone.rotation_mode = 'QUATERNION'
+    for label, joint in [('Walk', 'LeftThigh'), ('Idle', 'Head')]:
+        rig.animation_data.action = actions[label]
+        scene.frame_set(0)
+        start = rig.pose.bones[joint].rotation_quaternion.copy()
+        scene.frame_set(int(actions[label].frame_range[1] / 4))
+        assert start.rotation_difference(rig.pose.bones[joint].rotation_quaternion).angle > .02
+    scene.frame_set(0)
+    print(name, 'rig and both actions verified')
     if wardrobe:
         layers = [obj for obj in objects if '_Wear_' in obj.name]
         assert all(any('_Wear_' + slot + '_' in obj.name for obj in layers)

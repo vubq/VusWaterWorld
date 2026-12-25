@@ -6,7 +6,21 @@
 
 - [Cảnh Blender](../assets/characters/survivors.blend) có hai collection `male` và `female`. Chọn `male_Avatar` hoặc `female_Avatar` trong Outliner, bật **Overlays** bằng Shift + Alt + Z và chuyển sang **Pose Mode** bằng Ctrl + Tab. Chọn xương, nhấn R để xoay. Alt + R trả góc xoay về ban đầu.
 - [GLB nam](../assets/characters/base-male.glb) và [GLB nữ](../assets/characters/base-female.glb) dùng diện mạo Minh và An với hệ số chiều cao 1. Hai file giữ tư thế gốc, tay hơi mở, tách `Body`, `Underwear`, `Face` (cả đầu) và `Hair`. Màu nằm trên đỉnh lưới. Có thể ẩn tóc để thử tóc mới. Đồ lót là một phần của bộ nền, giữ lại khi thiết kế đồ ngoài.
-- Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Chưa có clip ghi sẵn hoặc điều khiển IK trong Blender.
+- Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Hai clip đã xuất thành keyframe. Blender giữ các xương FK để chỉnh tiếp. Phần tính góc khớp chân chạy trong Three.js.
+
+## Hoạt ảnh Idle và Walk
+
+[Xem video 12 giây ở 60 fps](../assets/characters/idle-walk.mp4). Minh đứng yên bên trái, An đi bộ bên phải. Cảnh minh họa dùng nhân vật và sàn bè của game, camera bám theo bước đi.
+
+| Clip trong GLB | Chu kỳ | Hoạt động |
+| --- | --- | --- |
+| [Idle](../web/src/models/characters/animation/idle.ts) | 6 giây | Thở, nghiêng vai, đổi trọng tâm, nhìn quanh và chớp mắt. Các NPC có độ lệch thời gian riêng. |
+| [Walk](../web/src/models/characters/animation/walk.ts) | 0,8 giây | Hai bước mỗi chu kỳ. Hông chuyển trọng tâm, chân trụ bám sàn, cổ chân nghiêng lúc nhấc, tay đánh ngược chân. |
+
+- Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc và tính độ dài cung. [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
+- Hai base và năm GLB trong [outfits](../assets/characters/outfits/) đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
+- Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle` hoặc `an_Walk`. Đặt vùng phát từ 0 đến 359 cho Idle hoặc 0 đến 47 cho Walk. Khung 360 hoặc 48 lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
+- [tests/animation.ts](../tests/animation.ts) lấy mẫu từ cùng mã chuyển động để tạo clip khi xuất GLB, kiểm tra điểm nối, tiếp xúc sàn, dừng và đổi tuyến. Video là bản xem trước riêng, không được tạo lại bởi lệnh xuất GLB.
 
 ## Thay diện mạo
 

@@ -1,0 +1,37 @@
+import { MathUtils } from 'three'
+import type { Rig, Side } from '../rig'
+
+// A cycle contains two steps. Length is in unscaled avatar space.
+export const strideLength = 0.64
+export const walkSeconds = 0.8
+const upper = Math.hypot(0.179, 0.012),
+  lower = Math.hypot(0.171, 0.012)
+const upperRest = Math.atan2(0.012, 0.179),
+  lowerRest = Math.atan2(-0.012, 0.171)
+const angle = (x: number) => Math.acos(MathUtils.clamp(x, -1, 1))
+
+// Solve both segments in the forward plane of the leg, then compensate the
+// ankle for the knee and the lateral shift of the pelvis.
+export function plant(rig: Rig, side: Side, cycle: number, walk: number, rest: number) {
+  const { bones: b } = rig
+  const phase = cycle % 1
+  const swing = Math.max(0, phase * 2 - 1)
+  const rise = Math.sin(Math.PI * swing) ** 2
+  // During stance the ankle travels backwards at exactly the deck speed.
+  // During swing the cubic rejoins that same velocity at both contacts.
+  const z = 0.055 * rest + walk * strideLength * (0.25 - phase + MathUtils.smoothstep(swing, 0, 1))
+  const lift = 0.072 * walk * rise
+  const drop = b.Hips.position.y - 0.003 - 0.064 - lift
+  const roll = Math.atan2(-b.Hips.position.x, drop)
+  const down = Math.hypot(drop, b.Hips.position.x)
+  const reach = Math.hypot(down, z)
+  const a = angle((upper * upper + reach * reach - lower * lower) / (2 * upper * reach))
+  const c = angle((lower * lower + reach * reach - upper * upper) / (2 * lower * reach))
+  const thigh = upperRest - Math.atan2(z, down) - a
+  const knee = a + c - upperRest + lowerRest
+  const pitch = 0.29 * walk * rise * Math.sin(swing * Math.PI * 2)
+  b[`${side}Thigh`].rotation.set(thigh, 0, roll, 'ZXY')
+  b[`${side}Shin`].rotation.x = knee
+  b[`${side}Foot`].rotation.set(pitch - thigh - knee, 0, -roll, 'XZY')
+  b[`${side}Toes`].rotation.x = -pitch * 0.4
+}

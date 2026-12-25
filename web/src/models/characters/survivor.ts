@@ -20,27 +20,44 @@ export function survivor(id: number) {
   const avatar = imported ? undefined : createAvatar(crew[key].look, crew[key].outfit)
   const root = imported ?? avatar!.root
   const mixer = imported?.animations.length ? new T.AnimationMixer(imported) : undefined
+  const blend = { walk: 0, build: 0, rest: 0 }
+  let last: number | undefined
   let job = -1,
-    last = 0
+    cycle = 0
+  let current: T.AnimationAction | undefined
   function assign(next: number) {
-    if (job === next) return
     job = next
-    if (mixer && imported) {
-      const name = bindings[key]?.jobs?.[job] ?? 'Idle'
-      const clip = imported.animations.find((c) => c.name === name) ?? imported.animations[0]
-      mixer.stopAllAction()
-      mixer.clipAction(clip).play()
-    }
   }
   function animate(t: number, construction?: ConstructionMotion) {
-    root.rotation.y = [1.08, 0.354, -0.513][id] + 0.12 * Math.sin(t * 0.81 + id) + job * 0.075
-    if (construction) root.rotation.y = construction.yaw
-    if (imported) {
-      mixer?.update(t - last)
-      last = t
-      return
+    const first = last === undefined
+    const dt = first ? 0 : Math.max(0, t - last!)
+    last = t
+    const onFoot = construction?.stride !== undefined
+    const yaw = construction?.yaw ?? [1.08, 0.354, -0.513][id] + job * 0.075
+    const turn = yaw - root.rotation.y
+    root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (first ? 1 : 1 - Math.exp(-dt * 15))
+    if (imported && mixer) {
+      const name = onFoot ? 'Walk' : (bindings[key]?.jobs?.[job] ?? 'Idle')
+      const clip =
+        imported.animations.find((c) => c.name === name) ??
+        imported.animations.find((c) => c.name === 'Idle') ??
+        imported.animations[0]
+      const next = mixer.clipAction(clip)
+      if (next !== current) {
+        current?.fadeOut(0.18)
+        next.reset().play()
+        if (current) next.fadeIn(0.18)
+        current = next
+      }
+      mixer.update(dt)
     }
-    if (avatar) pose(avatar, t, id, job, construction)
+    if (!avatar) return
+    const k = first ? 1 : 1 - Math.exp(-dt * 16)
+    blend.walk += (Number(onFoot) - blend.walk) * k
+    blend.build += (Number(!onFoot && job === 5) - blend.build) * k
+    blend.rest += (Number(!onFoot && job === 4) - blend.rest) * k
+    cycle = construction?.stride ?? cycle
+    pose(avatar, t, id, job, { yaw, strike: construction?.strike ?? 0, stride: cycle }, blend)
   }
   // While moving, use the dynamic contact shadow and avoid leaving the old
   // silhouette baked onto the deck. Restore only the original shadow casters.

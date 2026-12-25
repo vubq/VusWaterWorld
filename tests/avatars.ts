@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { bake, checkFootwork, checkRoutes } from './animation'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createAvatar } from '../web/src/models/characters/avatar'
@@ -50,12 +51,18 @@ function shoulderWidth(mesh: T.SkinnedMesh) {
 }
 
 async function exportBase(look: Appearance, outfit: Outfit = {}) {
-  const { root, meshes } = createAvatar({ ...look, height: 1 }, outfit, true)
+  const avatar = createAvatar({ ...look, height: 1 }, outfit, true)
+  const { root, meshes } = avatar
+  const clips = bake(avatar)
   const matte = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1 })
   const exportMeshes: T.SkinnedMesh[] = meshes
   for (const mesh of exportMeshes) mesh.material = matte
-  const data = (await new GLTFExporter().parseAsync(root, { binary: true, trs: true })) as ArrayBuffer
-  const { scene } = await new GLTFLoader().parseAsync(data, '')
+  const data = (await new GLTFExporter().parseAsync(root, {
+    binary: true,
+    trs: true,
+    animations: clips,
+  })) as ArrayBuffer
+  const { scene, animations } = await new GLTFLoader().parseAsync(data, '')
   const names = [
     'Body',
     'Face',
@@ -73,6 +80,7 @@ async function exportBase(look: Appearance, outfit: Outfit = {}) {
 }
 
 async function verifyAvatars() {
+  checkRoutes()
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   renderer.setSize(1680, 1120)
   renderer.setClearColor(0xd4e7e4)
@@ -174,6 +182,8 @@ async function verifyAvatars() {
     for (const [i, build] of builds.entries()) {
       const actor = createAvatar({ ...base, build, height: 1 })
       const { root, meshes } = actor
+      checkFootwork(actor)
+      pose(actor, 0, 0, 0)
       inspect(meshes[0])
       const shoulder = shoulderWidth(meshes[0])
       check(shoulder > previousWidth, 'increasing shoulder width')

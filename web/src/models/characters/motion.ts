@@ -1,46 +1,76 @@
 import { digits, sides, type Rig } from './rig'
+import { idle } from './animation/idle'
+import { plant } from './animation/walk'
 
 export type ConstructionMotion = { yaw: number; strike: number; stride?: number }
+export type Blend = { walk: number; rest: number; build: number }
 
-export function pose(rig: Rig, t: number, id: number, job: number, work?: ConstructionMotion) {
+export function pose(
+  rig: Rig,
+  t: number,
+  id: number,
+  job: number,
+  work?: ConstructionMotion,
+  blend?: Blend,
+) {
   const { bones: b } = rig
-  const phase = t * 2.4 + id
-  const breath = Math.sin(phase)
-  const swing = work?.strike ?? 0
-  const gait = (work?.stride ?? 0) * 2 * Math.PI
-  const walk = Math.sin(gait)
-  const rest = job === 4
-  const building = job === 5 && work?.stride === undefined
-  const blink = Math.min(1, Math.abs(((t + id * 1.37) % 4.7) - 3.9) * 11)
-  // Keep the planted foot near the deck as the other leg swings through.
-  b.Hips.position.y = rig.rest.Hips[1] - (rest ? 0.105 : 0.35 * (1 - Math.cos(walk * 0.51)))
-  b.Hips.position.z = rest ? -0.055 : 0
-  b.Spine.rotation.x = (rest ? 0.17 : 0.008) + swing * 0.29
-  b.Chest.rotation.x = breath * 0.022 + swing * 0.23
-  b.Head.rotation.set(
-    rest ? 0.12 : -0.13 + swing * 0.24,
-    0.14 * Math.sin(phase * 0.41),
-    0.035 * Math.sin(phase * 0.67),
+  const walk = blend?.walk ?? (work?.stride !== undefined ? 1 : 0)
+  const rest = blend?.rest ?? (job === 4 ? 1 : 0)
+  const build = blend?.build ?? (job === 5 ? 1 - walk : 0)
+  const cycle = work?.stride ?? 0
+  const phase = 2 * Math.PI * cycle
+  const contact = Math.cos(phase)
+  const transfer = Math.sin(phase)
+  const swing = (work?.strike ?? 0) * build
+  const calm = idle(t, id)
+  const still = 1 - walk
+  const breath = calm.breath * still
+  const shift = calm.shift * still * (1 - build)
+  const glance = calm.gaze * still * (1 - build) * (1 - rest)
+  const hips = rig.rest.Hips[1]
+  b.Hips.position.set(
+    0.009 * shift + 0.018 * transfer * walk,
+    hips - (0.003 - 0.002 * breath) * still - (0.014 + 0.032 * contact * contact) * walk - 0.102 * rest,
+    -0.055 * rest,
   )
-  b.Jaw.rotation.x = 0.016 * (1 + breath)
+  b.Spine.rotation.set(
+    0.014 + 0.055 * walk + 0.17 * rest + swing * 0.29,
+    0.045 * contact * walk,
+    -0.032 * shift - 0.049 * transfer * walk,
+  )
+  b.Chest.position.y = rig.rest.Chest[1] - rig.rest.Spine[1] + 0.004 * breath
+  b.Chest.rotation.set(
+    -0.028 * breath + swing * 0.23,
+    0.098 * walk * contact + 0.045 * glance,
+    0.023 * shift + 0.036 * walk * transfer,
+  )
+  b.Neck.rotation.y = 0.085 * glance
+  b.Head.rotation.set(
+    -0.13 +
+      0.25 * rest +
+      0.24 * swing +
+      0.025 * breath -
+      0.045 * walk +
+      0.033 * walk * Math.sin(2 * phase - 0.4),
+    0.21 * glance - 0.104 * contact * walk,
+    0.039 * shift + 0.026 * glance + 0.024 * walk * transfer,
+  )
+  b.Jaw.rotation.x = 0.013 * (1 + breath)
   for (const [side, d] of sides) {
-    b[`${side}Eye`].scale.y = rest ? 0.08 : Math.max(0.1, blink)
-    const step = walk * d
-    const swingLeg = work?.stride === undefined ? 0 : Math.max(0, -d * Math.cos(gait))
-    const bend = rest ? 1.58 : swingLeg * 0.92
-    const thigh = rest ? -0.92 : step * 0.51 - bend * 0.46
-    b[`${side}Thigh`].rotation.x = thigh
-    b[`${side}Shin`].rotation.x = bend
-    b[`${side}Foot`].rotation.x = -thigh - bend
-    // Empty hands follow the stride. Both arms reach towards the site when working.
-    const arm = building ? -0.63 - 0.13 * swing : rest ? -0.51 : -step * 0.42 + d * 0.04 * breath
-    const elbow = building ? -1.05 + 0.77 * swing : -0.12 - 0.035 * breath
-    b[`${side}UpperArm`].rotation.set(arm, 0, d * (building ? -0.06 : 0.016 + 0.009 * breath))
-    b[`${side}Forearm`].rotation.set(elbow, 0, building ? -d * 0.17 : 0)
-    b[`${side}Hand`].rotation.x = building ? 0.27 * swing : 0
+    b[`${side}Eye`].scale.y = 1 - 0.94 * Math.max(rest, calm.blink * still)
+    plant(rig, side, cycle + (d === 1 ? 0 : 0.5), walk, rest)
+    // Opposite arm leads the swinging leg. Wrists follow slightly later.
+    const armSwing = d * walk * Math.cos(phase - 0.16)
+    const arm = 0.44 * armSwing + d * 0.061 * breath - 0.51 * rest - 0.63 * build - 0.13 * swing
+    const elbow = -0.12 - 0.036 * breath - 0.23 * walk + 0.14 * armSwing - 0.93 * build + 0.77 * swing
+    b[`${side}Clavicle`].rotation.z = d * 0.045 * breath
+    b[`${side}UpperArm`].rotation.set(arm, 0, d * (0.018 + 0.01 * breath + 0.048 * walk - 0.078 * build))
+    b[`${side}Forearm`].rotation.set(elbow, 0, -d * 0.17 * build)
+    b[`${side}Hand`].rotation.x =
+      0.27 * swing + 0.082 * d * walk * Math.cos(phase - 0.52) + 0.022 * breath
     for (const digit of digits) {
-      b[`${side}${digit}1`].rotation.z = -0.08 * d
-      b[`${side}${digit}2`].rotation.z = -0.07 * d
+      b[`${side}${digit}1`].rotation.z = -d * (0.08 + 0.07 * walk + 0.017 * breath)
+      b[`${side}${digit}2`].rotation.z = -d * (0.07 + 0.052 * walk)
     }
   }
 }
