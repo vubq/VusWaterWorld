@@ -12,7 +12,7 @@ import { net } from './net'
 import { purifier } from './purifier'
 import { workbench } from './workbench'
 import { storage } from './storage'
-import { footprint } from '../../game/catalog'
+import { depotHalf } from '../raft/starter'
 
 type Id = (typeof buildingIds)[number]
 export const plans = {
@@ -109,9 +109,12 @@ const guides = new Map<string, T.Mesh>()
 let stack: T.Mesh | undefined
 export function siteGuides(kind: number, stocked = false) {
   const floating = kind === 0
-  const [fw, fd] = footprint(kind)
-  const key = `${floating ? 1 : 0}:${fw}x${fd}`
-  if (!guides.has(key)) guides.set(key, rigging(floating, fw, fd))
+  const span = floating ? 0.43 : 0.43 * 0.76
+  const key = buildingIds[kind]
+  if (!guides.has(key)) {
+    const [hx, hz] = kind === 4 ? [depotHalf[0] - 0.034, depotHalf[1] - 0.034] : [span, span]
+    guides.set(key, rigging(floating, hx, hz))
+  }
   const markers = guides.get(key)!.clone()
   if (stocked) markers.add((stack ??= timberStack()).clone())
   return markers

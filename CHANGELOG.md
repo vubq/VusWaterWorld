@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Kho đồ Cấp 1 mái ván gọn và lối đi sát mạn trên DEV
+
+- Dựng lại **Kho đồ Cấp 1 (`2×2`)** gọn hơn với mái ván hai dốc chằng dây dù khớp công thức (`10 ván tàu + 4 dây dù`, không bạt/hình trang trí), giữ đủ 8 mốc lắp và đồng bộ minh họa/mô tả trong [storagePlan.ts](web/src/ui/assets/storagePlan.ts), [depot.ts](web/src/ui/canvas/depot.ts) và [docs/depot.jpg](docs/depot.jpg).
+- Dùng chung kích thước vùng cản `depotHalf` (`1,24 × 1,10` ô) cho va chạm, cọc quây và vùng bấm, chừa dải đi mỗi bên `0,38` ô theo X và `0,45` ô theo Z.
+- Cập nhật [builder.ts](web/src/scene/builder.ts) và [crewMotion.ts](web/src/scene/crewMotion.ts) giúp NPC lách sát mép kho mượt mà kể cả khi lên xuống mạn bè hoặc đặt kho sát nhau; bổ sung quy tắc khớp vật liệu công trình trong [AGENTS.md](AGENTS.md).
+
 ## 2026-12-26 · Vật tư sau lũ, 12 model/icon trôi và chống chồng lấn trên DEV
 
 - Chuyển vật trôi sang 11 món đặc thù hậu Đại Hồng Thủy phân bổ theo 5 vùng biển (cộng bình rỗng trả lại sau khi uống), kèm 12 model 3D (`web/src/models/props/salvage/`), 12 icon SVG `salvage-*` và bảng sinh theo hạt giống (`drift_seed`, JSON 6).

@@ -23,7 +23,7 @@ ID 0–5 nằm trong `stock`. ID 6–11 nằm trong `extra`. Cột mã dùng cho
 | 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Dự trữ |
 | 11 | Đá bọt | `pumice` | Đá núi lửa xốp ở Rạn Hồng | Dự trữ |
 
-Ván mới có 8 ván tàu, 3 dây dù, 1 can nhôm, 8 gói lương khô và 10 bình nước trong kho. Sàn dùng 4 ván và 1 dây. Kho cấp 1 dùng 10 ván và 4 dây. Giải mã tín hiệu dùng 2 ván, 1 can và 3 hộp dữ liệu. Xem [luật sinh tồn và thi công](gameplay.md). Hàng dự trữ chưa có lệnh chế tạo.
+Ván mới có 8 ván tàu, 3 dây dù, 1 can nhôm, 8 gói lương khô và 10 bình nước trong kho. Sàn dùng 4 ván và 1 dây. [Kho cấp 1](depot.jpg) dùng 10 ván và 4 dây. NPC dựng khung gỗ, lợp ván và chằng dây dù trong 40 công xây kho. Giải mã tín hiệu dùng 2 ván, 1 can và 3 hộp dữ liệu. Xem [luật sinh tồn và thi công](gameplay.md). Hàng dự trữ chưa có lệnh chế tạo.
 
 ## Khoảng cách trên mặt biển
 

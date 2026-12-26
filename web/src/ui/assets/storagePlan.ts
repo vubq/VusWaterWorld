@@ -1,5 +1,5 @@
 // Isometric ink drawing for the Tier-1 Storage Depot (Kho đồ) in a 140 × 112 sketch,
-// matching floorPlan.ts style: warm driftwood, hemp lashings, patched canvas awning & cargo.
+// matching floorPlan.ts style: warm driftwood, hemp lashings, split timber roof & cargo.
 export function storagePlan(c: CanvasRenderingContext2D, x: number, y: number, width: number) {
   c.save()
   c.translate(x, y)
@@ -46,7 +46,7 @@ export function storagePlan(c: CanvasRenderingContext2D, x: number, y: number, w
   // Banded wooden supply barrel.
   path('M79 65C79 61 95 61 95 65V81C95 85 79 85 79 81Z', '#b56734', ink, 1.7)
   path('M79 65C79 69 95 69 95 65C95 61 79 61 79 65Z', '#eab269', ink, 1.5)
-  path('M79 71C83 74 91 74 95 71M79 78C83 81 91 81 95 78', '', '#555b62', 1.7)
+  path('M79 71C83 74 91 74 95 71M79 78C83 81 91 81 95 78', '', '#ffd37a', 2.1)
 
   // Front support posts & chunky hemp lashings.
   path('M68 95V50L75 49V94Z', '#b96933', ink, 1.8)
@@ -54,23 +54,19 @@ export function storagePlan(c: CanvasRenderingContext2D, x: number, y: number, w
   // Hemp lashing rings.
   path('M67 52H76V57H67ZM67 86H76V91H67ZM112 34H120V39H112ZM20 38H29V43H20Z', '#ffda82', ink, 1.4)
 
-  // Sloped patched sailcloth lean-to roof (sloping higher toward front-right camera).
-  path('M13 38L72 11 129 33 70 59Z', '#f7e4b6', ink, 2.2)
-  path('M13 38L70 59V64L13 43Z', '#c98849', ink, 1.8)
-  path('M70 59L129 33V38L70 64Z', '#a46434', ink, 1.8)
-  // Patched canvas overlays & terracotta mend square.
-  path('M37 32L66 19 85 27 56 40Z', '#e4b36d', '#8c5328', 1.2)
-  path('M77 35L103 24 117 30 91 41Z', '#ce7340', '#7c3d22', 1.2)
-  // Driftwood roof battens & sunlit canvas edge.
-  path('M28 43L87 17M50 51L109 25', '', '#8c4b23', 2.2)
-  path('M18 38L71 14 123 33', '', '#fff8df', 1.7)
-
-  // Subtle nautical glint stars matching floorPlan.ts.
-  path(
-    'M20 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM116 11l1.8 4.5 4.5 1.8-4.5 1.8-1.8 4.5-1.8-4.5-4.5-1.8 4.5-1.8Z',
-    '#ffcf57',
-    '#8e512f',
-    1.2,
-  )
+  // Timber gable, visible end grain and two cord ties over the ridge.
+  path('M69 55L103 26 130 35 130 41 103 33 69 62Z', '#8b4b2d', ink, 2)
+  path('M101 27L44 8 72 15 130 35Z', '#ae6737', ink, 2)
+  path('M11 36L70 57 70 62 11 41Z', '#94502b', ink, 2)
+  const colors = ['#c88445', '#f3b96a', '#d68f4a', '#ebb265', '#d68b46', '#e8a251', '#ce803f']
+  colors.forEach((color, i) => {
+    const u = 44 + i * 8.45,
+      v = 8 + i * 2.88
+    const d = i % 3 === 1 ? 1 : 0
+    path(`M${u} ${v}l8.5 2.9 -${33 + d} ${28 + d} -8.5 -2.9Z`, color, ink, 1.25)
+  })
+  path('M42 7L104 27V31L42 11Z', '#ffcf79', ink, 1.6)
+  path('M50 11L17 40M95 26L62 56', '', '#87451d', 4.5)
+  path('M50 11L17 40M95 26L62 56', '', '#ffdd89', 2.5)
   c.restore()
 }

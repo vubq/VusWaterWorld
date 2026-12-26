@@ -110,7 +110,7 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
       const tw = w - tx - pad
       text(c, 'Kho ván sơ khai', tx, heroY + 12, 16, ink, true, 'left', tw)
       const introLines = wrap(
-        'Mái bạt buộc dây trên sàn gỗ vớt, giữ vật tư chung cho cả bè.',
+        'Kho lợp ván gỗ, chằng dây dù để giữ hàng.',
         tw,
         compact ? 12.5 : 13,
       )

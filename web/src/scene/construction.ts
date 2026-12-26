@@ -5,7 +5,7 @@ import { footprint } from '../game/catalog'
 import type { Tile, Site } from '../game/types'
 import { availableCells } from '../game/placement'
 import { deckModels } from '../models/buildings/registry'
-import { footprintCenter } from '../models/raft/starter'
+import { depotHalf, footprintCenter } from '../models/raft/starter'
 import { bindings } from '../models/library/bindings'
 import { buildingIds } from '../models/library/catalog'
 import { needsModel, prepareModels } from '../models/library'
@@ -17,7 +17,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   deck.add(additions, markers, pickables)
   const grid = new T.BoxGeometry(0.86, 0.046, 0.86)
   const highlight = new T.MeshBasicMaterial({ color: 0x8affbe, transparent: true, opacity: 0.66 })
-  const depotPickGeo = new T.BoxGeometry(1.78, 1.18, 1.68)
+  const depotPickGeo = new T.BoxGeometry(depotHalf[0] * 2, 1.18, depotHalf[1] * 2)
   const pickMat = new T.MeshBasicMaterial({ visible: false })
 
   const sites = workSites(deck)

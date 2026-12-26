@@ -289,6 +289,70 @@ def check_deck(browser, url):
             sites.sync([])
             if(sites.root.children.length)throw Error('stale construction site')
         }
+        // The reservation is still four tiles. All low geometry, including
+        // temporary lines, must leave the same walking strip around it.
+        const {depotHalf,facilityBox}=await import('/src/models/raft/starter.ts')
+        const {avoidObstacles,route,clearLanding}=await import('/src/scene/builder.ts')
+        const depot=segment(4,0,8).children[0].geometry
+        const recipe=plans['buildings/storage'].parts.map(p=>p.needs)
+        if(JSON.stringify(recipe)!=='[[0,2],[0,4],[0,6],[0,8],[0,10],[1,2],[1,3],[1,4]]')
+            throw Error('expected 10 boards followed by 4 cords')
+        for (const geometry of [depot,siteGuides(4).geometry]){
+            const v=geometry.attributes.position
+            for(let i=0;i<v.count;i++){
+                const x=Math.abs(v.getX(i)),z=Math.abs(v.getZ(i))
+                if(x>.72||z>.63||v.getY(i)>1.33)throw Error('depot eaves too wide or high')
+                if(v.getY(i)<.76&&(x>depotHalf[0]||z>depotHalf[1]))
+                    throw Error('depot blocks perimeter '+[x,v.getY(i),z])
+            }
+        }
+        const V=new Group().position.constructor
+        for (const s of [-1,1]) {
+            const z=s>0?1:-2
+            const plots=[[4,-2,z],[4,0,z]]
+            const boxes=plots.map(t=>facilityBox(...t))
+            const clear=p=>{
+                if(Math.max(Math.abs(p.x),Math.abs(p.z))>2.36||
+                   boxes.some(b=>Math.abs(p.x-b.cx)<b.hx+.14&&Math.abs(p.z-b.cz)<b.hz+.14))
+                   throw Error('depot path clips wall or deck edge '+[p.x,p.z])
+            }
+            for(const sites of [[],[{kind:4,x:0,z}]]) {
+                const game={buildings:sites.length?[plots[0]]:plots, sites}
+                const run=steps=>{
+                    const pts=avoidObstacles(steps.map(([x,z])=>new V(x,0,z*s)),game,{x:0,z})
+                    const path=route(pts)
+                    for(let i=0;i<=120;i++) clear(path.getPoint(i/120))
+                }
+                run([[-2,0],[-2,1],[-2,2],[-1,2],[0,2],[1,2],[2,2]])
+                run([[-1,0],[-1,1],[-1,2],[0,2],[0,1],[0,0]])
+                run([[0,0],[0,2]])
+                // Exercise the actual motion controller across the fallback
+                // cells as well as the geometry of the complete route.
+                const actor=survivor(1), deck=new Group()
+                deck.add(actor.root)
+                const motion=crewMotion(0,actor.root)
+                const person={health:100,swimming:false,working:false,packages:0,
+                    cargo:Array(12).fill(0),pos:[-1,0],water:[0,0],target:null}
+                let t=0
+                for(const [tick,[x,row]] of [[-1,0],[-1,1],[-1,2],[0,2],[1,2],[1,1],[1,0]].entries()){
+                    const step={...person,pos:[x,row*s]}
+                    motion.sync({...game,people:[step],ticks:tick},tick===0)
+                    for(let frame=0;frame<32;frame++){
+                        motion.animate(t+=1/30,1,phases,1)
+                        clear(actor.root.position)
+                    }
+                }
+                const land=new V(1,0,s*2)
+                clearLanding(land,game)
+                clear(land)
+                const sea=new V(1,0,s*3.05)
+                for(let i=0;i<=24;i++){
+                    const p=new V()
+                    board(p,land,sea,i/24,true)
+                    if(Math.abs(p.z)<2.19)throw Error('landing crosses depot')
+                }
+            }
+        }
         const extra = []
         for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++)
             if (Math.max(Math.abs(x), Math.abs(z)) > 2) extra.push([0, x, z])

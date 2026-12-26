@@ -7,6 +7,8 @@ import { strideLength } from '../models/characters/animation/walk'
 import { facilityBox, starterObstacles, type ObstacleBox } from '../models/raft/starter'
 
 const bodyRadius = 0.14
+// The rounded 90° turn cuts the corner by up to 0.035 tiles.
+const cornerPad = bodyRadius + 0.05
 
 function deckChecker(game: Game) {
   const extensions = new Set(
@@ -65,6 +67,20 @@ function segmentHit(a: T.Vector3, b: T.Vector3, box: ObstacleBox, pad: number): 
   return t1 > 1e-4 && t0 < 1 - 1e-4 ? t0 : undefined
 }
 
+// A fallback server step can reference one of the four plot tiles. Route
+// through its outer corner, so consecutive steps stay on the same side of
+// the building even when there is no adjacent strip of open floor.
+function rimPoint(point: T.Vector3, box: ObstacleBox) {
+  point.x = box.cx + (point.x < box.cx ? -1 : 1) * (box.hx + cornerPad)
+  point.z = box.cz + (point.z < box.cz ? -1 : 1) * (box.hz + cornerPad)
+}
+export function clearLanding(point: T.Vector3, game: Game) {
+  if (!Array.isArray(game.buildings)) return
+  for (const box of activeObstacles(game)) {
+    if (box.rim && inside(point.x, point.z, box, bodyRadius)) rimPoint(point, box)
+  }
+}
+
 function pushOutside(
   point: T.Vector3,
   boxes: readonly ObstacleBox[],
@@ -75,6 +91,10 @@ function pushOutside(
     let moved = false
     for (const box of boxes) {
       if (!inside(point.x, point.z, box, bodyRadius)) continue
+      if (box.rim) {
+        rimPoint(point, box)
+        continue
+      }
       for (const pad of [bodyRadius + 0.015, 0.105, 0.05]) {
         const candidates: [number, number][] = [
           [box.cx - box.hx - pad, point.z],
@@ -114,7 +134,7 @@ function skirtSegment(
   onDeck: (x: number, z: number, margin?: number) => boolean,
 ): T.Vector3[] | undefined {
   const alongX = Math.abs(b.x - a.x) >= Math.abs(b.z - a.z)
-  for (const pad of [bodyRadius + 0.015, 0.105, 0.06]) {
+  for (const pad of box.rim ? [cornerPad] : [bodyRadius + 0.015, 0.105, 0.06]) {
     let best: T.Vector3[] | undefined
     let bestScore = Infinity
     for (const sign of [-1, 1]) {
@@ -171,6 +191,10 @@ export function avoidObstacles(
   const onDeck = deckChecker(game)
   const boxes = activeObstacles(game)
   const pts = raw.map((p) => p.clone())
+  // A depot can be planned around someone already standing on deck.
+  for (const box of boxes) {
+    if (box.rim && inside(pts[0].x, pts[0].z, box, bodyRadius)) rimPoint(pts[0], box)
+  }
   // Remove redundant step back to the center of the worker's own starting tile.
   if (pts.length >= 3 && Math.abs(pts[0].x - pts[1].x) < 0.5 && Math.abs(pts[0].z - pts[1].z) < 0.5) {
     const midX = (pts[0].x + pts[2].x) / 2,

@@ -4,10 +4,8 @@ import { light, wood, cream, rope, dark } from '../palette'
 
 // Temporary hemp guides and timber pegs. On open water the pegs mark the full
 // tile in little cork floats; on solid deck they frame the building plot cleanly.
-export function rigging(floating: boolean, width = 1, depth = 1) {
+export function rigging(floating: boolean, halfX: number, halfZ: number) {
   const m = new Model()
-  const halfX = floating ? 0.43 : width > 1 ? width * 0.5 - 0.11 : 0.43 * 0.76
-  const halfZ = floating ? 0.43 : depth > 1 ? depth * 0.5 - 0.13 : 0.43 * 0.76
   const scalePeg = floating ? 0.85 : 0.76
   for (const a of [-1, 1]) {
     for (const b of [-1, 1]) {
@@ -53,12 +51,7 @@ export function timberStack() {
   m.scoped([0, 0, 0], entityScale, () => {
     for (let i = 0; i < 3; i++) {
       const angle = i === 2 ? -0.13 : 0.06
-      m.box(
-        i === 1 ? wood : light,
-        [0.016 * i, 0.043 + 0.08 * i, 0],
-        [0.43, 0.078, 0.14],
-        [0, angle, 0],
-      )
+      m.box(i === 1 ? wood : light, [0.016 * i, 0.043 + 0.08 * i, 0], [0.43, 0.078, 0.14], [0, angle, 0])
     }
     for (const x of [-0.117, 0.148]) m.box(rope, [x, 0.124, 0], [0.022, 0.249, 0.163])
   })

@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-69` | `done` | `5219c53` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push Kho đồ Cấp 1 mái ván và lối đi sát mạn (phiên 67–68) lên `origin/dev` | [2026-12-26-69-timber-depot-git.md](sessions/2026-12-26-69-timber-depot-git.md) |
+| `2026-12-26-68` | `done` | `5219c53` + thay đổi DEV | Thay mái bạt kho cấp 1 bằng mái ván chằng dây, giữ công thức, đồng bộ HUD và triển khai DEV | [2026-12-26-68-timber-depot.md](sessions/2026-12-26-68-timber-depot.md) |
+| `2026-12-26-67` | `done` | `5219c53` + thay đổi DEV | Dựng lại kho hai mái giữ 4 ô đặt, chừa lối sát mạn, thử đường NPC, tải lại và triển khai DEV | [2026-12-26-67-depot.md](sessions/2026-12-26-67-depot.md) |
 | `2026-12-26-66` | `done` | `4970878` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push bộ vật tư sau lũ và chống chồng lấn vật trôi (phiên 64–65) lên `origin/dev` | [2026-12-26-66-salvage-spacing-git.md](sessions/2026-12-26-66-salvage-spacing-git.md) |
 | `2026-12-26-65` | `done` | `4970878` + thay đổi DEV | Tách vật trôi theo dòng trong Rust, bù ép do sóng ở Three.js, kiểm thử xoay và zoom, triển khai DEV | [2026-12-26-65-drift-spacing.md](sessions/2026-12-26-65-drift-spacing.md) |
 | `2026-12-26-64` | `done` | `cf93e4c` → `4970878` + thay đổi DEV | Chốt hải lưu, 11 vật trôi và bình rỗng, 12 model + icon, cân bằng 64 ván, JSON 6, quy tắc nguyên liệu, triển khai DEV | [2026-12-26-64-salvage.md](sessions/2026-12-26-64-salvage.md) |

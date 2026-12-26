@@ -83,6 +83,7 @@ Dùng ván thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hiện nút
 | Kiểm tra thời gian trong bảng | `live_panel` đối chiếu bước mô phỏng trên máy chủ và ảnh vùng biển ở 3×. Tạm dừng ngay trong bảng, kiểm tra ván đứng yên và giữ người đang chọn. Chuột và cảm ứng không có viền vàng. Tab vẫn có dấu chọn và Enter kích hoạt |
 | Đặt sàn, phân người, dừng, tải lại, đổi người | Không trừ khi đặt hoặc phân người. Kho và tiến độ khớp sau khi mở lại. Chỉ sàn hoàn thành mới cho xây tiếp |
 | Từng mốc theo [kế hoạch lắp](assets.md#hình-thái-thi-công-bắt-buộc) | Chỉ thấy hình mờ khi ngắm ô. Các phần đã lắp giữ nguyên, phần mới khớp nhịp búa. Tải lại không phát lại hiệu ứng. Búa dừng khi thiếu vật tư. Chạm nhãn % để quản lý. Thử xoay, zoom, màn hình dọc và ngang |
+| Kho 2×2 cạnh mạn | `tests/models.py` kiểm tra 8 mốc lắp theo 10 ván và 4 dây, vùng cản, cọc thi công, phần nhô của mái ván và lấy mẫu đường đi, kể cả hai kho liền nhau ở hai mạn. Trong game đặt thêm kho ở (1, 0), tải lại giữa chừng và kiểm tra cọc biến mất khi hoàn tất. Chạm kho từ PC và điện thoại, xác nhận mở đúng kho. |
 | Hai người tranh một gỗ, hủy công trường | Không âm kho, nơi đặt trước được ưu tiên, nơi còn lại tự tiếp tục khi có vật tư. Hủy không hoàn vật tư |
 | Bè gốc và bè mở rộng lệch một bên | Khi thu phóng hết hai phía, không lộ mép mặt nước, đường bọt theo đúng sàn mới |
 | Trời mưa, ban đêm, kho cạn, thành viên nghỉ và bị đói | Mặt biển, biểu tượng, chân dung và cảnh báo khớp với trạng thái |

@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-26 21:02 (+07)
-- **Trạng thái công việc**: `done` · Đã chốt commit & push phiên 64–65 (vật tư sau lũ + khoảng cách vật trôi) lên `origin/dev`.
-- **Nhánh & Commit**: `dev` · đã push sau `4970878` (gồm phiên 64–66). Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261226-204908` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-26 21:33 (+07)
+- **Trạng thái công việc**: `done` · Đã chốt commit & push phiên 67–68 (kho cấp 1 mái ván gọn & lối đi sát mạn) lên `origin/dev`.
+- **Nhánh & Commit**: `dev` · đã push sau `5219c53` (gồm phiên 67–69). Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261226-212418` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-26-66-salvage-spacing-git.md](sessions/2026-12-26-66-salvage-spacing-git.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-26-69-timber-depot-git.md](sessions/2026-12-26-69-timber-depot-git.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -21,6 +21,7 @@
 - **Vùng biển DEV (phiên 62–63)** · `simulation/src/voyage.rs` lưu thời gian ngẫu nhiên 2–5 ngày game (960–2400 bước), chọn đều vùng khác, có thể trở lại ngay. `scene/voyage.ts`, `models/props/seascape.ts` và shader nước chuyển vùng tại chỗ. Không số chặng, dự báo hay chọn đích. Phím M → Vùng biển → ô vật liệu → chi tiết. GET `drift_items` chỉ gửi ID, không tần suất. Giải mã tín hiệu hé lộ nguồn gốc mưa. Khi đọc JSON 4 giữ vùng và thời gian đã trôi.
 - **[Đạo cụ theo hành động](../avatars.md#đạo-cụ-theo-hành-động) (phiên 60)** · `animation/actions.ts` điều khiển từng tay, `setHandEquipment` dành cho trang bị sau này. `deckWork.ts` và `cargo.ts` quản lý thao tác và vật tư, `hammering.ts` chỉ hiện búa ở nhịp gõ lúc đang thi công. Trang bị gameplay vẫn khóa.
 - **Thu gom DEV (phiên 57–60, 64)** · `salvage.rs` dùng 12 vị trí, mỗi vật một đơn vị, 11 loại trôi, tối đa 3 món/chuyến, vơ được khi sát mạn hoặc bơi. `boarding.ts` giữ chân ngoài phao khi đổi độ cao, `animation/boarding.ts` điều khiển tay chống, `net.ts` điều khiển hai góc lưới, `gatheringNet.ts` chỉ dựng lưới khi xuống nước vớt đồ. `props/drift.ts` chọn model theo ID, dùng chung với đồ trong lưới. Vật hỗn hợp cũ trên biển giữ 1 đơn vị, kho và túi giữ số lượng theo ID.
+- **[Kho gọn](../depot.jpg) (phiên 67–68)** · `storage.ts` giữ 8 phần lắp và 4 ô đặt, mái ván hai dốc chằng dây dù, không hình vẽ. `depotHalf` tại `models/raft/starter.ts` dùng chung cho vùng cản, cọc quây và vùng bấm. Dải đi mỗi bên 0,38 ô theo X và 0,45 ô theo Z. `scene/builder.ts` và `crewMotion.ts` cho NPC lách mép kể cả lên xuống bè. Chưa thêm lan can.
 - **Kho đồ Cấp 1 hệ ô chứa & dọn đồ khởi đầu (phiên 55–56)** · Đã gỡ lều, luống rau, bếp lửa và thùng cũ khỏi bè `5×5`. Mọi ván mới khởi đầu với **1 Kho đồ Cấp 1** (`id = 4`, `4 ô bè 2×2` tại `(-1, -1)`, tâm `(-0.5, -0.5)`). Thêm Kho đồ vào **Xây dựng** (`10 ván tàu + 4 dây dù`, `40` công, `8` mốc lắp không đinh trong `storage.ts`, cọc/dây & vòng ngắm `2×2`). Mỗi kho cấp 1 mở **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô tối đa `99`** đơn vị và tự tràn sang ô trống tiếp theo. Chạm Kho đồ trên bè mở bảng thông tin (`depot.ts`: giới thiệu, số ô đang dùng/tổng ô, **Mở kho** và **Nâng cấp** tạm khóa); bảng **Kho đồ** (`bag`) dùng lưới **5 cột × 5 hàng (`25 ô/trang`)** với phân trang `1/2`, `1/4`...
 - **[Quy chuẩn HUD và thao tác](../hud.md)** · Đọc trước khi thiết kế UI. Dùng ô hình, thanh, ghim và thẻ chân dung. Chạm để xem chi tiết rồi ra lệnh. Khung NPC kiểu RPG. Tránh bảng và danh sách chữ, giữ đường quay lại từng lớp.
 - **HUD DEV tối giản (phiên 47–56)** · Màn hình chính chỉ giữ: đồng hồ + tốc độ, thanh 5 tài nguyên, nút Cài đặt, la bàn đặt lại góc nhìn và thanh 5 biểu tượng không chữ dưới đáy (`B/I/T/R/M`, hiện gợi ý khi trỏ/giữ/Tab). Chạm NPC → `ⓘ` hoặc mở **Thành viên** để vào khung nhân vật 3D RPG (5 ô trang bị khóa, tab Chỉ số/Túi/Kỹ năng/Sinh hoạt). Esc lùi theo lớp; lật trang neo đáy ở màn dọc/thấp.
@@ -34,7 +35,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: Không. Bản DEV (`/opt/vuswaterworld-dev/releases/20261226-204908`) đã chốt trên `origin/dev`.
+- **Đang dở**: Không còn việc dở. Bản DEV (`/opt/vuswaterworld-dev/releases/20261226-212418`) đã chốt trên `origin/dev`.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, và `createAvatar()` chuẩn `1.0m`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

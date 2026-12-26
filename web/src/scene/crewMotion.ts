@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { avoidObstacles, route } from './builder'
+import { avoidObstacles, clearLanding, route } from './builder'
 import { board } from './boarding'
 import { footprint } from '../game/catalog'
 import type { Game, Person } from '../game/types'
@@ -115,6 +115,7 @@ export function crewMotion(id: number, root: T.Object3D) {
     if (action.crossing) {
       if (action.crossing > 0 && Math.hypot(from.x - next.pos[0], from.z - next.pos[1]) > 0.45)
         from.set(next.pos[0], 0, next.pos[1])
+      clearLanding(action.crossing > 0 ? from : to, g)
       const side = Math.sign(action.crossing > 0 ? to.z : from.z)
       yaw = side * action.crossing > 0 ? 0 : Math.PI
     } else if (caughtSlot != null) {
@@ -146,7 +147,10 @@ export function crewMotion(id: number, root: T.Object3D) {
       root.position.copy(to)
       water = Number(person.swimming)
       elapsed = duration
-    } else if (!action.crossing && from.distanceTo(to) > 0.005) path = route(points)
+    } else if (!action.crossing && from.distanceTo(to) > 0.005) {
+      if (points.length > 1) path = route(points)
+      else root.position.copy(to)
+    }
     return !!path || reset || action.salvaging || action.unload || !!action.crossing
   }
   function animate(t: number, speed: number, phases: Float32Array, gain: number) {

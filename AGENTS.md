@@ -45,6 +45,7 @@
 
 ## Quy tắc bắt buộc khi tạo hoặc thay model xây dựng
 
+- Hình dáng và vật liệu nhìn thấy của công trình phải hợp với cấp và loại nguyên liệu trong công thức. Ví dụ kho cấp 1 dùng ván tàu và dây dù nên mái lợp ván, chằng dây, không có bạt hay hình vẽ. Nếu cần vật liệu khác, đề xuất nguồn và chi phí. Đồng bộ mẫu xây, hình trong cửa sổ chi tiết và model thật.
 - Mỗi loại có thể xây, kể cả sàn và GLB, phải có **một model chia thành các bộ phận có tên, lắp theo tiến độ và vật tư đã dùng**. Hình mờ chỉ dùng lúc ngắm ô đặt. Sau khi đặt chỉ hiện dấu quây bằng vật liệu sinh tồn và các phần đã lắp. Bảo đảm có các hình thái nền, thân, chi tiết và hoàn thành. Từng công trình tự chọn mốc phù hợp.
 - Đăng ký [kế hoạch lắp](web/src/models/buildings/stages.ts) và dùng chung bộ phận với [model hoàn thành](web/src/models/buildings/registry.ts). Tách cọc, dây và vật tư tạm khỏi model. Giữ cùng tâm, hướng và kích thước ô. GLB liên kết thủ công bằng nhóm có tên theo [quy chuẩn model](docs/assets.md#hình-thái-thi-công-bắt-buộc).
 - Chỉ Rust được tăng tiến độ và trừ dần vật tư khi người được phân công đã đến nơi. Đặt, phân người và đổi người đều giữ nguyên kho. Chỉ khi hoàn thành mới ghép sàn, mở ô mới hoặc tính hiệu lực công trình.
