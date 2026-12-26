@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-75` | `done` | `3695fb4` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push chất liệu vân gỗ bè và bảng màu kho cấp 1 (phiên 73–74) lên `origin/dev` | [2026-12-26-75-raft-timber-git.md](sessions/2026-12-26-75-raft-timber-git.md) |
+| `2026-12-26-74` | `done` | `3695fb4` + thay đổi DEV | Thử sàn mật ong, mái nâu đỏ và dây kem. So ảnh và triển khai DEV | [2026-12-26-74-wood-color.md](sessions/2026-12-26-74-wood-color.md) |
+| `2026-12-26-73` | `done` | `3695fb4` + thay đổi DEV | Thử gỗ bè có vân, mái kho lợp chồng và dây buộc, kiểm thử và triển khai DEV | [2026-12-26-73-raft-timber.md](sessions/2026-12-26-73-raft-timber.md) |
 | `2026-12-26-72` | `done` | `443f1ba` → commit trên `dev` | Chốt chuẩn mỹ thuật bản đồ theo phiên 71 và đẩy cảnh năm vùng lên `origin/dev` | [2026-12-26-72-map-art-git.md](sessions/2026-12-26-72-map-art-git.md) |
 | `2026-12-26-71` | `done` | `443f1ba` + thay đổi DEV | Làm mềm hình học cảnh biển, tán lá, khúc xạ và bọt, so ảnh cận và triển khai DEV | [2026-12-26-71-natural-coasts.md](sessions/2026-12-26-71-natural-coasts.md) |
 | `2026-12-26-70` | `done` | `443f1ba` + thay đổi DEV | Dựng cảnh nổi và chìm cho năm vùng biển, chỉnh nước, thử ranh giới và triển khai DEV | [2026-12-26-70-seascapes.md](sessions/2026-12-26-70-seascapes.md) |

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Model, type Point } from '../../render/geometry'
+import { wood, hemp, endGrain } from '../construction/timber'
 import type { Cell } from './floor'
 import type { Tile } from '../../game/types'
 
@@ -9,11 +10,11 @@ const y = -0.157
 const capLen = 0.032
 export const floatReach = inset + radius
 
-// Seamless straight 10-sided floating log shaft along local X [-0.5, +0.5].
+// Seamless straight 16-sided floating log shaft along local X [-0.5, +0.5].
 // Axe-cut caps live in their own un-scaled mesh so straight runs have zero sausage seams.
 function logTemplate() {
   const m = new Model()
-  const sides = 10
+  const sides = 16
   const x0 = -0.5,
     x1 = 0.5
 
@@ -26,37 +27,37 @@ function logTemplate() {
     const a0 = (k / sides) * Math.PI * 2
     const a1 = ((k + 1) / sides) * Math.PI * 2
     const midY = Math.sin((a0 + a1) / 2)
-    const color = midY > 0.35 ? '#ce7e43' : midY > -0.3 ? '#bc6d36' : '#9a5427'
+    const color = midY > 0.35 ? '#a7613d' : midY > -0.3 ? '#804636' : '#46404a'
     const p0a: Point = [x0, Math.sin(a0) * radius, Math.cos(a0) * radius]
     const p0b: Point = [x0, Math.sin(a1) * radius, Math.cos(a1) * radius]
     const p1a: Point = [x1, Math.sin(a0) * radius, Math.cos(a0) * radius]
     const p1b: Point = [x1, Math.sin(a1) * radius, Math.cos(a1) * radius]
     // Outward winding along +X with angle sweeping +Z -> +Y -> -Z -> -Y.
-    quad(color, p0b, p0a, p1a, p1b)
+    const start = m.vertexCount
+    // The grain turns under the binding, so adjacent instances meet at identical UVs.
+    const a: Point = [0, p0a[1], p0a[2]],
+      b: Point = [0, p0b[1], p0b[2]]
+    quad(color, p0b, p0a, a, b)
+    quad(color, b, a, p1a, p1b)
+    wood(m, start, 3, (x, _y, z) => [0.12 + 1.48 * Math.abs(x), 0.5 + (0.44 * z) / radius])
   }
   return m.mesh()
 }
 
-// Un-scaled axe-beveled cap with crisp 5-ring tree-ring grain extending from x = 0 toward +X.
+// Un-scaled axe-beveled cap with split end grain extending from x = 0 toward +X.
 function capTemplate() {
   const m = new Model()
-  const sides = 10
+  const sides = 16
   m.add(
     new T.CylinderGeometry(0.109, radius, capLen, sides, 1, true),
-    '#a45a2c',
+    '#693b34',
     [capLen / 2, 0, 0],
     [1, 1, 1],
     [0, 0, -Math.PI / 2],
   )
-  for (const [r, offset, color] of [
-    [0.109, 0, '#f2b568'],
-    [0.082, 0.001, '#c47238'],
-    [0.066, 0.002, '#e8a356'],
-    [0.044, 0.003, '#bc6c35'],
-    [0.022, 0.004, '#8a4a24'],
-  ] as const) {
-    m.add(new T.CircleGeometry(r, sides), color, [capLen + offset, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0])
-  }
+  const first = m.vertexCount
+  m.add(new T.CircleGeometry(0.109, sides), '#efb875', [capLen, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0])
+  endGrain(m, first, (_x, y, z) => [y / 0.109, z / 0.109])
   return m.mesh()
 }
 
@@ -64,7 +65,7 @@ function capTemplate() {
 // Entire geometry remains strictly below y = 0 (max.y <= -0.012) and fits every concave-trimmed edge.
 function edgeLashingTemplate() {
   const m = new Model()
-  const sides = 10
+  const sides = 16
   const cz = 0.5 + inset
   function band(a: number, b: number, r0: number, r1: number, color: string) {
     m.add(
@@ -76,18 +77,23 @@ function edgeLashingTemplate() {
     )
   }
   for (const [x, color] of [
-    [-0.027, '#f0ca80'],
-    [0, '#dba559'],
-    [0.027, '#c99247'],
+    [-0.027, '#fff3cd'],
+    [0, '#ffe9bc'],
+    [0.027, '#f4ddb0'],
   ] as const) {
+    const first = m.vertexCount
     band(x - 0.011, x - 0.006, radius, 0.136, color)
     band(x - 0.006, x + 0.006, 0.136, 0.136, color)
     band(x + 0.006, x + 0.011, 0.136, radius, color)
+    hemp(m, first, (px, py, pz) => [
+      0.5 + (0.92 * Math.atan2(py - y, pz - cz)) / (Math.PI * 2),
+      0.5 + (px - x) / 0.022,
+    ])
   }
   for (const s of [-1, 1]) {
     // Upper diagonal anchor cords tucking from the float wrap beneath the deck rim.
     m.rod(
-      s < 0 ? '#e0b062' : '#c99247',
+      s < 0 ? '#d6ba8f' : '#f4ddb0',
       [s * 0.024, -0.046, cz - 0.045],
       [s * 0.06, -0.028, 0.415],
       0.0155,
@@ -95,7 +101,7 @@ function edgeLashingTemplate() {
     )
     // Lower diagonal brace cords pulling inward to the runner underside.
     m.rod(
-      s < 0 ? '#c99247' : '#b67f39',
+      s < 0 ? '#f4ddb0' : '#865d46',
       [s * 0.024, -0.165, cz - 0.105],
       [s * 0.06, -0.135, 0.41],
       0.0155,

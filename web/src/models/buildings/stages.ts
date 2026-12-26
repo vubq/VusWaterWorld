@@ -47,7 +47,7 @@ function source(id: Id, key: string, x: number, z: number) {
 // one draw for all its installed parts.
 const ranges = new Map<string, T.Group>()
 function builtIn(id: Id, from: number, to: number, x: number, z: number) {
-  const variant = id === 'raft/floor' ? id + ':' + (17 * x + 13 * z) : id
+  const variant = id === 'raft/floor' ? id + ':' + x + ',' + z : id
   const key = variant + '-' + from + '-' + to
   let group = ranges.get(key)
   if (!group) {

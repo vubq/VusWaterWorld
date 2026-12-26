@@ -1,102 +1,21 @@
 import type { Model, Point } from '../../render/geometry'
 import { part, type Assembly } from '../construction/parts'
+import { wood, hemp } from '../construction/timber'
 import { crate } from '../props/crate'
+import { roof, post, end, peak, eave, pitch } from './storageRoof'
 
 const sides = [-1, 1]
-const post = 0.736,
-  end = 0.623,
-  eave = 1.225,
-  peak = 1.61
-const teak = '#a75a30',
-  cut = '#ffc57b',
-  shade = '#683b2b',
-  flax = '#ffcf80'
-const pitch = (peak - eave) / end
-
-// Individual thick split planks rest on the two sloping timber frames.
-// Each plank has its own bevel, slightly uneven cut and exposed end grain.
-function roof(m: Model, x: number, z: number) {
-  const timber = ['#b97443', '#d39959', '#b66e3b', '#ca8248', '#e2a262', '#bc743f', '#cc864b']
-  const lengths = [0.817, 0.864, 0.831, 0.838, 0.874, 0.822, 0.852]
-  for (const side of sides) {
-    for (let i = 0; i < 7; i++) {
-      const j = side === 1 ? i : 6 - i
-      const center = x + (i - 3) * 0.273
-      const length = lengths[j]
-      const point = (dx: number, d: number, lift: number): Point => [
-        center + dx,
-        peak + 0.073 - pitch * d + lift,
-        z + side * d,
-      ]
-      const tone = timber[j]
-      const lip = j % 2 ? 0.014 : -0.009
-      // Profile across the board. The darker edges stay visible at low zoom.
-      const profile = [
-        [-0.132, 0],
-        [-0.132, 0.067],
-        [-0.112, 0.088],
-        [0.112, 0.088],
-        [0.132, 0.067],
-        [0.132, 0],
-      ]
-      const start = profile.map(([u, h]) => point(u, 0, h))
-      const finish = profile.map(([u, h]) => point(u, length + (u * lip) / 0.132, h))
-      const edges = [shade, '#edaf6a', tone, '#95532f', shade, '#7e4429']
-      for (let k = 0; k < profile.length; k++) {
-        const n = (k + 1) % profile.length
-        m.tri(edges[k], start[k], start[n], finish[k])
-        m.tri(edges[k], start[n], finish[n], finish[k])
-      }
-      for (let k = 1; k < profile.length - 1; k++) {
-        m.tri('#9b572e', finish[0], finish[k], finish[k + 1])
-      }
-      const u = j % 2 ? 0.047 : -0.043
-      const v = length - 0.032
-      m.tri(
-        '#844425',
-        point(u - 0.007, v, 0.089),
-        point(u + 0.01, v, 0.089),
-        point(u - 0.018, v - 0.14 - 0.063 * (j % 3), 0.089),
-      )
-      m.tri(
-        '#efb872',
-        point(-u, 0.09, 0.089),
-        point(-u + 0.013, 0.18, 0.089),
-        point(-u + 0.018, 0.36, 0.089),
-      )
-    }
-  }
-  // The center batten closes the joint where the two banks meet.
-  m.box('#86472a', [x, peak + 0.166, z], [1.956, 0.081, 0.146])
-  m.box('#d89751', [x, peak + 0.209, z], [1.957, 0.018, 0.122])
-}
-
-function tieDowns(m: Model, x: number, z: number) {
-  for (const a of sides) {
-    const u = x + a * post
-    for (const side of sides) {
-      const p: Point = [u, peak + 0.235, z + side * 0.069]
-      const slope = (d: number, h: number): Point => [u, peak + h - pitch * d, z + side * d]
-      const contact = slope(0.114, 0.183)
-      // Follow each outside plank around the cut end and back to the post.
-      const edge = a === side ? 0.875 : 0.84
-      const lip = slope(edge, 0.183)
-      const under = slope(edge, 0.067)
-      m.rod(flax, p, contact, 0.022, 7)
-      m.rod(flax, contact, lip, 0.022, 7)
-      m.rod('#e9ad5a', lip, under, 0.022, 7)
-      m.rod('#cf8734', under, [u, eave - 0.124, z + side * end], 0.022, 7)
-    }
-    m.rod(flax, [u, peak + 0.235, z - 0.069], [u, peak + 0.235, z + 0.069], 0.022, 7)
-    m.rod('#e9ad5a', [u - 0.024, peak + 0.236, z - 0.04], [u + 0.027, peak + 0.236, z + 0.055], 0.029, 6)
-  }
-}
+const teak = '#78412f',
+  cut = '#efb975',
+  shade = '#432831',
+  flax = '#ffe6b4'
 
 function cargo(m: Model, x: number, z: number) {
+  const contents = m.vertexCount
   // Stored goods, separate from the structure. An open front and side
   // keep the raised floor, shelf and supplies legible at gameplay zoom.
   for (const s of sides) m.box(shade, [x + s * 0.52, 0.39, z - 0.395], [0.08, 0.5, 0.32])
-  m.box('#d98a42', [x, 0.65, z - 0.39], [1.38, 0.066, 0.37])
+  m.box('#a9754a', [x, 0.65, z - 0.39], [1.38, 0.066, 0.37])
   crate(m, x - 0.342, 0.683, z - 0.38, 0.355)
   crate(m, x - 0.37, 0.15, z + 0.277, 0.545)
   for (let i = 0; i < 3; i++)
@@ -111,14 +30,16 @@ function cargo(m: Model, x: number, z: number) {
   const px = x + 0.323,
     pz = z + 0.248
   for (const s of sides) {
+    const first = m.vertexCount
     m.cyl(
-      s < 0 ? '#a15832' : '#c67a45',
+      s < 0 ? '#704032' : '#ad5938',
       [px, 0.472 + s * 0.157, pz],
       s < 0 ? 0.208 : 0.247,
       0.316,
       12,
       s < 0 ? 0.247 : 0.208,
     )
+    wood(m, first, 6, (x, y, z) => [(y - 0.155) / 0.635, 0.5 + (x - px - z + pz) * 1.4])
     for (let i = 0; i < 12; i++) {
       const angle = (i * Math.PI) / 6
       const point = (r: number, y: number): Point => [
@@ -126,24 +47,62 @@ function cargo(m: Model, x: number, z: number) {
         y,
         pz + r * Math.cos(angle),
       ]
-      m.rod('#82432a', point(0.247, 0.471), point(0.209, 0.471 + s * 0.313), 0.007, 4)
+      m.rod('#462731', point(0.247, 0.471), point(0.209, 0.471 + s * 0.313), 0.007, 4)
     }
     for (const dy of [0.176, 0.214])
-      m.cyl(dy === 0.176 ? '#d78e37' : flax, [px, 0.472 + s * dy, pz], 0.239, 0.036, 12)
+      m.cyl(dy === 0.176 ? '#be8b53' : flax, [px, 0.472 + s * dy, pz], 0.239, 0.036, 12)
   }
-  m.cyl('#edb469', [px, 0.792, pz], 0.179, 0.02, 12)
+  m.cyl('#f5c486', [px, 0.792, pz], 0.179, 0.02, 12)
   m.cyl(teak, [px + 0.073, 0.808, pz + 0.035], 0.03, 0.015, 7)
+  // Shade the back of the shelf and the feet of the crates inside the shed.
+  m.shade(
+    contents,
+    (_x, y, pz) =>
+      (0.65 + 0.35 * Math.min(1, (pz - z + 0.65) / 1.12)) * Math.min(1, 0.53 + 1.4 * (y - 0.13)),
+  )
   // A spare coil hangs from the supported side rail.
   m.rod(teak, [x + 0.7, 0.84, z - 0.122], [x + 0.83, 0.84, z - 0.122], 0.038, 7)
-  for (const a of [0.742, 0.79]) {
-    const point = (i: number): Point => [
-      x + a,
-      0.684 + 0.166 * Math.cos((i * Math.PI) / 6),
-      z - 0.122 + 0.137 * Math.sin((i * Math.PI) / 6),
-    ]
-    for (let i = 0; i < 12; i++) m.rod(a > 0.76 ? flax : '#da8637', point(i), point(i + 1), 0.027, 5)
+  for (let j = 0; j < 4; j++) {
+    const dx = 0.738 + j * 0.032
+    const point = (i: number): Point => {
+      const angle = (i * Math.PI) / 3
+      const half = 0.104 + 0.02 * j - 0.022 * Math.cos(angle)
+      return [
+        x + dx + 0.007 * Math.sin(2 * angle + j),
+        0.656 + (0.182 + 0.005 * j) * Math.cos(angle),
+        z - 0.122 + half * Math.sin(angle),
+      ]
+    }
+    m.rope(
+      j % 2 ? flax : '#cd9e6b',
+      Array.from({ length: 6 }, (_, i) => point(i)),
+      0.019,
+      true,
+    )
   }
-  m.box('#ab4e2c', [x + 0.77, 0.515, z - 0.122], [0.115, 0.068, 0.077])
+  for (const y of [0.756, 0.782]) {
+    m.rope(
+      '#e6be8b',
+      [
+        [x + 0.73, y, z - 0.235],
+        [x + 0.845, y, z - 0.255],
+        [x + 0.864, y, z - 0.127],
+        [x + 0.847, y, z + 0.015],
+        [x + 0.73, y, z - 0.02],
+      ],
+      0.014,
+    )
+  }
+  m.rope(
+    flax,
+    [
+      [x + 0.825, 0.76, z - 0.17],
+      [x + 0.858, 0.66, z - 0.2],
+      [x + 0.843, 0.42, z - 0.205],
+      [x + 0.826, 0.359, z - 0.17],
+    ],
+    0.014,
+  )
 }
 
 export const storage: Assembly = {
@@ -154,12 +113,17 @@ export const storage: Assembly = {
       for (const s of sides) m.box(teak, [x, 0.085, z + s * 0.588], [1.66, 0.064, 0.117])
     }),
     part('Pallet', 22, [0, 4], (m, x, z) => {
-      const tones = ['#d88c50', '#edac65', '#dc9153', '#f2be7f', '#e79f57', '#e9b272', '#d88648']
-      tones.forEach((c, i) =>
-        m.box(c, [x, 0.123, z + (i - 3) * 0.21], [1.69 + (i % 2) * 0.025, 0.066, 0.199]),
-      )
+      const tones = ['#bb855e', '#cf9c6f', '#c28d66', '#dcad7c', '#c29066', '#c89970', '#b4825b']
+      tones.forEach((c, i) => {
+        const first = m.vertexCount
+        const cz = z + (i - 3) * 0.21
+        m.box(c, [x, 0.123, cz], [1.69 + (i % 2) * 0.025, 0.066, 0.199])
+        wood(m, first, i, (px, _y, pz) => [0.5 + (px - x) / 1.72, 0.5 + (pz - cz) / 0.199])
+      })
       for (const s of sides) {
-        m.box('#8d4b2c', [x, 0.137, z + s * 0.724], [1.72, 0.112, 0.052])
+        const first = m.vertexCount
+        m.box('#9e512b', [x, 0.137, z + s * 0.724], [1.72, 0.112, 0.052])
+        wood(m, first, 1, (px, y) => [0.5 + (px - x) / 1.72, 0.5 + (y - 0.137) / 0.112])
         m.box(cut, [x, 0.193, z + s * 0.724], [1.72, 0.016, 0.055])
       }
     }),
@@ -168,31 +132,56 @@ export const storage: Assembly = {
         for (const b of sides) {
           const px = x + a * post,
             pz = z + b * end
-          m.cyl(a === b ? '#b16332' : '#98512e', [px, 0.695, pz], 0.072, 1.1, 8, 0.062)
+          const first = m.vertexCount
+          m.cyl(a === b ? '#995331' : '#86412b', [px, 0.695, pz], 0.072, 1.1, 12, 0.062)
+          wood(m, first, 4, (u, y, v) => [(y - 0.145) / 1.1, 0.5 + (u - px - v + pz) * 5])
           m.cyl(shade, [px, 0.235, pz], 0.089, 0.16, 8, 0.08)
           m.cyl(cut, [px, 1.247, pz], 0.064, 0.022, 8)
         }
     }),
     part('Braces', 50, [0, 8], (m, x, z) => {
-      for (const [i, c] of ['#93502e', '#aa5c32', '#b76d38', '#975332'].entries()) {
-        m.box(c, [x, 0.3 + i * 0.211, z - 0.664], [1.472, 0.188, 0.056])
-        if (i < 3) m.box(c, [x - 0.77, 0.3 + i * 0.211, z], [0.053, 0.188, 1.235])
+      for (const [i, c] of ['#864b35', '#b96d3d', '#934e31', '#ac6941'].entries()) {
+        const y = 0.3 + i * 0.211
+        const span = 1.52 + (i % 2) * 0.036
+        const first = m.vertexCount
+        m.box(c, [x, y, z - 0.664], [span, 0.195, 0.056])
+        wood(m, first, i + 3, (u, h) => [0.5 + (u - x) / span, 0.5 + (h - y) / 0.195])
+        if (i < 3) {
+          const side = m.vertexCount
+          m.box(c, [x - 0.77, y, z], [0.053, 0.195, 1.255])
+          wood(m, side, i + 1, (_u, h, v) => [0.5 + (v - z) / 1.255, 0.5 + (h - y) / 0.195])
+        }
+        m.shade(first, (_u, h) => (h > y ? 0.8 : 1) * (1 - i * 0.05))
       }
       for (const s of sides) {
-        m.box('#dd9956', [x + s * 0.348, 0.615, z - 0.704], [0.076, 0.999, 0.054], [0, 0, -s * 0.71])
+        const first = m.vertexCount
+        m.box('#e3a55d', [x + s * 0.348, 0.615, z - 0.708], [0.091, 0.999, 0.054], [0, 0, -s * 0.71])
+        wood(m, first, 3 + s, (u, h) => {
+          const dx = u - x - s * 0.348,
+            dy = h - 0.615
+          return [
+            0.5 + dy * Math.cos(0.71) + s * dx * Math.sin(0.71),
+            0.5 + (dx * Math.cos(0.71) - s * dy * Math.sin(0.71)) / 0.091,
+          ]
+        })
         m.rod(teak, [x + s * post, 0.917, z + end], [x + s * 0.45, eave, z + end], 0.041, 7)
         m.rod(teak, [x + post, 0.929, z + s * end], [x + post, eave, z + s * 0.33], 0.04, 7)
       }
-      m.box('#d18b45', [x + 0.723, 0.255, z], [0.06, 0.129, 1.22])
+      const rails = m.vertexCount
+      m.box('#985732', [x + 0.723, 0.255, z], [0.06, 0.129, 1.22])
       m.box(teak, [x + 0.697, 0.84, z], [0.072, 0.094, 2 * end])
+      wood(m, rails, 2, (_u, h, v) => [
+        0.5 + (v - z) / (2 * end),
+        0.5 + (h < 0.5 ? h - 0.255 : h - 0.84) * 7,
+      ])
     }),
     part('Rafters', 64, [0, 10], (m, x, z) => {
       for (const s of sides) {
         m.rod(teak, [x - 0.907, eave, z + s * end], [x + 0.907, eave, z + s * end], 0.068, 8)
         m.rod(teak, [x + s * post, eave, z - 0.677], [x + s * post, eave, z + 0.677], 0.061, 8)
-        m.rod('#c57437', [x + s * post, eave, z], [x + s * post, peak, z], 0.045, 7)
+        m.rod('#864930', [x + s * post, eave, z], [x + s * post, peak, z], 0.045, 7)
         for (const a of [-post, 0, post]) {
-          m.rod('#b06b3b', [x + a, peak, z], [x + a, peak - pitch * 0.765, z + s * 0.765], 0.054, 7)
+          m.rod('#85472f', [x + a, peak, z], [x + a, peak - pitch * 0.765, z + s * 0.765], 0.054, 7)
         }
       }
       m.rod(shade, [x - 1, peak, z], [x + 1, peak, z], 0.074, 9)
@@ -203,15 +192,33 @@ export const storage: Assembly = {
         for (const b of sides) {
           const px = x + a * post,
             pz = z + b * end
-          for (const y of [0.31, 0.344, 1.105, 1.143, 1.181])
-            m.cyl(y === 1.143 ? '#d68739' : flax, [px, y, pz], 0.087, 0.032, 9)
+          for (const y of [0.31, 0.344, 1.105, 1.143, 1.181]) {
+            const first = m.vertexCount
+            m.cyl('#fff0c8', [px, y, pz], 0.089, 0.035, 12)
+            hemp(m, first, (u, h, v) => [0.5 + Math.atan2(u - px, v - pz) / 6.4, 0.5 + (h - y) / 0.035])
+          }
+          m.rod(flax, [px + 0.085 * a, 1.19, pz], [px + 0.048 * a, 1.086, pz + b * 0.08], 0.015)
+          m.rod('#cf9d6a', [px + 0.078 * a, 1.08, pz], [px + 0.044 * a, 1.19, pz + b * 0.08], 0.015)
+          if (b < 0) {
+            // Visible turns around the brace and backing boards on the closed face.
+            for (const y of [0.897, 0.929]) {
+              m.rope(
+                flax,
+                [
+                  [px - a * 0.134, y, pz - 0.055],
+                  [px - a * 0.123, y, pz - 0.132],
+                  [px + a * 0.015, y, pz - 0.117],
+                  [px + a * 0.073, y, pz - 0.04],
+                  [px + a * 0.064, y, pz + 0.01],
+                ],
+                0.014,
+              )
+            }
+          }
           for (const y of [0.123, 0.166]) m.box(flax, [px, y, z + b * 0.723], [0.077, 0.034, 0.073])
         }
     }),
-    part('Roof', 86, [1, 3], (m, x, z) => {
-      roof(m, x, z)
-      tieDowns(m, x, z)
-    }),
+    part('Roof', 86, [1, 3], roof),
     part('Racks', 96, [1, 4], cargo),
   ],
 }

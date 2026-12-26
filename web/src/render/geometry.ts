@@ -16,6 +16,33 @@ export class Model {
     return this.positions.length === 0
   }
   private colors: number[] = []
+  private surface = material
+  private uvs?: number[]
+
+  // Bake soft contact darkening into local vertex colours once at assembly time.
+  shade(first: number, light: (x: number, y: number, z: number) => number) {
+    for (let i = first * 3; i < this.positions.length; i += 3) {
+      const amount = light(this.positions[i], this.positions[i + 1], this.positions[i + 2])
+      this.colors[i] *= amount
+      this.colors[i + 1] *= amount
+      this.colors[i + 2] *= amount
+    }
+  }
+
+  // Project only the newly emitted primitive, in its own space before scoped scaling.
+  // Unpainted faces in a textured batch sample the neutral corner of the same atlas.
+  texture(
+    first: number,
+    atlas: T.MeshLambertMaterial,
+    project: (x: number, y: number, z: number) => [number, number],
+  ) {
+    if (this.uvs && this.surface !== atlas) throw Error('Mixed atlases in one model')
+    this.surface = atlas
+    const uv = (this.uvs ??= [])
+    while (uv.length < first * 2) uv.push(0, 0)
+    for (let i = first * 3; i < this.positions.length; i += 3)
+      uv.push(...project(this.positions[i], this.positions[i + 1], this.positions[i + 2]))
+  }
   add(
     geo: T.BufferGeometry,
     c: string,
@@ -54,14 +81,17 @@ export class Model {
       new T.Quaternion().setFromUnitVectors(axis, d.normalize()),
     )
   }
-  rope(c: string, pts: Point[], r = 0.012) {
+  rope(c: string, pts: Point[], r = 0.012, closed = false) {
     this.add(
       new T.TubeGeometry(
-        new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))),
+        new T.CatmullRomCurve3(
+          pts.map((p) => new T.Vector3(...p)),
+          closed,
+        ),
         pts.length * 4,
         r,
         5,
-        false,
+        closed,
       ),
       c,
     )
@@ -89,7 +119,12 @@ export class Model {
     geometry.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     geometry.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
     geometry.computeVertexNormals()
-    const m = new T.Mesh(geometry, material)
+    if (this.uvs) {
+      const uv = new Float32Array(this.vertexCount * 2)
+      uv.set(this.uvs)
+      geometry.setAttribute('uv', new T.BufferAttribute(uv, 2))
+    }
+    const m = new T.Mesh(geometry, this.surface)
     m.castShadow = m.receiveShadow = true
     return m
   }

@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Chất liệu vân gỗ bè và bảng màu kho cấp 1 trên DEV
+
+- Thêm texture vân gỗ, mặt cắt và dây buộc sinh bằng code (`web/src/models/construction/timber.ts`, `512×1024`) dùng chung với chiếu UV và đổ tối tiếp xúc theo đỉnh trong [geometry.ts](web/src/render/geometry.ts); gộp sàn bè còn 3 lượt vẽ `InstancedMesh` và đồng bộ khóa cache thi công theo tọa độ `(x, z)`.
+- Tách mái kho cấp 1 hai lớp chồng mí kèm nẹp tròn và dây đôi sang [storageRoof.ts](web/src/models/buildings/storageRoof.ts), nâng chi tiết vách, cột, thùng ván ([storage.ts](web/src/models/buildings/storage.ts), [crate.ts](web/src/models/props/crate.ts)) mà vẫn giữ nguyên 8 mốc lắp và kích thước vùng cản.
+- Tinh chỉnh bảng màu sàn mật ong, gỗ mạn sẫm, mái nâu đỏ và dây kem giúp nhà kho tách rõ khỏi nền ván, kèm ảnh đối chiếu [raft-timber.jpg](docs/raft-timber.jpg) và [raft-colors.jpg](docs/raft-colors.jpg).
+
 ## 2026-12-26 · Cảnh quan năm vùng biển trên DEV
 
 - Làm lại [năm vùng biển](docs/seascapes.jpg) với bãi cạn, rừng ngập, tàn tích công nghiệp, thảm rong và rạn san hô. Các cụm cảnh chừa luồng để NPC bơi vớt vật tư.

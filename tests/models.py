@@ -361,6 +361,14 @@ def check_deck(browser, url):
         const {depotHalf,facilityBox}=await import('/src/models/raft/starter.ts')
         const {avoidObstacles,route,clearLanding}=await import('/src/scene/builder.ts')
         const depot=segment(4,0,8).children[0].geometry
+        const depotBatch=deckModels([[4,0,0]])
+        const complete=depotBatch.root.children.find(c=>c.isMesh && !c.isInstancedMesh)
+        const staged=segment(4,0,8).children[0]
+        if(!staged.material.map || staged.material!==complete.material ||
+            !depot.attributes.uv.array.every((v,i)=>Number.isFinite(v) &&
+                Math.abs(v-complete.geometry.attributes.uv.array[i])<1e-5))
+            throw Error('warehouse surface changes on completion')
+        depotBatch.dispose()
         const recipe=plans['buildings/storage'].parts.map(p=>p.needs)
         if(JSON.stringify(recipe)!=='[[0,2],[0,4],[0,6],[0,8],[0,10],[1,2],[1,3],[1,4]]')
             throw Error('expected 10 boards followed by 4 cords')
@@ -429,9 +437,9 @@ def check_deck(browser, url):
             const batch = deckModels(tiles)
             const parts = batch.root.getObjectByName('raft/floor').children
             const total = 25 + tiles.filter(([kind]) => !kind).length
-            if (parts.length !== 4 || batch.root.getObjectByName('raft/rim'))
+            if (parts.length !== 3 || batch.root.getObjectByName('raft/rim'))
                 throw Error('unexpected perimeter or floor draw count')
-            const [frames,boards,marks,ties] = parts
+            const [frames,boards,ties] = parts
             if (shared && parts.some((part,i)=>part.geometry!==shared[i]))
                 throw Error('tile geometry rebuilt')
             shared = parts.map(part=>part.geometry)
@@ -458,15 +466,20 @@ def check_deck(browser, url):
                 const expected = tile.attributes.color
                 for (let j = 0; j < 4; j++) {
                     const index = 4*i + j
-                    for (const mesh of [boards, marks]) {
-                        mesh.getMatrixAt(index, inst)
-                        const box = mesh.geometry.boundingBox.clone().applyMatrix4(inst)
-                        if (Math.max(x-box.min.x, box.max.x-x, z-box.min.z, box.max.z-z) > 0.5001 || box.max.y > 0.0042)
-                            throw Error('plank part overlaps neighbor or exceeds shadow clearance')
-                        if (mesh === boards) {
-                            lengths.add(Math.hypot(inst.elements[0], inst.elements[2]).toFixed(4))
-                            offsets.add((inst.elements[12] - x).toFixed(4))
-                        }
+                    boards.getMatrixAt(index, inst)
+                    const box = boards.geometry.boundingBox.clone().applyMatrix4(inst)
+                    if (Math.max(x-box.min.x, box.max.x-x, z-box.min.z, box.max.z-z) > 0.5001 || box.max.y > 0.0042)
+                        throw Error('plank part overlaps neighbor or exceeds shadow clearance')
+                    lengths.add(Math.hypot(inst.elements[0], inst.elements[2]).toFixed(4))
+                    offsets.add((inst.elements[12] - x).toFixed(4))
+                    const lane = Math.floor(inst.elements[14]*4+2)
+                    const cut = (3 * Math.floor(inst.elements[12]+.5) + 5 * lane + Math.floor(lane/3)) & 7
+                    const uv = boards.geometry.attributes.uv
+                    const start = segment(0,0,3+j,x,z).children[0].geometry.drawRange.count
+                    for (let k=0;k<uv.count;k++) {
+                        if(Math.abs(tile.attributes.uv.getX(start+k)-uv.getX(k))>1e-5 ||
+                           Math.abs(tile.attributes.uv.getY(start+k)-uv.getY(k)-(uv.getY(k)>.125 ? cut*112/1024 : 0))>1e-5)
+                            throw Error('grain changes on completing plank')
                     }
                     for (let side = 0; side < 2; side++) {
                         ties.getMatrixAt(index*2 + side, inst)
@@ -477,7 +490,6 @@ def check_deck(browser, url):
                     }
                     const color = boards.material.color.clone()
                     boards.getColorAt(index, color)
-                    const start = segment(0,0,3+j,x,z).children[0].geometry.drawRange.count
                     if (!color.equals(color.clone().fromBufferAttribute(expected, start)))
                         throw Error('construction and finished plank colours differ')
                 }
@@ -540,7 +552,7 @@ def check_deck(browser, url):
                 throw Error('wrong lashings count or height')
             lash.addEventListener('dispose', () => disposed++)
             batch.dispose()
-            if (disposed !== 7) throw Error('instance buffers retained')
+            if (disposed !== 6) throw Error('instance buffers retained')
         }
         const {prepareModels} = await import('/src/models/library/index.ts')
         await prepareModels(['raft/floor'])
