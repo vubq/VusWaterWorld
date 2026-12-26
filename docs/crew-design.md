@@ -1,4 +1,4 @@
-# Biển Vô Tận · Một cộng đồng tự vận hành trên biển
+# Thế giới nước vô tận của Vũ · Một cộng đồng tự vận hành trên biển
 
 **Thiết kế tham khảo từ DEV `632930e`.** Đã đưa vào game phần dùng cho thu gom và xây dựng. Giai đoạn 6 tách riêng. Ví dụ về máy, xưởng và nghề vận hành chờ chốt từng công trình. Xem [phạm vi trên DEV](roadmap.md#các-mốc-đề-xuất).
 
@@ -36,7 +36,7 @@ Trong cảnh này người chơi đưa ra nhiều quyết định có hậu qu�
 | Tự vận hành hoàn toàn | Dễ quan sát | Ít thao tác | Khó sửa quyết định xấu, người chơi ít lý do can thiệp |
 | **Đặt mục tiêu, tự phân việc, có quyền chỉ định** | Đặt công trình là chạy được | Dùng chính sách và ưu tiên theo nhóm | Cần hiển thị rõ lý do nhận, bỏ hoặc chờ việc |
 
-Đề xuất cách thứ ba. Lấy cảm hứng từ nhịp người tự đi lại, luyện kỹ năng và tìm đồ phù hợp của *Evil Hunter Tycoon*, kết hợp quyền quy hoạch, xử lý sự cố và đời sống cá nhân của *RimWorld*. Nét riêng của Biển Vô Tận là **vật tư có thể trôi mất và người ra lấy phải còn đường về**.
+Đề xuất cách thứ ba. Lấy cảm hứng từ nhịp người tự đi lại, luyện kỹ năng và tìm đồ phù hợp của *Evil Hunter Tycoon*, kết hợp quyền quy hoạch, xử lý sự cố và đời sống cá nhân của *RimWorld*. Nét riêng của Thế giới nước vô tận của Vũ là **vật tư có thể trôi mất và người ra lấy phải còn đường về**.
 
 ## 2. Những gì cần chuyển từ bản hiện tại
 
@@ -370,7 +370,7 @@ Dùng một cây chung có các hướng Sinh tồn, Thể lực và Phối hợ
 
 Chọn nhánh theo từng nghề. Khi đổi nghề chính, giữ cây đã học của nghề trước. Nếu đổi nhánh trong cùng nghề, hoàn điểm nút phụ thuộc theo quy tắc đào tạo lại. Khi cây hiện có đã học đủ, giữ điểm dư cho kỹ thuật mở rộng. Kỹ năng không tự tạo đơn, tăng số lượng đã duyệt hay tiêu nguyên liệu ngoài dự toán.
 
-**Nguồn tham khảo.** Tài liệu [Hunter của Evil Hunter Tycoon](https://evilhunter.zendesk.com/hc/en-us/articles/360039882831-Hunter) mô tả việc tính hạng từ điểm chỉ số và kỹ năng theo class. [Hunter Traits](https://evilhunter.zendesk.com/hc/en-us/articles/360039482612-Hunter-Traits) trình bày cách dùng điểm để chọn năng lực. Biển Vô Tận đề xuất sinh hạng trước, tách cấp nhân vật và nghề, cho phân điểm trong cùng một vòng đời liên tục. Tỉ lệ, công thức và cây nghề trong tài liệu này là đề xuất riêng.
+**Nguồn tham khảo.** Tài liệu [Hunter của Evil Hunter Tycoon](https://evilhunter.zendesk.com/hc/en-us/articles/360039882831-Hunter) mô tả việc tính hạng từ điểm chỉ số và kỹ năng theo class. [Hunter Traits](https://evilhunter.zendesk.com/hc/en-us/articles/360039482612-Hunter-Traits) trình bày cách dùng điểm để chọn năng lực. Thế giới nước vô tận của Vũ đề xuất sinh hạng trước, tách cấp nhân vật và nghề, cho phân điểm trong cùng một vòng đời liên tục. Tỉ lệ, công thức và cây nghề trong tài liệu này là đề xuất riêng.
 
 ### Thuộc tính gốc
 

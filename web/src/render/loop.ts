@@ -16,6 +16,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 export function renderLoop(renderer: T.WebGLRenderer, view: Viewport, draw: (time: number) => void) {
   let dirty = true,
     ready = false
+  let resolveFrame: (() => void) | undefined
+  let rejectFrame: (error: unknown) => void
+  const firstFrame = new Promise<void>((resolve, reject) => {
+    resolveFrame = resolve
+    rejectFrame = reject
+  })
   renderer.info.autoReset = false
   let t = 0,
     last = 0,
@@ -35,7 +41,17 @@ export function renderLoop(renderer: T.WebGLRenderer, view: Viewport, draw: (tim
 
     renderer.info.reset()
     view.advance(ms)
-    draw(t)
+    if (resolveFrame) {
+      try {
+        draw(t)
+        resolveFrame()
+        resolveFrame = undefined
+      } catch (error) {
+        renderer.setAnimationLoop(null)
+        rejectFrame(error)
+        return
+      }
+    } else draw(t)
     frames++
     if (ms - sample > 2200) {
       const fps = (frames * 1000) / (ms - sample)
@@ -53,6 +69,7 @@ export function renderLoop(renderer: T.WebGLRenderer, view: Viewport, draw: (tim
   })
 
   return {
+    firstFrame,
     invalidate() {
       dirty = true
     },

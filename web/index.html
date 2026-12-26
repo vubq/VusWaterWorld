@@ -3,20 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#142f37" />
+    <meta name="theme-color" content="#104b60" />
     <link rel="icon" href="/compass.svg" />
-    <title>Biển Vô Tận</title>
+    <link rel="stylesheet" href="/src/ui/styles/canvas.css" />
+    <title>Thế giới nước vô tận của Vũ</title>
   </head>
   <body>
     <canvas
+      inert
       id="voyage"
       tabindex="0"
-      aria-label="Biển Vô Tận. Dùng Tab để chọn điều khiển, Enter để kích hoạt, Escape để đóng."
+      aria-label="Thế giới nước vô tận của Vũ. Dùng Tab để chọn điều khiển, Enter để kích hoạt, Escape để đóng."
       >Trình duyệt cần hỗ trợ canvas.</canvas
     >
-    <div id="embark" role="status"><strong>Biển Vô Tận</strong>Đang mở hải trình…</div>
+    <div id="embark" role="status">
+      <div class="skyline" aria-hidden="true"></div>
+      <div class="sea" aria-hidden="true"></div>
+      <div class="skiff" aria-hidden="true"></div>
+      <strong>Thế giới nước <span>vô tận của Vũ</span></strong>
+      <div class="passage">
+        <div class="channel" aria-hidden="true"><i></i></div>
+        <span>Đang mở hải trình…</span>
+      </div>
+    </div>
     <span id="hud-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
-    <noscript>Biển Vô Tận cần JavaScript để mở hải trình.</noscript>
+    <noscript>Thế giới nước vô tận của Vũ cần JavaScript để mở hải trình.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -70,7 +70,7 @@ export function deck(
   redraw: () => void,
   selected?: { x: number; y: number },
 ) {
-  const f = new PaperFrame(s, w, h, redraw, version(redraw)),
+  const f = new PaperFrame(s, w, h, redraw, version()),
     [sl, sr, st, sb] = insets(w, h)
   const m = w >= 900 ? 18 : 6,
     l = m + sl,

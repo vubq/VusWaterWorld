@@ -1,0 +1,202 @@
+/* The illustration can paint before the first game module arrives. */
+#embark,
+.boot-message {
+  --ivory: #fff6d4;
+  --ink: #133e51;
+  --gold: #ffd06c;
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  text-align: center;
+  color: var(--ivory);
+  user-select: none;
+  background: linear-gradient(
+    #166788,
+    #46b2c2 23%,
+    #ffca92 48%,
+    #ffdb9a 53%,
+    #50d9d2 53%,
+    #0c88a0 71%,
+    #073951
+  );
+}
+#embark .skyline,
+#embark .sea {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+}
+.skyline {
+  bottom: 47%;
+  height: 53%;
+  background: url('../assets/embark/horizon.svg') center bottom / max(100%, 159dvh) auto no-repeat;
+}
+.sea {
+  top: 53%;
+  height: 47%;
+  background: url('../assets/embark/swell.svg') center top / max(100%, 141dvh) auto no-repeat;
+}
+.skiff {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(84vw, 57dvh);
+  aspect-ratio: 44/30;
+  transform: translate(-50%, -50%);
+  background: url('../assets/embark/raft.svg') center / contain no-repeat;
+  transform-origin: 50% 83%;
+}
+#embark strong,
+#embark .passage span {
+  visibility: hidden;
+}
+#embark.lettered strong,
+#embark.lettered .passage span {
+  visibility: visible;
+}
+#embark strong {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  width: 94%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  font:
+    800 min(12vw, 12dvh, 116px)/1.02 'Baloo 2 Variable',
+    sans-serif;
+  letter-spacing: -0.035em;
+  color: #fff9df;
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.062em var(--ink),
+    0 0.095em #0c303b,
+    0 0.14em 0.14em #16516580;
+}
+#embark strong span {
+  display: block;
+  color: var(--gold);
+  font-size: 1.05em;
+}
+.passage {
+  position: absolute;
+  left: 50%;
+  bottom: max(6.5%, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(68vw, 42dvh, 360px);
+  font:
+    650 clamp(14px, 2.1dvh, 20px)/1.3 'Signika Variable',
+    sans-serif;
+  color: #fff3d4;
+  text-shadow: 0 2px 2px #0b3142;
+}
+.channel {
+  padding: 3px;
+  margin: 0 0 clamp(8px, 1.6dvh, 16px);
+  border-radius: 24px;
+  height: clamp(7px, 1.2dvh, 12px);
+  background: #092d41;
+  border: 2px solid #e9ab51;
+  box-shadow:
+    0 2px #512c21,
+    0 3px 8px #052639ab,
+    inset 0 1px 1px #020f20;
+}
+.channel::before,
+.channel::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: calc(clamp(7px, 1.2dvh, 12px) / 2 - 2px);
+  background: #ffda80;
+  border: 2px solid #84421b;
+  box-shadow: inset 2px 2px #fff5b3;
+  transform: rotate(45deg);
+}
+.channel::before {
+  left: -15px;
+}
+.channel::after {
+  right: -15px;
+}
+.channel i {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 15px;
+  transform-origin: left center;
+  transform: scaleX(var(--loaded, 0.06));
+  background: linear-gradient(#fff6b4, #ffd05a 49%, #f0952e 53%, #ffce74);
+}
+@media (max-aspect-ratio: 1/1) {
+  .skyline {
+    background-size: 141% auto;
+  }
+  .sea {
+    background-size: 175% auto;
+    mask-image: linear-gradient(black 0 calc(58.33vw - 54px), transparent 58.33vw);
+  }
+  #embark strong {
+    top: 25%;
+  }
+  .passage {
+    bottom: max(11%, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 480px) {
+  .passage {
+    bottom: max(4%, env(safe-area-inset-bottom));
+    width: min(64vw, 62dvh);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #embark.lettered strong,
+  #embark.lettered .passage span {
+    animation: lettering 0.22s ease-out both;
+  }
+  .skiff {
+    animation: afloat 3.8s ease-in-out infinite alternate;
+  }
+  .channel i {
+    transition: transform 0.27s ease-out;
+  }
+  #embark {
+    transition: opacity 0.23s ease;
+  }
+}
+@keyframes lettering {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes afloat {
+  from {
+    transform: translate(-50%, -51%) rotate(-2deg);
+  }
+  to {
+    transform: translate(-50%, -48%) rotate(2.5deg);
+  }
+}
+#embark.departing {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (scripting: none) {
+  #embark {
+    display: none;
+  }
+}
+.system-type #embark strong,
+.system-type #embark .passage,
+.system-type .boot-message,
+.system-type .boot-message * {
+  font-family: sans-serif;
+}
+.system-type #embark strong {
+  font-size: min(11vw, 11dvh, 102px);
+  line-height: 1.2;
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480">
+  <defs>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fff9d5"/><stop offset=".42" stop-color="#ffe4b9"/><stop offset="1" stop-color="#edaa92"/>
+    </linearGradient>
+    <linearGradient id="far" x2="0" y2="1"><stop stop-color="#54869b"/><stop offset="1" stop-color="#a9b9b6"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff8bc"/><stop offset="1" stop-color="#ffd776" stop-opacity="0"/></radialGradient>
+    <g id="cloudbank">
+      <path fill="url(#cloud)" d="M0 150V4Q60-14 83 46Q128 27 153 88Q197 75 219 118Q265 106 290 135Q339 136 361 150Z"/>
+      <path fill="#fff6cb" d="M0 4Q60-14 83 46Q128 27 153 88Q197 75 219 118Q265 106 290 135Q254 116 214 129Q191 89 144 102Q132 49 74 60Q59 15 0 20"/>
+      <path fill="#cf8490" opacity=".32" d="M0 77Q65 51 77 115Q117 98 140 134L260 147H0"/>
+    </g>
+    <path id="gull" d="M-27-6Q-14-10 0 2Q13-13 29-11Q10-5 2 9L-2 9Q-11-3-27-6" fill="#33576b"/>
+    <g id="block">
+      <path fill="#66899a" d="M0 106V8L28 0L49 9V106Z"/>
+      <path fill="#96a5ac" d="M28 0L49 9V106H28Z"/>
+      <path stroke="#395d78" stroke-width="4" stroke-dasharray="4 7" d="M7 16V95M17 13V95"/>
+      <path stroke="#f7cd99" stroke-width="3" stroke-dasharray="3 8" d="M34 14V95M42 17V95"/>
+    </g>
+  </defs>
+  <circle fill="url(#glow)" cx="720" cy="476" r="290"/>
+  <g stroke="#fff8ce" fill="none">
+    <circle cx="720" cy="472" r="120" opacity=".55"/>
+    <circle cx="720" cy="472" r="147" opacity=".35"/>
+    <circle cx="720" cy="472" r="101" fill="#fff9d0"/>
+  </g>
+  <g fill="#fff2d0" opacity=".55">
+    <path d="M0 172L265 197L82 194L368 216L0 199ZM1112 256L1440 200V231ZM80 260L326 271L257 274ZM847 415L1200 385L1019 408Z"/>
+    <path d="M422 373L696 403L529 391L492 393ZM923 188L1080 153L1016 175ZM734 353L941 325L888 338Z"/>
+  </g>
+  <use href="#cloudbank" transform="translate(1440 106) scale(-1.08 1.08)" opacity=".65"/>
+  <use href="#cloudbank" transform="translate(0 222) scale(1.12)"/>
+  <use href="#cloudbank" transform="translate(1440 245) scale(-1.38 1.38)"/>
+  <use href="#cloudbank" transform="translate(0 341) scale(1.58 .88)"/>
+  <path fill="#fff2c0" d="M196 412H331Q378 377 413 416Q444 405 466 425L604 437L370 428ZM886 429Q908 402 954 408Q978 363 1028 405Q1055 394 1069 414L1242 418L1009 427L833 432Z"/>
+  <path fill="url(#far)" d="M0 480V396L51 350L111 392L136 381L216 438L320 405L365 439L402 426L438 452L511 457L541 469L606 480ZM840 480L955 462L1034 428L1062 445L1131 397L1166 407L1236 373L1299 399L1397 342L1440 339V480Z"/>
+  <!-- Upper floors and a broken antenna just above the flood. -->
+  <g opacity=".84">
+    <use href="#block" transform="translate(246 416) scale(.63)"/>
+    <use href="#block" transform="translate(288 387) rotate(6) scale(.9)"/>
+    <path stroke="#537284" stroke-width="3" d="M303 390L308 351M296 365L319 368M301 357L317 359"/>
+    <use href="#block" transform="translate(326 440) scale(.42)"/>
+    <use href="#block" transform="translate(192 440) scale(1 .45)"/>
+    <path fill="#517884" d="M0 480V414L70 386L93 410L139 411L173 435L222 446L281 462L346 468L411 480Z"/>
+  </g>
+  <g transform="translate(1174 467) rotate(7)" stroke-linejoin="round" stroke="#435668" stroke-width="3">
+    <path fill="#ffe6b7" d="M-29 11L-17-100H17L29 11Z"/>
+    <path fill="#d45c46" d="M-24-29L-21-56L22-70L25-43ZM-19-80L-17-100H17L18-93Z"/>
+    <path fill="#573e55" opacity=".33" stroke="none" d="M3-97L17-100L29 11H11Z"/>
+    <path fill="#476075" d="M-25-102H25V-95H-25ZM-19-124L0-139L19-124Z"/>
+    <path fill="#ffdc76" d="M-13-124H13V-102H-13Z"/>
+    <path d="M0-124V-102M0-137V-151M-24-102V-113H24V-102M-4-73V-63M1-25V-15" fill="none"/>
+  </g>
+  <path fill="#396776" d="M1029 480L1071 470L1121 468L1144 449L1176 456L1200 435L1244 445L1266 460L1292 459L1324 480ZM1280 480L1346 448L1397 449L1440 412V480Z"/>
+  <path fill="#608b83" d="M1118 467L1144 449L1176 456L1200 435L1211 460L1191 451L1177 465L1150 459ZM1287 478L1346 448L1397 449L1440 412V422L1398 462L1351 459Z"/>
+  <g>
+    <use href="#gull" transform="translate(337 238) rotate(12) scale(.75)"/>
+    <use href="#gull" transform="translate(280 261) rotate(-12) scale(.46)"/>
+    <use href="#gull" transform="translate(368 300) rotate(-12) scale(.42)"/>
+    <use href="#gull" transform="translate(1030 308) rotate(7) scale(.55)"/>
+    <use href="#gull" transform="translate(1082 280) rotate(-4) scale(.38)"/>
+    <use href="#gull" transform="translate(520 396) rotate(-10) scale(.33)"/>
+  </g>
+</svg>

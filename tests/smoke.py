@@ -104,6 +104,8 @@ class Driver:
         )
 
     def ready(self):
+        self.p.wait_for_selector("#embark", state="detached")
+        assert self.p.title() == "Thế giới nước vô tận của Vũ"
         self.p.wait_for_function("window.__vusHud?.()?.hits?.length>0")
         assert self.p.locator("canvas").count() == 1
         assert (
@@ -914,6 +916,41 @@ def recover(browser):
     )
 
 
+def loading_screen(browser):
+    # A cold Vietnamese subset must not expose fallback metrics on the HUD.
+    for fail in (False, True):
+        p = browser.new_page(viewport=dict(width=390, height=844), reduced_motion="reduce")
+        p.add_init_script("""
+            window.__VUS_HUD_PROBE__ = true
+            window.setInterval = () => 0
+            const draw = CanvasRenderingContext2D.prototype.fillText
+            window.firstLetter = null
+            CanvasRenderingContext2D.prototype.fillText = function(...args) {
+              window.firstLetter ??= { font: this.font, loaded: [...document.fonts].filter(f=>f.status==="loaded").length }
+              return draw.apply(this,args)
+            }
+        """)
+        held = []
+        p.route("**/*baloo-2-vietnamese*.woff2", lambda route: held.append(route))
+        p.goto(URL, wait_until="domcontentloaded")
+        p.wait_for_function("document.querySelector('#embark')?.style.getPropertyValue('--loaded') >= 0.4")
+        assert held and p.locator('link[rel=preload][as=font]').count() == 4
+        assert p.evaluate("""() => document.querySelector('canvas').inert && !window.firstLetter &&
+            getComputedStyle(document.querySelector('#embark strong')).visibility==='hidden' &&
+            document.querySelector('#embark .skiff').getAnimations().length === 0""")
+        for route in held:
+            route.abort() if fail else route.continue_()
+        p.wait_for_selector('#embark', state='detached')
+        assert p.evaluate("!document.querySelector('canvas').inert && __vusHud().hits.length > 0")
+        first = p.evaluate("window.firstLetter")
+        if fail:
+            assert "Variable" not in first["font"] and p.evaluate("document.documentElement.classList.contains('system-type')")
+        else:
+            assert first["loaded"] == 4 and "Variable" in first["font"], first
+        p.close()
+    print("PASS delayed Vietnamese font, first HUD paint, reduced motion and font failure", flush=True)
+
+
 def main():
     safe_target()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -925,6 +962,7 @@ def main():
             ).split(),
         )
         try:
+            loading_screen(browser)
             for w, h, t in [(1440, 900, False), (390, 844, True), (844, 390, True)]:
                 d = Driver(browser, w, h, t)
                 try:

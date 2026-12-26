@@ -1,4 +1,4 @@
-# Luật chơi Biển Vô Tận
+# Luật chơi Thế giới nước vô tận của Vũ
 
 [Trang chính](../README.md) · [Bản dev](https://vuswaterworld-dev.tail52a635.ts.net/) · [Bối cảnh thế giới](world.md) · [Lộ trình](roadmap.md)
 

@@ -1,7 +1,7 @@
-import './ui/styles/canvas.css'
 import { createWorld } from './scene/world'
 import { gameHud } from './ui/canvas/controller'
-import { bootFailure } from './ui/canvas/boot'
+import { prepareIcons } from './ui/canvas/paint'
+import { bootFailure, embark, loadLettering } from './ui/canvas/boot'
 import { worldApi } from './app/api'
 import { session } from './app/session'
 import { startClock } from './app/clock'
@@ -14,10 +14,16 @@ import type { Snapshot, Action } from './game/types'
 
 async function start() {
   const canvas = document.querySelector('canvas')!
+  const cover = embark(canvas)
   const api = worldApi()
   const [setup] = await Promise.all([
-    api.connect(),
-    prepareModels([...starterIds, ...characterIds, ...driftIds, 'wildlife/shoal']),
+    api.connect().then((save) => {
+      cover.advance()
+      return save
+    }),
+    loadLettering().then(cover.advance),
+    prepareIcons().then(cover.advance),
+    prepareModels([...starterIds, ...characterIds, ...driftIds, 'wildlife/shoal']).then(cover.advance),
   ])
   const sound = createSound(),
     audio = actionAudio(sound.play)
@@ -63,8 +69,9 @@ async function start() {
     if (action) audio(action)
   }
   sync(setup)
+  await world.firstFrame
   requestAnimationFrame(() => {
-    document.getElementById('embark')?.remove()
+    cover.reveal()
     startClock(
       () => (ended ? 0 : (ui?.speed ?? 0)),
       (steps) => send({ type: 'tick', steps }),

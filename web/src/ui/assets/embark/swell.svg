@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480">
+  <defs>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff6bf"/><stop offset=".5" stop-color="#ffe796"/><stop offset="1" stop-color="#ffe9a1" stop-opacity="0"/>
+    </linearGradient>
+    <g id="glint" fill="#fff7c8"><path d="M0 -12Q1 -1 8 0Q1 1 0 12Q-1 1 -8 0Q-1 -1 0 -12"/></g>
+    <g id="foam">
+      <path d="M0 0Q52 -22 105 -12T229 -15Q174 10 102 -1T0 0Z" fill="#91ebdc"/>
+      <path d="M0 0Q52 -22 105 -12T229 -15Q163 -2 101 -9T0 0Z" fill="#f7fccc"/>
+      <path d="M40 5Q94 -3 127 12L84 7ZM143 5L171 6L151 9Z" fill="#7ce2d9"/>
+    </g>
+  </defs>
+  <path fill="#32687c" opacity=".65" d="M0 0H487L316 10L355 16L252 23L273 29L0 38ZM1094 28L1174 13L1027 12L974 0H1440V45L1150 47L1227 26Z"/>
+  <path fill="url(#light)" d="M533 0H909L801 9L878 12L795 19L826 22L768 30L867 37L727 44L805 51L771 55L887 63L802 75L856 84L771 88L904 98L820 112L848 121L786 125L866 130L769 141L917 150L822 166L911 185L731 179L801 198L665 215L594 188L711 182L551 168L677 159L538 143L644 142L536 127L647 107L567 96L656 81L524 76L617 68L589 60L666 48L580 38L646 32L569 24L630 16Z"/>
+  <g fill="#ffeaaa" opacity=".82">
+    <path d="M206 31L485 18L349 32ZM896 24L1081 28L944 30ZM424 46L571 39L516 48ZM859 65L984 63L930 69ZM368 80L514 69L486 77L550 80ZM744 141L1021 135L840 150Z"/>
+  </g>
+  <g fill="#167688" opacity=".6">
+    <path d="M0 60Q126 28 237 62T519 74L398 92L186 90L0 120ZM1440 96Q1368 91 1260 77T1021 94L1237 96L1111 111L1440 129Z"/>
+    <path d="M0 164Q126 106 286 146T646 158Q476 203 278 171T0 200ZM1440 197L1060 168L870 190Q1012 143 1188 160T1440 148Z"/>
+  </g>
+  <g opacity=".93">
+    <use href="#foam" transform="translate(74 53) scale(.67 .52)"/>
+    <use href="#foam" transform="translate(562 99) scale(-1 .75)"/>
+    <use href="#foam" transform="translate(1081 50) scale(.72 .47)"/>
+    <use href="#foam" transform="translate(1027 121) scale(1.45)"/>
+    <use href="#foam" transform="translate(-87 142) scale(1.8 1.5)"/>
+    <use href="#foam" transform="translate(845 176) scale(-.7 .95)"/>
+    <use href="#foam" transform="translate(414 215) scale(.81 .73)"/>
+    <use href="#foam" transform="translate(983 220) scale(.58 .78)"/>
+  </g>
+  <path fill="#095371" opacity=".5" d="M0 197Q149 121 332 226Q484 302 722 226Q520 315 318 270L0 294ZM917 254Q1070 244 1192 188Q1301 136 1440 166V338L1194 298Z"/>
+  <path fill="#073c59" opacity=".56" d="M0 256Q160 221 318 310T698 362Q508 420 335 372L0 418ZM1440 265Q1342 227 1128 313L908 346Q1080 383 1265 350T1440 372Z"/>
+  <path fill="#072e48" opacity=".7" d="M0 319Q184 286 385 399T926 427Q1186 306 1440 351V480H0Z"/>
+  <use href="#foam" transform="translate(384 286) rotate(18) scale(-2 .92)" opacity=".65"/>
+  <use href="#foam" transform="translate(999 279) rotate(-12) scale(2 .86)" opacity=".66"/>
+  <use href="#glint" x="400" y="76"/><use href="#glint" x="927" y="76"/>
+  <use href="#glint" x="1120" y="162"/><use href="#glint" x="326" y="197"/>
+  <use href="#glint" x="565" y="154"/><use href="#glint" x="1005" y="210"/>
+</svg>

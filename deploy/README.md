@@ -1,4 +1,4 @@
-# Vận hành Biển Vô Tận trên máy QuangVu
+# Vận hành Thế giới nước vô tận của Vũ trên máy QuangVu
 
 [Địa chỉ và DB](../docs/environments.md) · [Phát hành và rollback](../docs/release.md) · [CLI DEV](../docs/dev-admin.md)
 

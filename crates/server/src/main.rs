@@ -73,7 +73,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         .with_state(App { db, rules })
         .fallback_service(ServeDir::new("web/dist").precompressed_gzip());
     let listener = tokio::net::TcpListener::bind(&addr).await?;
-    println!("Biển Vô Tận {role} http://{addr}");
+    println!("Thế giới nước vô tận của Vũ {role} http://{addr}");
     axum::serve(listener, app).await?;
     Ok(())
 }

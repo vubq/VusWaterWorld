@@ -1,4 +1,4 @@
-# Tầm nhìn và lộ trình Biển Vô Tận
+# Tầm nhìn và lộ trình Thế giới nước vô tận của Vũ
 
 [Trang chính](../README.md) · [Bối cảnh và thế giới](world.md) · [Luật chơi hiện tại](gameplay.md) · [Kiến trúc](development.md)
 

@@ -47,6 +47,8 @@ python3 -m venv "$venv"
 
 ### Kiểm tra HUD và thao tác
 
+`loading_screen` trong [smoke.py](../tests/smoke.py) giữ chậm rồi cho tải hoặc chặn bộ chữ tiếng Việt của Baloo 2 trong hai phiên trình duyệt mới. Kiểm tra bốn tệp font được tải trước, không vẽ chữ sớm, không nhận thao tác khi còn tải, chế độ giảm chuyển động và kiểu chữ ngay lần vẽ đầu. Khi sửa [màn mở hải trình](hud.md#màn-mở-hải-trình), giữ phản hồi đọc ván để so ảnh dọc, ngang rồi cho tải tiếp để thử chuyển vào game.
+
 Đối chiếu [quy chuẩn HUD](hud.md) khi thêm hoặc thay một màn hình. Ghi lại ảnh trước và sau thao tác trên ván thử. Phân biệt tình huống đã chạy tự động với phần quan sát thủ công.
 
 | Thử trên ván cục bộ | Điều kiện đạt |

@@ -1,7 +1,7 @@
 @font-face {
   font-family: 'Signika Variable';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 300 700;
   src: url('@fontsource-variable/signika/files/signika-vietnamese-wght-normal.woff2')
     format('woff2-variations');
@@ -12,7 +12,7 @@
 @font-face {
   font-family: 'Signika Variable';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 300 700;
   src: url('@fontsource-variable/signika/files/signika-latin-wght-normal.woff2')
     format('woff2-variations');
@@ -23,7 +23,7 @@
 @font-face {
   font-family: 'Baloo 2 Variable';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 400 800;
   src: url('@fontsource-variable/baloo-2/files/baloo-2-vietnamese-wght-normal.woff2')
     format('woff2-variations');
@@ -34,7 +34,7 @@
 @font-face {
   font-family: 'Baloo 2 Variable';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 400 800;
   src: url('@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2')
     format('woff2-variations');

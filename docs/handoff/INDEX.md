@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-83` | `done` | `36daa7d` + thay đổi DEV | Đổi tên game, vẽ màn mở hải trình, ổn định font trước khi vào ván, triển khai DEV | [2026-12-27-83-embark.md](sessions/2026-12-27-83-embark.md) |
 | `2026-12-27-82` | `done` | `8f62d27` → `feat(crew)` | Kiểm thử và chốt mốc điều phối, sinh hoạt và thu gom lên origin/dev | [2026-12-27-82-crew-policy-git.md](sessions/2026-12-27-82-crew-policy-git.md) |
 | `2026-12-27-81` | `done` | `8f62d27` + thay đổi DEV | Điều phối nghề và ca, sinh hoạt, dự trữ, đón vật tư, HUD và JSON 7, triển khai DEV | [2026-12-27-81-crew-policy.md](sessions/2026-12-27-81-crew-policy.md) |
 | `2026-12-27-80` | `done` | `810911b` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push bè trôi, rẽ nước SDF và vật tư vượt mạn (phiên 77–79) lên `origin/dev` | [2026-12-27-80-drift-passing-git.md](sessions/2026-12-27-80-drift-passing-git.md) |

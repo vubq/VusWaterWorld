@@ -1,8 +1,16 @@
-# Quy chuẩn HUD và thao tác trong Biển Vô Tận
+# Quy chuẩn HUD và thao tác trong Thế giới nước vô tận của Vũ
 
 [Hướng dẫn chơi](gameplay.md) · [Cấu trúc mã](development.md) · [Vẽ hình](assets.md#thay-hình-hud) · [Kiểm thử](testing.md)
 
 Áp dụng cho mọi màn hình chơi mới và mỗi lần sửa giao diện trên PC, điện thoại dọc hoặc ngang. **Người chơi nhìn thấy đối tượng, chọn bằng hình, mở chi tiết rồi mới ra lệnh.** Giữ cảnh biển và người trên bè là nơi diễn ra hành động.
+
+## Màn mở hải trình
+
+Xem ảnh chụp [điện thoại dọc](embark-mobile.png) và [màn ngang](embark-landscape.png).
+
+- Hiện cảnh bình minh ngay khi trình duyệt đọc CSS. Ba lớp SVG ở `web/src/ui/assets/embark/` dùng chung đường chân trời. Giữ buồm, tên game và thanh tải tách nhau khi xoay máy. Tắt chuyển động khi người chơi bật giảm chuyển động.
+- Tải đồng thời ván, model, biểu tượng và chữ. Chỉ hiện chữ khi đã chọn xong font cho cả màn mở và HUD. Tải đủ bộ Latin và tiếng Việt của Baloo 2 và Signika. Khi tải lỗi hoặc quá 6,5 giây, giữ font hệ thống đến lần mở lại, kể cả khi đo chiều rộng nhãn.
+- Thanh tải tiến theo bốn nhóm trên và khung hình đầu tiên. Chỉ mở tương tác và chạy đồng hồ sau khi vẽ xong cả biển và HUD. Khi không vào được ván, giữ nút **Thử lại** dùng được bằng bàn phím ngay cả khi WebGL lỗi.
 
 ## Chọn thông tin nào để hiện
 

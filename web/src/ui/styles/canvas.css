@@ -1,4 +1,5 @@
 @import './fonts.css';
+@import './embark.css';
 :root {
   color-scheme: dark;
   background: #112f3c;
@@ -24,8 +25,7 @@ body {
   outline: none;
   cursor: grab;
 }
-/* The compass is available before the renderer or the save is ready. */
-#embark,
+/* A focused retry also works without WebGL. */
 .boot-message {
   position: fixed;
   inset: 0;
@@ -40,11 +40,9 @@ body {
     600 16px 'Signika Variable',
     sans-serif;
   background:
-    radial-gradient(ellipse at center, transparent 5%, #0c303c 95%),
-    repeating-linear-gradient(90deg, #96f9dd18 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(0deg, #96f9dd18 0 1px, transparent 1px 40px), #24686e;
+    radial-gradient(ellipse, #0b3048 8%, #083952de 52%, #11496288),
+    url('../assets/embark/horizon.svg') center bottom / cover no-repeat, #48a2b2;
 }
-#embark::before,
 .boot-message::before {
   content: '';
   width: clamp(56px, 13vh, 88px);
@@ -58,7 +56,6 @@ body {
     0 6px 20px #12242a;
   margin-bottom: 12px;
 }
-#embark strong,
 .boot-message strong {
   font:
     800 clamp(26px, 5vh, 40px)/1.1 'Baloo 2 Variable',
@@ -85,24 +82,6 @@ body {
 .boot-message button:focus-visible {
   outline: 2px solid #ffe19b;
   outline-offset: 5px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #embark::before {
-    animation: seek-course 1.4s ease-in-out infinite alternate;
-  }
-}
-@keyframes seek-course {
-  from {
-    transform: rotate(-35deg);
-  }
-  to {
-    transform: rotate(15deg);
-  }
-}
-@media (scripting: none) {
-  #embark {
-    display: none;
-  }
 }
 :root {
   --hud-safe-left: env(safe-area-inset-left, 0px);

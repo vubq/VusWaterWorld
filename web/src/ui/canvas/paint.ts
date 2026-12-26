@@ -1,3 +1,4 @@
+import { hudFont } from './boot'
 import { iconNames, iconUrl } from '../assets/art'
 import { compass } from '../assets/compass'
 import { portrait } from '../assets/portrait'
@@ -21,33 +22,23 @@ export const ink = '#3d271d',
 
 const imgs = new Map<string, HTMLImageElement | null>()
 let revision = 0,
-  fontsRequested = false,
-  preloaded = false,
   queued = false
 
-/** Invalidate cached regions only after an actual glyph/graphic becomes available. */
-export function version(redraw: () => void) {
-  if (!preloaded) {
-    preloaded = true
-    for (const name of [...iconNames, 'compass-dial']) art(name, redraw)
-  }
-  if (!fontsRequested && typeof document !== 'undefined' && document.fonts) {
-    fontsRequested = true
-    void Promise.all(
-      ['600 14px "Signika Variable"', '750 18px "Baloo 2 Variable"'].map((f) =>
-        document.fonts.load(f, 'Biển Vô Tận Thủy thủ'),
-      ),
-    )
-      .then(() => {
-        revision++
-        redraw()
-      })
-      .catch(() => {})
-  }
+export function version() {
   return revision
 }
 
-export function art(name: string, redraw: () => void) {
+// Decode HUD icons while waiting for the save and models. Portraits are
+// generated lazily because their appearance depends on the current crew.
+export async function prepareIcons() {
+  const pending: Promise<void>[] = []
+  for (const name of [...iconNames, 'compass-dial']) {
+    art(name, () => {}, pending)
+  }
+  await Promise.allSettled(pending)
+}
+
+export function art(name: string, redraw: () => void, pending?: Promise<void>[]) {
   if (imgs.has(name)) return imgs.get(name) ?? null
   let url: string | undefined
   if (name === 'compass-dial') {
@@ -68,7 +59,7 @@ export function art(name: string, redraw: () => void) {
   imgs.set(name, null)
   if (url) {
     const image = new Image()
-    image.onload = () => {
+    const loaded = () => {
       imgs.set(name, image)
       if (!queued) {
         queued = true
@@ -79,7 +70,9 @@ export function art(name: string, redraw: () => void) {
         })
       }
     }
+    if (!pending) image.onload = loaded
     image.src = url
+    if (pending) pending.push(image.decode().then(loaded))
   }
   return null
 }
@@ -235,9 +228,7 @@ export function text(
   maxWidth?: number,
 ) {
   c.save()
-  c.font =
-    (bold ? '750 ' + sz + 'px "Baloo 2 Variable"' : '600 ' + sz + 'px "Signika Variable"') +
-    ', sans-serif'
+  c.font = hudFont(sz, bold)
   c.textBaseline = 'middle'
   c.textAlign = align
   c.fillStyle = color
@@ -249,9 +240,7 @@ export function text(
 export function measureText(s: string, sz: number, bold = false) {
   const ctx = measureCanvas()
   if (!ctx) return s.length * sz * 0.56
-  ctx.font =
-    (bold ? '750 ' + sz + 'px "Baloo 2 Variable"' : '600 ' + sz + 'px "Signika Variable"') +
-    ', sans-serif'
+  ctx.font = hudFont(sz, bold)
   return ctx.measureText(s).width
 }
 

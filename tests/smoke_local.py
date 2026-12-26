@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix="vus-water-hud-", dir="/tmp") as folder:
         for _ in range(100):
             if server.poll() is not None:
                 raise RuntimeError("unable to start isolated local server")
-            if db.exists() and f"Biển Vô Tận local {url}" in log.read_text():
+            if db.exists() and f"Thế giới nước vô tận của Vũ local {url}" in log.read_text():
                 break
             time.sleep(0.1)
         else:

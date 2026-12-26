@@ -36,7 +36,7 @@ npm run deploy:production
 git switch dev
 ```
 
-Kiểm tra HTTP, trạng thái Funnel và HTTPS theo [hướng dẫn máy chủ](../deploy/README.md). Khi phát hành thành công, gắn tag phiên bản duy nhất vào đúng SHA đã triển khai, ví dụ `git tag -a v0.1.0 production -m "Biển Vô Tận v0.1.0"` rồi `git push origin v0.1.0`. Không di chuyển tag cũ. Ghi trạng thái và log phiên trên dev.
+Kiểm tra HTTP, trạng thái Funnel và HTTPS theo [hướng dẫn máy chủ](../deploy/README.md). Khi phát hành thành công, gắn tag phiên bản duy nhất vào đúng SHA đã triển khai, ví dụ `git tag -a v0.1.0 production -m "Thế giới nước vô tận của Vũ v0.1.0"` rồi `git push origin v0.1.0`. Không di chuyển tag cũ. Ghi trạng thái và log phiên trên dev.
 
 ## Thay đổi DB
 

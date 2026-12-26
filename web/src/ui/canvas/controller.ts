@@ -73,7 +73,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     savedFocus = ''
   const animate = hudMotion(h.invalidate)
   let cache: Frame = { regions: [], hits: [], sheetCount: 1 }
-  // Drawing resources increment their own cache epoch when local images/fonts resolve.
+  // Drawing resources increment their own cache epoch when local images resolve.
   const redraw = () => changed()
   const live = document.getElementById('hud-status')
   const announce = (message: string) => {

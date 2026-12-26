@@ -2,11 +2,11 @@
 
 [Trang chính](../README.md) · [Luật chơi hiện tại](gameplay.md) · [Lộ trình phát triển](roadmap.md) · [Kiến trúc](development.md)
 
-Tài liệu này tổng hợp khái niệm trò chơi, bối cảnh, bí mật cốt truyện, định hướng mỹ thuật và các nguyên tắc xây dựng xuyên suốt của **Biển Vô Tận**, đồng thời phân biệt rõ phần đã có ở bản `0.1.0` với phần nằm trong tầm nhìn mở rộng.
+Tài liệu này tổng hợp khái niệm trò chơi, bối cảnh, bí mật cốt truyện, định hướng mỹ thuật và các nguyên tắc xây dựng xuyên suốt của **Thế giới nước vô tận của Vũ**, đồng thời phân biệt rõ phần đã có ở bản `0.1.0` với phần nằm trong tầm nhìn mở rộng.
 
 ## 1. Khái niệm trò chơi
 
-**Biển Vô Tận** là game web (chơi trên cả PC và điện thoại) thuộc thể loại **sinh tồn – quản lý cộng đồng trên biển**, lấy cảm hứng từ vòng lặp sinh tồn trên bè (*Raft*) kết hợp chiều sâu quản lý con người (*RimWorld*), và mở rộng dần sang khám phá lãnh thổ, ngoại giao/đụng độ phe phái và chiến đấu trên đại dương.
+**Thế giới nước vô tận của Vũ** là game web (chơi trên cả PC và điện thoại) thuộc thể loại **sinh tồn – quản lý cộng đồng trên biển**, lấy cảm hứng từ vòng lặp sinh tồn trên bè (*Raft*) kết hợp chiều sâu quản lý con người (*RimWorld*), và mở rộng dần sang khám phá lãnh thổ, ngoại giao/đụng độ phe phái và chiến đấu trên đại dương.
 
 **Định hướng cốt lõi** là sinh tồn tự do theo thời gian thực, phát triển vô hạn trong cùng một thế giới. Người chơi tự chọn mục tiêu và tốc độ mở rộng, còn hải lưu đưa bè qua các vùng biển. Không chia màn, lượt hoặc bắt buộc theo một tuyến nhiệm vụ. Các mốc trong lộ trình dùng để triển khai và kiểm thử.
 

@@ -191,6 +191,7 @@ export function createWorld(
     loop.start()
   }
   return {
+    firstFrame: loop.firstFrame,
     sync,
     locate,
     rotate: view.rotate,
