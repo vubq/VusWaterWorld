@@ -6,7 +6,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 ![Bè và giao diện Biển Vô Tận trên PC](docs/desktop.png)
 
-[Điện thoại](docs/mobile.png) · [Thành viên](docs/team.png) · [Xây dựng](docs/build.png)
+Ảnh bản DEV · [Điện thoại](docs/mobile.png) · [Thành viên](docs/team.png) · [Nhân vật](docs/character.png) · [Kỹ năng](docs/skills.png) · [Mẫu xây](docs/build.png) → [Chi tiết sàn](docs/plan.png)
 
 **Nhánh phát triển mặc định là `dev`.** Xem [DEV và PRODUCTION](docs/environments.md), [CLI cấp tài nguyên thử nghiệm](docs/dev-admin.md) và [quy trình phát hành](docs/release.md). Chỉ chuyển phiên bản và deploy production khi có yêu cầu cụ thể.
 
@@ -17,6 +17,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 | Đọc bối cảnh Đại Hồng Thủy, cốt truyện, phe phái và định hướng mỹ thuật | [Bối cảnh, thế giới và định hướng thiết kế](docs/world.md) |
 | Hiểu cách sinh tồn, tra giá xây dựng, nghề và công nghệ | [Luật chơi và cân bằng](docs/gameplay.md) |
 | Phân biệt tính năng hiện có và kế hoạch dài hạn | [Tầm nhìn, cốt truyện và lộ trình](docs/roadmap.md) |
+| Thiết kế HUD, ô chọn, cửa sổ chi tiết, trang bị và cây kỹ năng RPG | [Quy chuẩn HUD và thao tác](docs/hud.md) |
 | Tìm chỗ sửa luật Rust, TypeScript, WebGL2 hay HUD | [Kiến trúc và phát triển](docs/development.md) |
 | Đọc hợp đồng HTTP, cấu trúc ván và cách xử lý xung đột | [API và SQLite](docs/api.md) |
 | Thay model GLB, icon, chân dung, khung, VFX hoặc âm thanh | [Thư mục tài nguyên và quy trình tích hợp](docs/assets.md) |

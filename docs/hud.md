@@ -1,0 +1,77 @@
+# Quy chuẩn HUD và thao tác trong Biển Vô Tận
+
+[Hướng dẫn chơi](gameplay.md) · [Cấu trúc mã](development.md) · [Vẽ hình](assets.md#thay-hình-hud) · [Kiểm thử](testing.md)
+
+Áp dụng cho mọi màn hình chơi mới và mỗi lần sửa giao diện trên PC, điện thoại dọc hoặc ngang. **Người chơi nhìn thấy đối tượng, chọn bằng hình, mở chi tiết rồi mới ra lệnh.** Giữ cảnh biển và người trên bè là nơi diễn ra hành động.
+
+## Chọn thông tin nào để hiện
+
+| Lúc người chơi cần biết | Cách thể hiện | Ví dụ |
+| --- | --- | --- |
+| Liên tục trong lúc quan sát bè | Cụm nhỏ ở mép màn hình | Giờ và tốc độ, biểu tượng tài nguyên kèm số |
+| Ngay nơi có việc cần xử lý | Dấu bám đối tượng, mất đi khi hết lý do | Tiến độ trên ô đang xây, nút ⓘ bên người được chọn |
+| Khi chọn giữa nhiều đối tượng | Lưới hình, thẻ chân dung, ghim trên bản đồ hoặc nút trên cây | Chồng vật tư, mẫu sàn, thành viên, vùng biển |
+| Khi muốn hiểu một đối tượng | Cửa sổ con hoặc vùng chi tiết riêng sau khi chọn | Tác dụng, điều kiện, chi phí, nguồn thay đổi chỉ số |
+| Trước quyết định có hậu quả | Hiện thay đổi dự kiến sát nút hành động | Vật tư sẽ mất khi hủy, món sẽ tháo, điểm sẽ dùng |
+
+**Không dùng danh sách chữ dài, bảng thống kê nhiều cột, biểu mẫu hay chuỗi thẻ văn bản làm giao diện chơi.** Chia một đoạn giải thích thành nhiều hàng kèm icon vẫn khiến người chơi phải đọc từng hàng. Hãy chọn hình thức phù hợp với vật thể và quyết định.
+
+- Trên ô chọn chỉ giữ hình và dấu cần để phân biệt, như số lượng ở góc, khóa, cảnh báo hoặc phần trăm. Mẫu xây chỉ có hình. Ô trống giữ hình lõm và không nhận lệnh khi chưa có thao tác hợp lệ.
+- Dùng thanh cho đại lượng có giới hạn, vòng hoặc phần trăm cho tiến độ, huy hiệu cho cấp, đường nối cho điều kiện học. Dùng hình dạng và ký hiệu đi kèm màu. Ví dụ thiếu gỗ có số **2 / 4** và dấu cảnh báo, đủ gỗ có dấu kiểm.
+- Tên riêng, nhãn ngắn dễ nhầm, nút hành động và cảnh báo có hậu quả được dùng chữ. Đưa câu giải thích vào chi tiết. Nếu nội dung vẫn dài, chia theo mục đích bằng tab hoặc trang. Không ép chữ nhỏ để nhồi vừa khung.
+- Gợi ý khi rê chuột, nhấn giữ hoặc Tab chỉ giúp nhận diện. Một lần chạm phải mở được thông tin cần để quyết định. Không bắt người chơi đoán ý icon hoặc nhấn giữ để tìm một lệnh thiết yếu.
+- Mỗi cửa sổ có một nhiệm vụ chính. Xem đồ từ túi giữ người chơi ở túi. Chọn thợ tại công trường chỉ chọn người cho công trường đó. Không tự chuyển sang kho tổng, khung thành viên hay bảng chức năng khác.
+
+## Từ ô hình đến hành động
+
+| Chọn mẫu | Xem chi tiết |
+| --- | --- |
+| <img src="build.png" width="235" alt="Bốn ô lõm trong bảng Xây dựng, ô đầu có hình sàn bè"> | <img src="plan.png" width="235" alt="Chi tiết sàn bè với hình, gỗ, dây, số có và cần, nút Đặt xây"> |
+
+**Xây dựng.** Chạm hình sàn → xem công dụng, cách đặt, nguyên liệu **Có / Cần** → **Đặt xây** → ngắm và chọn ô hợp lệ. Mở hình, đọc, đóng hoặc hủy ngắm đều giữ nguyên kho. Thiếu nguyên liệu vẫn được lập kế hoạch theo luật hiện tại. Hết vị trí thì khóa nút và ghi lý do. Tách công trường đã đặt khỏi lưới mẫu. Dùng sơ đồ ô, tiến độ và chân dung thợ để điều phối. Chi phí dự toán và vật tư đã lắp phải phân biệt rõ.
+
+**Kho tổng, túi, kiện trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống nước có thể để lại vỏ chai. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
+
+**Hải đồ và nghiên cứu.** Ghim vị trí trên biển, nhánh hoặc ô công nghệ cho biết quan hệ giữa các lựa chọn. Chạm để xem đích đến, lợi ích, điều kiện mở và giá. Chỉ di chuyển hay tiêu tri thức khi chọn lệnh tương ứng.
+
+**Khi có xưởng sản xuất.** Dùng lưới hình thành phẩm → chọn công thức → chỉnh số lượng bằng − / + → xem vật tư, đầu ra và thời gian → duyệt lệnh. Hàng đợi dùng ô sản phẩm có số và vòng tiến độ. Chạm ô để chỉnh lệnh đó. Đây là mẫu thiết kế cho công trình được duyệt sau này.
+
+## Khung nhân vật RPG
+
+| Chọn người | Xem nhân vật | Nghề và kỹ thuật trên DEV |
+| --- | --- | --- |
+| <img src="team.png" width="210" alt="Thẻ chân dung của ba người trên bè"> | <img src="character.png" width="210" alt="Nhân vật 3D, ô trang bị khóa, thanh sinh tồn và tab"> | <img src="skills.png" width="210" alt="Tab kỹ năng với cấp và kinh nghiệm nghề"> |
+
+**Hai lối vào cùng một khung.** Chạm người trên bè → hiện ⓘ → chạm ⓘ để mở. Hoặc mở **Thành viên** → chọn thẻ chân dung. Trên thẻ chỉ cần đủ thông tin để chọn đúng người, nhận ra nghề và tình trạng khẩn. Khi đông người, phân trang theo nhóm chân dung. Tránh đặt cả đội dọc mép biển hoặc biến khung chọn người thành bảng so sánh chỉ số.
+
+**Giữ nhân vật làm tâm.** Tên, hình 3D xoay được, huy hiệu nghề và các ô trang bị nằm ở phần ổn định. Tab chỉ thay vùng thao tác. Giữ người, góc nhìn và ngữ cảnh khi xem một món rồi quay lại. Trên màn ngang thấp, chia nhân vật và tab thành hai vùng cạnh nhau. Trên màn dọc, xếp hình người phía trên vùng thao tác. Tránh để khung cắt đầu, bàn chân hoặc che ô đồ.
+
+| Vùng | Cách đọc và thao tác |
+| --- | --- |
+| Chỉ số | Nhóm sức khỏe, no, nước, thể lực, tinh thần và mệt mỏi bằng icon, thanh và số. Phân biệt rõ mệt cao là bất lợi. Khi có nhiều nguồn cộng trừ, chọn thuộc tính để xem gốc, trang bị và hiệu ứng. |
+| Túi | Tóm tắt ô đã dùng và tải mang. Lưới chồng đồ dùng cùng kiểu với kho chung. Chạm món mở chi tiết ngay trên nhân vật. |
+| Kỹ năng | Chọn nghề qua hình nghề, thấy cấp nghề, XP đến mốc kế tiếp và kỹ thuật. Phân biệt nghề đang xem với nghề chính đang làm. |
+| Sinh hoạt | Dùng biểu tượng ca làm và chân dung người hướng dẫn. Đánh dấu lựa chọn hiện tại, giải thích điều kiện khi cần. |
+| Trang bị | Đặt ô theo vị trí cơ thể, hình chìm gợi loại đồ. Phân biệt ô trống, đang mặc, bị khóa và món không phù hợp. |
+
+### Cấp, thay đồ và cây kỹ năng khi được triển khai
+
+**Giới hạn hiện nay.** DEV có hai nghề thu gom và xây dựng, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.
+
+- **Lên cấp.** Cấp nhân vật và thanh XP chung ở cạnh tên. Cấp nghề và XP nghề ở nhánh nghề. Hạng bẩm sinh có huy hiệu riêng. Khi còn điểm, đánh dấu nhỏ ở tab liên quan. Chạm dấu cộng trên thuộc tính để xem giá trị sau nâng và số điểm còn lại, cho sửa trước khi áp dụng. Không bật cửa sổ ép phân điểm khi đang điều quân.
+- **Thay đồ.** Chọn ô trên người → hiện lưới món phù hợp. Hoặc chọn món trong túi → chỉ ra ô đích. Cửa sổ so sánh cho thấy món đang mặc và món mới, chỉ số thay đổi bằng dấu +/−, hình xem thử và nơi nhận món cũ. Nút **Mặc**, **Đổi** hoặc **Tháo** phải nêu đúng kết quả. Khi thay ba lô, xem số ô và tải sau đổi. Chặn tháo nếu hàng không còn chỗ, chỉ rõ số ô cần giải phóng.
+- **Cây kỹ năng.** Chọn nghề → nhìn nhánh và đường nối giữa các nút hình. Nút khóa có ổ khóa, nút đủ điều kiện có dấu cộng, nút đã học có dấu kiểm hoặc bậc. Chạm nút làm sáng đường cần học và mở hiệu ứng hiện tại → bậc tiếp theo, điều kiện thiếu, giá và nút **Học** hoặc **Nâng**. Xem trước không tiêu điểm. Khi đổi nhánh, giữ vị trí đang xem để quay lại được.
+- **Tính cách và trạng thái.** Dùng huy hiệu hoặc biểu cảm cạnh chân dung. Mở huy hiệu để biết tác động lên công việc, nguyên nhân và thời lượng nếu có. Gộp cảnh báo trùng nguyên nhân. Giữ các phép tính và tiểu sử trong lớp chi tiết.
+
+## Cửa sổ, phản hồi và thiết bị
+
+1. **Lớp mở sau nhận thao tác trước.** Cửa sổ con nằm cạnh, trên hoặc phủ khung cha tùy khoảng trống. Làm dịu khung cha khi cần. Chặn bấm xuyên, vuốt trang bên dưới và chọn nhầm vật trên biển. Giữ cụm tốc độ hoạt động ở vị trí riêng. Mở bảng không tự dừng thời gian. Dữ liệu vẫn thay đổi khi người chơi xem chi tiết.
+2. **Quay lại có đích rõ.** Với chi tiết vật phẩm và mẫu xây, ×, chạm ngoài hoặc Esc chỉ đóng lớp trên. Khôi phục người, tab, trang và tiêu điểm bàn phím nếu ô còn tồn tại. Nếu ô đã mất, chọn điểm an toàn trong khung cha. Mũi tên ở góc về nơi vừa chọn. Trên khung chính nhân vật, × về bè. Lệnh hủy có hậu quả phải tách khỏi nút đóng cửa sổ.
+3. **Phân trang tại chỗ.** Đổi nội dung trong khung đang mở bằng mũi tên, vuốt ngang hoặc phím. Hiện số trang khi có nhiều trang. Giữ cụm hình và thông tin liên quan cùng nhau. Neo đáy ở màn dọc hoặc thấp, giữ tiêu đề ổn định ở màn ngang lớn. Co giãn thân khung liên tục, tránh biến mất rồi hiện lại. Không dùng thanh cuộn trang web.
+4. **Điều khiển.** Vùng chạm chính tối thiểu 44 × 44 px CSS và không chồng nhau. Tính lại sau xoay thiết bị, chừa mép an toàn và thanh hệ thống. Tab đi theo thứ tự đọc, Enter kích hoạt. Vẽ dấu chọn bàn phím theo nét game. Chuột và chạm dùng trạng thái sáng, nhấn lún, đã chọn hoặc khóa. Không để viền focus mặc định của trình duyệt lên hình.
+5. **Hình và âm.** Dùng giấy kem, gỗ mật ong, đồng, xanh biển đậm và mực nâu `#3d271d`. Vẽ bằng SVG hoặc code theo nét Hải đồ. Dùng Baloo 2 cho tiêu đề và Signika cho nhãn, số. Thử trên bọt sóng sáng và biển tối. Kiểm tra dấu tiếng Việt. Phản hồi nhấn ngay, chỉ báo thành công khi máy chủ xác nhận. Tôn trọng tắt âm và giảm chuyển động.
+6. **An toàn khi đang chơi.** Mở, xem, đổi tab và quay lại không gửi lệnh tiêu tài nguyên. Kiểm tra lại điều kiện khi xác nhận. Tránh gửi trùng do chạm nhanh. Nếu ván thay đổi, cập nhật số liệu và lý do tại chỗ, giữ đường quay lại. Dùng thông báo ngắn kèm biểu tượng khi chưa thể thực hiện.
+
+## Trước khi duyệt một giao diện
+
+Ghi vào mô tả thay đổi một luồng cụ thể theo mẫu **đối tượng → hình chọn → chi tiết → lệnh → phản hồi → đường quay lại**. Kèm ảnh ở màn hẹp và màn ngang khi có thay đổi hiển thị. Đối chiếu [các tình huống kiểm thử](testing.md#kiểm-tra-hud-và-thao-tác). Nếu phải đọc nhiều dòng trước khi biết chạm vào đâu, hãy sửa cách nhóm và hình chọn trước khi thêm lời giải thích.

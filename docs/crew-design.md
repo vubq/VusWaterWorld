@@ -195,7 +195,7 @@ Mỗi vật mới cần có ít nhất một mục đích sử dụng ngay và n
 
 ### Túi đồ cá nhân và chuyến giao hàng
 
-**Mở hồ sơ một người → Túi đồ.** Xem ngay từng vật, số lượng, số ô, tải mang và lý do NPC tiếp tục gom hoặc trở về. Dùng icon kèm số, chạm để xem tên, độ tươi, khối lượng và điểm đến. Túi lớn dùng cách lật trang tại chỗ của HUD. Chỉ hiện biểu tượng trên đầu khi có vấn đề như quá tải hoặc thiếu nước.
+**Mở nhân vật → Túi.** Xem ngay từng vật, số lượng, số ô, tải mang và lý do NPC tiếp tục gom hoặc trở về. Dùng icon kèm số, chạm để xem tên, độ tươi, khối lượng và điểm đến. Túi lớn dùng cách lật trang tại chỗ của HUD. Chỉ hiện biểu tượng trên đầu khi có vấn đề như quá tải hoặc thiếu nước.
 
 **Ví dụ của An** khi vừa nhặt đủ hàng để quay về. Một ô gỗ vụn chứa tối đa 4, một ô dây chứa tối đa 2.
 
@@ -446,19 +446,21 @@ Giữ **5 ô gameplay**, ánh xạ sang các lớp model của [trang phục hi�
 
 ## 10. Điều khiển và phản hồi trên PC, điện thoại
 
+Áp dụng [quy chuẩn HUD](hud.md). Bảng dưới đây mô tả các quyết định dự kiến theo đối tượng. Khi hiện trong game, dùng lưới hình, chân dung và dấu trạng thái. Chỉ mở lệnh sau khi tính năng đã được duyệt và máy chủ hỗ trợ. Xem [luật DEV](gameplay.md#chơi-trên-dev) để biết phạm vi hiện tại.
+
 | Chạm vào | Nhìn thấy trước | Có thể làm |
 | --- | --- | --- |
-| NPC | Chân dung, hạng, LV, nghề và cấp, việc đang làm | Làm ngay, gọi về, chọn nghề chính và phụ, xem XP từng nghề, kỹ năng và trang bị |
-| Túi đồ trong hồ sơ NPC | Lưới vật phẩm, khẩu phần, tải, đích giao | Xem từng món, điều chỉnh dự trữ, yêu cầu về giao hàng |
+| NPC | Chọn trên bè thấy ⓘ, trong Thành viên thấy thẻ chân dung | Mở nhân vật 3D, thanh chỉ số và các tab. Khi triển khai cấp nhân vật, trang bị và cây kỹ năng, xem chi tiết qua từng huy hiệu, ô hoặc nút nhánh |
+| Túi của NPC | Lưới chồng vật phẩm, ô đã dùng, tải | Chạm món để xem số lượng, mục đích mang và đích giao. Khẩu phần dùng chung lưới |
 | Vật trôi | Loại ước đoán, thời gian còn trong tầm, người nhận | Ưu tiên, chỉ định, bỏ qua |
 | Công trường | Tiến độ, thợ, vật tư đã lắp và món đang chờ | Đổi ưu tiên, gọi thợ, xem tuyến cấp hàng, hủy |
 | Công trình sản xuất | Lệnh đang chạy, sản lượng, phần trăm và thợ | Chọn công thức, số lượng, kiểm tra dự toán, duyệt, tạm dừng hoặc đổi người |
-| Kho | Số dùng được, số đã giữ, nơi chứa, dự trữ theo ngày | Đặt mức tối thiểu, cho phép dùng, chọn nơi nhận |
+| Kho | Ô hình và số lượng dùng được | Chạm món để xem phần đã giữ, nơi chứa và dự trữ. Đặt mức tối thiểu hoặc nơi nhận nếu đã mở chức năng |
 | Chân dung báo nguy | Nguyên nhân và hành động cứu phù hợp | Gọi về toàn bộ, cử cứu hộ, thả phao |
 
-Chọn người rồi chọn đích hoặc chọn đích rồi chọn người đều ra cùng một lệnh. Giữ nhấn hoặc mở bảng chi tiết để chỉnh sâu. Trên điện thoại ưu tiên thao tác chạm, không phụ thuộc rê chuột. Chỉ hiện biểu tượng trên đầu nhân vật khi được chọn hoặc có nguy hiểm. Giữ thanh lệnh gọn, cơ chế lật trang tại chỗ, thời gian vẫn chạy khi đọc bảng. Cảnh báo gộp theo nguyên nhân, chẳng hạn một cảnh báo “Thiếu 2 dây” thay cho ba cửa sổ thợ đang rảnh.
+Chọn người rồi chọn đích hoặc chọn đích rồi chọn người đều ra cùng một lệnh. Chạm để mở chi tiết và ra lệnh. Nhấn giữ chỉ hiện gợi ý. Trên điện thoại ưu tiên thao tác chạm, không phụ thuộc rê chuột. Chỉ hiện biểu tượng trên đầu nhân vật khi được chọn hoặc có nguy hiểm. Giữ thanh lệnh gọn, cơ chế lật trang tại chỗ, thời gian vẫn chạy khi đọc bảng. Cảnh báo gộp theo nguyên nhân, chẳng hạn một cảnh báo “Thiếu 2 dây” thay cho ba cửa sổ thợ đang rảnh.
 
-**Ví dụ bảng công việc** có ba chế độ đơn giản cho mỗi người theo nhóm việc là Ưu tiên, Có thể và Tránh. “Cấm” là điều kiện cứng riêng khi liên quan đến an toàn. Chỉ mở ma trận chi tiết khi người chơi muốn quản nhiều người. Lưu mẫu theo nhóm để dùng lại cho bè phụ. Hiển thị lựa chọn thay thế khi từ chối lệnh, ví dụ “Dòng mạnh · Có thể dùng móc từ mạn trái”.
+**Ví dụ phân công theo nhóm.** Chọn hình công việc, chạm các chân dung để lập nhóm rồi chọn một trong ba trạng thái Ưu tiên, Có thể hoặc Tránh. Đánh dấu người đã chọn bằng dấu kiểm. Khóa các trường hợp bị cấm vì an toàn, chạm để xem lý do. Chỉ áp dụng sau khi duyệt nhóm. Khi có nhiều đội, dùng trang chân dung và mẫu nhóm đã lưu.
 
 ## 11. Kỹ thuật và ván đang chơi
 

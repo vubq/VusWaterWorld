@@ -14,7 +14,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 ### Điều khiển nhanh trên DEV
 
 - Trên máy tính, nhấn **B** để xây, **I** để xem kho, **T** để xem đội, **R** để nghiên cứu, **M** để xem Hải đồ. Các phím này dùng khi đang nhìn bè, chưa mở bảng hay đặt sàn.
-- **Esc** lùi một bước khi xem mẫu xây, xem vật phẩm, xem thành viên từ danh sách hoặc xác nhận hủy. Từ màn hình chơi trống, **Esc** mở Cài đặt. **Tab** chọn nút, **Enter** kích hoạt. **Space** dừng hoặc chạy lại khi chưa chọn nút. **1–3** chọn tốc độ. Lật trang bằng mũi tên, phím trái phải hoặc vuốt ngang.
+- **Esc** lùi một bước khi xem mẫu xây, xem vật phẩm, xem thành viên từ thẻ chân dung hoặc xác nhận hủy. Từ màn hình chơi trống, **Esc** mở Cài đặt. **Tab** chọn nút, **Enter** kích hoạt. **Space** dừng hoặc chạy lại khi chưa chọn nút. **1–3** chọn tốc độ. Lật trang bằng mũi tên, phím trái phải hoặc vuốt ngang.
 - Trên điện thoại, chạm để chọn và nhấn giữ để xem gợi ý ở các nút biểu tượng hoặc kỹ năng. Kéo trên biển để xoay, chụm để thu nhỏ, chạm la bàn để về góc ban đầu. Chọn tốc độ bất cứ lúc nào trong khi chơi.
 - Chạm hình công trình chỉ mở chi tiết. Chạm ngoài cửa sổ hoặc nhấn **×** để về lưới mẫu. Nút **Đặt xây** bị khóa khi hết vị trí.
 - Trong cửa sổ chi tiết, mỗi nguyên liệu ghi số đang có trong kho trên số cần dùng. Dấu kiểm báo đủ, số đỏ báo thiếu. Vẫn có thể đặt kế hoạch xây thiếu vật tư. Khi nhiều ô đang thi công, sơ đồ thu nhỏ đánh dấu vị trí từng ô bằng chấm đỏ. Ký hiệu cột A–K, hàng 1–11 giữ nguyên khi xoay camera. Nếu các nhãn phần trăm quá sát nhau, xem đủ các ô trong **Xây dựng**.
@@ -31,8 +31,10 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 ### Xem nhân vật
 
+[Chọn người](team.png) → [Xem chỉ số](character.png) → [Xem kỹ năng](skills.png). Số cạnh nghề là cấp của nghề đó. Cấp nhân vật, phân điểm, thay đồ và cây kỹ năng phân nhánh còn ở [phần thiết kế](hud.md).
+
 - Chạm một người trong cảnh để hiện tên và nút **ⓘ** bám theo người đó. Chạm biển trống hoặc chính người đó lần nữa để bỏ chọn.
-- **Thành viên** mở danh sách thẻ có chân dung, nghề, cấp nghề, sức khỏe và hoạt động. Chạm một thẻ để mở khung nhân vật. Mũi tên góc trái quay lại danh sách nếu đi từ đây. Dấu × đóng cả khung và trở về bè.
+- **Thành viên** mở các thẻ có chân dung, nghề, cấp nghề, sức khỏe và hoạt động. Chạm một thẻ để mở khung nhân vật. Mũi tên góc trái quay lại các thẻ nếu đi từ đây. Dấu × đóng cả khung và trở về bè.
 - Trên khung 3D, nút xoay đổi góc nhìn theo từng phần tư vòng. Năm ô bên cạnh có biểu tượng khóa.
 - **Chỉ số** có sức khỏe, nhu cầu, thuộc tính và nút gọi về. **Túi** hiển thị số ô đã dùng, tải trọng và từng chồng vật phẩm. **Kỹ năng** cho chọn nghề chính và học kỹ thuật. **Sinh hoạt** cho đổi ca và chọn người hướng dẫn. Chuyển tab giữ nguyên người và góc nhìn.
 - Thanh HUD chính giữ đồng hồ, 5 tài nguyên, nút Cài đặt, la bàn đặt lại góc nhìn và 5 biểu tượng chức năng dưới đáy (Xây dựng, Kho đồ, Thành viên, Nghiên cứu, Hải đồ). Xoay và thu phóng trực tiếp bằng chuột/cảm ứng.

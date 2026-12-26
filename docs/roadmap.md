@@ -11,7 +11,7 @@ Người chơi dẫn dắt một cộng đồng sống sót từ những mảnh 
 - **Phát triển bè.** Sàn là không gian hữu hạn. Mỗi lựa chọn mở rộng thay đổi năng lực sản xuất và về sau cả khả năng phòng thủ.
 - **Khám phá.** Nhật ký, nghiên cứu và các chuyến đi hé lộ thế giới phía sau trận mưa.
 
-Góc nhìn isometric, mô hình low poly và giao diện minh họa hàng hải cần giữ chiếc bè dễ quan sát trên PC lẫn điện thoại. Các thao tác cốt lõi phải dùng được bằng cảm ứng.
+Góc nhìn isometric, mô hình low poly và giao diện minh họa hàng hải cần giữ chiếc bè dễ quan sát trên PC lẫn điện thoại. Các thao tác cốt lõi phải dùng được bằng cảm ứng. Mọi giai đoạn tuân theo [quy chuẩn HUD và nhân vật RPG](hud.md).
 
 <details>
 <summary>Bí mật cốt truyện dành cho người phát triển</summary>
@@ -137,4 +137,4 @@ Có thể bổ sung đoạn mở đầu tự ghép chiếc bè đầu tiên khi 
 - Thời gian của các phe và đảo có tiếp tục khi người chơi đóng trang không? Hiện đồng hồ do tab đang hoạt động yêu cầu.
 - Khi mở rộng từ ván đơn sang thế giới chung, cần xác định quyền sở hữu ván, định danh người chơi, mô phỏng vùng xa và giới hạn tải ghi. Hiện chưa có quyết định chuyển cơ sở dữ liệu hoặc hỗ trợ nhiều người chơi.
 - Tỷ lệ nén cụ thể của một "năm biển" so với `480` bước/ngày (sao cho trẻ em lớn kịp trong vài phiên chơi mà không gây chết già dồn dập).
-- Ngưỡng dân số tối đa hiển thị mượt trên điện thoại WebGL2 (kèm cơ chế thu gọn cột chân dung HUD và gộp/instance nhân vật khi bè đông).
+- Ngưỡng dân số tối đa hiển thị mượt trên điện thoại WebGL2 (kèm cơ chế phân trang thẻ Thành viên và gộp/instance nhân vật khi bè đông).

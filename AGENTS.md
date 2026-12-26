@@ -4,7 +4,7 @@
 
 1. Đọc [docs/handoff/STATE.md](docs/handoff/STATE.md) đầu tiên để nắm tổng quan dự án, mốc Git, bản dev đang chạy và việc còn dở (≤ 90 dòng).
 2. Chỉ đọc **duy nhất 1 tệp phiên gần nhất** được trỏ trong `STATE.md` nếu cần chi tiết kỹ thuật hoặc cần làm tiếp việc đang dở. Không đọc hàng loạt thư mục `docs/handoff/sessions/`; khi cần tra lịch sử cũ, xem [docs/handoff/INDEX.md](docs/handoff/INDEX.md) hoặc tìm theo từ khóa.
-3. Chỉ mở thêm đúng tài liệu chuyên môn liên quan tới nhiệm vụ hiện tại (`docs/world.md`, `docs/development.md`, `docs/assets.md`, `docs/api.md`, `docs/gameplay.md`, `docs/testing.md`, `deploy/README.md`).
+3. Chỉ mở thêm đúng tài liệu chuyên môn liên quan tới nhiệm vụ hiện tại (`docs/world.md`, `docs/hud.md`, `docs/crew-design.md`, `docs/development.md`, `docs/assets.md`, `docs/api.md`, `docs/gameplay.md`, `docs/testing.md`, `deploy/README.md`).
 
 ## Quy tắc ghi log phiên và báo cáo (bắt buộc sau khi sửa dự án)
 
@@ -25,9 +25,16 @@
 
 - Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.
 - Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
-- Quy ước HUD cho tính năng mới theo [hướng dẫn giao diện](docs/development.md). Ưu tiên biểu tượng, số lượng và nhãn ngắn. Chạm để mở mô tả và lệnh liên quan trong lớp chi tiết. Khi đóng, giữ nguyên cửa sổ cha, người, tab và trang đang xem.
+- Trước khi tạo hoặc sửa HUD, đọc [quy chuẩn HUD và thao tác](docs/hud.md). Áp dụng cùng quy tắc cho các tính năng về sau, kể cả khi thêm model, vật tư, nghề hay công trình.
 - Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
 - Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
+
+## Quy tắc bắt buộc khi thiết kế HUD và thao tác
+
+- **Chọn bằng hình → chạm để xem chi tiết → ra lệnh.** Không làm dashboard, danh sách chữ, bảng số liệu, thẻ mô tả dài hoặc trang cuộn. Dùng ô hình, thẻ chân dung, thanh, huy hiệu, ghim, cây kỹ năng. Chỉ giữ số và nhãn ngắn cần để chọn đúng. Giữ giải thích, điều kiện, chi phí và lệnh trong chi tiết của đối tượng.
+- **Đúng ngữ cảnh.** Kho, túi và kiện dùng chung kiểu ô lõm. Xây dựng dùng ô hình → chi tiết → Đặt xây → chọn vị trí. Mở xem không tiêu vật tư hay thi hành lệnh. Mỗi chức năng có khung riêng. Cửa sổ con chặn thao tác xuyên xuống dưới. Đóng lớp trên trả đúng người, tab, trang và tiêu điểm. Giữ đồng hồ chạy theo tốc độ đã chọn.
+- **NPC theo kiểu RPG.** Chọn người → ⓘ hoặc thẻ Thành viên → nhân vật 3D, ô mặc đồ, thanh chỉ số và các tab. Thiết kế tăng cấp, phân điểm, so sánh trang bị và cây kỹ năng bằng hình khi được duyệt. Phân biệt cấp nghề và cấp nhân vật. Không hiển thị dữ liệu giả hoặc kích hoạt tính năng chưa có luật.
+- **PC và mobile.** Lật trang tại chỗ, giữ mép dưới khi màn dọc hoặc thấp, nút lùi ở góc. Vùng chạm chính ≥44 × 44 px CSS. Không dùng focus HTML mặc định cho HUD. Giữ dấu chọn bàn phím, hỗ trợ chạm và giảm chuyển động. Khi sửa hiển thị, kiểm tra [luồng HUD](docs/testing.md#kiểm-tra-hud-và-thao-tác) trên game thật, cả màn dọc và ngang.
 
 ## Quy tắc bắt buộc khi tạo hoặc thay model xây dựng
 

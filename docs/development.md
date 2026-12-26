@@ -16,7 +16,7 @@ flowchart LR
   Server -->|Snapshot| Session
   Session -->|sync| Main
   Main --> Scene["Three.js và WebGL2"]
-  Main --> HUD["HUD và bảng quản lý"]
+  Main --> HUD["HUD và cửa sổ trong game"]
   Main --> Sound["Web Audio"]
 ```
 
@@ -40,11 +40,11 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) hiển thị ô hợ
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.
 - `web/src/scene/weather.ts` tính mây, mưa và gió theo vùng biển và thời gian. Hiệu ứng chỉ tác động đến hình ảnh, chưa thay đổi sản xuất hay trạng thái sinh tồn. Gió chi phối khói, mưa và vệt bọt. Mưa và gợn nước khi giọt chạm biển dùng chung một lệnh vẽ.
-- `web/src/ui` chứa HUD, bảng quản lý và xử lý lựa chọn. [Hình SVG và các hàm vẽ](assets.md#thay-hình-hud) nằm trong `ui/assets/`. Vite nhập icon theo tên tệp. Chân dung dùng trạng thái từng người, còn tiêu đề ghép các biểu tượng trên nền hải đồ. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
+- `web/src/ui` chứa HUD, cửa sổ và xử lý lựa chọn. [Hình SVG và các hàm vẽ](assets.md#thay-hình-hud) nằm trong `ui/assets/`. Vite nhập icon theo tên tệp. Chân dung dùng trạng thái từng người, còn tiêu đề ghép các biểu tượng trên nền hải đồ. Dữ liệu gameplay lấy từ phản hồi máy chủ. Bảng điều khiển và mô hình dùng chung lệnh.
 
 ## Phản hồi trong game
 
-HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Vòng xanh quanh chân dung thể hiện thể lực hoặc tiến độ công trường được giao. Cảnh báo xuất hiện khi sức khỏe dưới 35 hoặc độ no hay mức nước dưới 30. Kho báo đỏ khi thức ăn hoặc nước ngọt còn tối đa 5 đơn vị. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
+HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Trên DEV, thẻ Thành viên dùng chân dung, cấp nghề, thanh sức khỏe và trạng thái. Tiến độ thi công gắn với ô sàn. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
 
 Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ngoài canvas có lớp la bàn trong lúc mở ván, thông báo cho công cụ đọc màn hình và nút tải lại khi không thể khởi động. JSON ván giữ nguyên. Phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
 
@@ -54,8 +54,8 @@ Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở
 
 - [commandBar.ts](../web/src/ui/canvas/commandBar.ts) giữ nhãn, biểu tượng và phím tắt của năm nút chính. [feedback.ts](../web/src/ui/canvas/feedback.ts) hiện gợi ý theo ngữ cảnh và lượng kho tăng ròng ở lần giao hàng. [cargoTiles.ts](../web/src/ui/canvas/cargoTiles.ts) vẽ ô đồ, lệnh thu hồi, chi phí nghiên cứu và bản đồ công trường. Các vùng này dùng cùng tọa độ vẽ và nhận đầu vào.
 - [buildPlan.ts](../web/src/ui/canvas/buildPlan.ts) vẽ ô hình và nội dung chi tiết mẫu xây. [detailWindow.ts](../web/src/ui/canvas/detailWindow.ts) quản lý khung, lớp che và vùng tương tác chung với cửa sổ vật phẩm. Lệnh `planN` chỉ mở chi tiết. `placeN` kiểm tra lại mẫu đang xem và vị trí còn trống trước khi chuyển sang ngắm ô. [floorPlan.ts](../web/src/ui/assets/floorPlan.ts) chỉ minh họa sàn bè trên giấy. [workCard.ts](../web/src/ui/canvas/workCard.ts) dùng số đã lắp/cần của công trường, giữ vùng điều phối riêng và chuyển sang hai hàng ở màn ngang thấp.
-- [deck.ts](../web/src/ui/canvas/deck.ts) xếp nhãn công trường sau khi biết vị trí các nút. Nhãn ưu tiên ô đang chọn, bỏ nhãn va chạm, vẫn giữ điểm chọn 3D và danh sách công trường. [viewport.ts](../web/src/render/viewport.ts) nội suy lệnh camera rời trong 225 ms bằng thời gian thực của vòng vẽ. Kéo hoặc chụm sẽ kết thúc nội suy ngay.
-- **Quy ước HUD**. Ưu tiên biểu tượng và con số, chỉ thêm nhãn ngắn khi cần phân biệt hành động. Dùng [inventorySlots.ts](../web/src/ui/canvas/inventorySlots.ts) cho ô đồ. Để mô tả và các lệnh riêng của món trong cửa sổ chi tiết. Chỉ mở lệnh khi luật chơi hỗ trợ.
+- [deck.ts](../web/src/ui/canvas/deck.ts) xếp nhãn công trường sau khi biết vị trí các nút. Nhãn ưu tiên ô đang chọn, bỏ nhãn va chạm, vẫn giữ điểm chọn 3D và lưới công trường. [viewport.ts](../web/src/render/viewport.ts) nội suy lệnh camera rời trong 225 ms bằng thời gian thực của vòng vẽ. Kéo hoặc chụm sẽ kết thúc nội suy ngay.
+- Tuân theo [quy chuẩn HUD và thao tác](hud.md). Dùng [inventorySlots.ts](../web/src/ui/canvas/inventorySlots.ts) cho ô đồ. Dùng `detailWindow.ts` cho chi tiết có lớp che. Tách khóa chọn đối tượng khỏi khóa thực hiện lệnh, giữ ID đối tượng và nguồn để kiểm tra lại khi xác nhận. Ô trống và nút khóa không được vào thứ tự Tab hay gửi lệnh.
 - [itemWindow.ts](../web/src/ui/canvas/itemWindow.ts) đọc lớp trên cùng của `layers` theo nguồn, ID vật tư và số thứ tự chồng cùng loại. Khung cha vẫn cập nhật. `world.ts` vẽ lớp chi tiết trên nhân vật 3D bằng atlas riêng khởi tạo khi cần. Lớp này nhận chạm, phím và Tab, giữ đồng hồ hoạt động. Đóng một lớp phải giữ người, tab, trang và trả tiêu điểm nếu ô vẫn còn.
 - Khi thêm vật tư, gán biểu tượng, mô tả, sức chứa chồng và tải trọng đồng bộ với `crew.rs` trong [inventory.ts](../web/src/game/inventory.ts) để kho, kiện trôi và túi cá nhân nhận cùng hình. Giá xây, giải mã, di chuyển luôn lấy từ cấu hình ván. Chỉ gửi lệnh qua luồng phiên chơi hiện có.
 

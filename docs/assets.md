@@ -10,11 +10,11 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 | [Công trình](../web/src/models/buildings/) | [Lều](../web/src/models/buildings/tent.ts) · [Luống rau](../web/src/models/buildings/farm.ts) · [Bếp lửa](../web/src/models/buildings/fireRing.ts) · [Máy lọc nước](../web/src/models/buildings/purifier.ts) · [Lưới cá](../web/src/models/buildings/net.ts) · [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) · [Danh sách công trình xây thêm](../web/src/models/buildings/registry.ts) |
 | [Nhân vật](../web/src/models/characters/) | [Minh](../web/src/models/characters/minh.ts) · [An](../web/src/models/characters/an.ts) · [Hải](../web/src/models/characters/hai.ts) · [Thân người dùng chung](../web/src/models/characters/body.ts) · [Cử động và trang phục](../web/src/models/characters/survivor.ts) |
 | [Đồ vật](../web/src/models/props/) | [Thùng tròn](../web/src/models/props/barrel.ts) · [Thùng gỗ](../web/src/models/props/crate.ts) · [Ván trôi](../web/src/models/props/planks.ts) · [Vật trôi](../web/src/models/props/drift.ts) |
-| [Trang phục](../web/src/models/characters/wardrobe/) | [Danh mục món và hai bộ vải khởi đầu](../web/src/models/characters/wardrobe/catalog.ts) · [Xem các bộ mẫu](../assets/characters/wardrobe.webp) · [Cảnh Blender](../assets/characters/wardrobe.blend) |
+| [Trang phục](../web/src/models/characters/wardrobe/) | [Danh mục món và hai bộ vải khởi đầu](../web/src/models/characters/wardrobe/catalog.ts) · [Bộ mẫu và cảnh Blender cục bộ](avatars.md#trang-phục-cơ-bản) |
 | [Dụng cụ cầm tay](../web/src/models/tools/) | [Móc vớt](../web/src/models/tools/hook.ts) · [Cần câu](../web/src/models/tools/pole.ts) · [Bình nước](../web/src/models/tools/flask.ts) · [Sách](../web/src/models/tools/book.ts) |
 | [Sinh vật](../web/src/models/wildlife/) | [Đàn cá](../web/src/models/wildlife/shoal.ts) |
 
-Hai [base trưởng thành có rig](avatars.md) dùng chung 55 xương và 14 điểm gắn. [Mẫu nam, nữ và cảnh Blender](../assets/characters/) được xuất từ cùng mã dựng hình với game. Xem [12 ngoại hình](../assets/characters/lineup.webp) hoặc chỉnh [diện mạo](../web/src/models/characters/appearance.ts), [khung xương](../web/src/models/characters/rig.ts), [trang phục](../web/src/models/characters/clothes.ts) và [chuyển động](../web/src/models/characters/motion.ts).
+Hai [base trưởng thành có rig](avatars.md) dùng chung 55 xương và 14 điểm gắn. [Mẫu nam, nữ và cảnh Blender](avatars.md#kiểm-tra-và-xuất-lại) được xuất từ cùng mã dựng hình với game. Xem [cách xuất 12 ngoại hình](avatars.md#so-sánh-bốn-thể-hình) hoặc chỉnh [diện mạo](../web/src/models/characters/appearance.ts), [khung xương](../web/src/models/characters/rig.ts), [trang phục](../web/src/models/characters/clothes.ts) và [chuyển động](../web/src/models/characters/motion.ts).
 
 ### Hình thái thi công bắt buộc
 
@@ -84,6 +84,8 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 
 ### Thay hình HUD
 
+Chọn cách tương tác theo [quy chuẩn HUD](hud.md) trước khi vẽ. Dùng cùng hình cho cùng một vật ở kho, túi, kiện và chi phí. Tách số lượng, khóa, dấu chọn và cảnh báo khỏi hình gốc để đổi theo ván. Ảnh trong `docs/` là ảnh minh họa tài liệu, không nhập vào atlas game.
+
 | Phần giao diện | Nơi dùng và cách thay |
 | --- | --- |
 | [Biểu tượng](../web/src/ui/assets/icons/) | Bộ 27 SVG dùng viewBox 64×64, nét chính màu `#402732` rộng khoảng 3,6 đơn vị, mảng sáng lớn và bóng đậm. Ưu tiên hình dáng rõ khi thu nhỏ. Xem thử ở 18, 24 và 38 px. [paint.ts](../web/src/ui/canvas/paint.ts) sử dụng iconUrl và lưu ảnh sau lần đầu vẽ. |
@@ -124,7 +126,7 @@ export const bindings: Partial<Record<ModelId, ReturnType<typeof glb>>> = {
 ```
 
 4. Căn điểm gốc và hướng bằng `offset` theo trục X, Y, Z, `yawDegrees` quanh Y và `scale` đồng nhất. Hai tâm ô sàn kề cạnh cách nhau một đơn vị. Kiểm tra độ ngập, bóng, vùng bấm, hướng khi xoay và tỷ lệ so với nhân vật ở hai đầu mức zoom.
-5. Với nhân vật, `jobs` nhận tên clip theo thứ tự vớt, câu, lọc, nghiên cứu, nghỉ. [survivor.ts](../web/src/models/characters/survivor.ts) ưu tiên `Walk` lúc di chuyển, nếu đứng yên thì chọn clip theo nghề. Khi thiếu clip, dùng `Idle` rồi đến clip đầu tiên. Xem [chuẩn hoạt ảnh](avatars.md#hoạt-ảnh-idle-và-walk). Model nhập không tự cầm dụng cụ của nhân vật dựng bằng code.
+5. Với nhân vật, `jobs` tra clip theo ID, giữ các vị trí cũ. [survivor.ts](../web/src/models/characters/survivor.ts) ưu tiên `Walk` khi đi bộ. Khi thi công, mặc định dùng `Build` nếu chưa gán clip riêng ở vị trí 5. Các trạng thái khác dùng clip đã gán hoặc `Idle`. Khi thiếu clip, dùng `Idle` rồi đến clip đầu tiên. Xem [chuẩn hoạt ảnh](avatars.md#hoạt-ảnh-idle-walk-và-build). Model nhập không tự cầm dụng cụ của nhân vật dựng bằng code.
 6. Kiểm tra bằng [bài thử trình duyệt](testing.md) và quan sát model thật. [Thư viện model](../web/src/models/library/index.ts) dùng chung dữ liệu tĩnh theo URL, tạo từng instance riêng. Trạng thái `builtin` dùng hình dựng sẵn, `glb` dùng bản đã nạp, `fallback` dùng hình dựng sẵn sau lỗi tải. Lỗi import đường dẫn lúc build cần sửa trước khi chạy game.
 
 Để quay lại hình gốc, bỏ mục đăng ký và import tương ứng rồi build lại. Không đổi mã loại công trình trong ván.

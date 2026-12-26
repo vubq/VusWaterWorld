@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-54` | `done` | `1ab67aa` + tài liệu | Quy chuẩn HUD bằng hình, thao tác theo lớp, khung nhân vật RPG và mốc Git dev | [2026-12-26-54-hud-rules.md](sessions/2026-12-26-54-hud-rules.md) |
 | `2026-12-26-53` | `done` | `632930e` + thay đổi DEV | Lưới hình công trình mở chi tiết, nguyên liệu và nút Đặt xây, đã kiểm tra trên DEV | [2026-12-26-53-blueprints.md](sessions/2026-12-26-53-blueprints.md) |
 | `2026-12-26-52` | `done` | `632930e` + thay đổi DEV | Minh họa sàn bè và bố cục chọn vị trí, phân thợ, tiến độ trên PC và mobile, triển khai DEV | [2026-12-26-52-build-hud.md](sessions/2026-12-26-52-build-hud.md) |
 | `2026-12-26-51` | `done` | `632930e` + thay đổi DEV | Bỏ khung da quanh hành trang NPC, dùng ô lõm như kho tổng, triển khai DEV | [2026-12-26-51-pocket.md](sessions/2026-12-26-51-pocket.md) |

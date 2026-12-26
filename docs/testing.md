@@ -45,9 +45,22 @@ python3 -m venv "$venv"
 - [models.py](../tests/models.py) tự khởi động Vite trên cổng cục bộ khả dụng, dùng API giả trong bản sao tạm. Test tạo GLB mẫu, kiểm tra model chưa liên kết, model hỏng, dùng chung hình học và số lần tải. Bài thử hiện giả định danh sách liên kết ban đầu rỗng. Khi tích hợp GLB thật lần đầu, cập nhật fixture để tiếp tục kiểm tra độc lập.
 - `GAME_URL` chỉ dùng cho smoke. Cả hai script hỗ trợ `CHROME_PATH` và `CHROME_FLAGS`. Mặc định chạy Chromium với SwiftShader. Nếu đã có Chrome tương thích, có thể đặt `CHROME_PATH` tới tệp thực thi và bỏ bước cài Chromium. Để đo GPU trên máy Linux có màn hình đồ họa, có thể dùng `CHROME_FLAGS='--enable-gpu --use-gl=angle --use-angle=gl'` và xác minh GPU thực tế được dùng.
 
+### Kiểm tra HUD và thao tác
+
+Đối chiếu [quy chuẩn HUD](hud.md) khi thêm hoặc thay một màn hình. Ghi lại ảnh trước và sau thao tác trên ván thử. Phân biệt tình huống đã chạy tự động với phần quan sát thủ công.
+
+| Thử trên ván cục bộ | Điều kiện đạt |
+| --- | --- |
+| Nhìn lần đầu ở 320×640, 390×844, 844×390 và 1440×900 | Nhận ra đối tượng bằng hình. Không phải đọc danh sách, không tràn dấu tiếng Việt hoặc che nút. Vùng chạm chính ≥44 × 44 px CSS. |
+| Mở Xây dựng → hình sàn → chi tiết → Đặt xây → thoát ngắm | Lưới chỉ hiện hình. Chi tiết mới hiện gỗ, dây và Có / Cần. Chưa chọn ô thì chưa có công trường. Không trừ vật tư. Thiếu gỗ vẫn cho lập kế hoạch, hết vị trí thì khóa lệnh. |
+| Mở kho, túi hoặc kiện → chọn món, để thời gian chạy | Chi tiết đúng nguồn, cập nhật số và báo khi món đã chuyển đi. Không bấm xuyên xuống khung cha hoặc biển. Kiểm tra cả khi tốc độ đang bằng 0. |
+| Dùng chuột, Tab, Enter, Esc, chạm và nhấn giữ | Gợi ý không tự ra lệnh. Dấu chọn bàn phím nhìn rõ, không xuất hiện viền trình duyệt sau chạm. Đóng chi tiết trả đúng người, tab, trang và ô nếu còn. |
+| Lật trang dài sang ngắn, xoay màn hình, thử giảm chuyển động | Đổi nội dung tại chỗ, khung không chớp mất, mép neo và vùng chạm khớp với hình. Không phụ thuộc hover hay màu để hiểu cảnh báo. |
+| Kiểm tra chức năng còn khóa | Tab bỏ qua ô khóa. Chạm vào không gửi lệnh hay trừ vật tư. Khi mở tính năng RPG sau này, kiểm tra xem trước, hủy, thiếu điểm, túi đầy, thao tác lặp và phản hồi máy chủ. |
+
 ### Kiểm tra nhân vật
 
-Dùng ván thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hiện nút thông tin. Mở khung và xoay 3D. Thử từ thẻ Thành viên, chuyển đủ bốn tab, chọn ô túi rồi quay lại hai lần. Kiểm tra thời gian vẫn chạy, avatar không cắt tóc, các ô không chồng và HUD giữ tiêu điểm bàn phím. Kiểm tra 5 ô trang bị có khóa, chỉ nút xoay hoạt động. Khi NPC đã giao hàng, mở Túi và chạm thức ăn, nước. Kiểm tra đóng chi tiết bằng chạm ngoài, × và Esc vẫn ở đúng người và tab. Mở Kho, chọn vật phẩm bằng Tab và Enter, nhấn Esc để kiểm tra trả tiêu điểm. Kiểm tra mép dưới Cài đặt đứng yên khi đổi trang trên điện thoại dọc và ngang. Kiểm tra nút xây sàn hiện cả biểu tượng gỗ và dây.
+Dùng ván thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hiện nút thông tin. Mở khung và xoay 3D. Thử từ thẻ Thành viên, chuyển đủ bốn tab, chọn ô túi rồi quay lại hai lần. Kiểm tra thời gian vẫn chạy, avatar không cắt tóc, các ô không chồng và HUD giữ tiêu điểm bàn phím. Kiểm tra 5 ô trang bị có khóa, chỉ nút xoay hoạt động. Khi NPC đã giao hàng, mở Túi và chạm thức ăn, nước. Kiểm tra đóng chi tiết bằng chạm ngoài, × và Esc vẫn ở đúng người và tab. Mở Kho, chọn vật phẩm bằng Tab và Enter, nhấn Esc để kiểm tra trả tiêu điểm. Kiểm tra mép dưới Cài đặt đứng yên khi đổi trang trên điện thoại dọc và ngang.
 
 ### Kiểm tra trên thiết bị
 

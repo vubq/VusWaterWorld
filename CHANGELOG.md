@@ -2,6 +2,13 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Thu gom, thi công và giao diện nhân vật trên DEV
+
+- NPC tự vớt hoặc bơi đón vật trôi, mang hàng và khẩu phần trong túi rồi giao vật tư về kho. Hai nghề hiện có là thu gom và xây dựng.
+- Xem từng người trong khung 3D với các tab chỉ số, túi, kỹ năng và sinh hoạt. Năm ô trang bị đang khóa.
+- Chạm ô hình để xem vật phẩm hoặc mẫu xây. Chọn Đặt xây để ngắm ô, điều thợ vận chuyển và lắp vật tư theo tiến độ.
+- Bổ sung [quy chuẩn HUD và thao tác](docs/hud.md) kèm ảnh trong game cho PC và điện thoại.
+
 ## 2026-12-26 · Mở rộng tỷ lệ ô bè, căn giữa theo lưới và dẫn đường tránh vật cản
 
 - Áp dụng tỷ lệ thực thể đồng bộ (`entityScale = 0.7`, `driftScale = 0.8` trong `web/src/render/scale.ts` cùng `Model.scoped()` trong `geometry.ts`, nới zoom tối đa lên `2.35`) giúp 1 ô bè rộng hơn `~1,43×` mỗi cạnh (`~2×` diện tích) so với nhân vật và công trình, chừa khoảng hở thoáng quanh mọi công trình mà vẫn giữ nguyên lưới sóng/nổi và 100% tương thích save cũ.

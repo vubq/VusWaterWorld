@@ -79,7 +79,7 @@ Tham khảo sự kết hợp giữa ***Evil Hunter Tycoon*** (phẩm chất ch�
 
 | Tầng hiển thị | Chỉ số | Vai trò & Ghi chú |
 | --- | --- | --- |
-| **Tầng sinh tồn** *(hiện gọn trên HUD)* | HP, Độ no, Mức nước, Giấc ngủ, Tinh thần, Thân nhiệt, Tuổi, Nghề & Cấp nghề | Cấp nghề tăng nhờ lao động trên bè; mở dần cảnh báo theo nấc khi thiếu thốn. |
+| **Tầng sinh tồn** *(thanh trong khung nhân vật, cảnh báo theo tình huống)* | HP, Độ no, Mức nước, Giấc ngủ, Tinh thần, Thân nhiệt, Tuổi, Nghề & Cấp nghề | Cấp nghề tăng nhờ lao động trên bè; mở dần cảnh báo theo nấc khi thiếu thốn. |
 | **Tầng RPG / chiến đấu** *(mở ở bảng chi tiết / khi ra khơi)* | **LV**, **HP**, **Mana** *(Năng lượng dị thường)*, **ATK**, **DEF**, **Tốc độ**, **May mắn (LUCK)** | Gắn bối cảnh Đại Hồng Thủy liên chiều; mỗi NPC mới có hạng bẩm sinh `C → B → A → S` với khoảng chỉ số gốc và hệ số XP riêng. **LUCK** có ích ngay từ sinh tồn (tăng tỉ lệ vớt đồ hiếm, chế tạo tốt, né đòn và rơi vật phẩm hiếm khi đánh trùm). |
 
 - **Tính cách (*Traits*)**: mỗi NPC roll `1–3` tính cách, gồm cả nhóm **ưu thế mạnh** (*Cơ bắp*, *Cảm ứng dị thường*, *Bàn tay vàng*, *Bản lĩnh biển*...) và nhóm **hai mặt / tật** (*Háu ăn*, *Nóng tính*, *Cầu toàn*, *Sợ bão*...) ảnh hưởng năng suất, mức tiêu hao, hòa khí trên bè và hiệu quả chiến đấu.
@@ -108,7 +108,7 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
   1. **Lớp gốc (*Base Body*)**: 2 khung **`male`** và **`female`** có khớp cử động (`hips → torso → head`, `leftArm/rightArm`, `leftLeg/rightLeg`), **chỉ mặc quần áo lót sinh tồn tối giản, lịch sự** (nam: quần lót ngắn vải thô; nữ: bộ 2 mảnh kín đáo) để khi tháo hoặc hỏng trang bị về `0%` sẽ lộ đúng lớp nền này; hỗ trợ biến thiên **hình thể** (*mảnh / cân đối / vạm vỡ*, chiều cao nhẹ) và **nhiều màu da**.
   2. **Lớp cá thể bẩm sinh**: đa dạng **loại khuôn mặt** (dáng mắt, lông mày, miệng, sắc thái trên đầu vát khối tròn gọn), **kiểu tóc** riêng cho nam/nữ (tính sẵn khoảng hở cho mũ) và **kiểu râu** (không râu, râu cằm, râu quai nón gọn, ria mép...).
   3. **Lớp trang bị tách rời lắp ghép được**: mọi món **áo/thân trên, quần/váy, giày/dép/ủng, nón/mũ/phụ kiện đầu, khăn cổ và công cụ/vũ khí** tính sẵn độ phồng phủ ngoài khớp với cả base nam & nữ, bám đúng khớp chuyển động và không xuyên da/đồ lót. Dùng chung dữ liệu ngoại hình với chân dung SVG Hải đồ.
-- Khi dân số vượt `5–6` người, cột chân dung bên trái trên HUD cần thu gọn và ưu tiên hiển thị người đang cảnh báo đói/bệnh/lạnh/rảnh để giữ thoáng màn mobile.
+- Khi đông người, phân trang thẻ chân dung trong Thành viên và đánh dấu người cần trợ giúp. Trên biển chỉ hiện dấu theo ngữ cảnh lúc chọn hoặc có nguy hiểm. Gộp cảnh báo cùng nguyên nhân.
 
 ## 4. Thế giới mở rộng theo từng lớp
 
@@ -138,7 +138,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 - **Đồ họa 3D**: *High-Craft Stylized Low-Poly Diorama* (khối gọn vát mép sạch, màu nắng ấm, nhận diện rõ qua hình dáng/silhouette thay vì texture tối hoặc nhiễu) kết hợp **mặt nước bán hiện thực (Semi-Realistic Water)** trên Three.js / WebGL2. Bè, công trình và nhân vật giữ dáng khối low-poly tỷ lệ dễ thương, dễ đọc ở góc nhìn isometric trên cả màn hình nhỏ.
 - **Mặt biển**: Hướng tới cảm giác biển thật — sóng uốn lượn tự nhiên (tránh lộ mặt tam giác), bọt quanh thân bè và vệt bọt trôi theo gió, phản chiếu bầu trời, khúc xạ nhìn thấy đáy/cá bên dưới, ánh sáng theo giờ trong ngày, mưa gió và hài hòa ở mọi mức phóng to/thu nhỏ.
 - **Giao diện HUD**: Phong cách **giấy kem, khung gỗ buộc dây và nét vẽ Hải đồ** vẽ bằng SVG/code (gần gũi, đồng bộ, không mang cảm giác ảnh AI ghép rời). Nguyên tắc thiết kế:
-  - *Nhìn là hiểu, chạm để tìm hiểu thêm*: giảm chữ thường trực, ưu tiên icon lớn, chỉ số gọn và tooltip/khung chi tiết khi cần.
+  - Theo [quy chuẩn HUD và thao tác](hud.md), người chơi chọn bằng hình, chạm xem chi tiết rồi ra lệnh. Dùng khung RPG cho từng người, ô lõm cho đồ và mẫu xây, ghim cho vùng biển.
   - Gọn khung để dành tối đa không gian cho cảnh biển và chiếc bè, đặc biệt trên điện thoại dọc và ngang.
   - Phối 2 font hỗ trợ tiếng Việt: **Baloo 2 Variable** cho tiêu đề bảng/đầu mục nhật ký (đồng bộ nét bo tròn của bộ SVG) và **Signika Variable** cho HUD, số liệu và nhãn nhỏ.
   - Âm thanh thao tác dùng hiệu ứng ngắn từ nguồn mở miễn phí (Kenney CC0 và Water Splashes CC BY 3.0), đã lọc âm chói, có nút tắt âm và thanh âm lượng lưu riêng theo trình duyệt.
@@ -150,7 +150,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 | Khung đồng nhiều lớp, bóng đổ đen dày, nền nút tối | Tạo cảm giác gồ, nặng và lấn át chiếc bè | Khung gỗ sáng buộc dây nhẹ, nền giấy kem hài hòa với mặt nước |
 | Làm phẳng hoàn toàn giao diện để giảm độ nặng | Quá đơn giản, giống ứng dụng web hơn là game | Giữ độ nổi vừa phải và họa tiết gỗ/giấy vẽ theo nét Hải đồ |
 | Dùng ảnh AI làm icon, chân dung và tiêu đề HUD | Cảm giác “bị AI quá”, thiếu nét đồng bộ gần gũi | Chuyển toàn bộ HUD sang SVG/TypeScript vẽ theo nét Hải đồ (ảnh cũ chỉ lưu đối chiếu) |
-| Hiện đầy đủ nhãn và mô tả dài trên HUD, bảng quản lý | Nhiều chữ, chật trên mobile và mang cảm giác ứng dụng quản lý | Giảm 40–50% chữ thường trực: menu dưới chỉ giữ icon lớn kèm hover/nhấn giữ, ưu tiên icon, chỉ số và khung chi tiết khi chạm |
+| Hiện đầy đủ nhãn và mô tả dài trên HUD, bảng quản lý | Nhiều chữ, chật trên mobile và mang cảm giác ứng dụng quản lý | Dùng thanh lệnh bằng hình và dấu trạng thái. Chạm để xem mô tả và lệnh, trỏ hoặc giữ để nhận diện hình |
 
 ## 6. Nguyên tắc kiến trúc và quy trình tài nguyên
 
