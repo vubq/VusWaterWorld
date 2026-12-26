@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Mở rộng tỷ lệ ô bè, căn giữa theo lưới và dẫn đường tránh vật cản
+
+- Áp dụng tỷ lệ thực thể đồng bộ (`entityScale = 0.7`, `driftScale = 0.8` trong `web/src/render/scale.ts` cùng `Model.scoped()` trong `geometry.ts`, nới zoom tối đa lên `2.35`) giúp 1 ô bè rộng hơn `~1,43×` mỗi cạnh (`~2×` diện tích) so với nhân vật và công trình, chừa khoảng hở thoáng quanh mọi công trình mà vẫn giữ nguyên lưới sóng/nổi và 100% tương thích save cũ.
+- Chuẩn hóa quy ước căn giữa theo cụm ô `footprintCenter(x0, z0, W, D)` (`web/src/models/raft/starter.ts`, `docs/assets.md`): lều `2×2` tại `(-1.5, -1.5)`, luống rau `2×1` tại `(1.5, -2.0)`, bếp lửa và 6 thùng/hòm `1×1` đúng tâm từng ô, dùng chung bóng tiếp xúc và hộp va chạm.
+- Nâng cấp dẫn đường tránh công trình & vật cản 2 lớp: tìm đường có trọng số trong `crates/simulation/src/construction.rs` vòng qua công trình, công trường khác và đồ khởi đầu; `web/src/scene/builder.ts` điều chỉnh cự ly đứng thi công và lách mượt trên mép ván (kể cả cầu 1 ô) không xuyên vật thể, kèm kiểm thử tự động trong `crates/simulation/tests/game.rs` và `tests/animation.ts`.
+
 ## 2026-12-26 · Hoạt ảnh thi công tay không (Build)
 
 - Bổ sung mô-đun hoạt ảnh thi công tay không `Build` (`2,4 giây`, không cầm dụng cụ) trong `web/src/models/characters/animation/build.ts` với 4 nhịp bất đối xứng (căn đặt, kéo dây trái/phải, ép chặt), tự cúi thấp hơn cho sàn bè và hạ tay nghỉ khi chờ vật tư, giữ hai chân trụ bám sàn bằng IK (`walk.ts`).

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Model } from '../../render/geometry'
+import { entityScale } from '../../render/scale'
 import { buildingIds } from '../library/catalog'
 import { customModel } from '../library'
 import { bindings } from '../library/bindings'
@@ -29,7 +30,7 @@ function source(id: Id, key: string, x: number, z: number) {
     } else {
       const model = new Model()
       const ends = plans[id].parts.map((piece) => {
-        piece.draw(model, 0, 0)
+        model.scoped([0, 0, 0], entityScale, () => piece.draw(model, 0, 0))
         return model.vertexCount
       })
       cached = { mesh: model.mesh(), ends }

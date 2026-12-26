@@ -1,10 +1,11 @@
 import * as T from 'three'
 
-import { raft } from '../models/raft/starter'
+import { raft, starterShadows } from '../models/raft/starter'
 import { survivor } from '../models/characters/survivor'
 import { characterIds } from '../models/library/catalog'
 import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
+import { entityScale } from '../render/scale'
 import type { Game } from '../game/types'
 import { builder } from './builder'
 import { buoyancy, freeboard } from '../terrain/ocean/waves'
@@ -63,13 +64,8 @@ export function createRaft(scene: T.Scene) {
       if (actor.moving(!!movement)) shadowChanged = true
       actor.animate(t, movement)
     })
-    for (const p of people) if (p.visible) patch(p.position.x, 0.006, p.position.z, 0.77)
-    patch(0, 0.005, 0, 1.48)
-    patch(0.041, 0.006, -0.91, 0.81)
-    patch(1.943, 0.006, 0.884, 0.94)
-    patch(-1.964, 0.006, 1.913, 0.88)
-    patch(-1.25, 0.006, 1.77, 1.28)
-    patch(1.86, 0.006, 1.833, 1.28)
+    for (const p of people) if (p.visible) patch(p.position.x, 0.006, p.position.z, 0.77 * entityScale)
+    for (const [x, y, z, size] of starterShadows) patch(x, y, z, size)
     return pose
   }
   return {

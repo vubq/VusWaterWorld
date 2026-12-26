@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bake, checkBuild, checkFootwork, checkRoutes } from './animation'
+import { bake, checkBuild, checkFootwork, checkObstacleAvoidance, checkRoutes } from './animation'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createAvatar } from '../web/src/models/characters/avatar'
@@ -122,6 +122,7 @@ function verifyStarterDefaults() {
 async function verifyAvatars() {
   verifyStarterDefaults()
   checkRoutes()
+  checkObstacleAvoidance()
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   renderer.setSize(1680, 1120)
   renderer.setClearColor(0xd4e7e4)

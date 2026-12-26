@@ -74,6 +74,16 @@ export class Model {
       c,
     )
   }
+  scoped(origin: Point, scale: number, draw: () => void) {
+    const start = this.positions.length
+    draw()
+    const [ox, oy, oz] = origin
+    for (let i = start; i < this.positions.length; i += 3) {
+      this.positions[i] = ox + (this.positions[i] - ox) * scale
+      this.positions[i + 1] = oy + (this.positions[i + 1] - oy) * scale
+      this.positions[i + 2] = oz + (this.positions[i + 2] - oz) * scale
+    }
+  }
   mesh() {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))

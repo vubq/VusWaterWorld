@@ -1,6 +1,7 @@
 use crate::{Balance, Game, economy::pay};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, VecDeque};
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 
 type Cell = (i16, i16);
 const NEIGHBORS: [Cell; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
@@ -134,45 +135,66 @@ impl Game {
         Ok(())
     }
 
-    // Stand on an existing adjacent tile. Prefer clear deck over crossing
-    // equipment, but keep every connected extension serviceable.
+    // Prefer clear deck over edge cargo tiles, and never cross facilities,
+    // other sites, or central starter props unless no open route exists.
+    fn step_cost(&self, cell: Cell) -> u16 {
+        if matches!(cell, (0, 0) | (-2..=-1, -2..=-1) | (1..=2, -2))
+            || self
+                .buildings
+                .iter()
+                .any(|&(k, a, b)| k != 0 && cell == (a, b))
+            || self.sites.iter().any(|s| cell == (s.x, s.z))
+        {
+            return 50;
+        }
+        if matches!(cell, (-2, 1..=2) | (-1, 2) | (2, -1) | (2, 1..=2)) {
+            return 8;
+        }
+        1
+    }
+
+    // Stand on an existing adjacent tile. Weighted search keeps routes around
+    // buildings and starter props while keeping every connected tile reachable.
     fn route(&self, start: Cell, goal: Cell) -> Option<Vec<Cell>> {
-        for avoid_props in [true, false] {
-            let mut queue = VecDeque::from([start]);
-            let mut parent = HashMap::from([(start, start)]);
-            while let Some((x, z)) = queue.pop_front() {
-                for (dx, dz) in NEIGHBORS {
-                    let next = (x + dx, z + dz);
-                    if next == goal {
-                        let mut path = vec![(x, z)];
-                        let mut at = (x, z);
-                        while at != start {
-                            at = parent[&at];
-                            path.push(at);
-                        }
-                        path.reverse();
-                        return Some(path);
+        let mut queue = BinaryHeap::from([Reverse((0u16, start))]);
+        let mut dist = HashMap::from([(start, 0u16)]);
+        let mut parent = HashMap::from([(start, start)]);
+        let mut best: Option<(u16, Cell)> = None;
+        while let Some(Reverse((cost, cell @ (x, z)))) = queue.pop() {
+            if best.is_some_and(|(limit, _)| cost >= limit) {
+                break;
+            }
+            if cost > dist[&cell] {
+                continue;
+            }
+            for (dx, dz) in NEIGHBORS {
+                let next = (x + dx, z + dz);
+                if next == goal {
+                    let total = cost + 1;
+                    if best.is_none_or(|(limit, _)| total < limit) {
+                        best = Some((total, cell));
                     }
-                    if parent.contains_key(&next) || !self.floor(next.0, next.1) {
-                        continue;
-                    }
-                    if avoid_props
-                        && (matches!(
-                            next,
-                            (0, 0) | (-2..=-1, -2..=-1) | (1..=2, -2) | (-2, 1..=2) | (2, 2)
-                        ) || self
-                            .buildings
-                            .iter()
-                            .any(|&(k, a, b)| k != 0 && next == (a, b)))
-                    {
-                        continue;
-                    }
-                    parent.insert(next, (x, z));
-                    queue.push_back(next);
+                    continue;
+                }
+                if !self.floor(next.0, next.1) {
+                    continue;
+                }
+                let next_cost = cost.saturating_add(self.step_cost(next));
+                if dist.get(&next).is_none_or(|&prev| next_cost < prev) {
+                    dist.insert(next, next_cost);
+                    parent.insert(next, cell);
+                    queue.push(Reverse((next_cost, next)));
                 }
             }
         }
-        None
+        let (_, mut at) = best?;
+        let mut path = vec![at];
+        while at != start {
+            at = parent[&at];
+            path.push(at);
+        }
+        path.reverse();
+        Some(path)
     }
 
     pub(crate) fn advance_sites(&mut self) {

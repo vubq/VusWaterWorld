@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { previewModel } from '../models/buildings/stages'
+import { entityScale } from '../render/scale'
 import type { Pick } from '../input/picking'
 
 // One small mesh in deck space. The outline stays aligned when the raft tilts.
 export function selection(deck: T.Group, people: T.Object3D[], refresh: () => void) {
-  const ring = new T.RingGeometry(0.345, 0.395, 36).rotateX(-Math.PI / 2)
+  const ring = new T.RingGeometry(0.345 * entityScale, 0.395 * entityScale, 36).rotateX(-Math.PI / 2)
   const tile = new T.RingGeometry(0.55, 0.62, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2)
   const mesh = new T.Mesh(
     ring,

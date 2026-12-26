@@ -317,3 +317,39 @@ fn overrides_are_local_and_validated() {
         assert_eq!((game.drift[0], game.stock[5]), (cooldown, research));
     }
 }
+
+#[test]
+fn routes_avoid_facilities_sites_and_props() {
+    let mut g = Game::default();
+    for (x, z) in [(3, 0), (3, -1), (4, -1), (4, 0)] {
+        g.buildings.push((0, x, z));
+    }
+    // Place a facility at (3, 0) and another active site at (3, -1).
+    // Building at (5, 0) should detour cleanly via open deck rather than cutting through obstacles.
+    g.buildings.push((1, 3, 0));
+    g.buildings.push((0, 3, 1));
+    g.buildings.push((0, 4, 1));
+    g.apply(Build { kind: 2, x: 3, z: -1 }, &RULES).unwrap();
+    g.apply(Build { kind: 0, x: 5, z: 0 }, &RULES).unwrap();
+    start(&mut g, 5, 0, 2);
+    let route = &g.sites.iter().find(|s| (s.x, s.z) == (5, 0)).unwrap().route;
+    assert!(!route.contains(&(3, 0)), "crossed facility: {route:?}");
+    assert!(!route.contains(&(3, -1)), "crossed other site: {route:?}");
+    assert_eq!(route.last(), Some(&(4, 0)));
+
+    // Central north corridor (0, -1) -> (0, -2) is clear to reach (0, -3).
+    let mut north = Game::default();
+    north.apply(Build { kind: 0, x: 0, z: -3 }, &RULES).unwrap();
+    start(&mut north, 0, -3, 0);
+    let nroute = &north.sites[0].route;
+    assert!(nroute.contains(&(0, -1)) && nroute.contains(&(0, -2)));
+    assert!(!nroute.contains(&(0, 0)), "crossed campfire: {nroute:?}");
+
+    // Single-tile bottleneck with a facility remains serviceable without soft-lock.
+    let mut bridge = Game::default();
+    bridge.buildings.push((0, 3, 0));
+    bridge.buildings.push((1, 3, 0));
+    bridge.apply(Build { kind: 0, x: 4, z: 0 }, &RULES).unwrap();
+    start(&mut bridge, 4, 0, 2);
+    assert_eq!(bridge.sites[0].route.last(), Some(&(3, 0)));
+}

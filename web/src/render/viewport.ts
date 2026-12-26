@@ -50,7 +50,7 @@ export function createViewport(
   window.addEventListener('resize', resize)
   resize()
   const changeZoom = (v: number) => {
-    zoom = T.MathUtils.clamp(zoom * v, 0.56, 1.85)
+    zoom = T.MathUtils.clamp(zoom * v, 0.56, 2.35)
     frame()
   }
   const reset = () => {

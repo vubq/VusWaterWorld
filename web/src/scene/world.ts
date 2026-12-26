@@ -8,6 +8,7 @@ import { createViewport } from '../render/viewport'
 import { createCanvasUi, type HudFrame } from '../render/canvasUi'
 import { lighting } from '../render/lighting'
 import { contactShadows } from '../render/contactShadows'
+import { entityScale } from '../render/scale'
 import { createPicker, type Pick } from '../input/picking'
 import { bindGestures } from '../input/gestures'
 import { minuteOfDay } from '../game/time'
@@ -54,7 +55,7 @@ export function createWorld(
       splashes.burst(x, -0.13, z, time, 0.54)
     } else if (resource === 0 || kind === 0) {
       const p = raft.people[worker].position
-      const y = kind === 0 ? 0.025 : Math.min(0.55, (site.work / site.total) * 0.65)
+      const y = kind === 0 ? 0.025 : Math.min(0.55, (site.work / site.total) * 0.65) * entityScale
       chips.hit(worker, time, x + (p.x - x) * 0.49, y, z + (p.z - z) * 0.49)
     }
   }

@@ -1,4 +1,5 @@
 import type { Model } from '../../render/geometry'
+import { entityScale } from '../../render/scale'
 import type { Requirement } from '../../game/sites'
 
 export type Draw = (model: Model, x: number, z: number) => void
@@ -13,5 +14,7 @@ export function part(name: string, at: number, needs: Requirement['needs'], draw
 }
 
 export function assemble(plan: Assembly, m: Model, x: number, z: number) {
-  for (const piece of plan.parts) piece.draw(m, x, z)
+  m.scoped([x, 0, z], entityScale, () => {
+    for (const piece of plan.parts) piece.draw(m, x, z)
+  })
 }

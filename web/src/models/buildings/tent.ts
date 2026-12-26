@@ -1,8 +1,6 @@
 import { type Point, Model } from '../../render/geometry'
 import { wood, cream } from '../palette'
-export function tent(m: Model) {
-  const x = -1.18,
-    z = -1.15
+export function tent(m: Model, x = -1.18, z = -1.15) {
   const peak: Point = [x, 1.32, z + 0.837]
   m.box('#673428', [x, 0.05, z], [1.76, 0.085, 1.67])
   m.box('#bc4926', [x, 0.109, z + 0.46], [1.445, 0.038, 1.17])

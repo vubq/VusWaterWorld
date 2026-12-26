@@ -6,6 +6,7 @@ import { idleSeconds } from '../web/src/models/characters/animation/idle'
 import { strideLength, walkSeconds } from '../web/src/models/characters/animation/walk'
 import { builder } from '../web/src/scene/builder'
 import { survivor } from '../web/src/models/characters/survivor'
+import { facilityBox, starterObstacles } from '../web/src/models/raft/starter'
 import type { Game, Site } from '../web/src/game/types'
 
 function assert(value: boolean, label: string) {
@@ -193,5 +194,103 @@ export function checkRoutes() {
       if (i === 139) assert(npc.root.position.distanceTo(new T.Vector3(2, 0, 1.24)) < 1e-5, 'arrival')
     }
     assert(npc.root.position.length() < 1e-5, 'return')
+  }
+}
+
+export function checkObstacleAvoidance() {
+  // 1) Facility bottleneck bridge: purifier at (3, 0), worker crosses (3, 0) to build floor at (4, 0).
+  // The curved path must stay strictly on deck and outside the purifier's physical footprint.
+  const npc = survivor(2)
+  const route = builder(2, [1.437, 0, -0.141], npc.root)
+  const site: Site = {
+    kind: 0,
+    x: 4,
+    z: 0,
+    worker: 2,
+    work: 0,
+    total: 20,
+    arrival: 2,
+    route: [
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ],
+    cost: [4, 1, 0, 0, 0, 0],
+    spent: [0, 0, 0, 0, 0, 0],
+  }
+  const game = {
+    ticks: 0,
+    sites: [site],
+    buildings: [
+      [0, 3, 0],
+      [1, 3, 0],
+    ],
+    people: [{ health: 100 }, { health: 100 }, { health: 100 }],
+    stock: [20, 20, 20, 20, 20, 20],
+  } as Game
+  const purifier = facilityBox(1, 3, 0)!
+  route.sync(game, false)
+  let maxDeviation = 0
+  for (let i = 1; i <= 180; i++) {
+    route.animate(i / 60, 1)
+    const { x, z } = npc.root.position
+    assert(
+      Math.abs(x - purifier.cx) >= purifier.hx + 0.08 ||
+        Math.abs(z - purifier.cz) >= purifier.hz + 0.08,
+      `clipped purifier at (${x.toFixed(3)}, ${z.toFixed(3)})`,
+    )
+    for (const prop of starterObstacles) {
+      assert(
+        Math.abs(x - prop.cx) >= prop.hx || Math.abs(z - prop.cz) >= prop.hz,
+        `clipped starter prop at (${x.toFixed(3)}, ${z.toFixed(3)})`,
+      )
+    }
+    if (x > 2.5) maxDeviation = Math.max(maxDeviation, Math.abs(z))
+  }
+  assert(maxDeviation > 0.35 && maxDeviation < 0.48, `bad skirt offset ${maxDeviation}`)
+
+  // 2) Facility construction stand-off: workbench at (3, 0), builder stands outside workbench footprint.
+  const npc2 = survivor(0)
+  const route2 = builder(0, [-1.242, 0, 0.537], npc2.root)
+  const benchSite: Site = {
+    kind: 3,
+    x: 3,
+    z: 0,
+    worker: 0,
+    work: 0,
+    total: 40,
+    arrival: 3,
+    route: [
+      [-1, 1],
+      [0, 1],
+      [1, 1],
+      [1, 0],
+      [2, 0],
+    ],
+    cost: [8, 2, 4, 0, 0, 0],
+    spent: [0, 0, 0, 0, 0, 0],
+  }
+  const game2 = {
+    ticks: 0,
+    sites: [benchSite],
+    buildings: [[0, 3, 0]],
+    people: [{ health: 100 }, { health: 100 }, { health: 100 }],
+    stock: [20, 20, 20, 20, 20, 20],
+  } as Game
+  const bench = facilityBox(3, 3, 0)!
+  route2.sync(game2, false)
+  for (let i = 1; i <= 240; i++) {
+    route2.animate(i / 60, 1)
+    const { x, z } = npc2.root.position
+    assert(
+      Math.abs(x - bench.cx) >= bench.hx + 0.1 || Math.abs(z - bench.cz) >= bench.hz + 0.1,
+      `clipped workbench at (${x.toFixed(3)}, ${z.toFixed(3)})`,
+    )
+    for (const prop of starterObstacles) {
+      assert(
+        Math.abs(x - prop.cx) >= prop.hx || Math.abs(z - prop.cz) >= prop.hz,
+        `clipped starter prop on route2 at (${x.toFixed(3)}, ${z.toFixed(3)})`,
+      )
+    }
   }
 }

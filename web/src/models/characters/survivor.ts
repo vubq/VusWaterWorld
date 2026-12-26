@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { entityScale } from '../../render/scale'
 import { starterOutfits } from './wardrobe/catalog'
 import { createAvatar } from './avatar'
 import { pose, type ConstructionMotion } from './motion'
@@ -20,6 +21,7 @@ export function survivor(id: number) {
   const look = crew[key]
   const avatar = imported ? undefined : createAvatar(look, starterOutfits[look.sex])
   const root = imported ?? avatar!.root
+  root.scale.multiplyScalar(entityScale)
   const mixer = imported?.animations.length ? new T.AnimationMixer(imported) : undefined
   const blend = { walk: 0, build: 0, rest: 0, work: 0, low: 0 }
   let last: number | undefined

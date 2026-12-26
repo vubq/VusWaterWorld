@@ -4,6 +4,7 @@ import { installed, siteKey } from '../game/sites'
 import { plans, segment, siteGuides } from '../models/buildings/stages'
 import { buildingIds } from '../models/library/catalog'
 import { modelSource } from '../models/library'
+import { entityScale } from '../render/scale'
 import type { Viewport } from '../render/viewport'
 
 export type ProjectSite = (key: number, x: number, y: number) => void
@@ -42,7 +43,7 @@ export function workSites(deck: T.Group) {
       old?.group.removeFromParent()
       const group = new T.Group()
       group.position.set(x, 0, z)
-      group.userData = { id, height: plan.height }
+      group.userData = { id, height: kind === 0 ? plan.height : plan.height * entityScale }
       group.add(siteGuides(kind, stocked))
       const view: SiteView = { group, count, kind, source, stocked }
       // Only newly committed work animates. Loading or re-binding a model
