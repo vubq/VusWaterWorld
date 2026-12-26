@@ -5,10 +5,12 @@ export type Pick =
   | { type: 'site'; key: number }
   | { type: 'float'; slot: number }
   | { type: 'person'; person: number }
+  | { type: 'building'; kind: number; x: number; z: number }
   | { type: 'build'; kind: number; x: number; z: number }
 
 interface Targets {
   markers: T.Group
+  pickables: T.Group
   sites: { root: T.Group }
   mode: number
 }
@@ -21,12 +23,19 @@ export function createPicker(
   const vec = new T.Vector3(),
     ray = new T.Raycaster()
   function pick(x: number, y: number): Pick | undefined {
-    const { mode, markers } = construction
+    const { mode, markers, pickables } = construction
     const { w, h, camera } = view
+    const ndc = new T.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2)
     if (mode >= 0) {
-      ray.setFromCamera(new T.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), camera)
+      ray.setFromCamera(ndc, camera)
       const obj = ray.intersectObjects(markers.children, false)[0]?.object
-      if (obj) return { type: 'build', kind: mode, x: obj.position.x, z: obj.position.z }
+      if (obj)
+        return {
+          type: 'build',
+          kind: mode,
+          x: obj.userData.x ?? obj.position.x,
+          z: obj.userData.z ?? obj.position.z,
+        }
       return
     }
     let result: Pick | undefined,
@@ -46,6 +55,18 @@ export function createPicker(
       check(o, o.userData.height * 0.4, { type: 'site', key: o.userData.id }),
     )
     people.forEach((p, i) => check(p, 0.5 * entityScale, { type: 'person', person: i }))
+    if (result) return result
+    if (pickables.children.length) {
+      ray.setFromCamera(ndc, camera)
+      const hit = ray.intersectObjects(pickables.children, false)[0]?.object
+      if (hit)
+        return {
+          type: 'building',
+          kind: hit.userData.kind,
+          x: hit.userData.x,
+          z: hit.userData.z,
+        }
+    }
     drifts.forEach((p, i) => check(p, 0.119 * driftScale, { type: 'float', slot: i }))
     return result
   }

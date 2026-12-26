@@ -105,7 +105,7 @@ fn builder_controls_progress_and_pays_once_across_reloads() {
     let mut g = copy(&g);
     start(&mut g, 3, 0, 1);
     advance(&mut g, 60);
-    assert_eq!(g.buildings, [(0, 3, 0)]);
+    assert_eq!(g.buildings, [(4, -1, -1), (0, 3, 0)]);
     assert_eq!(&g.stock[..2], &[14, 7]);
 }
 #[test]
@@ -212,7 +212,7 @@ fn routes_avoid_facilities_sites_and_props() {
     assert!(!route.contains(&(3, -1)), "crossed other site: {route:?}");
     assert_eq!(route.last(), Some(&(4, 0)));
 
-    // Central north corridor (0, -1) -> (0, -2) is clear to reach (0, -3).
+    // Route north to (0, -3) detours cleanly around the central 2x2 starter depot (-1..=0, -1..=0).
     let mut north = Game::default();
     north
         .apply(
@@ -226,8 +226,10 @@ fn routes_avoid_facilities_sites_and_props() {
         .unwrap();
     start(&mut north, 0, -3, 0);
     let nroute = &north.sites[0].route;
-    assert!(nroute.contains(&(0, -1)) && nroute.contains(&(0, -2)));
-    assert!(!nroute.contains(&(0, 0)), "crossed campfire: {nroute:?}");
+    assert_eq!(nroute.last(), Some(&(0, -2)));
+    for cell in [(-1, -1), (0, -1), (-1, 0), (0, 0)] {
+        assert!(!nroute.contains(&cell), "crossed starter depot {cell:?}: {nroute:?}");
+    }
 
     // Single-tile bottleneck with a facility remains serviceable without soft-lock.
     let mut bridge = Game::default();
@@ -318,7 +320,7 @@ fn construction_recovers_shortages_using_drift() {
     )
     .unwrap();
     advance(&mut g, 480);
-    assert_eq!(g.buildings, [(0, 3, 0)]);
+    assert_eq!(g.buildings, [(4, -1, -1), (0, 3, 0)]);
     assert!(g.collected > 0);
 }
 #[test]
@@ -465,7 +467,9 @@ fn cancellation_midhaul_returns_each_unit_once() {
 #[test]
 fn legacy_station_refund_is_once_only_even_with_full_depot() {
     let mut g = Game::default();
-    g.stock[0] = 98;
+    // Starter depot has 50 slots (99/slot). Other 4 starter items occupy 4 slots,
+    // so 46 * 99 - 1 = 4553 wood fills all 50 slots with exactly 1 wood of space left.
+    g.stock[0] = 46 * 99 - 1;
     g.buildings = vec![
         (0, 3, 0),
         (1, 3, 0),
@@ -486,15 +490,55 @@ fn legacy_station_refund_is_once_only_even_with_full_depot() {
     g.sites[0].kind = 1;
     g.sites[0].order.spent[0] = 2;
     g.upgrade(2).unwrap();
-    assert_eq!(g.buildings, [(0, 3, 0), (0, 3, 1), (0, 3, 2)]);
+    assert_eq!(g.buildings, [(4, -1, -1), (0, 3, 0), (0, 3, 1), (0, 3, 2)]);
     assert!(g.sites.is_empty());
-    assert_eq!(g.stock[..3], [99, 15, 13]);
+    assert_eq!(g.stock[..3], [46 * 99, 15, 13]);
+    assert_eq!(g.used_slots(), 50);
     assert_eq!(g.drops[0].2[0], 20);
     let mut migrated = copy(&g);
     migrated.upgrade(3).unwrap();
     assert_eq!(g, migrated);
-    migrated.stock[0] = 79;
+    migrated.stock[0] = 46 * 99 - 20;
     advance(&mut migrated, 1);
-    assert_eq!(migrated.stock[0], 99);
+    assert_eq!(migrated.stock[0], 46 * 99);
     assert!(migrated.drops.is_empty());
+}
+
+#[test]
+fn storage_depot_occupies_four_tiles_and_expands_capacity() {
+    let mut g = asleep_sea();
+    assert_eq!(g.buildings, [(4, -1, -1)]);
+    assert_eq!(g.storage_slots(), 50);
+    assert_eq!(g.used_slots(), 5);
+    // Overflow past 99 in a single resource spills into slot 2 without losing items.
+    g.stock[0] = 150;
+    assert_eq!(g.used_slots(), 6);
+    assert_eq!(g.room_for(0), 48 + 44 * 99);
+    g.stock[0] = 18;
+    // Reject any 2x2 placement overlapping the starter depot (-1..=0, -1..=0) or overhanging water.
+    for (x, z) in [(-2, -2), (-1, -1), (0, 0), (2, 0), (0, 2), (3, 0)] {
+        assert!(g.apply(Build { kind: 4, x, z }, &RULES).is_err(), "({x},{z})");
+    }
+    // Valid 2x2 placement on open starter deck tiles (1..=2, 0..=1).
+    g.apply(Build { kind: 4, x: 1, z: 0 }, &RULES).unwrap();
+    // Overlapping second site rejected.
+    assert!(g.apply(Build { kind: 4, x: 1, z: 1 }, &RULES).is_err());
+    start(&mut g, 1, 0, 0);
+    advance(&mut g, 120);
+    assert!(g.sites.is_empty());
+    assert_eq!(g.buildings, [(4, -1, -1), (4, 1, 0)]);
+    assert_eq!(g.storage_slots(), 100);
+    assert_eq!(&g.stock[..2], &[8, 4]);
+    // Overflowing drops waiting when 1st depot is full flow cleanly into new slots on 2nd depot.
+    let mut full = asleep_sea();
+    full.stock[0] = 46 * 99;
+    assert_eq!(full.used_slots(), 50);
+    assert_eq!(full.room_for(0), 0);
+    full.drops.push((0, 0, [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    full.buildings.push((4, 1, 0));
+    assert_eq!(full.storage_slots(), 100);
+    advance(&mut full, 1);
+    assert_eq!(full.stock[0], 46 * 99 + 50);
+    assert_eq!(full.used_slots(), 51);
+    assert!(full.drops.is_empty());
 }

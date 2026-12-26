@@ -5,15 +5,16 @@ import { day } from '../../game/time'
 import type { Game } from '../../game/types'
 import type { Chip, HudState, Page, Row } from './types'
 import { colonyPage } from './colony'
-import { items, icons } from '../../game/inventory'
+import { depotInventory, items, icons } from '../../game/inventory'
 import { workStatus, cellName } from './worksite'
 
 const resourceIcons = ['wood', 'rope', 'metal', 'food', 'water', 'science']
-const buildingIcons = ['floor']
+const buildingIcons = ['floor', '', '', '', 'storage']
 const technologyIcons = ['', '', 'map']
 const titles: Record<string, [string, string]> = {
   build: ['Xây dựng', 'build'],
   bag: ['Kho đồ', 'bag'],
+  depot: ['Kho đồ', 'bag'],
   team: ['Thành viên', 'team'],
   science: ['Nghiên cứu', 'science'],
   map: ['Hải đồ', 'map'],
@@ -71,21 +72,21 @@ function build({ g, setup }: HudState): Page {
 }
 
 function bag({ g }: HudState): Page {
-  const stock = [...g.stock, ...g.extra]
-  const occupied = stock.flatMap((n, i) => (n ? [i] : []))
-  const rows: Row[] = Array.from({ length: stock.length }, (_, j) => {
-    const i = occupied[j]
-    return i === undefined
+  const { stacks, used, total } = depotInventory(g)
+  const slotCount = Math.max(total, used)
+  const rows: Row[] = Array.from({ length: slotCount }, (_, j) => {
+    const stack = stacks[j]
+    return stack === undefined
       ? { title: '', layout: 'bag-grid' }
       : {
-          title: items[i],
-          icon: icons[i],
-          key: 'inspect' + i,
+          title: items[stack.item],
+          icon: icons[stack.item],
+          key: stack.index ? 'inspect' + stack.item + '-' + stack.index : 'inspect' + stack.item,
           layout: 'bag-grid',
-          value: String(stock[i]),
+          value: String(stack.n),
         }
   })
-  return card('bag', rows, { icon: 'bag', text: occupied.length + ' loại' })
+  return card('bag', rows, { icon: 'bag', text: used + ' / ' + total + ' ô' })
 }
 
 function science({ g, setup }: HudState): Page {
@@ -251,6 +252,7 @@ function end({ g }: HudState): Page {
 const pages: Record<string, (state: HudState, compact: boolean) => Page> = {
   build,
   bag,
+  depot: () => card('depot', []),
   science,
   map,
   settings,

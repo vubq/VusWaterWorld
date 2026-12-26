@@ -12,8 +12,10 @@ import { contactShadows } from '../render/contactShadows'
 import { entityScale } from '../render/scale'
 import { createPicker, type Pick } from '../input/picking'
 import { bindGestures } from '../input/gestures'
+import { footprint } from '../game/catalog'
 import { minuteOfDay } from '../game/time'
 import type { Game, Action, Site } from '../game/types'
+import { footprintCenter } from '../models/raft/starter'
 import { createRaft } from './raft'
 import { createWildlife } from './wildlife'
 import { createDrifts } from './drift'
@@ -57,8 +59,10 @@ export function createWorld(
       splashes.burst(x, -0.13, z, time, 0.54)
     } else if (resource === 0 || kind === 0) {
       const p = raft.people[worker].position
+      const [fw, fd] = footprint(kind)
+      const [cx, cz] = footprintCenter(x, z, fw, fd)
       const y = kind === 0 ? 0.025 : Math.min(0.55, (site.work / site.total) * 0.65) * entityScale
-      chips.hit(worker, time, x + (p.x - x) * 0.49, y, z + (p.z - z) * 0.49)
+      chips.hit(worker, time, cx + (p.x - cx) * 0.49, y, cz + (p.z - cz) * 0.49)
     }
   }
   let invalidate = () => {}

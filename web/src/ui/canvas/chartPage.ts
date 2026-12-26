@@ -80,7 +80,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const w = Math.floor(
       Math.min(
         safe.w,
-        (s.panel === 'build' && s.setup.buildable.length === 1) ||
+        (s.panel === 'build' && s.setup.buildable.length <= 4) ||
           s.panel === 'float' ||
           s.panel === 'bag'
           ? 370
@@ -98,7 +98,9 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const rowW = w - 2 * pad,
     entries: Entry[] = []
   const bands: Band[] = []
+  const footer = 50
   let total = 0,
+    bagPageMax = Infinity,
     mapBanner: Rect | undefined
 
   const rows = p.rows
@@ -143,22 +145,26 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       const layout = row.layout
       const group: Row[] = []
       while (i < rows.length && rows[i].layout === layout) group.push(rows[i++])
-      const gap = compact ? 5 : 8
+      const gap = layout === 'bag-grid' ? (compact || w < 350 ? 5 : 6) : compact ? 5 : 8
       const cols =
-        layout === 'bag-grid' || layout === 'build-grid'
-          ? 4
-          : layout === 'site-grid'
-            ? Math.min(2, group.length)
-            : layout === 'research'
-              ? 1
-              : layout === 'haul-grid'
-                ? Math.min(3, group.length)
-                : 3
+        layout === 'bag-grid'
+          ? 5
+          : layout === 'build-grid'
+            ? 4
+            : layout === 'site-grid'
+              ? Math.min(2, group.length)
+              : layout === 'research'
+                ? 1
+                : layout === 'haul-grid'
+                  ? Math.min(3, group.length)
+                  : 3
       const gridW = (rowW - gap * (cols - 1)) / cols
       const cw =
         layout === 'bag-grid'
-          ? Math.min(gridW, Math.max(44, Math.floor((safe.h - top - 12 - 2 * gap) / 3)))
+          ? Math.min(Math.floor(gridW), compact ? 54 : 64)
           : gridW
+      const startX = pad + (rowW - (cols * cw + (cols - 1) * gap)) / 2
+      if (layout === 'bag-grid') bagPageMax = top + 5 * cw + 4 * gap + footer + 10
       for (let start = 0; start < group.length; start += cols) {
         const slice = group.slice(start, start + cols)
         const costH = Math.max(...slice.map((r) => Math.ceil((r.chips?.length ?? 0) / 3))) * 36
@@ -174,7 +180,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
         slice.forEach((r, idx) =>
           entries.push({
             row: r,
-            x: pad + ((gridW - cw) * cols) / 2 + idx * (cw + gap),
+            x: startX + idx * (cw + gap),
             y: total,
             w: cw,
             h: cellH,
@@ -238,8 +244,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     i++
   }
 
-  const maxH = side ? safe.h : Math.max(146, safe.h - (s.notice || !compact ? 64 : 0))
-  const footer = 50
+  const rawMaxH = side ? safe.h : Math.max(146, safe.h - (s.notice || !compact ? 64 : 0))
+  const maxH = Math.min(bagPageMax, rawMaxH)
   const sheets = paginate(bands, maxH - top - 10, footer)
   const count = sheets.length
   f.frame.sheetCount = count

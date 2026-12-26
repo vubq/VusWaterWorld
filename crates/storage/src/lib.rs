@@ -250,7 +250,7 @@ mod tests {
             g.apply(simulation::Action::Tick { steps: 12 }, &rules)
                 .unwrap();
         }
-        assert_eq!(g.buildings, [(0, 3, 0)]);
+        assert_eq!(g.buildings, [(4, -1, -1), (0, 3, 0)]);
         assert_eq!(g.stock[..2], [16, 7]);
     }
 }

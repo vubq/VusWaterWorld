@@ -11,6 +11,8 @@ import type { Assembly } from '../construction/parts'
 import { net } from './net'
 import { purifier } from './purifier'
 import { workbench } from './workbench'
+import { storage } from './storage'
+import { footprint } from '../../game/catalog'
 
 type Id = (typeof buildingIds)[number]
 export const plans = {
@@ -18,6 +20,7 @@ export const plans = {
   'buildings/purifier': purifier,
   'buildings/net': net,
   'buildings/workbench': workbench,
+  'buildings/storage': storage,
 } satisfies Record<Exclude<Id, 'raft/floor'>, Assembly> & { 'raft/floor': typeof floorPlan }
 
 type Source = { mesh: T.Mesh; ends: number[] }
@@ -102,12 +105,14 @@ export function segment(kind: number, from: number, to: number, x = 0, z = 0) {
   return builtIn(id, from, to, x, z)
 }
 
-const guides = new Map<boolean, T.Mesh>()
+const guides = new Map<string, T.Mesh>()
 let stack: T.Mesh | undefined
 export function siteGuides(kind: number, stocked = false) {
   const floating = kind === 0
-  if (!guides.has(floating)) guides.set(floating, rigging(floating))
-  const markers = guides.get(floating)!.clone()
+  const [fw, fd] = footprint(kind)
+  const key = `${floating ? 1 : 0}:${fw}x${fd}`
+  if (!guides.has(key)) guides.set(key, rigging(floating, fw, fd))
+  const markers = guides.get(key)!.clone()
   if (stocked) markers.add((stack ??= timberStack()).clone())
   return markers
 }

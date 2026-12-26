@@ -1,19 +1,24 @@
 import * as T from 'three'
 
 import { workSites } from './sites'
+import { footprint } from '../game/catalog'
 import type { Tile, Site } from '../game/types'
 import { availableCells } from '../game/placement'
 import { deckModels } from '../models/buildings/registry'
+import { footprintCenter } from '../models/raft/starter'
 import { bindings } from '../models/library/bindings'
 import { buildingIds } from '../models/library/catalog'
 import { needsModel, prepareModels } from '../models/library'
 
 export function construction(deck: T.Group, refresh: () => void, fit: (extent: number) => void) {
   const additions = new T.Group(),
-    markers = new T.Group()
-  deck.add(additions, markers)
-  const grid = new T.BoxGeometry(0.88, 0.046, 0.88)
+    markers = new T.Group(),
+    pickables = new T.Group()
+  deck.add(additions, markers, pickables)
+  const grid = new T.BoxGeometry(0.86, 0.046, 0.86)
   const highlight = new T.MeshBasicMaterial({ color: 0x8affbe, transparent: true, opacity: 0.66 })
+  const depotPickGeo = new T.BoxGeometry(1.78, 1.18, 1.68)
+  const pickMat = new T.MeshBasicMaterial({ visible: false })
 
   const sites = workSites(deck)
   let pending: Site[] = []
@@ -36,9 +41,12 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     refresh()
     if (kind < 0) return
     prepareParts(kind)
+    const [fw, fd] = footprint(kind)
     for (const [x, z] of availableCells(tiles, kind, pending)) {
+      const [cx, cz] = footprintCenter(x, z, fw, fd)
       const mesh = new T.Mesh(grid, highlight)
-      mesh.position.set(x, 0.045, z)
+      mesh.position.set(cx, 0.045, cz)
+      mesh.userData = { x, z }
       markers.add(mesh)
     }
     deck.updateMatrixWorld(true)
@@ -47,6 +55,17 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     batch?.dispose()
     batch = deckModels(tiles)
     additions.add(batch.root)
+    pickables.clear()
+    for (const [kind, x, z] of tiles) {
+      if (kind !== 4) continue
+      const [fw, fd] = footprint(kind)
+      const [cx, cz] = footprintCenter(x, z, fw, fd)
+      const hit = new T.Mesh(depotPickGeo, pickMat)
+      hit.position.set(cx, 0.59, cz)
+      hit.userData = { kind, x, z }
+      pickables.add(hit)
+    }
+    deck.updateMatrixWorld(true)
     refresh()
   }
   function sync(next: Tile[], planned: Site[], time?: number) {
@@ -74,6 +93,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     preview,
     sync,
     markers,
+    pickables,
     sites,
     get mode() {
       return mode

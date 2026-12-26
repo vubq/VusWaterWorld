@@ -1,5 +1,5 @@
-import { crew } from '../../game/catalog'
-import { committed, descriptions, icons, inventory, items } from '../../game/inventory'
+import { crew, storageStackLimit } from '../../game/catalog'
+import { committed, depotInventory, descriptions, icons, inventory, items } from '../../game/inventory'
 import { ink, sea, text, rule } from './paint'
 import { itemSlot } from './inventorySlots'
 import { detailWindow } from './detailWindow'
@@ -33,14 +33,21 @@ function details(s: HudState, layer: ItemWindow) {
     const n = slot >= 0 && g.drift[slot] <= g.ticks ? g.objects[slot].goods[k] : 0
     return { title: 'Vật trôi', n, summary: n ? 'Trong kiện  ×' + n : 'Đã rời kiện', note: '' }
   }
-  const n = [...g.stock, ...g.extra][k]
+  const { stacks, counts } = depotInventory(g)
+  const total = counts[k]
+  const n = stacks.find((a) => a.item === k && a.index === index)?.n ?? 0
+  const slots = stacks.filter((a) => a.item === k).length
   const extra = g.drops.reduce((v, [, , goods]) => v + goods[k], 0)
   const used = committed(g, k)
   return {
     title: 'Kho đồ',
     n,
-    summary: 'Trong kho  ' + n + ' / 99',
-    note: [extra ? 'Bãi tạm  ×' + extra : '', used ? 'Đã chuyển đi xây  ×' + used : '']
+    summary: n ? 'Trong ô  ' + n + ' / ' + storageStackLimit : 'Ô đã trống',
+    note: [
+      slots > 1 ? 'Tổng kho  ×' + total + ' (' + slots + ' ô)' : '',
+      extra ? 'Bãi tạm  ×' + extra : '',
+      used ? 'Đã chuyển đi xây  ×' + used : '',
+    ]
       .filter(Boolean)
       .join('   ·   '),
   }

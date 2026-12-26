@@ -14,12 +14,13 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
                 .position(|name| name == resource)
                 .ok_or("Unknown resource")?;
             let n = amount.parse::<u16>()?;
+            let limit = game.qty(i).saturating_add(game.room_for(i));
             let value = &mut game.stock[i];
             *value = match *op {
-                "give" => value.saturating_add(n).min(99),
+                "give" => value.saturating_add(n).min(limit),
                 "take" => value.saturating_sub(n),
-                _ if n <= 99 => n,
-                _ => return Err("Expected 0..99".into()),
+                _ if n <= limit => n,
+                _ => return Err(format!("Expected 0..{limit}").into()),
             };
         }
         ["unlock", "signal"] => game.tech[2] = true,
@@ -196,14 +197,14 @@ mod tests {
                 state.game.ticks,
                 state.game.people[0].health
             ),
-            (99, true, 47520, 15)
+            (108, true, 47520, 15)
         );
         assert!(
             run(&db, "b", &["snapshot", "restore", "base"])
                 .await
                 .is_err()
         );
-        assert!(run(&db, "a", &["set", "wood", "100"]).await.is_err());
+        assert!(run(&db, "a", &["set", "wood", "5000"]).await.is_err());
         run(&db, "a", &["snapshot", "restore", "base"])
             .await
             .unwrap();

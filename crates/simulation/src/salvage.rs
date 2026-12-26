@@ -161,7 +161,7 @@ impl Game {
                 }
                 let mut score = 0;
                 for (k, &a) in f.goods.iter().enumerate() {
-                    if a == 0 || self.qty(k) + p.cargo[k] >= self.capacity() {
+                    if a == 0 || self.room_for_after(k, &p.cargo) == 0 {
                         continue;
                     }
                     if !p.can_add(k) {
@@ -262,12 +262,12 @@ impl Game {
         let mut picked = false;
         // Take essentials before bulk materials or spare packaging.
         for k in [3, 4, 5, 0, 1, 2, 6, 7, 8, 9, 10, 11] {
-            let max = self.capacity().saturating_sub(self.qty(k));
-            let p = &mut self.people[i];
-            let f = &mut self.objects[slot];
-            while f.goods[k] > 0 && p.cargo[k] < max && p.can_add(k) {
-                p.cargo[k] += 1;
-                f.goods[k] -= 1;
+            while self.objects[slot].goods[k] > 0
+                && self.room_for_after(k, &self.people[i].cargo) > 0
+                && self.people[i].can_add(k)
+            {
+                self.people[i].cargo[k] += 1;
+                self.objects[slot].goods[k] -= 1;
                 picked = true;
             }
         }

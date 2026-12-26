@@ -120,7 +120,11 @@ impl Default for Game {
             objects: salvage::initial(),
             serial: 12,
             drops: vec![],
-            buildings: vec![],
+            buildings: vec![(
+                catalog::STORAGE,
+                catalog::STARTER_STORAGE.0,
+                catalog::STARTER_STORAGE.1,
+            )],
             sites: vec![],
             tech: [false; 3],
             zone: 0,
@@ -226,6 +230,17 @@ impl Game {
             || self.objects.len() != 12
         {
             return Err("Invalid world");
+        }
+        // Ensure migrated saves include the starter 2x2 Tier-1 depot in the center
+        // without stranding any survivor inside its 4 tiles.
+        if !self.buildings.iter().any(|&(k, _, _)| k == catalog::STORAGE) {
+            let (sx, sz) = catalog::STARTER_STORAGE;
+            self.buildings.insert(0, (catalog::STORAGE, sx, sz));
+            for p in &mut self.people {
+                if !p.swimming && catalog::covers((sx, sz), catalog::STORAGE, p.pos) {
+                    p.pos = crew::HOME[p.id];
+                }
+            }
         }
         Ok(())
     }

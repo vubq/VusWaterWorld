@@ -4,6 +4,8 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-56` | `done` | `b1398c7` → commit trên `dev` | Chuyển Kho đồ sang hệ ô chứa (50 ô/Kho cấp 1, 99/ô tự tràn sang ô kế, 2 kho = 100 ô, lưới 5×5 phân trang), deploy DEV & push `dev` | [2026-12-26-56-slot-warehouse.md](sessions/2026-12-26-56-slot-warehouse.md) |
+| `2026-12-26-55` | `done` | `b1398c7` + thay đổi DEV | Xóa vật thể khởi đầu cũ, thêm công trình Kho đồ Cấp 1 (2×2, 8 mốc lắp, +99/loại), bảng thông tin kho (Mở kho / Nâng cấp khóa), deploy DEV | [2026-12-26-55-storage-depot.md](sessions/2026-12-26-55-storage-depot.md) |
 | `2026-12-26-54` | `done` | `1ab67aa` + tài liệu | Quy chuẩn HUD bằng hình, thao tác theo lớp, khung nhân vật RPG và mốc Git dev | [2026-12-26-54-hud-rules.md](sessions/2026-12-26-54-hud-rules.md) |
 | `2026-12-26-53` | `done` | `632930e` + thay đổi DEV | Lưới hình công trình mở chi tiết, nguyên liệu và nút Đặt xây, đã kiểm tra trên DEV | [2026-12-26-53-blueprints.md](sessions/2026-12-26-53-blueprints.md) |
 | `2026-12-26-52` | `done` | `632930e` + thay đổi DEV | Minh họa sàn bè và bố cục chọn vị trí, phân thợ, tiến độ trên PC và mobile, triển khai DEV | [2026-12-26-52-build-hud.md](sessions/2026-12-26-52-build-hud.md) |

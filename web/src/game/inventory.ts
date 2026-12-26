@@ -1,5 +1,43 @@
-import { units } from './catalog'
+import { storageSlotsPerDepot, storageStackLimit, units } from './catalog'
 import type { Game, Person } from './types'
+
+export function depotCount(g: Game) {
+  let count = 0
+  for (const [k] of g.buildings) if (k === 4) count++
+  return count
+}
+
+export function storageSlots(g: Game) {
+  return Math.max(1, depotCount(g)) * storageSlotsPerDepot
+}
+
+export interface DepotStack {
+  item: number
+  index: number
+  n: number
+}
+
+// Match Rust slot-based warehouse accounting: each depot adds 50 slots and every
+// slot holds up to 99 units of one resource before spilling into the next slot.
+export function depotInventory(g: Game) {
+  const counts = [...g.stock, ...g.extra]
+  const stacks: DepotStack[] = []
+  counts.forEach((total, item) => {
+    for (let index = 0; index * storageStackLimit < total; index++) {
+      stacks.push({
+        item,
+        index,
+        n: Math.min(storageStackLimit, total - index * storageStackLimit),
+      })
+    }
+  })
+  return {
+    stacks,
+    counts,
+    used: stacks.length,
+    total: storageSlots(g),
+  }
+}
 export const items = [...units, 'Nước thô', 'Chai rỗng', 'Lõi lọc', 'Xơ', 'Vải', 'Cá tươi']
 export const icons = [
   'wood',

@@ -11,15 +11,23 @@ import { session } from '../web/src/app/session.ts'
 import { modelIds, buildingIds, characterIds } from '../web/src/models/library/catalog.ts'
 import { structures, crew } from '../web/src/game/catalog.ts'
 
-test('preview allows adjacent floor cells and only vacant extension plots', () => {
+test('preview allows adjacent floor cells and vacant multi-tile building plots', () => {
   const start = availableCells([], 0)
   assert.equal(start.length, 20)
   assert.ok(start.some(([x, z]) => x === 3 && z === 2))
   assert.ok(!start.some(([x, z]) => x === 3 && z === 3))
-  assert.deepEqual(availableCells([], 1), [])
+  // 2x2 storage depot fits 16 anchors on an empty 5x5 starter deck, 7 around starter depot at (-1,-1).
+  assert.equal(availableCells([], 4).length, 16)
+  const starterDepot = [[4, -1, -1]]
+  const aroundDepot = availableCells(starterDepot, 4)
+  assert.equal(aroundDepot.length, 7)
+  assert.ok(!aroundDepot.some(([x, z]) => x === -1 && z === -1))
+  assert.ok(!aroundDepot.some(([x, z]) => x === 0 && z === 0))
+  assert.ok(aroundDepot.some(([x, z]) => x === 1 && z === 1))
+  assert.equal(availableCells(starterDepot, 4, [{ kind: 4, x: 1, z: 1 }]).length, 4)
   const layout = [[0, 3, -2]]
-  assert.deepEqual(availableCells(layout, 2), [[3, -2]])
-  assert.deepEqual(availableCells([...layout, [1, 3, -2]], 2), [])
+  assert.ok(availableCells(layout, 2).some(([x, z]) => x === 3 && z === -2))
+  assert.ok(!availableCells([...layout, [1, 3, -2]], 2).some(([x, z]) => x === 3 && z === -2))
   let placed = []
   while (true) {
     const options = availableCells(placed, 0)
@@ -241,7 +249,7 @@ test('construction sites reserve a cell without extending the playable deck', as
   }
   assert.equal(availableCells([], 0, [site]).length, 19)
   assert.ok(!availableCells([], 0, [site]).some(([x, z]) => x === 4 && z === 0))
-  assert.deepEqual(availableCells([[0, 3, 0]], 1, [{ ...site, kind: 2 }]), [])
+  assert.ok(!availableCells([[0, 3, 0]], 1, [{ ...site, kind: 2 }]).some(([x, z]) => x === 3 && z === 0))
   const { floorPlan } = await import('../web/src/models/raft/construction.ts')
   const { parts } = floorPlan
   const steps = [2, 4, 6, 8, 10, 13, 16, 18]

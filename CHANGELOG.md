@@ -2,6 +2,13 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Kho đồ Cấp 1 (2×2) và hệ ô chứa 50 ô / 99 mỗi ô trên DEV
+
+- Gỡ toàn bộ vật thể khởi đầu cũ (lều, luống rau, bếp lửa, thùng/hòm rải sẵn) và khởi tạo bè 5×5 với **1 Kho đồ Cấp 1** rộng **4 ô bè (`2×2`)** đặt ở khu trung tâm.
+- Bổ sung công trình **Kho đồ Cấp 1** (`10 gỗ, 4 dây thừng`, `40` công, `8` mốc lắp không đinh trong `storage.ts`, cọc/dây quây và ngắm đặt `2×2`) vào danh mục **Xây dựng**.
+- Chuyển kho chung sang **hệ ô chứa**: mỗi Kho Cấp 1 mở thêm **`50 ô`** (`2 kho = 100 ô`), **mỗi ô tối đa `99`** đơn vị và tự tràn sang ô trống tiếp theo; bảng **Kho đồ** hiển thị lưới 5 cột phân trang (`25 ô/trang`), xem từng ô `n / 99` và tổng kho khi tràn nhiều ô.
+- Chạm trực tiếp vào Kho đồ trên bè mở bảng thông tin (giới thiệu, sức chứa ô thực tế, nút **Mở kho** và nút **Nâng cấp** tạm khóa); tương thích ngược toàn bộ ván cũ trên DEV.
+
 ## 2026-12-26 · Thu gom, thi công và giao diện nhân vật trên DEV
 
 - NPC tự vớt hoặc bơi đón vật trôi, mang hàng và khẩu phần trong túi rồi giao vật tư về kho. Hai nghề hiện có là thu gom và xây dựng.

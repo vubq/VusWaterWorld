@@ -273,11 +273,15 @@ export function checkObstacleAvoidance() {
   const game2 = {
     ticks: 0,
     sites: [benchSite],
-    buildings: [[0, 3, 0]],
+    buildings: [
+      [4, -1, -1],
+      [0, 3, 0],
+    ],
     people: [{ health: 100 }, { health: 100 }, { health: 100 }],
     stock: [20, 20, 20, 20, 20, 20],
   } as Game
   const bench = facilityBox(3, 3, 0)!
+  const depot = facilityBox(4, -1, -1)!
   route2.sync(game2, false)
   for (let i = 1; i <= 240; i++) {
     route2.animate(i / 60, 1)
@@ -285,6 +289,10 @@ export function checkObstacleAvoidance() {
     assert(
       Math.abs(x - bench.cx) >= bench.hx + 0.1 || Math.abs(z - bench.cz) >= bench.hz + 0.1,
       `clipped workbench at (${x.toFixed(3)}, ${z.toFixed(3)})`,
+    )
+    assert(
+      Math.abs(x - depot.cx) >= depot.hx + 0.08 || Math.abs(z - depot.cz) >= depot.hz + 0.08,
+      `clipped storage depot at (${x.toFixed(3)}, ${z.toFixed(3)})`,
     )
     for (const prop of starterObstacles) {
       assert(

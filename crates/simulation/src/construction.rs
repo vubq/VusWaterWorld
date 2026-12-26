@@ -1,4 +1,8 @@
-use crate::{Balance, Game, catalog::key, crew::Cell};
+use crate::{
+    Balance, Game,
+    catalog::{STORAGE, covers, footprint, key},
+    crew::Cell,
+};
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
@@ -34,6 +38,15 @@ impl Game {
     pub(crate) fn floor(&self, x: i16, z: i16) -> bool {
         (x.abs() <= 2 && z.abs() <= 2) || self.buildings.contains(&(0, x, z))
     }
+    fn occupied(&self, cell: Cell) -> bool {
+        self.buildings
+            .iter()
+            .any(|&(k, a, b)| k != 0 && covers((a, b), k, cell))
+            || self
+                .sites
+                .iter()
+                .any(|s| covers((s.x, s.z), s.kind, cell))
+    }
     pub(crate) fn build(
         &mut self,
         kind: usize,
@@ -45,24 +58,35 @@ impl Game {
             return Err("Chưa mở công trình này");
         }
         let cost = rules.build.get(kind).ok_or("Công trình không hợp lệ")?;
-        if !(-5..=5).contains(&x) || !(-5..=5).contains(&z) {
+        let (fw, fd) = footprint(kind);
+        if !(-5..=5).contains(&x)
+            || !(-5..=5).contains(&z)
+            || !(-5..=5).contains(&(x + fw - 1))
+            || !(-5..=5).contains(&(z + fd - 1))
+        {
             return Err("Đã đến giới hạn bè");
         }
-        if self.sites.iter().any(|s| (s.x, s.z) == (x, z)) {
-            return Err("Ô này đã có công trường");
+        for dx in 0..fw {
+            for dz in 0..fd {
+                let cell = (x + dx, z + dz);
+                if self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell)) {
+                    return Err("Ô này đã có công trường");
+                }
+            }
         }
         if kind == 0 {
             if self.floor(x, z) || !NEIGHBORS.iter().any(|(dx, dz)| self.floor(x + dx, z + dz)) {
                 return Err("Hãy chọn ô nước kề sàn bè");
             }
-        } else if !self.floor(x, z)
-            || (x.abs() <= 2 && z.abs() <= 2)
-            || self
-                .buildings
-                .iter()
-                .any(|&(k, a, b)| k != 0 && a == x && b == z)
-        {
-            return Err("Chọn một ô sàn mở rộng còn trống");
+        } else {
+            for dx in 0..fw {
+                for dz in 0..fd {
+                    let cell = (x + dx, z + dz);
+                    if !self.floor(cell.0, cell.1) || self.occupied(cell) {
+                        return Err("Chọn khu vực sàn bè còn trống");
+                    }
+                }
+            }
         }
         self.sites.push(Site {
             kind,
@@ -98,7 +122,7 @@ impl Game {
             }
         }
         for (k, v) in site.order.supplied.into_iter().enumerate() {
-            let count = self.capacity().saturating_sub(self.stock[k]).min(v);
+            let count = self.room_for(k).min(v);
             self.stock[k] += count;
             if count < v {
                 let mut overflow = [0; 12];
@@ -120,8 +144,9 @@ impl Game {
             if self.living(id)?.swimming {
                 return Err("Chờ người bơi về bè");
             }
+            let area = footprint(self.sites[index].kind);
             let path = self
-                .route(self.people[id].pos, (x, z))
+                .route_area(self.people[id].pos, (x, z), area)
                 .ok_or("Không có lối đến")?;
             self.release(id);
             self.people[id].recall_until = 0;
@@ -146,27 +171,17 @@ impl Game {
         }
         Ok(())
     }
-    // Prefer clear deck over edge cargo tiles, and never cross facilities,
-    // other sites, or central starter props unless no open route exists.
+    // Prefer clear deck; avoid crossing any built structure or active site
+    // unless no open route exists.
     fn step_cost(&self, cell: Cell) -> u16 {
-        if matches!(cell, (0, 0) | (-2..=-1, -2..=-1) | (1..=2, -2))
-            || self
-                .buildings
-                .iter()
-                .any(|&(k, a, b)| k != 0 && cell == (a, b))
-            || self.sites.iter().any(|s| cell == (s.x, s.z))
-        {
-            return 50;
-        }
-        if matches!(cell, (-2, 1..=2) | (-1, 2) | (2, -1) | (2, 1..=2)) {
-            return 8;
-        }
-        1
+        if self.occupied(cell) { 50 } else { 1 }
     }
 
-    // Stand on an existing adjacent tile. Weighted search keeps routes around
-    // buildings and starter props while keeping every connected tile reachable.
-    pub(crate) fn route(&self, start: Cell, goal: Cell) -> Option<Vec<Cell>> {
+    // Stand on an existing tile adjacent to any cell of the target footprint.
+    pub(crate) fn route_area(&self, start: Cell, goal: Cell, area: (i16, i16)) -> Option<Vec<Cell>> {
+        let in_goal = |(cx, cz): Cell| {
+            cx >= goal.0 && cx < goal.0 + area.0 && cz >= goal.1 && cz < goal.1 + area.1
+        };
         let mut queue = BinaryHeap::from([Reverse((0u16, start))]);
         let mut dist = HashMap::from([(start, 0u16)]);
         let mut parent = HashMap::from([(start, start)]);
@@ -180,7 +195,7 @@ impl Game {
             }
             for (dx, dz) in NEIGHBORS {
                 let next = (x + dx, z + dz);
-                if next == goal {
+                if in_goal(next) {
                     let total = cost + 1;
                     if best.is_none_or(|(limit, _)| total < limit) {
                         best = Some((total, cell));
@@ -221,8 +236,8 @@ impl Game {
                 .any(|(k, &v)| v > 0 && self.stock[k] > 0)
             && (order.supplied.iter().all(|&v| v == 0) || order.missing(&[0; 6]).is_some())
         {
-            let store = self.nearest_store(i);
-            if !self.walk(i, store, "Đến kho lấy vật tư") {
+            let (store, area) = self.nearest_store(i);
+            if !self.walk_area(i, store, area, "Đến kho lấy vật tư") {
                 return;
             }
             for (k, &v) in need.iter().enumerate() {
@@ -242,9 +257,11 @@ impl Game {
             self.sites[n].arrival = self.ticks + 1;
             return;
         }
-        if !self.walk(
+        let area = footprint(self.sites[n].kind);
+        if !self.walk_area(
             i,
             (x, z),
+            area,
             if deliver {
                 "Giao vật tư"
             } else {
@@ -282,6 +299,8 @@ impl Game {
             }
             self.record(if finished.kind == 0 {
                 "Đã ghép sàn bè."
+            } else if finished.kind == STORAGE {
+                "Đã dựng thêm kho đồ."
             } else {
                 "Đã hoàn thiện công trình."
             });

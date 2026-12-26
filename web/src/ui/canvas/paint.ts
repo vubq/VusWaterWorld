@@ -505,6 +505,22 @@ export function glyph(
         [14, 4.5],
       ])
       break
+    case 'lock':
+      c.strokeStyle = color
+      c.lineWidth = 2.2
+      c.lineCap = 'round'
+      c.beginPath()
+      c.arc(12, 9.5, 4.2, Math.PI, 0, false)
+      c.lineTo(16.2, 11.5)
+      c.moveTo(7.8, 9.5)
+      c.lineTo(7.8, 11.5)
+      c.stroke()
+      c.fillStyle = color
+      c.beginPath()
+      c.roundRect(5.5, 11, 13, 9.5, 2.4)
+      c.fill()
+      dot(c, 12, 15.6, 1.4, paper)
+      break
     case 'warning':
       p([
         [12, 3.5],

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { avoidObstacles, route } from './builder'
+import { footprint } from '../game/catalog'
 import type { Game, Person } from '../game/types'
 import type { ConstructionMotion } from '../models/characters/motion'
 import { strideLength } from '../models/characters/animation/walk'
@@ -39,6 +40,8 @@ export function crewMotion(id: number, root: T.Object3D) {
     if (!reset && g.ticks === tick) return false
     const [x, z] = person.swimming ? person.water.map((v) => v / 100) : person.pos
     const dest = new T.Vector3(x, 0, z)
+    let wx = x,
+      wz = z
     if (!person.swimming) {
       const other = g.people.filter(
         (p) => p.health > 0 && !p.swimming && p.pos[0] === x && p.pos[1] === z,
@@ -48,13 +51,18 @@ export function crewMotion(id: number, root: T.Object3D) {
         dest.x += (j - (other.length - 1) / 2) * 0.31
         dest.z += j % 2 ? 0.145 : -0.145
       }
-      if (work && working) dest.lerp(new T.Vector3(work.x, 0, work.z), low ? 0.22 : 0.34)
+      if (work) {
+        const [fw, fd] = footprint(work.kind)
+        wx = T.MathUtils.clamp(x, work.x, work.x + fw - 1)
+        wz = T.MathUtils.clamp(z, work.z, work.z + fd - 1)
+        if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : 0.28)
+      }
     }
     const from = root.position.clone().setY(0)
     const points =
-      person.swimming || water > 0.05 ? [from, dest] : avoidObstacles([from, dest], g, work ?? { x, z })
+      person.swimming || water > 0.05 ? [from, dest] : avoidObstacles([from, dest], g, { x: wx, z: wz })
     const end = points[points.length - 1]
-    if (work && working) yaw = Math.atan2(work.x - end.x, work.z - end.z)
+    if (work && working) yaw = Math.atan2(wx - end.x, wz - end.z)
     duration = Math.max(1, Math.min(3, g.ticks - tick))
     tick = g.ticks
     elapsed = 0

@@ -59,7 +59,7 @@ def check_deck(browser, url):
         const {workSites}=await import('/src/scene/sites.ts')
         const Group=segment(0,0,1).constructor
         const {installed}=await import('/src/game/sites.ts')
-        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4]]
+        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0]]
         for (const [kind,id] of buildingIds.entries()) {
             const parts=plans[id].parts
             const ghost=previewModel(kind,3,0).children[0].material
@@ -81,7 +81,7 @@ def check_deck(browser, url):
                 if(count<=previous) throw Error('missing part '+part.name)
                 previous=count
             }
-            const cost=costs[kind],total=[20,32,28,40][kind]
+            const cost=costs[kind],total=[20,32,28,40,40][kind]
             const sites=workSites(new Group())
             let seen=0,impacts=0
             for(let work=0;work<total;work++){
@@ -273,7 +273,7 @@ def check(browser, url):
         ticks=0,
         stock=[1] * 6,
         people=people,
-        buildings=[[0, 3, 0], [0, 4, 0]],
+        buildings=[[4, -1, -1], [0, 3, 0], [0, 4, 0]],
         tech=[False] * 3,
         zone=0,
         drift=[0] * 12,
@@ -288,8 +288,8 @@ def check(browser, url):
                 "revision": 0,
                 "game": game,
                 "professions": [dict(id=0, name="Thu gom", icon="hook")],
-                "buildable": [0],
-                "build": [[0] * 6 for _ in range(4)],
+                "buildable": [0, 4],
+                "build": [[0] * 6 for _ in range(5)],
                 "research": [[0] * 6 for _ in range(3)],
                 "travel": [0] * 6,
             }

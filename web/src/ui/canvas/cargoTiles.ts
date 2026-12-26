@@ -1,3 +1,4 @@
+import { footprint } from '../../game/catalog'
 import type { Game } from '../../game/types'
 import type { Row } from './types'
 import { itemSlot } from './inventorySlots'
@@ -117,11 +118,26 @@ export function siteTile(c: C, r: Row, w: number, h: number, g: Game) {
     c.fillRect(cx + x * pitch - 1.5, cy + z * pitch - 1.5, 3, 3)
   }
   for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) square(x, z, '#ffcd78')
-  for (const [kind, x, z] of g.buildings) if (!kind) square(x, z, '#ffcd78')
-  for (const { x, z } of g.sites) square(x, z, '#7eb2a6')
+  for (const [kind, x, z] of g.buildings) {
+    if (!kind) square(x, z, '#ffcd78')
+    else {
+      const [fw, fd] = footprint(kind)
+      for (let dx = 0; dx < fw; dx++)
+        for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#b8763b')
+    }
+  }
+  for (const { kind, x, z } of g.sites) {
+    const [fw, fd] = footprint(kind)
+    for (let dx = 0; dx < fw; dx++)
+      for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#7eb2a6')
+  }
   const [x, z] = r.cell!
-  dot(c, cx + x * pitch, cy + z * pitch, 4.6, pale)
-  dot(c, cx + x * pitch, cy + z * pitch, 3.4, '#c73b25')
+  const active = g.sites.find((s) => s.x === x && s.z === z)
+  const [fw, fd] = footprint(active?.kind ?? 0)
+  const mx = cx + (x + (fw - 1) / 2) * pitch,
+    my = cy + (z + (fd - 1) / 2) * pitch
+  dot(c, mx, my, 4.6, pale)
+  dot(c, mx, my, 3.4, '#c73b25')
   text(c, r.title, 55, 16, 15, ink, true, 'left', w - 96)
   text(c, r.value!, w - 7, 16, 14, sea, true, 'right', 34)
   text(c, r.detail!, 55, 34, 12, deep, false, 'left', w - 62)

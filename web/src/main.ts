@@ -9,6 +9,7 @@ import { createSound } from './audio/player'
 import { actionAudio } from './audio/cues'
 import { prepareModels } from './models/library'
 import { characterIds, driftIds, starterIds } from './models/library/catalog'
+import { siteKey } from './game/sites'
 import type { Snapshot, Action } from './game/types'
 
 async function start() {
@@ -29,6 +30,7 @@ async function start() {
       if (!hit) ui?.selectNpc(null)
       else if (hit.type === 'site') ui?.handle('site' + hit.key)
       else if (hit.type === 'person') ui?.selectNpc(hit.person, world.locate(hit.person))
+      else if (hit.type === 'building') ui?.handle('depot' + siteKey(hit))
       else if (hit.type === 'float') ui?.handle('float' + hit.slot)
       else void send(hit)
     },
@@ -61,11 +63,13 @@ async function start() {
     if (action) audio(action)
   }
   sync(setup)
-  requestAnimationFrame(() => document.getElementById('embark')?.remove())
-  startClock(
-    () => (ended ? 0 : (ui?.speed ?? 0)),
-    (steps) => send({ type: 'tick', steps }),
-  )
+  requestAnimationFrame(() => {
+    document.getElementById('embark')?.remove()
+    startClock(
+      () => (ended ? 0 : (ui?.speed ?? 0)),
+      (steps) => send({ type: 'tick', steps }),
+    )
+  })
 }
 void start().catch((err) => {
   console.error(err)

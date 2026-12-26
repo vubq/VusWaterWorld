@@ -27,7 +27,7 @@ interface Hooks {
   invalidate(): void
   sound: Sound
 }
-const pages = ['build', 'bag', 'team', 'science', 'map', 'settings', 'restart', 'end']
+const pages = ['build', 'bag', 'depot', 'team', 'science', 'map', 'settings', 'restart', 'end']
 const credits = [
   'https://opengameart.org/content/water-splashes',
   'https://creativecommons.org/licenses/by/3.0/',
@@ -232,6 +232,19 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       s.site = id
       if (s.focus) s.focus = 'hide-work'
       changed()
+      return
+    }
+    if (/^depot\d+$/.test(key)) {
+      const id = Number(key.slice(5))
+      if (!s.g.buildings.some(([k, x, z]) => k === 4 && siteKey({ x, z }) === id)) return
+      cancelPlacement()
+      h.sound.play('open')
+      show('depot')
+      return
+    }
+    if (key === 'open-depot') {
+      h.sound.play('open')
+      show('bag')
       return
     }
     if (

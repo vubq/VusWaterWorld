@@ -370,11 +370,19 @@ def menus(d):
         assert d.hud()["focus"] == "" and d.hud()["speed"] == 0
         if key == "build":
             plans = [r for r in d.hud()["page"]["rows"] if r.get("key","").startswith("plan")]
-            assert len(plans) == 1 and plans[0]["icon"] == "floor"
-            assert plans[0]["layout"] == "build-grid" and "chips" not in plans[0]
+            assert len(plans) == 2 and [r["icon"] for r in plans] == ["floor", "storage"]
+            assert all(r["layout"] == "build-grid" and "chips" not in r for r in plans)
             assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
             p.wait_for_timeout(230)
             d.screen("build")
+            d.key("plan4")
+            d.wait("s.layers[0]?.kind==='build' && s.layers[0]?.building===4 && s.placing===-1")
+            d.wait("s.hits.some(h=>h.key==='place4' && !h.disabled)")
+            check_layout(d)
+            p.wait_for_timeout(150)
+            d.screen("plan-storage")
+            p.keyboard.press("Escape")
+            d.wait("s.panel==='build' && !s.layers.length && s.placing===-1")
             d.key("plan0")
             d.wait("s.layers[0]?.kind==='build' && s.placing===-1")
             assert not any(h["key"] == "plan0" for h in d.hud()["hits"])
@@ -398,12 +406,21 @@ def menus(d):
             d.key("dismiss")
             d.wait("!s.layers.length && s.panel==='bag'")
             cells = d.hud()["page"]["rows"]
-            assert len(cells) == 12 and all(r["layout"] == "bag-grid" for r in cells)
+            assert len(cells) == 50 and all(r["layout"] == "bag-grid" for r in cells)
+            assert d.hud()["sheetCount"] >= 2
             assert sum(bool(r.get("key")) for r in cells) == sum(
-                n > 0 for n in initial["stock"] + initial["extra"]
+                (n + 98) // 99 for n in initial["stock"] + initial["extra"]
             )
-            assert all(not r.get("key") or int(r["value"]) > 0 for r in cells)
+            assert all(not r.get("key") or 0 < int(r["value"]) <= 99 for r in cells)
+            check_layout(d)
             d.screen("bag")
+            d.key("next-page")
+            d.wait("s.sheet===1")
+            p.wait_for_timeout(220)
+            check_layout(d)
+            d.key("prev-page")
+            d.wait("s.sheet===0")
+            p.wait_for_timeout(220)
             d.key("inspect0")
             d.wait("s.layers[0]?.item===0")
             d.screen("item")
@@ -521,6 +538,18 @@ def menus(d):
         assert d.hud()["focus"] in d.hud()["tabKeys"]
         p.keyboard.press("Escape")
         d.wait("s.panel===''")
+    # Tap the starter Tier-1 Storage Depot (2x2 centered at -0.5, -0.5) to inspect & open inventory.
+    dx, dy = projected_cell(d, -0.5, -0.5)
+    d.viewport_tap(dx, dy)
+    d.wait("s.panel==='depot'")
+    p.wait_for_timeout(220)
+    check_layout(d)
+    d.screen("depot")
+    upg = next(h for h in d.hud()["hits"] if h["key"] == "upgrade-depot")
+    assert upg["disabled"] is True
+    d.key("open-depot")
+    d.wait("s.panel==='bag'")
+    d.close()
     assert d.snapshot()["game"]["collected"] == initial["collected"]
     assert not d.snapshot()["game"]["sites"]
 
@@ -678,7 +707,7 @@ def advanced(d):
     )
     construction(d, 0)
     state = d.snapshot()
-    assert len(state["game"]["buildings"]) == 1
+    assert len(state["game"]["buildings"]) == 2
     assert (
         d.p.request.post(
             d.endpoint, data={"revision": 0, "action": {"type": "restart"}}
@@ -719,8 +748,8 @@ def advanced(d):
     d.key("settings")
     d.key("restart")
     d.key("confirm")
-    d.wait("s.g.buildings.length===0 && s.panel===''")
-    assert d.snapshot()["game"]["buildings"] == [] and d.posts.count("restart") == 1
+    d.wait("s.g.buildings.length===1 && s.panel===''")
+    assert d.snapshot()["game"]["buildings"] == [[4, -1, -1]] and d.posts.count("restart") == 1
 
 
 def crowded_sites(d):

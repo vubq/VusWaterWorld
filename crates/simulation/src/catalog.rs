@@ -14,7 +14,22 @@ pub const SKILLS: usize = {
     }
     n
 };
-pub const BUILDABLE: &[usize] = &[0];
+pub const FLOOR: usize = 0;
+pub const STORAGE: usize = 4;
+pub const STARTER_STORAGE: (i16, i16) = (-1, -1);
+pub const STORAGE_SLOTS: usize = 50;
+pub const STORAGE_STACK: u16 = 99;
+pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE];
+pub const fn footprint(kind: usize) -> (i16, i16) {
+    match kind {
+        STORAGE => (2, 2),
+        _ => (1, 1),
+    }
+}
+pub fn covers(origin: (i16, i16), kind: usize, cell: (i16, i16)) -> bool {
+    let (w, d) = footprint(kind);
+    cell.0 >= origin.0 && cell.0 < origin.0 + w && cell.1 >= origin.1 && cell.1 < origin.1 + d
+}
 pub fn key(x: i16, z: i16) -> usize {
     ((x + 5) * 11 + z + 5) as usize
 }

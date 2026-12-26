@@ -1,7 +1,8 @@
-import { structures, units } from '../../game/catalog'
+import { storageSlotsPerDepot, storageStackLimit, structures, units } from '../../game/catalog'
 import { availableCells } from '../../game/placement'
 import { icons } from '../../game/inventory'
 import { floorPlan } from '../assets/floorPlan'
+import { storagePlan } from '../assets/storagePlan'
 import { detailWindow } from './detailWindow'
 import { itemSlot } from './inventorySlots'
 import { glyph, text, ink, sea, pale, oxide, shape, tileFace, rule, focus } from './paint'
@@ -12,6 +13,7 @@ type C = CanvasRenderingContext2D
 
 function illustration(c: C, icon: string, x: number, y: number, w: number, redraw: () => void) {
   if (icon === 'floor') floorPlan(c, x, y, w)
+  else if (icon === 'storage') storagePlan(c, x, y, w)
   else glyph(c, icon, x + w * 0.1, y, w * 0.8, redraw)
 }
 
@@ -49,7 +51,11 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       const left = size + 23
       text(
         c,
-        kind === 0 ? 'Mở rộng bè thêm 1 ô.' : name,
+        kind === 0
+          ? 'Mở rộng bè thêm 1 ô.'
+          : kind === 4
+            ? 'Kho cấp 1 · +' + storageSlotsPerDepot + ' ô (' + storageStackLimit + '/ô).'
+            : name,
         left,
         cy - 11,
         16,
@@ -60,7 +66,11 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       )
       text(
         c,
-        kind === 0 ? 'Đặt sát một cạnh sàn.' : 'Đặt trên sàn bè.',
+        kind === 0
+          ? 'Đặt sát một cạnh sàn.'
+          : kind === 4
+            ? 'Đặt trên 4 ô sàn trống (2×2).'
+            : 'Đặt trên sàn bè.',
         left,
         cy + 11,
         14,

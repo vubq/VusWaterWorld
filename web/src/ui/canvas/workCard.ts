@@ -27,7 +27,7 @@ import {
   sea,
 } from './paint'
 
-const art = ['floor']
+const art = ['floor', '', '', '', 'bag']
 
 export function workCard(f: PaperFrame, safe: Rect) {
   const { s, redraw } = f,

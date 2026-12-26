@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { footprint } from '../game/catalog'
 import type { Site } from '../game/types'
 import { installed, siteKey } from '../game/sites'
 import { plans, segment, siteGuides } from '../models/buildings/stages'
+import { footprintCenter } from '../models/raft/starter'
 import { buildingIds } from '../models/library/catalog'
 import { modelSource } from '../models/library'
 import { entityScale } from '../render/scale'
@@ -42,7 +44,9 @@ export function workSites(deck: T.Group) {
         continue
       old?.group.removeFromParent()
       const group = new T.Group()
-      group.position.set(x, 0, z)
+      const [fw, fd] = footprint(kind)
+      const [cx, cz] = footprintCenter(x, z, fw, fd)
+      group.position.set(cx, 0, cz)
       group.userData = { id, height: kind === 0 ? plan.height : plan.height * entityScale }
       group.add(siteGuides(kind, stocked))
       const view: SiteView = { group, count, kind, source, stocked }

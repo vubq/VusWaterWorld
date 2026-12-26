@@ -28,6 +28,7 @@ import {
   sea,
 } from './paint'
 import { modal } from './chartPage'
+import { depotPanel } from './depot'
 import { workCard } from './workCard'
 import { day, minuteOfDay } from '../../game/time'
 import { percent, siteKey } from '../../game/sites'
@@ -96,6 +97,7 @@ export function deck(
     const top = side ? t : t + hh + 6
     if (s.panel === 'team' || s.panel === 'character')
       character(f, { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 })
+    else if (s.panel === 'depot') depotPanel(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     else modal(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     if (s.panel === 'end') return f.frame
     f.frame.tabKeys?.push(...speeds)
@@ -275,10 +277,10 @@ export function deck(
     f.region('placement', { x, y, w: cw, h: 49 }, [s.placing, f.state('close')], (c) => {
       woodFrame(c, 1, 1, cw - 2, 46, 22, deep)
       socket(c, 26, 23, 19)
-      glyph(c, ['floor'][s.placing] ?? 'build', 13, 10, 26, redraw, ink)
+      glyph(c, ['floor', '', '', '', 'bag'][s.placing] ?? 'build', 13, 10, 26, redraw, ink)
       text(
         c,
-        s.placing === 0 ? 'Chọn ô xanh cạnh bè' : 'Chọn vị trí đặt',
+        s.placing === 0 ? 'Chọn ô xanh cạnh bè' : s.placing === 4 ? 'Chọn 4 ô sàn (2×2)' : 'Chọn vị trí đặt',
         cw / 2,
         25,
         16,

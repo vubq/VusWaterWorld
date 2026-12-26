@@ -1,5 +1,7 @@
 import * as T from 'three'
+import { footprint } from '../game/catalog'
 import { previewModel } from '../models/buildings/stages'
+import { footprintCenter } from '../models/raft/starter'
 import { entityScale } from '../render/scale'
 import type { Pick } from '../input/picking'
 
@@ -7,6 +9,7 @@ import type { Pick } from '../input/picking'
 export function selection(deck: T.Group, people: T.Object3D[], refresh: () => void) {
   const ring = new T.RingGeometry(0.345 * entityScale, 0.395 * entityScale, 36).rotateX(-Math.PI / 2)
   const tile = new T.RingGeometry(0.55, 0.62, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2)
+  const tile2 = new T.RingGeometry(1.22, 1.32, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2)
   const mesh = new T.Mesh(
     ring,
     new T.MeshBasicMaterial({ color: 0xfff193, transparent: true, depthWrite: false }),
@@ -20,20 +23,23 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
       preview &&
       (target?.type !== 'build' ||
         target.kind !== preview.userData.kind ||
-        target.x !== preview.position.x ||
-        target.z !== preview.position.z)
+        target.x !== preview.userData.x ||
+        target.z !== preview.userData.z)
     ) {
       preview.removeFromParent()
       preview = undefined
     }
     if (target?.type === 'build' && !preview) {
+      const [fw, fd] = footprint(target.kind)
+      const [cx, cz] = footprintCenter(target.x, target.z, fw, fd)
       preview = previewModel(target.kind, target.x, target.z)
-      preview.userData.kind = target.kind
-      preview.position.set(target.x, 0.09, target.z)
+      preview.userData = { kind: target.kind, x: target.x, z: target.z }
+      preview.position.set(cx, 0.09, cz)
       deck.add(preview)
       refresh()
     }
-    const visible = target && (target.type === 'person' || target.type === 'build')
+    const visible =
+      target && (target.type === 'person' || target.type === 'build' || target.type === 'building')
     if (!visible) {
       if (mesh.visible) {
         mesh.visible = false
@@ -41,12 +47,27 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
       }
       return
     }
-    const p = target.type === 'person' ? people[target.person].position : target
-    const geo = target.type === 'person' ? ring : tile
-    if (mesh.visible && mesh.geometry === geo && p.x === mesh.position.x && p.z === mesh.position.z)
-      return
+    let px = 0,
+      pz = 0,
+      py = 0.075,
+      geo = tile
+    if (target.type === 'person') {
+      const p = people[target.person].position
+      px = p.x
+      pz = p.z
+      py = 0.018
+      geo = ring
+    } else {
+      const [fw, fd] = footprint(target.kind)
+      const [cx, cz] = footprintCenter(target.x, target.z, fw, fd)
+      px = cx
+      pz = cz
+      py = target.type === 'building' ? 0.025 : 0.075
+      geo = fw > 1 || fd > 1 ? tile2 : tile
+    }
+    if (mesh.visible && mesh.geometry === geo && px === mesh.position.x && pz === mesh.position.z) return
     mesh.geometry = geo
-    mesh.position.set(p.x, target.type === 'person' ? 0.018 : 0.075, p.z)
+    mesh.position.set(px, py, pz)
     mesh.visible = true
     refresh()
   }

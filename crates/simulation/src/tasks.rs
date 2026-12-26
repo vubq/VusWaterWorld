@@ -1,7 +1,7 @@
 use crate::{
     Balance, Game,
-    catalog::{CONSTRUCTION, SALVAGE, key},
-    crew::{Cell, STORE},
+    catalog::{CONSTRUCTION, SALVAGE, STARTER_STORAGE, STORAGE, footprint, key},
+    crew::Cell,
 };
 
 enum Task {
@@ -11,12 +11,29 @@ enum Task {
     Idle,
 }
 impl Game {
-    pub(crate) fn nearest_store(&self, _i: usize) -> Cell {
-        STORE
+    pub(crate) fn nearest_store(&self, i: usize) -> (Cell, (i16, i16)) {
+        let pos = self.people[i].pos;
+        let origin = self
+            .buildings
+            .iter()
+            .filter(|&&(k, _, _)| k == STORAGE)
+            .min_by_key(|&&(_, x, z)| (x - pos.0).abs() + (z - pos.1).abs())
+            .map(|&(_, x, z)| (x, z))
+            .unwrap_or(STARTER_STORAGE);
+        (origin, footprint(STORAGE))
     }
     pub(crate) fn walk(&mut self, i: usize, to: Cell, reason: &str) -> bool {
+        self.walk_area(i, to, (1, 1), reason)
+    }
+    pub(crate) fn walk_area(
+        &mut self,
+        i: usize,
+        to: Cell,
+        area: (i16, i16),
+        reason: &str,
+    ) -> bool {
         let start = self.people[i].pos;
-        let Some(route) = self.route(start, to) else {
+        let Some(route) = self.route_area(start, to, area) else {
             self.people[i].reason = "Bị chặn đường".into();
             return false;
         };
@@ -152,12 +169,13 @@ impl Game {
         }
     }
     fn deliver(&mut self, i: usize) {
-        if !self.walk(i, self.nearest_store(i), "Mang về kho") {
+        let (store, area) = self.nearest_store(i);
+        if !self.walk_area(i, store, area, "Mang về kho") {
             return;
         }
         let mut delivered = self.store_gear(i);
         for k in 0..12 {
-            let n = self.people[i].cargo[k].min(self.capacity().saturating_sub(self.qty(k)));
+            let n = self.people[i].cargo[k].min(self.room_for(k));
             if n > 0 {
                 self.change(k, n as i16);
                 self.people[i].cargo[k] -= n;

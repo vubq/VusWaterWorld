@@ -1,13 +1,14 @@
 # Gỗ, dây, kim loại, thức ăn, nước, tri thức. Giữ nguyên thứ tự ID.
-# Chỉ sàn (0) được mở. Các dòng cũ giữ thứ tự ID.
+# Sàn (0) và Kho đồ cấp 1 (4) đang mở. Các dòng 1–3 giữ chỗ để tương thích ID cũ.
 build = [
   [4, 1, 0, 0, 0, 0],
   [6, 2, 3, 0, 0, 0],
   [5, 3, 1, 0, 0, 0],
   [8, 2, 4, 0, 0, 0],
+  [10, 4, 0, 0, 0, 0],
 ]
 # Thời gian thi công sau khi đến nơi, tính theo bước mô phỏng.
-build_ticks = [20, 32, 28, 40]
+build_ticks = [20, 32, 28, 40, 40]
 research = [[0, 0, 2, 0, 0, 4], [0, 2, 0, 0, 0, 6], [6, 0, 4, 0, 0, 8]]
 travel = [0, 0, 0, 2, 2, 0]
 loot = [

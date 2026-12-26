@@ -4,9 +4,9 @@ use crate::{
 };
 impl Game {
     pub(crate) fn refill(&mut self, i: usize) {
-        let cap = self.capacity();
+        let room = self.room_for(7);
         let p = &mut self.people[i];
-        let returned = p.empty.min(cap.saturating_sub(self.extra[1]));
+        let returned = p.empty.min(room);
         p.empty -= returned;
         self.extra[1] += returned;
         if p.empty > 0 {
@@ -58,7 +58,8 @@ impl Game {
             if p.hunger < 20 || p.thirst < 20 {
                 self.release(i)
             }
-            if self.walk(i, self.nearest_store(i), "Đi lấy khẩu phần") {
+            let (store, area) = self.nearest_store(i);
+            if self.walk_area(i, store, area, "Đi lấy khẩu phần") {
                 self.refill(i)
             }
             return true;
@@ -75,9 +76,10 @@ impl Game {
                 self.release(i);
                 self.people[i].resting = true
             }
-            if self.walk(i, (-1, -1), "Đến lều nghỉ") {
+            let (store, area) = self.nearest_store(i);
+            if self.walk_area(i, store, area, "Tìm chỗ nghỉ") {
                 let p = &mut self.people[i];
-                p.reason = "Ngủ trong lều".into();
+                p.reason = "Đang nghỉ ngơi".into();
                 p.fatigue = p.fatigue.saturating_sub(3);
                 p.mood = (p.mood + 1).min(100);
                 p.resting = p.fatigue > 5;
