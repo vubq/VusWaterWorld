@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Cảnh quan năm vùng biển trên DEV
+
+- Làm lại [năm vùng biển](docs/seascapes.jpg) với bãi cạn, rừng ngập, tàn tích công nghiệp, thảm rong và rạn san hô. Các cụm cảnh chừa luồng để NPC bơi vớt vật tư.
+- Nối phần chìm và phần nổi, điều chỉnh màu nước, khúc xạ và bọt quanh cây, đá và phế tích.
+- Chốt [chuẩn mỹ thuật bản đồ](docs/assets.md#cảnh-quan-vùng-biển) với ảnh góc rộng và cận cảnh làm mốc cho các vùng sau.
+
 ## 2026-12-26 · Kho đồ Cấp 1 mái ván gọn và lối đi sát mạn trên DEV
 
 - Dựng lại **Kho đồ Cấp 1 (`2×2`)** gọn hơn với mái ván hai dốc chằng dây dù khớp công thức (`10 ván tàu + 4 dây dù`, không bạt/hình trang trí), giữ đủ 8 mốc lắp và đồng bộ minh họa/mô tả trong [storagePlan.ts](web/src/ui/assets/storagePlan.ts), [depot.ts](web/src/ui/canvas/depot.ts) và [docs/depot.jpg](docs/depot.jpg).

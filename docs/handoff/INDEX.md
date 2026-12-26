@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-72` | `done` | `443f1ba` → commit trên `dev` | Chốt chuẩn mỹ thuật bản đồ theo phiên 71 và đẩy cảnh năm vùng lên `origin/dev` | [2026-12-26-72-map-art-git.md](sessions/2026-12-26-72-map-art-git.md) |
+| `2026-12-26-71` | `done` | `443f1ba` + thay đổi DEV | Làm mềm hình học cảnh biển, tán lá, khúc xạ và bọt, so ảnh cận và triển khai DEV | [2026-12-26-71-natural-coasts.md](sessions/2026-12-26-71-natural-coasts.md) |
+| `2026-12-26-70` | `done` | `443f1ba` + thay đổi DEV | Dựng cảnh nổi và chìm cho năm vùng biển, chỉnh nước, thử ranh giới và triển khai DEV | [2026-12-26-70-seascapes.md](sessions/2026-12-26-70-seascapes.md) |
 | `2026-12-26-69` | `done` | `5219c53` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push Kho đồ Cấp 1 mái ván và lối đi sát mạn (phiên 67–68) lên `origin/dev` | [2026-12-26-69-timber-depot-git.md](sessions/2026-12-26-69-timber-depot-git.md) |
 | `2026-12-26-68` | `done` | `5219c53` + thay đổi DEV | Thay mái bạt kho cấp 1 bằng mái ván chằng dây, giữ công thức, đồng bộ HUD và triển khai DEV | [2026-12-26-68-timber-depot.md](sessions/2026-12-26-68-timber-depot.md) |
 | `2026-12-26-67` | `done` | `5219c53` + thay đổi DEV | Dựng lại kho hai mái giữ 4 ô đặt, chừa lối sát mạn, thử đường NPC, tải lại và triển khai DEV | [2026-12-26-67-depot.md](sessions/2026-12-26-67-depot.md) |

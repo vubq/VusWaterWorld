@@ -118,11 +118,11 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
 
 | Vùng biển | Đặc trưng | Giá trị chiến lược |
 | --- | --- | --- |
-| **Biển Lặng** | Mặt nước êm, sắc biển trong xanh | Vùng khởi đầu an toàn để ổn định nước, thức ăn và sàn bè |
-| **Rừng Chìm** | Sắc ngọc, thân cây ngập nước | Ván tàu, ống tre và rong bẹ |
-| **Eo Thép** | Nước xanh thẫm, dầm thép gỉ | Can nhôm, phao xốp và hộp dữ liệu |
-| **Vườn Rong** | Nước xanh lục, cụm rong lá vàng xanh | Rong bẹ, dây dù và ống tre |
-| **Rạn Hồng** | Nước ngọc lam sáng, nhánh san hô hồng | Đá bọt, vải buồm và lương khô |
+| **Biển Lặng** | Nước trong xanh, bãi cát sáng và cỏ biển thấp dưới đàn cá | Vùng khởi đầu an toàn để ổn định nước, thức ăn và sàn bè |
+| **Rừng Chìm** | Nước ngọc sẫm, cây gãy xen tán xanh, rễ chống và cành đổ chìm dưới nước | Ván tàu, ống tre và rong bẹ |
+| **Eo Thép** | Nước xanh thép, nhịp cầu gãy, ống dẫn và ống khói hoen gỉ | Can nhôm, phao xốp và hộp dữ liệu |
+| **Vườn Rong** | Nước xanh lục, thảm cỏ chìm và lá rong vàng xanh đung đưa | Rong bẹ, dây dù và ống tre |
+| **Rạn Hồng** | Nước ngọc lam sáng, san hô dạng bàn xen nhánh hồng trên rạn đá | Đá bọt, vải buồm và lương khô |
 
 ### Các tầng nội dung trong tầm nhìn dài hạn
 
@@ -140,6 +140,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 ## 5. Định hướng mỹ thuật và giao diện
 
 - **Đồ họa 3D**: *High-Craft Stylized Low-Poly Diorama* (khối gọn vát mép sạch, màu nắng ấm, nhận diện rõ qua hình dáng/silhouette thay vì texture tối hoặc nhiễu) kết hợp **mặt nước bán hiện thực (Semi-Realistic Water)** trên Three.js / WebGL2. Bè, công trình và nhân vật giữ dáng khối low-poly tỷ lệ dễ thương, dễ đọc ở góc nhìn isometric trên cả màn hình nhỏ.
+- **Cảnh quan bản đồ** theo [chuẩn bán hiện thực của phiên 71](assets.md#cảnh-quan-vùng-biển). Các hình thể tự nhiên dùng đường cong liên tục và ánh sáng chuyển dần theo độ cong bề mặt. Rễ tách nhánh, tán cho ánh sáng xuyên qua, lá rong vặn theo dòng, rạn có mép lượn và phế tích có dấu ăn mòn. Giữ các cạnh sắc hợp lý ở kiến trúc. Tránh tán cây dạng khối đặc, gốc cắt ngang đường nước, vật liệu đồng màu và lặp đều theo hàng. [Ảnh đối chiếu Rừng Chìm](forest-detail.jpg).
 - **Mặt biển**: Hướng tới cảm giác biển thật — sóng uốn lượn tự nhiên (tránh lộ mặt tam giác), bọt quanh thân bè và vệt bọt trôi theo gió, phản chiếu bầu trời, khúc xạ nhìn thấy đáy/cá bên dưới, ánh sáng theo giờ trong ngày, mưa gió và hài hòa ở mọi mức phóng to/thu nhỏ.
 - **Giao diện HUD**: Phong cách **giấy kem, khung gỗ buộc dây và nét vẽ Hải đồ** vẽ bằng SVG/code (gần gũi, đồng bộ, không mang cảm giác ảnh AI ghép rời). Nguyên tắc thiết kế:
   - Theo [quy chuẩn HUD và thao tác](hud.md), người chơi chọn bằng hình, chạm xem chi tiết rồi ra lệnh. Dùng khung RPG cho từng người, ô lõm cho đồ và mẫu xây, biểu tượng sóng cho Vùng biển.

@@ -72,6 +72,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Phần | Thư mục |
 | --- | --- |
 | Mặt biển | [Lưới](../web/src/terrain/ocean/surface.ts) · [Màu và ánh sáng](../web/src/terrain/ocean/water.frag.glsl) · [Phản chiếu](../web/src/terrain/ocean/reflection.ts) · [Khúc xạ](../web/src/terrain/ocean/refraction.ts) · [Ánh sáng dưới nước](../web/src/terrain/ocean/optics.glsl) |
+| Cảnh vùng biển | [Thư viện cụm](../web/src/models/props/seascape.ts) · [Hải lưu và bố trí](../web/src/scene/voyage.ts) · [Rừng Chìm](../web/src/models/props/seascape/forest.ts) · [Eo Thép](../web/src/models/props/seascape/strait.ts) · [Vườn Rong và Biển Lặng](../web/src/models/props/seascape/garden.ts) · [Rạn Hồng](../web/src/models/props/seascape/reef.ts) |
 | Sóng và bọt nước | [Thông số sóng](../web/src/terrain/ocean/waves.ts) · [Chuyển động](../web/src/terrain/ocean/water.vert.glsl) · [Bọt nước](../web/src/terrain/ocean/foam.glsl) · [Đường viền bè](../web/src/terrain/ocean/hull.ts) |
 | Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
@@ -80,6 +81,21 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Minh họa HUD | [40 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Minh họa vùng biển](../web/src/ui/assets/regionBanner.ts) · [Nút sóng](../web/src/ui/assets/icons/region.svg) |
 | Chỉ báo và tương tác | [Tình trạng thành viên](../web/src/game/condition.ts) · [Công trường](../web/src/ui/canvas/workCard.ts) · [Vùng nhận phím/chạm](../web/src/ui/canvas/input.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
+
+### Cảnh quan vùng biển
+
+**Mốc mỹ thuật cho toàn bộ bản đồ là phiên 71 (Stylized Semi-Realistic).** Giữ mức chi tiết và độ tự nhiên này khi tạo vùng mới, địa hình đảo, cảnh chìm, phế tích, hiệu ứng thời tiết hoặc khi thay model bằng GLB. Mỗi vùng có thể mang bảng màu và hệ sinh thái riêng. Dùng ảnh bên phải của cặp đối chiếu Rừng Chìm để đánh giá độ mềm của đường nét, độ thoáng của tán và cách rễ tiếp nước.
+
+[Ảnh trong game](seascapes.jpg) chụp năm vùng theo thứ tự Biển Lặng, Rừng Chìm, Eo Thép, Vườn Rong, Rạn Hồng. [Rừng Chìm ở góc rộng](forest.jpg) cho thấy khoảng trống giữa các cụm và hành lang vớt đồ.
+
+[So sánh cận cảnh Rừng Chìm](forest-detail.jpg) dùng cùng vị trí và góc máy kiểm tra, bên trái là phiên 70, bên phải là phiên 71. [Bộ ảnh cận](sea-detail.jpg) ghi lại bốn vùng có cảnh nhô lên mặt nước. Khi chụp cận, bộ thử cục bộ dời tâm camera đến cụm cảnh. Không thay đổi giới hạn zoom hoặc điều khiển của người chơi.
+
+- [Bề mặt cảnh](../web/src/models/props/seascape/surface.ts) dùng đỉnh chung và pháp tuyến nội suy cho từng dải liên tục. Tạo một vỏ riêng khi cần đường gãy thật như cạnh dầm. Dùng `branch` cho thân và rễ có tiết diện thay đổi, `vertex` và `row` cho dải lá, thềm đá hoặc san hô. Độ phân giải dựa vào bề rộng phần nhìn thấy. Sườn bãi cạn chìm dần để giấu mép lưới.
+- [Vật liệu môi trường](../web/src/models/props/seascape/material.ts) dùng lại trường nhiễu của nước, tính vệt ẩm theo độ cao thế giới, chi tiết vỏ cây, gỉ và gân lá theo tọa độ cục bộ. Tán cây dùng chung một texture 512×512 vẽ bằng Canvas khi cần. Từng chùm lá bám nhánh 3D và rung nhẹ. Sắc độ dưới tán được tính một lần khi tạo cụm. Không áp dụng vật liệu này lên sàn bè, NPC hoặc vật trôi.
+- Chép tam giác có thể tiếp xúc nước vào phần khúc xạ trước khi đóng gói. UV ngang từ 0 đến 1 cho lá, −1 cho phần đặc. Lớp chìm cộng 4 khi đóng gói và giải mã trong shader. Hiển thị phần ngập của cùng lưới ở cùng vị trí. [Khúc xạ](../web/src/terrain/ocean/optics.glsl) giảm độ lệch gần giao tuyến với nước và cung cấp khoảng tiếp xúc cho lớp bọt. Kiểm tra cả hai lớp khi thay loại vật liệu.
+- Mỗi vùng định nghĩa ba biến thể trong [thư viện cảnh](../web/src/models/props/seascape/). Có thể để trống một lớp hoặc cả cụm để giữ khoảng nước mở. Dùng hàm ngẫu nhiên có hạt giống trong [patch.ts](../web/src/models/props/seascape/patch.ts). Gộp các bộ phận tĩnh theo cụm và tái sử dụng hình học. Giữ lớp trên `land` tham gia phản chiếu, lớp chìm `bed` đi qua khúc xạ và suy giảm ánh sáng theo độ sâu.
+- Gốc cây, san hô, trụ cầu đứng theo tọa độ thế giới. Để sóng che và lộ đường nước. Chỉ áp dụng chuyển động cục bộ cho phần mềm như ngọn rong. Tránh đặt chi tiết có dáng giống vật phẩm vớt được. Cảnh trang trí không tham gia chọn đích, tính kho, va chạm hay bản đồ bóng của bè.
+- [Cảnh trôi](../web/src/scene/voyage.ts) đo phần nhô theo hướng xoay khi đổi cụm, chừa luồng cho NPC và vật tư cả khi bè mở rộng lệch một bên. Khi thêm vùng, kiểm tra màu nước nông và sâu, độ trong, độ gợn, độ sáng ở bãi cạn, mật độ phần nổi, độ ngập và bọt quanh chân cụm.
 
 ## Tùy biến giao diện và âm thanh
 

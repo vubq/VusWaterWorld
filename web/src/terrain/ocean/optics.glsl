@@ -3,8 +3,12 @@ uniform sampler2D submerged, submergedDepth;
 // The underwater camera shares the main orthographic projection. The image
 // contains only submerged models. RGB is premultiplied along filtered edges.
 vec3 transmission(vec3 water, vec2 screenUv, vec2 scale, vec2 distortion,
-                  float caustic, float clarity) {
-  vec2 uv = screenUv - scale*(vec2(0.0,0.105)+0.072*distortion);
+                  float caustic, float clarity, out float contact) {
+  // Anchor refraction at the waterline, increasing the offset only as
+  // the optical path length grows. Shallows also feed the contact froth.
+  float d = (gl_FragCoord.z-texture2D(submergedDepth,screenUv).r)*2.0/projectionMatrix[2][2];
+  contact = 1.0-smoothstep(0.025,0.38,abs(d));
+  vec2 uv = screenUv - scale*(vec2(0.0,0.073)+0.15*distortion)*mix(0.17,1.0,smoothstep(0.0,1.33,d));
   vec4 sampleColor = texture2D(submerged,uv);
   float sceneZ = texture2D(submergedDepth,uv).r;
   float distanceInWater = (gl_FragCoord.z-sceneZ)*2.0/projectionMatrix[2][2];

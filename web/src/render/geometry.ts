@@ -4,6 +4,7 @@ export type Point = [number, number, number]
 const cube = new T.BoxGeometry()
 const gem = new T.DodecahedronGeometry(0.5)
 const material = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide })
+const tint = new T.Color()
 const axis = new T.Vector3(0, 1, 0)
 // Bake local transforms and palette into one draw per independently moving model.
 export class Model {
@@ -66,13 +67,12 @@ export class Model {
     )
   }
   tri(c: string, a: Point, b: Point, d: Point) {
-    this.add(
-      new T.BufferGeometry().setAttribute(
-        'position',
-        new T.Float32BufferAttribute([...a, ...b, ...d], 3),
-      ),
-      c,
-    )
+    // Procedural scenery emits many individual facets. Write directly to the
+    // same vertex stream without allocating a BufferGeometry per triangle.
+    tint.set(c)
+    this.positions.push(...a, ...b, ...d)
+    const { r, g, b: blue } = tint
+    this.colors.push(r, g, blue, r, g, blue, r, g, blue)
   }
   scoped(origin: Point, scale: number, draw: () => void) {
     const start = this.positions.length

@@ -48,7 +48,6 @@ export function createWorld(
   const drift = createDrifts(scene)
   const sea = ocean(drift.targets, floatReach)
   scene.add(sea.mesh)
-  const voyage = createVoyage(scene, sea)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
   const chips = woodChips(raft.deck)
@@ -74,6 +73,7 @@ export function createWorld(
   let invalidate = () => {}
   const view = createViewport(renderer, onTurn, () => invalidate())
   const underwater = refraction(renderer, view.camera)
+  const voyage = createVoyage(scene, underwater.scene, sea, view.camera)
   const wildlife = createWildlife(underwater.scene)
   sea.uniforms.submerged.value = underwater.texture
   sea.uniforms.submergedDepth.value = underwater.depth

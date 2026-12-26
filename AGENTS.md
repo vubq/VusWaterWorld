@@ -24,10 +24,16 @@
 ## Quy ước dự án
 
 - Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.
-- Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
+- Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** cho bè, công trình trên bè và nhân vật. Bản đồ và môi trường theo chuẩn bán hiện thực bên dưới. HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
 - Trước khi tạo hoặc sửa HUD, đọc [quy chuẩn HUD và thao tác](docs/hud.md). Áp dụng cùng quy tắc cho các tính năng về sau, kể cả khi thêm model, vật tư, nghề hay công trình.
 - Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
 - Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
+
+## Quy tắc bắt buộc về mỹ thuật bản đồ và môi trường
+
+- Lấy **Stylized Semi-Realistic của phiên 71** làm chuẩn chất lượng tối thiểu cho mọi cảnh bản đồ mới hoặc sửa lại, kể cả model GLB. Áp dụng cho mặt biển, đáy biển, đảo, địa hình, cây cối, rạn, phế tích, thời tiết và hiệu ứng môi trường. Trước khi làm, xem [năm vùng ở góc chơi](docs/seascapes.jpg), [chi tiết vật liệu](docs/sea-detail.jpg) và [Rừng Chìm trước/sau](docs/forest-detail.jpg). **Bên phải** là mẫu đạt yêu cầu.
+- Giữ đường cong tự nhiên, bóng mềm, vật liệu có chiều sâu và dấu vết ngập nước. Tránh cảm giác đồ chơi do khối đa giác thô, lá đặc, nhánh dạng ống thẳng, màu phẳng hoặc mẫu lặp đều. Giữ cạnh cứng ở nơi kết cấu thực sự có cạnh. Dựng phần nổi và chìm liền nhau, để phản chiếu, khúc xạ và bọt bám đúng điểm tiếp xúc.
+- Theo [quy chuẩn cảnh quan](docs/assets.md#cảnh-quan-vùng-biển), đối chiếu ảnh cùng góc máy ở mức zoom gần, mặc định và xa trên PC và mobile. Xoay máy, thử ngày đêm, mưa và chuyển vùng. Giữ rõ bè, NPC, vật tư và lối bơi. Đo hiệu năng trước và sau khi tăng chi tiết hoặc tối ưu cảnh.
 
 ## Quy tắc bắt buộc khi thiết kế HUD và thao tác
 

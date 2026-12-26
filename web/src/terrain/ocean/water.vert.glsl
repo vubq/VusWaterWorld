@@ -1,4 +1,6 @@
 uniform float gain;
+uniform vec3 banks[BANK_COUNT];
+varying float bankDistance;
 uniform vec4 waveX, waveZ, amplitude, offset, phases;
 uniform vec2 wakes[WAKE_COUNT];
 
@@ -30,6 +32,16 @@ void main() {
   normalAndFold = vec3(n.xz / n.y, 1.0 - n.y);
   waterPosition = p;
 
+  // Kept out of the fragment loop. Only the inner banks break the swell.
+  float bankSq = 9.0;
+  for (int i=0;i<BANK_COUNT;i++) {
+    vec3 root=banks[i];
+    if(root.z>0.0) {
+      vec2 delta=(p.xz-root.xy)*vec2(0.81,1.0);
+      bankSq=min(bankSq,dot(delta,delta)/(root.z*root.z));
+    }
+  }
+  bankDistance=sqrt(bankSq);
   float nearest = 4.0;
   for(int i = 0; i < WAKE_COUNT; i++) {
     vec2 delta = p.xz - wakes[i];

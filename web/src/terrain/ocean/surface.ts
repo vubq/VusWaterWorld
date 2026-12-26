@@ -8,6 +8,8 @@ import { hullField } from './hull'
 import { foamTrails } from './trails'
 import { floatOnWaves, waves, wavePhases } from './waves'
 
+// Two inner banks with one contact field per scenery patch.
+export const bankSlots = 10
 export function ocean(drifts: T.Object3D[], overhang: number) {
   const phases = new Float32Array(waves.length)
   const hull = hullField()
@@ -20,6 +22,9 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
     day: { value: 1 },
     front: { value: 0 },
     passage: { value: 0 },
+    banks: { value: Array.from({ length: bankSlots * 2 }, () => new T.Vector3()) },
+    fromOptics: { value: new T.Vector3() },
+    toOptics: { value: new T.Vector3() },
     fromShallow: { value: new T.Vector3() },
     fromDeep: { value: new T.Vector3() },
     toShallow: { value: new T.Vector3() },
@@ -61,7 +66,11 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
       fragmentShader: waterShader
         .replace('#include <ocean_foam>', foamShader)
         .replace('#include <ocean_optics>', optics),
-      defines: { WAKE_COUNT: drifts.length, IMPACT_COUNT: impacts.length },
+      defines: {
+        BANK_COUNT: uniforms.banks.value.length,
+        WAKE_COUNT: drifts.length,
+        IMPACT_COUNT: impacts.length,
+      },
     }),
   )
   function advance(t: number, gain: number, cloud: number, x: number, z: number) {

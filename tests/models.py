@@ -79,6 +79,73 @@ def check_deck(browser, url):
             ||max.z-min.z>.92||max.x-min.x>.92||geo.attributes.position.count>4800
             ||driftModel(i).geometry!==geo) throw Error('bad drift geometry '+mesh.name)
         }
+        // World-space terrain survives a zone boundary and leaves room for
+        // the outermost salvage lane even on a deck extended on just one side.
+        {
+          const {ocean,bankSlots}=await import('/src/terrain/ocean/surface.ts')
+          const {createVoyage}=await import('/src/scene/voyage.ts')
+          const water=ocean([],floatReach)
+          const upper=new Group(), lower=new Group()
+          const passage=createVoyage(upper,lower,water)
+          const patches=upper.children.length
+          const geometries=new Set()
+          const snapshot=(ticks,zone,elapsed,previous,next)=>({
+            ticks,zone,voyage:{duration:960,elapsed,previous,next},buildings:[[0,0,-6],[0,0,2]]
+          })
+          if(patches!==bankSlots*4||lower.children.length!==patches)throw Error('unpaired banks')
+          for(let zone=0;zone<5;zone++){
+            let emerged=0,submerged=0
+            for(let i=0;i<7;i++){
+              passage.sync(snapshot(350+41*i,zone,337,zone,(zone+1)%5),true)
+              passage.advance(0,0)
+              upper.children.forEach((tree,j)=>{
+                const floor=lower.children[j]
+                if(tree.position.x!==floor.position.x||tree.position.z!==floor.position.z)
+                  throw Error('seabed detached')
+                if(floor.visible)submerged++
+                for(const mesh of [tree,floor]){
+                  if(!mesh.visible)continue
+                  const g=mesh.geometry
+                  if(!geometries.has(g)){
+                    geometries.add(g)
+                    const {position,normal,color,uv}=g.attributes
+                    if(!g.index || !position.count || !g.boundingBox ||
+                       g.index.count%3 || g.index.array.some(k=>k>=position.count) ||
+                       [position,normal,color,uv].some(a=>!a||a.count!==position.count||!a.array.every(Number.isFinite)))
+                      throw Error('invalid indexed coastal surface')
+                    const below=mesh===floor
+                    if(mesh.material.flatShading || !uv.array.every((x,i)=>i%2 || (x>=2)===below))
+                      throw Error('bad seascape material or refraction flag')
+                  }
+                  if(mesh.castShadow||mesh.receiveShadow)throw Error('terrain in cached raft shadow')
+                }
+                if(!tree.visible) return
+                emerged++
+                const z=tree.position.z, v=tree.geometry.attributes.position
+                const a=tree.rotation.y, sin=Math.sin(a), cos=Math.cos(a)
+                for(let k=0;k<v.count;k++){
+                  const edge=z+tree.scale.x*(cos*v.getZ(k)-sin*v.getX(k))
+                  if(Math.sign(z)*edge<(z<0?6:2)+3.44)throw Error('scenery in drift lane '+zone)
+                }
+              })
+            }
+            if(!submerged || Boolean(emerged)!==(zone!==0))throw Error('zone detail '+zone)
+          }
+          if(geometries.size>27)throw Error('geometry allocated while drifting')
+          passage.sync(snapshot(959,1,959,0,2),true)
+          passage.advance(0,0)
+          const before=upper.children.map(m=>({x:m.position.x,geometry:m.geometry}))
+          passage.sync(snapshot(960,2,0,1,3),false)
+          passage.advance(1,1)
+          upper.children.forEach((m,i)=>{
+            if(!m.visible||Math.abs(m.position.x)>18)return
+            if(m.geometry!==before[i].geometry||Math.abs(m.position.x-before[i].x)>1)
+              throw Error('patch popped at crossing')
+          })
+          const frozen=upper.children.map(m=>m.position.clone())
+          passage.advance(2,0)
+          if(upper.children.some((m,i)=>!m.position.equals(frozen[i])))throw Error('drift while paused')
+        }
         // Six rotating planks on each side, at the smallest server spacing,
         // including the displacement between ticks under the strongest waves.
         const {createDrifts}=await import('/src/scene/drift.ts')
