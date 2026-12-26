@@ -94,6 +94,7 @@ impl Game {
         }
         self.ticks += 1;
         let t = self.ticks;
+        self.voyage.advance(&mut self.zone);
         self.tide(rules);
         self.validate_assignments();
         self.restock();

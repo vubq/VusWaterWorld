@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Liên tục trong lúc quan sát bè | Cụm nhỏ ở mép màn hình | Giờ và tốc độ, biểu tượng tài nguyên kèm số |
 | Ngay nơi có việc cần xử lý | Dấu bám đối tượng, mất đi khi hết lý do | Tiến độ trên ô đang xây, nút ⓘ bên người được chọn |
-| Khi chọn giữa nhiều đối tượng | Lưới hình, thẻ chân dung, ghim trên bản đồ hoặc nút trên cây | Chồng vật tư, mẫu sàn, thành viên, vùng biển |
+| Khi chọn giữa nhiều đối tượng | Lưới hình, thẻ chân dung hoặc nút trên cây | Chồng vật tư, mẫu sàn, thành viên |
 | Khi muốn hiểu một đối tượng | Cửa sổ con hoặc vùng chi tiết riêng sau khi chọn | Tác dụng, điều kiện, chi phí, nguồn thay đổi chỉ số |
 | Trước quyết định có hậu quả | Hiện thay đổi dự kiến sát nút hành động | Vật tư sẽ mất khi hủy, món sẽ tháo, điểm sẽ dùng |
 
@@ -32,7 +32,7 @@
 
 **Kho tổng, túi, kiện trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống nước có thể để lại vỏ chai. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
 
-**Hải đồ và nghiên cứu.** Ghim vị trí trên biển, nhánh hoặc ô công nghệ cho biết quan hệ giữa các lựa chọn. Chạm để xem đích đến, lợi ích, điều kiện mở và giá. Chỉ di chuyển hay tiêu tri thức khi chọn lệnh tương ứng.
+**Vùng biển.** Nút hình sóng và phím M mở minh họa, tên, mô tả ngắn của vùng hiện tại và các ô vật tư có thể trôi đến. Chạm ô để xem tên, công dụng và vùng. Đóng chi tiết trở lại đúng lưới. Không hiển thị tỉ lệ, độ hiếm, mũi tên, số lượng, lộ trình, số chặng, thời gian còn lại hoặc vùng sắp tới. Không xếp thứ tự theo tần suất. Khi đổi vùng, cập nhật tại chỗ. Nghiên cứu không làm thay đổi thông tin trên bảng này.
 
 **Khi có xưởng sản xuất.** Dùng lưới hình thành phẩm → chọn công thức → chỉnh số lượng bằng − / + → xem vật tư, đầu ra và thời gian → duyệt lệnh. Hàng đợi dùng ô sản phẩm có số và vòng tiến độ. Chạm ô để chỉnh lệnh đó. Đây là mẫu thiết kế cho công trình được duyệt sau này.
 

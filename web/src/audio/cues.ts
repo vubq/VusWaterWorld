@@ -14,7 +14,6 @@ const cues = {
 
   staff: 'assignment',
   cancel_build: 'assignment',
-  travel: 'departure',
   research: 'discovery',
   restart: 'newJourney',
 } as const satisfies Record<Exclude<Action['type'], 'tick'>, string>

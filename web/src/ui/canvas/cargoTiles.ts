@@ -34,7 +34,7 @@ export function goodsTile(c: C, r: Row, w: number, h: number, redraw: () => void
   }
   const size = Math.min(w, h)
   c.translate((w - size) / 2, (h - size) / 2)
-  itemSlot(c, size, redraw, r.icon, Number(r.value))
+  itemSlot(c, size, redraw, r.icon, r.value === undefined ? undefined : Number(r.value))
 }
 
 export function planTile(c: C, r: Row, w: number, h: number, redraw: () => void) {
@@ -122,14 +122,12 @@ export function siteTile(c: C, r: Row, w: number, h: number, g: Game) {
     if (!kind) square(x, z, '#ffcd78')
     else {
       const [fw, fd] = footprint(kind)
-      for (let dx = 0; dx < fw; dx++)
-        for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#b8763b')
+      for (let dx = 0; dx < fw; dx++) for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#b8763b')
     }
   }
   for (const { kind, x, z } of g.sites) {
     const [fw, fd] = footprint(kind)
-    for (let dx = 0; dx < fw; dx++)
-      for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#7eb2a6')
+    for (let dx = 0; dx < fw; dx++) for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#7eb2a6')
   }
   const [x, z] = r.cell!
   const active = g.sites.find((s) => s.x === x && s.z === z)

@@ -64,9 +64,9 @@ test('queued actions advance revisions and only successful actions trigger cues'
     { revision: 8 },
     { sync: (_, action) => audio(action), toast: () => {}, stop: assert.fail },
   )
-  await Promise.all(['target', 'preference', 'tick', 'travel'].map((type) => send({ type })))
+  await Promise.all(['target', 'preference', 'tick', 'research'].map((type) => send({ type })))
   assert.deepEqual(seen, [8, 9, 9, 10])
-  assert.deepEqual(cues, ['salvage', 'departure'])
+  assert.deepEqual(cues, ['salvage', 'discovery'])
 })
 
 test('swells stay non-folding and buoyancy remains bounded during long sessions', async () => {
@@ -153,7 +153,7 @@ test('local weather varies with region and time and stays still while paused', a
   }
 })
 
-test('foam moves downwind, decays at a fixed rate and clears on travel', async () => {
+test('foam moves downwind, decays at a fixed rate and clears on reset', async () => {
   const { foamTrails } = await import('../web/src/terrain/ocean/trails.ts')
   function simulate(fps) {
     const field = foamTrails()

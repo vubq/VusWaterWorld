@@ -26,6 +26,7 @@ import { rain } from '../terrain/ocean/rain'
 import { woodChips } from '../vfx/woodChips'
 import { spray } from '../vfx/spray'
 import { selection } from './selection'
+import { createVoyage } from './voyage'
 import { weather } from './weather'
 export function createWorld(
   canvas: HTMLCanvasElement,
@@ -47,6 +48,7 @@ export function createWorld(
   const drift = createDrifts(scene)
   const sea = ocean(drift.targets, floatReach)
   scene.add(sea.mesh)
+  const voyage = createVoyage(scene, sea)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
   const chips = woodChips(raft.deck)
@@ -104,6 +106,7 @@ export function createWorld(
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
     sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ)
+    voyage.advance(t, speed())
     const pose = raft.animate(
       t,
       sea.uniforms.day.value,
@@ -162,7 +165,7 @@ export function createWorld(
     mirror.invalidate()
   }
   function sync(next: Game, action?: Action) {
-    const reset = !action || action.type === 'restart' || action.type === 'travel'
+    const reset = !action || action.type === 'restart'
     if (reset) {
       sea.reset()
       splashes.clear()
@@ -183,7 +186,7 @@ export function createWorld(
     }
     if (raft.sync(next, reset)) renderer.shadowMap.needsUpdate = true
     minute = minuteOfDay(next)
-    sea.uniforms.zone.value = next.zone
+    voyage.sync(next, reset)
     drift.targets.forEach((obj, i) => (obj.visible = next.drift[i] <= next.ticks))
     mirror.invalidate()
     loop.start()

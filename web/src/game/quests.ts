@@ -1,12 +1,6 @@
 import type { Game } from './types'
 import { day } from './time'
-export const milestones = [
-  'Vớt vật trôi nổi',
-  'Mở rộng bè',
-  'Giải mã tín hiệu',
-  'Khám phá vùng biển mới',
-  'Duy trì sự sống',
-]
+export const milestones = ['Vớt vật trôi nổi', 'Mở rộng bè', 'Giải mã tín hiệu', 'Duy trì sự sống']
 export function quest(g: Game): [string, number, number, string, string] {
   const floor = g.buildings.filter(([k]) => !k).length
 
@@ -24,19 +18,11 @@ export function quest(g: Game): [string, number, number, string, string] {
       milestones[2],
       Math.min(8, g.stock[5]),
       8,
-      'Thu hồi tri thức từ vật trôi để mở hải trình.',
+      'Thu hồi tri thức từ vật trôi để tìm manh mối về trận mưa.',
       'science',
     ]
-  if (!g.zone)
-    return [
-      milestones[3],
-      0,
-      1,
-      'Mở hải đồ và chọn một hải trình. Nhớ dự trữ thức ăn và nước ngọt.',
-      'map',
-    ]
   return [
-    milestones[4],
+    milestones[3],
     day(g),
     day(g) + 1,
     'Giữ cho nhóm đủ thức ăn và nước ngọt. Tiếp tục mở rộng và khám phá các vùng biển.',

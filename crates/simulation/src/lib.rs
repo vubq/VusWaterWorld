@@ -11,9 +11,11 @@ pub use orders::WorkOrder;
 mod lifecycle;
 mod salvage;
 mod tasks;
+mod voyage;
 pub use catalog::{BUILDABLE, PROFESSIONS, Profession};
 pub use crew::Gear;
 pub use salvage::Float;
+pub use voyage::{Voyage, ZONES};
 
 pub use balance::Balance;
 pub use construction::Site;
@@ -78,9 +80,6 @@ pub enum Action {
     Research {
         tech: usize,
     },
-    Travel {
-        zone: usize,
-    },
     Restart,
 }
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
@@ -104,6 +103,8 @@ pub struct Game {
     pub sites: Vec<Site>,
     pub tech: [bool; 3],
     pub zone: usize,
+    #[serde(default)]
+    pub voyage: Voyage,
     pub drift: [u32; 12],
     pub collected: u32,
     pub log: Vec<String>,
@@ -128,6 +129,7 @@ impl Default for Game {
             sites: vec![],
             tech: [false; 3],
             zone: 0,
+            voyage: Voyage::default(),
             drift: [0; 12],
             collected: 0,
             log: vec![intro.into()],
@@ -170,6 +172,9 @@ impl Game {
     pub fn upgrade(&mut self, format: i64) -> Result<(), &'static str> {
         if self.people.len() != 3 {
             return Err("Invalid crew");
+        }
+        if format == 4 {
+            self.voyage.upgrade_v4();
         }
         if format < 3 {
             self.retire_stations()
@@ -228,6 +233,7 @@ impl Game {
             .enumerate()
             .any(|(i, p)| p.id != i || !catalog::active(p.job))
             || self.objects.len() != 12
+            || !self.voyage.valid(self.zone)
         {
             return Err("Invalid world");
         }
@@ -304,15 +310,7 @@ impl Game {
             Action::Research { tech } if tech == 2 && !self.tech[tech] => {
                 pay(&mut self.stock, &rules.research[tech])?;
                 self.tech[tech] = true;
-                self.record("Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này. Đã mở hải trình mới.");
-            }
-            Action::Travel { zone } if zone < 3 && self.zone != zone && self.tech[2] => {
-                if self.people.iter().any(|p| p.swimming || p.target.is_some()) {
-                    return Err("Gọi người dưới nước về trước");
-                }
-                pay(&mut self.stock, &rules.travel)?;
-                self.zone = zone;
-                self.record(["Trở lại Biển Lặng.", "Đã đến Rừng Chìm.", "Đã đến Eo Thép."][zone]);
+                self.record("Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này.");
             }
             _ => return Err("Thao tác không hợp lệ"),
         }

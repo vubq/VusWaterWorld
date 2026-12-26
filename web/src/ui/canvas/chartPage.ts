@@ -1,3 +1,4 @@
+import { regionBanner } from '../assets/regionBanner'
 import { planSlot } from './buildPlan'
 import { goodsTile, planTile, siteTile } from './cargoTiles'
 import { paginate, type Band } from './pagination'
@@ -6,7 +7,6 @@ import type { Chip, Rect, Row } from './types'
 import { PaperFrame } from './paperFrame'
 import { page } from './panels'
 import {
-  art,
   woodFrame,
   tileFace,
   roundBox,
@@ -26,7 +26,6 @@ import {
   pale,
   oxide,
   sea,
-  jade,
 } from './paint'
 
 function lines(s: string, width: number, title = false) {
@@ -82,6 +81,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
         safe.w,
         (s.panel === 'build' && s.setup.buildable.length <= 4) ||
           s.panel === 'float' ||
+          s.panel === 'region' ||
           s.panel === 'bag'
           ? 370
           : side
@@ -100,45 +100,17 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const bands: Band[] = []
   const footer = 50
   let total = 0,
-    bagPageMax = Infinity,
-    mapBanner: Rect | undefined
+    bagPageMax = Infinity
 
   const rows = p.rows
   for (let i = 0; i < rows.length;) {
     const row = rows[i]
-    if (row.layout === 'map-pin') {
-      const group: Row[] = []
-      while (i < rows.length && rows[i].layout === 'map-pin') group.push(rows[i++])
-      const mapH = Math.max(
-        110,
-        Math.min(side ? Math.min(156, safe.h - 246) : 156, Math.round((rowW * 172) / 480)),
-      )
-      mapBanner = { x: pad, y: total, w: rowW, h: mapH }
-      const pinSize = 48
-      group.forEach((r) => {
-        const [nx = 0.5, ny = 0.5] = r.pin ?? []
-        const px = Math.max(
-          pad + 2,
-          Math.min(pad + rowW - pinSize - 2, Math.round(pad + nx * rowW - pinSize / 2)),
-        )
-        const py = Math.max(
-          total + 2,
-          Math.min(total + mapH - pinSize - 2, Math.round(total + ny * mapH - pinSize / 2)),
-        )
-        entries.push({
-          row: r,
-          x: px,
-          y: py,
-          w: pinSize,
-          h: pinSize,
-          lead: 0,
-          title: [r.title],
-          detail: [],
-          valueW: 0,
-        })
-      })
-      bands.push({ y: total, h: mapH })
-      total += mapH + 8
+    if (row.kind === 'seascape') {
+      const h = compact ? 60 : 88
+      entries.push({ row, x: pad, y: total, w: rowW, h, lead: 0, title: [], detail: [], valueW: 0 })
+      bands.push({ y: total, h })
+      total += h + 3
+      i++
       continue
     }
     if (row.layout) {
@@ -172,12 +144,14 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
           'bag-grid': cw,
           'order-grid': 60,
           'haul-grid': compact ? 55 : 68,
-          'zone-grid': 74,
         }[layout]
         slice.forEach((r, idx) =>
           entries.push({
             row: r,
-            x: startX + idx * (cw + gap),
+            x:
+              startX +
+              (s.panel === 'region' ? ((cols - slice.length) * (cw + gap)) / 2 : 0) +
+              idx * (cw + gap),
             y: total,
             w: cw,
             h: cellH,
@@ -190,7 +164,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
         bands.push({
           y: total,
           h: cellH,
-          keepNext: layout === 'zone-grid' || (layout === 'haul-grid' && start + cols >= group.length),
+          keepNext: layout === 'haul-grid' && start + cols >= group.length,
         })
         total += cellH + gap
       }
@@ -262,9 +236,6 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const inset = (w * (1 - scale)) / 2
   f.frame.sheetBody = { x, y: y + top, w, h: view }
   const visible = entries.filter((e) => e.y >= off && e.y < end)
-  const detail = entries.find((e) => e.row.kind === 'inspector')
-  if (detail) f.frame.detailSheet = sheets.findIndex((v) => detail.y >= v.start && detail.y < v.end)
-
   const closable = s.panel !== 'end'
   f.hit(closable ? 'close' : '', 'Trở về bè', 0, 0, f.w, f.h, false, 'shield')
   f.hit('', p.title, x, y, w, h, false, 'shield')
@@ -283,11 +254,9 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     const gap = slider ? 14 : 0
     f.hit(
       r.key,
-      r.layout === 'zone-grid' && r.value === 'Khóa'
-        ? r.title + ' · Cần Giải mã tín hiệu'
-        : r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'science' && q.danger)
-          ? 'Tìm tri thức từ cuộn giấy'
-          : r.title + (r.value ? ' · ' + r.value : ''),
+      r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'science' && q.danger)
+        ? 'Tìm tri thức từ cuộn giấy'
+        : r.title + (r.value ? ' · ' + r.value : ''),
       x + inset + (e.x + gap) * scale,
       y + top + (e.y - off) * scale,
       (e.w - gap * 2) * scale,
@@ -357,21 +326,6 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
 
       c.translate(inset, top * (1 - scale))
       c.scale(scale, scale)
-      if (mapBanner && mapBanner.y >= off && mapBanner.y < end) {
-        const my = top + mapBanner.y - off
-        if (my + mapBanner.h >= top && my <= top + view) {
-          c.save()
-          roundBox(c, mapBanner.x, my, mapBanner.w, mapBanner.h, 11, '#5caaa6', ink, 1.8)
-          c.beginPath()
-          c.roundRect(mapBanner.x + 1, my + 1, mapBanner.w - 2, mapBanner.h - 2, 10)
-          c.clip()
-          const chart = art('sea-chart', redraw)
-          if (chart) c.drawImage(chart, mapBanner.x, my, mapBanner.w, mapBanner.h)
-          c.restore()
-          roundBox(c, mapBanner.x, my, mapBanner.w, mapBanner.h, 11, 'rgba(0,0,0,0)', '#8c5328', 1.6)
-        }
-      }
-
       for (const e of visible) {
         const ry = top + e.y - off,
           r = e.row
@@ -380,16 +334,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
           rh = e.h,
           st = r.key ? f.state(r.key) : ''
 
-        if (r.layout === 'map-pin') {
-          const cx = rx + rw / 2,
-            cy = ry + rh / 2
-          dot(c, cx, cy + 2, 18.5, 'rgba(28,20,12,0.34)')
-          if (r.active) dot(c, cx, cy, 22, '#ffd866')
-          dot(c, cx, cy, 18, ink)
-          dot(c, cx, cy, 16, r.value === 'Ở đây' ? sea : r.active ? '#f6c065' : paper)
-          glyph(c, r.icon ?? 'map', cx - 11, cy - 11, 22, redraw, ink)
-          if (r.value === 'Ở đây') dot(c, cx + 12, cy - 12, 4.8, jade)
-          if (r.key && !r.disabled) focus(c, rx + 2, ry + 2, rw - 4, rh - 4, st)
+        if (r.kind === 'seascape') {
+          regionBanner(c, rx, ry, rw, rh, s.g.zone, r.title, r.detail!)
           continue
         }
 
@@ -407,7 +353,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
             )
           }
         }
-        if (r.layout && r.layout !== 'zone-grid') {
+        if (r.layout) {
           c.save()
           c.translate(rx, ry + (st === 'pressed' ? 1 : 0))
           if (r.layout === 'build-grid') planSlot(c, r.icon, rw, redraw)
@@ -415,29 +361,6 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
           else if (r.layout === 'site-grid') siteTile(c, r, rw, rh, s.g)
           else goodsTile(c, r, rw, rh, redraw)
           c.restore()
-          if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.layout === 'zone-grid') {
-          tileFace(c, rx, ry, rw, rh, { active: r.active, disabled: r.disabled && !r.active }, 9)
-          const cx = rx + rw / 2
-          text(c, r.title, cx, ry + 16, 13, ink, true, 'center', rw - 8)
-          if (r.badge) {
-            const bw = chipWidth(r.badge, 18, 10.5)
-            drawChip(c, cx - bw / 2, ry + 26, 18, r.badge, redraw, 10.5)
-          }
-          text(
-            c,
-            r.value ?? '',
-            cx,
-            ry + 54,
-            11.5,
-            r.active ? sea : r.disabled ? '#72604c' : oxide,
-            true,
-            'center',
-            rw - 8,
-          )
           if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
           continue
         }

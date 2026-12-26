@@ -8,7 +8,7 @@ Tài liệu này tổng hợp khái niệm trò chơi, bối cảnh, bí mật c
 
 **Biển Vô Tận** là game web (chơi trên cả PC và điện thoại) thuộc thể loại **sinh tồn – quản lý cộng đồng trên biển**, lấy cảm hứng từ vòng lặp sinh tồn trên bè (*Raft*) kết hợp chiều sâu quản lý con người (*RimWorld*), và mở rộng dần sang khám phá lãnh thổ, ngoại giao/đụng độ phe phái và chiến đấu trên đại dương.
 
-**Định hướng cốt lõi** là sinh tồn tự do theo thời gian thực, phát triển vô hạn trong cùng một thế giới. Người chơi tự chọn mục tiêu, khu vực và tốc độ mở rộng. Không chia màn, lượt hoặc bắt buộc theo một tuyến nhiệm vụ. Các mốc trong lộ trình dùng để triển khai và kiểm thử.
+**Định hướng cốt lõi** là sinh tồn tự do theo thời gian thực, phát triển vô hạn trong cùng một thế giới. Người chơi tự chọn mục tiêu và tốc độ mở rộng, còn hải lưu đưa bè qua các vùng biển. Không chia màn, lượt hoặc bắt buộc theo một tuyến nhiệm vụ. Các mốc trong lộ trình dùng để triển khai và kiểm thử.
 
 Dân cư có nghề riêng, cấp và kinh nghiệm riêng cho từng nghề. Trình độ ảnh hưởng trực tiếp đến tốc độ và hiệu quả lao động. Công việc tức thời có thể thay đổi theo chỉ định hoặc nhu cầu sinh tồn. Xem [đề xuất AI, nghề, vật tư và trang bị](crew-design.md) để phân biệt định hướng này với cơ chế demo đang chạy.
 
@@ -112,13 +112,17 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
 
 ## 4. Thế giới mở rộng theo từng lớp
 
-### Các vùng biển hiện có (`0.1.0`)
+### Các vùng biển trên DEV
+
+Đại dương liên tục. Bè trôi qua mỗi vùng trong 2–5 ngày game, có thể quay lại bất kỳ vùng nào khác. Người trên bè vẫn giữ việc và hàng mang theo. Vùng biển cung cấp thông tin tại chỗ. Giải mã tín hiệu hé lộ nguồn gốc trận mưa. Các vùng đóng băng, nhiễm độc và hiệu ứng bất lợi thuộc hướng phát triển sau.
 
 | Vùng biển | Đặc trưng | Giá trị chiến lược |
 | --- | --- | --- |
 | **Biển Lặng** | Mặt nước êm, sắc biển trong xanh | Vùng khởi đầu an toàn để ổn định nước, thức ăn và sàn bè |
-| **Rừng Chìm** | Tán cây ngập nước, nhiều mảnh gỗ trôi | Thưởng thêm gỗ mỗi lần vớt, phục vụ mở rộng sàn và công trình |
-| **Eo Thép** | Xác tàu và phế liệu kim loại | Thưởng thêm kim loại mỗi lần vớt, phục vụ nâng cấp và nghiên cứu |
+| **Rừng Chìm** | Sắc ngọc, thân cây ngập nước | Dễ gặp gỗ để mở rộng sàn và công trình |
+| **Eo Thép** | Nước xanh thẫm, dầm thép gỉ | Dễ gặp kim loại phục vụ nghiên cứu |
+| **Vườn Rong** | Nước xanh lục, cụm rong lá vàng xanh | Dễ gặp xơ và dây thừng |
+| **Rạn Hồng** | Nước ngọc lam sáng, nhánh san hô hồng | Dễ gặp thức ăn và cuộn giấy tri thức |
 
 ### Các tầng nội dung trong tầm nhìn dài hạn
 
@@ -127,7 +131,7 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
      - **Bè Cấp 1 (Bè ghép sơ khai — đang hoàn thiện đồ họa)**: ghép từ ván gỗ vớt trôi nổi không đều, lệch tự nhiên, buộc bằng dây gai/dây thừng trên khung đà & gỗ phao (không dùng đinh sắt, khớp công thức `4 gỗ + 1 dây + 0 kim loại`).
      - **Bè Cấp 2 (Bè gỗ đóng chuẩn — tương lai)**: mở chuỗi trồng cây lấy gỗ đẹp → xưởng gỗ xẻ ván thẳng chuẩn → chế tạo đinh → nâng cấp sàn lên ván gỗ phẳng, đều, sạch sẽ và đóng đinh chắc chắn.
      - **Bè Cấp 3+ (Bè gia cố kim loại & công nghệ cao — tương lai)**: bọc/gia cố khung kim loại, tăng sức bền chịu bão dị thường, sức tải và khả năng chiến đấu trước phe phái / thủy quái.
-2. **Vùng biển chưa khai phá & Đảo nổi tài nguyên vô hạn**: Mở dần sương mù hải đồ sang các khu vực xa; phát hiện các hòn đảo nhỏ nổi có mỏ/nguồn tài nguyên khai thác vô hạn. Người chơi phải **chiếm giữ, dựng tiền đồn, bảo vệ điểm khai thác** và duy trì tuyến vận chuyển về bè (tài nguyên không tự nhảy vào kho nếu tuyến tiếp tế bị cắt).
+2. **Vùng biển chưa khai phá & Đảo nổi tài nguyên vô hạn**: Trong khi trôi, phát hiện các hòn đảo nhỏ nổi có mỏ/nguồn tài nguyên khai thác vô hạn. Người chơi phải **chiếm giữ, dựng tiền đồn, bảo vệ điểm khai thác** và duy trì tuyến vận chuyển về bè (tài nguyên không tự nhảy vào kho nếu tuyến tiếp tế bị cắt).
 3. **Các phe sống sót khác (AI điều khiển)**: Trên biển có nhiều cộng đồng sống sót khác do AI điều khiển, cùng tuân theo luật sinh tồn, sản xuất, nghiên cứu và mở rộng bè như người chơi. Hai bên có thể gặp gỡ, giao thương, thương lượng hoặc đụng độ tranh giành đảo tài nguyên.
 4. **Hiểm họa đại dương, sinh vật biến dị và trùm**: Sự giao thoa từ chiều không gian nước sinh ra bão dị thường, sinh vật biến dị, thủy quái và các con trùm canh giữ vùng biển sâu — đòi hỏi công sự, vũ khí phòng thủ, sửa chữa bè và cứu hộ thành viên.
 
@@ -138,7 +142,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 - **Đồ họa 3D**: *High-Craft Stylized Low-Poly Diorama* (khối gọn vát mép sạch, màu nắng ấm, nhận diện rõ qua hình dáng/silhouette thay vì texture tối hoặc nhiễu) kết hợp **mặt nước bán hiện thực (Semi-Realistic Water)** trên Three.js / WebGL2. Bè, công trình và nhân vật giữ dáng khối low-poly tỷ lệ dễ thương, dễ đọc ở góc nhìn isometric trên cả màn hình nhỏ.
 - **Mặt biển**: Hướng tới cảm giác biển thật — sóng uốn lượn tự nhiên (tránh lộ mặt tam giác), bọt quanh thân bè và vệt bọt trôi theo gió, phản chiếu bầu trời, khúc xạ nhìn thấy đáy/cá bên dưới, ánh sáng theo giờ trong ngày, mưa gió và hài hòa ở mọi mức phóng to/thu nhỏ.
 - **Giao diện HUD**: Phong cách **giấy kem, khung gỗ buộc dây và nét vẽ Hải đồ** vẽ bằng SVG/code (gần gũi, đồng bộ, không mang cảm giác ảnh AI ghép rời). Nguyên tắc thiết kế:
-  - Theo [quy chuẩn HUD và thao tác](hud.md), người chơi chọn bằng hình, chạm xem chi tiết rồi ra lệnh. Dùng khung RPG cho từng người, ô lõm cho đồ và mẫu xây, ghim cho vùng biển.
+  - Theo [quy chuẩn HUD và thao tác](hud.md), người chơi chọn bằng hình, chạm xem chi tiết rồi ra lệnh. Dùng khung RPG cho từng người, ô lõm cho đồ và mẫu xây, biểu tượng sóng cho Vùng biển.
   - Gọn khung để dành tối đa không gian cho cảnh biển và chiếc bè, đặc biệt trên điện thoại dọc và ngang.
   - Phối 2 font hỗ trợ tiếng Việt: **Baloo 2 Variable** cho tiêu đề bảng/đầu mục nhật ký (đồng bộ nét bo tròn của bộ SVG) và **Signika Variable** cho HUD, số liệu và nhãn nhỏ.
   - Âm thanh thao tác dùng hiệu ứng ngắn từ nguồn mở miễn phí (Kenney CC0 và Water Splashes CC BY 3.0), đã lọc âm chói, có nút tắt âm và thanh âm lượng lưu riêng theo trình duyệt.

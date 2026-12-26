@@ -417,6 +417,7 @@ def check(browser, url):
         buildings=[[4, -1, -1], [0, 3, 0], [0, 4, 0]],
         tech=[False] * 3,
         zone=0,
+        voyage=dict(previous=0, next=0, elapsed=0, duration=0, state=0),
         drift=[0] * 12,
         objects=[dict(x=i * 40, z=300, goods=[1] + [0] * 11) for i in range(12)],
         collected=0,
@@ -432,7 +433,7 @@ def check(browser, url):
                 "buildable": [0, 4],
                 "build": [[0] * 6 for _ in range(5)],
                 "research": [[0] * 6 for _ in range(3)],
-                "travel": [0] * 6,
+                "drift_items": [[0, 1, 2, 3, 4, 5, 7, 9, 10] for _ in range(5)],
             }
         ),
     )

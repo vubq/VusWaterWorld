@@ -2,20 +2,21 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-26 19:18 (+07)
-- **Trạng thái công việc**: `done` · Chốt mốc DEV vật trôi đơn và hoạt ảnh theo hành động.
-- **Nhánh & Commit**: `dev` · mốc `feat(salvage)` sau `f4cca5f` (phiên 57–61, xem `git log -1`). Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261226-190820` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-26 20:12 (+07)
+- **Trạng thái công việc**: `done` · Vùng biển và thời lượng 2–5 ngày game đã lên DEV.
+- **Nhánh & Commit**: `dev` · `cf93e4c` + phiên 62–63 chưa commit/push. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261226-201145` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-26-61-salvage-milestone.md](sessions/2026-12-26-61-salvage-milestone.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-26-63-regions.md](sessions/2026-12-26-63-regions.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
 - **Stack**: Luật mô phỏng & máy chủ **Rust** (`crates/simulation`, `crates/server`, Axum + SQLx + SQLite WAL); client **TypeScript + Vite + Three.js + WebGL2 + GLSL** (`web/src/`).
-- **Mỹ thuật đang chốt**: *High-Craft Stylized Low-Poly Diorama* (thuần vertex color, màu nắng ấm, nhận diện rõ qua silhouette; bè/công trình giữ nét vát low-poly, nhân vật chuyển sáng mượt theo ngưỡng góc gãy) + mặt nước bán hiện thực; HUD vẽ trong **cùng canvas Three.js** theo chất **gỗ mật ong, đồng, xanh biển đậm, giấy kem và mực nâu `#3d271d`** (27 icon SVG tải sẵn, la bàn 32 vạch `compass.ts`, hải đồ `chart.svg`, minh họa `floorPlan.ts` & `storagePlan.ts`), ưu tiên biểu tượng và số, chạm mở chi tiết lồng theo ngữ cảnh; cặp font **Baloo 2 Variable** (max `800`) + **Signika Variable** (max `700`).
+- **Mỹ thuật đang chốt**: *High-Craft Stylized Low-Poly Diorama* (thuần vertex color, màu nắng ấm, nhận diện rõ qua silhouette; bè/công trình giữ nét vát low-poly, nhân vật chuyển sáng mượt theo ngưỡng góc gãy) + mặt nước bán hiện thực; HUD vẽ trong **cùng canvas Three.js** theo chất **gỗ mật ong, đồng, xanh biển đậm, giấy kem và mực nâu `#3d271d`** (28 icon SVG tải sẵn, la bàn 32 vạch `compass.ts`, minh họa vùng `regionBanner.ts`, minh họa `floorPlan.ts` & `storagePlan.ts`), ưu tiên biểu tượng và số, chạm mở chi tiết lồng theo ngữ cảnh; cặp font **Baloo 2 Variable** (max `800`) + **Signika Variable** (max `700`).
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1 hệ ô chứa, Nhân vật 3D & HUD Canvas tối giản trên DEV)
-- DEV có 3 thành viên, hai nghề thu gom và xây dựng, 12 vật trôi, **Sàn bè** (`1×1`) và **Kho đồ Cấp 1** (`2×2`), 3 vùng biển, 1 công nghệ giải mã. SQLite schema 2, JSON 3; `Game::upgrade()` tự bổ sung kho khởi đầu cho ván cũ (`Validated 27 saves (dev)`).
+- DEV có 3 thành viên, hai nghề thu gom và xây dựng, 12 vật trôi, **Sàn bè** (`1×1`) và **Kho đồ Cấp 1** (`2×2`), 5 vùng biển, 1 công nghệ giải mã. SQLite schema 2, JSON 5. `Game::upgrade()` tự bổ sung kho khởi đầu cho ván cũ (`Validated 27 saves (dev)`).
+- **Vùng biển DEV (phiên 62–63)** · `simulation/src/voyage.rs` lưu thời gian ngẫu nhiên 2–5 ngày game (960–2400 bước), chọn đều vùng khác, có thể trở lại ngay. `scene/voyage.ts`, `models/props/seascape.ts` và shader nước chuyển vùng tại chỗ. Không số chặng, dự báo hay chọn đích. Phím M → Vùng biển → ô vật liệu → chi tiết. GET `drift_items` chỉ gửi ID, không tần suất. Giải mã tín hiệu hé lộ nguồn gốc mưa. Khi đọc JSON 4 giữ vùng và thời gian đã trôi.
 - **[Đạo cụ theo hành động](../avatars.md#đạo-cụ-theo-hành-động) (phiên 60)** · `animation/actions.ts` điều khiển từng tay, `setHandEquipment` dành cho trang bị sau này. `deckWork.ts` và `cargo.ts` quản lý thao tác và vật tư, `hammering.ts` chỉ hiện búa ở nhịp gõ lúc đang thi công. Trang bị gameplay vẫn khóa.
 - **Thu gom DEV (phiên 57–60)** · `salvage.rs` dùng 12 vị trí, mỗi vật một đơn vị, 9 loại, tối đa 3 món/chuyến, vơ được khi sát mạn hoặc bơi. `boarding.ts` giữ chân ngoài phao khi đổi độ cao, `animation/boarding.ts` điều khiển tay chống, `net.ts` điều khiển hai góc lưới, `gatheringNet.ts` chỉ dựng lưới khi xuống nước vớt đồ. `props/drift.ts` chọn model theo ID, dùng chung với đồ trong lưới. Vật hỗn hợp cũ trên biển giữ 1 đơn vị, kho và túi nguyên vẹn.
 - **Kho đồ Cấp 1 hệ ô chứa & dọn đồ khởi đầu (phiên 55–56)** · Đã gỡ lều, luống rau, bếp lửa và thùng cũ khỏi bè `5×5`. Mọi ván mới khởi đầu với **1 Kho đồ Cấp 1** (`id = 4`, `4 ô bè 2×2` tại `(-1, -1)`, tâm `(-0.5, -0.5)`). Thêm Kho đồ vào **Xây dựng** (`10 gỗ + 4 dây`, `40` công, `8` mốc lắp không đinh trong `storage.ts`, cọc/dây & vòng ngắm `2×2`). Mỗi kho cấp 1 mở **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô tối đa `99`** đơn vị và tự tràn sang ô trống tiếp theo. Chạm Kho đồ trên bè mở bảng thông tin (`depot.ts`: giới thiệu, số ô đang dùng/tổng ô, **Mở kho** và **Nâng cấp** tạm khóa); bảng **Kho đồ** (`bag`) dùng lưới **5 cột × 5 hàng (`25 ô/trang`)** với phân trang `1/2`, `1/4`...
@@ -31,7 +32,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: Danh mục vật trôi mở rộng đang thảo luận, chưa chốt thay đổi game. Đã thử Chrome, chưa thử điện thoại vật lý.
+- **Đang dở**: Không. Vùng băng, biển độc và tác động bất lợi để sau.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, và `createAvatar()` chuẩn `1.0m`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

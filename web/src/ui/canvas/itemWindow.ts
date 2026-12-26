@@ -1,4 +1,4 @@
-import { crew, storageStackLimit } from '../../game/catalog'
+import { crew, places, storageStackLimit } from '../../game/catalog'
 import { committed, depotInventory, descriptions, icons, inventory, items } from '../../game/inventory'
 import { ink, sea, text, rule } from './paint'
 import { itemSlot } from './inventorySlots'
@@ -9,6 +9,14 @@ import type { HudState, ItemWindow, Rect } from './types'
 function details(s: HudState, layer: ItemWindow) {
   const { g } = s,
     { source, item: k, index } = layer
+  if (source === 'region') {
+    return {
+      title: places[g.zone],
+      n: undefined,
+      summary: s.setup.drift_items[g.zone].includes(k) ? 'Vật tư trôi nổi' : 'Ngoài vùng này',
+      note: '',
+    }
+  }
   if (source === 'pocket') {
     const p = g.people[s.person]
     const { counts, caps, stacks } = inventory(p)
@@ -60,7 +68,7 @@ export function itemWindow(base: PaperFrame, safe: Rect, layer: ItemWindow) {
   detailWindow(base, safe, {
     id: 'window-item',
     title: items[item],
-    icon: layer.source === 'float' ? 'hook' : 'bag',
+    icon: layer.source === 'region' ? 'region' : layer.source === 'float' ? 'hook' : 'bag',
     stamp: [item, title, n, summary, note],
     width: 320,
     height: note ? 201 : 172,

@@ -1,7 +1,7 @@
 import type { Game, Setup } from '../../game/types'
 export interface ItemWindow {
   kind: 'item'
-  source: 'stock' | 'pocket' | 'float'
+  source: 'stock' | 'pocket' | 'float' | 'region'
   item: number
   index: number
   returnFocus: string
@@ -23,7 +23,6 @@ export interface HudState {
   chosenSkill: number
   floatId: number
   person: number
-  selection: number
   sound: boolean
   volume: number
   speed: number
@@ -68,7 +67,6 @@ export interface Frame {
   bottomAnchored?: boolean
   overlay?: Region[]
   sheetBody?: Rect
-  detailSheet?: number
   tabKeys?: string[]
 }
 export interface Chip {
@@ -89,20 +87,10 @@ export interface Row {
   disabled?: boolean
   active?: boolean
   danger?: boolean
-  kind?: 'slider' | 'section' | 'inspector'
+  kind?: 'slider' | 'section' | 'inspector' | 'seascape'
   cell?: [x: number, z: number]
-  layout?:
-    | 'site-grid'
-    | 'build-grid'
-    | 'bag-grid'
-    | 'haul-grid'
-    | 'order-grid'
-    | 'research'
-    | 'map-pin'
-    | 'zone-grid'
+  layout?: 'site-grid' | 'build-grid' | 'bag-grid' | 'haul-grid' | 'order-grid' | 'research'
   chips?: Chip[]
-  badge?: Chip
-  pin?: [nx: number, ny: number]
 }
 export interface Page {
   title: string

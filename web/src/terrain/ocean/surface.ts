@@ -18,7 +18,12 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
   const uniforms = {
     time: { value: 0 },
     day: { value: 1 },
-    zone: { value: 0 },
+    front: { value: 0 },
+    passage: { value: 0 },
+    fromShallow: { value: new T.Vector3() },
+    fromDeep: { value: new T.Vector3() },
+    toShallow: { value: new T.Vector3() },
+    toDeep: { value: new T.Vector3() },
     gain: { value: 1 },
     cloud: { value: 0 },
     wind: { value: new T.Vector2() },

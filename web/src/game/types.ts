@@ -72,6 +72,13 @@ export interface Game {
   buildings: Tile[]
   tech: boolean[]
   zone: number
+  voyage: {
+    previous: number
+    next: number
+    elapsed: number
+    duration: number
+    state: number
+  }
   drift: number[]
   extra: number[]
   gear: Gear[]
@@ -89,7 +96,7 @@ export interface Setup extends Snapshot {
   buildable: number[]
   build: number[][]
   research: number[][]
-  travel: number[]
+  drift_items: number[][]
 }
 export type Action =
   | { type: 'tick'; steps: number }
@@ -106,4 +113,3 @@ export type Action =
   | { type: 'cancel_build'; x: number; z: number }
   | { type: 'restart' }
   | { type: 'research'; tech: number }
-  | { type: 'travel'; zone: number }

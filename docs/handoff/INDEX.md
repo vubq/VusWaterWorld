@@ -4,6 +4,8 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-63` | `done` | `cf93e4c` + thay đổi DEV | Bỏ Hải đồ và bộ đếm, xem ô vật tư vùng không tỉ lệ, hải lưu 2–5 ngày game, JSON 5, triển khai DEV | [2026-12-26-63-regions.md](sessions/2026-12-26-63-regions.md) |
+| `2026-12-26-62` | `done` | `cf93e4c` + thay đổi DEV | Tự trôi qua hải lưu, Vườn Rong và Rạn Hồng, Hải đồ theo dõi, bản lưu JSON 4, triển khai DEV | [2026-12-26-62-ocean.md](sessions/2026-12-26-62-ocean.md) |
 | `2026-12-26-61` | `done` | `f4cca5f` → `feat(salvage)` | Chốt mốc DEV các phiên 57–60, giữ danh mục mở rộng ở mức đề xuất | [2026-12-26-61-salvage-milestone.md](sessions/2026-12-26-61-salvage-milestone.md) |
 | `2026-12-26-60` | `done` | `f4cca5f` + thay đổi DEV | Tách trang bị và đạo cụ, khôi phục khi đổi việc, thêm nhịp búa và quy tắc hoạt ảnh, triển khai DEV | [2026-12-26-60-action-override.md](sessions/2026-12-26-60-action-override.md) |
 | `2026-12-26-59` | `done` | `f4cca5f` + thay đổi DEV | Lưới chỉ trong hoạt ảnh vớt dưới nước, tay không trên bè và bơi việc khác, triển khai DEV | [2026-12-26-59-water-only.md](sessions/2026-12-26-59-water-only.md) |

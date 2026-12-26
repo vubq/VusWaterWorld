@@ -156,18 +156,98 @@ fn restored_game_progresses_identically_at_all_speeds() {
     assert_eq!(g, other);
 }
 #[test]
-fn research_opens_travel_and_zone_bonus() {
+fn currents_cross_without_orders_or_research() {
     let mut g = Game::default();
-    assert!(g.apply(Travel { zone: 1 }, &RULES).is_err());
-    g.stock[5] = 8;
-    g.apply(Research { tech: 2 }, &RULES).unwrap();
-    assert!(g.apply(Research { tech: 2 }, &RULES).is_err());
-    let previous = g.stock;
-    g.apply(Travel { zone: 1 }, &RULES).unwrap();
-    assert_eq!(g.stock[3], previous[3] - 2);
-    assert_eq!(g.stock[4], previous[4] - 2);
     advance(&mut g, 1);
-    assert!(g.objects.iter().all(|f| f.goods.iter().sum::<u16>() == 1));
+    let next = g.voyage.next;
+    let remaining = g.voyage.duration - 1;
+    advance(&mut g, remaining);
+    assert_eq!(g.zone, next);
+    assert_eq!(g.voyage.previous, 0);
+    assert_eq!(g.voyage.elapsed, 0);
+    assert!(!g.tech[2]);
+    assert!(g.objects.iter().all(|f| f.goods.iter().sum::<u16>() <= 1));
+    let voyage = g.voyage.clone();
+    g.stock[5] = 8;
+    g.stock[2] = 4;
+    g.apply(Research { tech: 2 }, &RULES).unwrap();
+    assert_eq!(g.voyage, voyage);
+    assert!(g.apply(Research { tech: 2 }, &RULES).is_err());
+    assert!(serde_json::from_str::<simulation::Action>(r#"{"type":"travel","zone":1}"#).is_err());
+}
+
+#[test]
+fn crossing_keeps_an_active_swim_and_cargo_intact() {
+    let mut g = Game::default();
+    for _ in 0..40 {
+        advance(&mut g, 1);
+        if g.people.iter().any(|p| p.swimming && p.target.is_some()) {
+            break;
+        }
+    }
+    assert!(g.people.iter().any(|p| p.swimming && p.target.is_some()));
+    let mut same_sea: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+    g.voyage.elapsed = g.voyage.duration - 1;
+    advance(&mut g, 1);
+    advance(&mut same_sea, 1);
+    assert_ne!(g.zone, same_sea.zone);
+    assert_eq!(g.people, same_sea.people);
+    assert_eq!(g.objects, same_sea.objects);
+    assert_eq!(g.stock, same_sea.stock);
+}
+
+#[test]
+fn short_v4_drift_is_extended_once_without_moving_the_raft() {
+    let mut g = Game::default();
+    advance(&mut g, 12);
+    let mut json = serde_json::to_value(&g).unwrap();
+    json["voyage"]["leg"] = 5.into();
+    json["voyage"]["duration"] = 190.into();
+    json["voyage"]["previous"] = 2.into();
+    let mut restored: Game = serde_json::from_value(json).unwrap();
+    restored.upgrade(4).unwrap();
+    assert_eq!(restored.zone, g.zone);
+    assert_eq!(restored.voyage.next, g.voyage.next);
+    assert_eq!(restored.voyage.previous, 2);
+    assert_eq!(restored.voyage.elapsed, 12);
+    assert!((960..=2400).contains(&restored.voyage.duration));
+    let after = serde_json::to_value(&restored).unwrap();
+    assert!(after["voyage"].get("leg").is_none());
+    restored.upgrade(5).unwrap();
+    assert_eq!(serde_json::to_value(&restored).unwrap(), after);
+}
+
+#[test]
+fn regional_guide_only_lists_spawnable_item_ids() {
+    let guide = vec![0, 1, 2, 3, 4, 5, 7, 9, 10];
+    for zone in 0..simulation::ZONES {
+        assert_eq!(RULES.drift_items(zone), guide);
+    }
+    let custom = Balance::load(
+        "loot=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]",
+    )
+    .unwrap();
+    assert_eq!(custom.drift_items(0), [7, 9, 10]);
+    assert_eq!(custom.drift_items(1), [0, 7, 9, 10]);
+    assert_eq!(custom.drift_items(4), [3, 5, 7, 9, 10]);
+}
+
+#[test]
+fn existing_saves_start_in_their_own_zone() {
+    let mut g = Game {
+        zone: 2,
+        ticks: 917,
+        ..Default::default()
+    };
+    g.prepare(&RULES);
+    let mut json = serde_json::to_value(&g).unwrap();
+    json.as_object_mut().unwrap().remove("voyage");
+    let mut old: Game = serde_json::from_value(json).unwrap();
+    old.upgrade(3).unwrap();
+    assert_eq!(g, old);
+    advance(&mut old, 1);
+    assert_eq!(old.zone, 2);
+    assert_ne!(old.voyage.next, 2);
 }
 
 #[test]
@@ -178,7 +258,6 @@ fn overrides_are_local_and_validated() {
         "needs_interval=0",
         "bad_key=1",
         "respawn_ticks=0",
-        "travel=[123,0,0,0,0,0]",
     ] {
         assert!(Balance::load(text).is_err());
     }

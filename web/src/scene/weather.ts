@@ -7,9 +7,9 @@ export function weather() {
     last = -1
   const state = { cloud, rain, gain: 1, windX: 0, windZ: 0 }
   function sync(ticks: number, zone: number, reset: boolean) {
-    // Uneven fronts cross the three zones at different times.
+    // Uneven fronts cross the sea at different times.
     const phase = ticks * 0.031 + zone * 1.77
-    target = 0.5 - 0.39 * Math.cos(phase) - 0.16 * Math.cos(phase * 0.43 + 0.8) + 0.055 * zone
+    target = 0.5 - 0.39 * Math.cos(phase) - 0.16 * Math.cos(phase * 0.43 + 0.8) + 0.055 * Math.min(zone, 2)
     if (reset) cloud = target
   }
   function advance(t: number) {

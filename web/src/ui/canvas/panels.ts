@@ -10,14 +10,14 @@ import { workStatus, cellName } from './worksite'
 
 const resourceIcons = ['wood', 'rope', 'metal', 'food', 'water', 'science']
 const buildingIcons = ['floor', '', '', '', 'storage']
-const technologyIcons = ['', '', 'map']
+const technologyIcons = ['', '', 'science']
 const titles: Record<string, [string, string]> = {
   build: ['Xây dựng', 'build'],
   bag: ['Kho đồ', 'bag'],
   depot: ['Kho đồ', 'bag'],
   team: ['Thành viên', 'team'],
   science: ['Nghiên cứu', 'science'],
-  map: ['Hải đồ', 'map'],
+  region: ['Vùng biển', 'region'],
   settings: ['Cài đặt', 'settings'],
   restart: ['Chơi lại', 'settings'],
   end: ['Hành trình khép lại', 'log'],
@@ -30,7 +30,6 @@ const card = (panel: string, rows: Row[], headerChip?: Chip, subtitle?: string):
   subtitle,
   rows,
 })
-const clampIndex = (value: number, count: number) => Math.min(count - 1, Math.max(0, value))
 
 function costChips(g: Game, cost: number[]): Chip[] {
   return cost.flatMap((n, i) =>
@@ -100,7 +99,7 @@ function science({ g, setup }: HudState): Page {
     icon: technologyIcons[selected],
     key: 'tech' + selected,
     layout: 'research',
-    detail: learned ? 'Đã mở Rừng Chìm và Eo Thép' : 'Mở đường tới Rừng Chìm và Eo Thép',
+    detail: learned ? 'Mưa đến từ một thế giới khác.' : 'Tìm nguồn gốc trận mưa',
     chips: learned ? undefined : costChips(g, cost),
     value: learned ? 'Đã giải mã' : affordable ? 'Giải mã' : 'Thiếu vật tư',
     disabled: learned || !affordable,
@@ -108,58 +107,27 @@ function science({ g, setup }: HudState): Page {
   return card('science', rows, { icon: 'science', text: String(g.stock[5]) })
 }
 
-const zoneIcons = ['sun', 'wood', 'metal']
-const bonuses = ['Biển khởi đầu êm dịu', 'Thêm 2 gỗ mỗi lần vớt', 'Thêm 2 kim loại mỗi lần vớt']
-const zoneBadges: Chip[] = [
-  { icon: 'sun', text: 'Êm', accent: true },
-  { icon: 'wood', text: '+2', accent: true },
-  { icon: 'metal', text: '+2', accent: true },
+const waters = [
+  'Sóng nhẹ, nước trong xanh',
+  'Tán cây nhô khỏi mặt nước',
+  'Dầm thép gỉ giữa dòng sâu',
+  'Rong xanh mọc thành dải',
+  'San hô hồng trong nước nông',
 ]
-const mapPins: [number, number][] = [
-  [0.17, 0.62],
-  [0.51, 0.36],
-  [0.83, 0.67],
-]
-function map({ g, setup, selection }: HudState): Page {
-  const selected = clampIndex(selection, places.length)
-  const locked = !g.tech[2]
-  const away = g.people.some((p) => p.swimming || p.target !== null)
-  const affordable = canAfford(g.stock, setup.travel)
-  const rows: Row[] = places.map((title, i) => ({
-    title,
-    icon: zoneIcons[i],
-    key: 'spot' + i,
-    layout: 'map-pin',
-    pin: mapPins[i],
-    value: g.zone === i ? 'Ở đây' : '',
-    active: i === selected,
-  }))
-  for (let i = 0; i < places.length; i++)
+
+function region({ g, setup }: HudState): Page {
+  const rows: Row[] = [
+    { kind: 'seascape', title: places[g.zone], detail: waters[g.zone] },
+    { kind: 'section', title: 'Vật tư có thể trôi đến' },
+  ]
+  for (const item of setup.drift_items[g.zone])
     rows.push({
-      title: places[i],
-      icon: zoneIcons[i],
-      key: 'zone' + i,
-      layout: 'zone-grid',
-      badge: zoneBadges[i],
-      value:
-        g.zone === i ? 'Ở đây' : locked ? 'Khóa' : away ? 'Chờ người' : affordable ? 'Đi tới' : 'Thiếu',
-      active: g.zone === i,
-      disabled: g.zone === i || locked || away || !affordable,
+      title: items[item],
+      icon: icons[item],
+      key: 'regionItem' + item,
+      layout: 'bag-grid',
     })
-  const current = selected === g.zone
-  rows.push({
-    title: places[selected],
-    icon: zoneIcons[selected],
-    kind: 'inspector',
-    detail: locked
-      ? 'Học Giải mã tín hiệu để đi xa'
-      : away
-        ? 'Gọi người đang thu gom về bè'
-        : bonuses[selected],
-    value: locked ? (current ? 'Ở đây' : 'Khóa') : 'Phí đi biển',
-    chips: locked ? undefined : costChips(g, setup.travel),
-  })
-  return card('map', rows, { icon: zoneIcons[g.zone], text: places[g.zone] })
+  return card('region', rows)
 }
 
 function settings({ sound, volume }: HudState): Page {
@@ -254,7 +222,7 @@ const pages: Record<string, (state: HudState, compact: boolean) => Page> = {
   bag,
   depot: () => card('depot', []),
   science,
-  map,
+  region,
   settings,
   restart,
   end,

@@ -15,26 +15,49 @@ const LANDING: i16 = 105; // centimetres from tile centre, beyond the lashed flo
 const BANK_REACH: i16 = 110;
 const FIRST: [usize; 12] = [0, 1, 4, 3, 2, 5, 9, 10, 0, 4, 1, 3];
 
+impl Balance {
+    /// Use the same weights in the regional field guide and the spawn roll.
+    pub fn drift_items(&self, zone: usize) -> Vec<usize> {
+        self.drift_weights(zone)
+            .into_iter()
+            .enumerate()
+            .filter_map(|(item, weight)| (weight > 0).then_some(item))
+            .collect()
+    }
+
+    fn drift_weights(&self, zone: usize) -> [u32; 12] {
+        let mut weights = [0u32; 12];
+        for row in self.loot {
+            for (w, n) in weights.iter_mut().zip(row) {
+                *w += u32::from(n);
+            }
+        }
+        weights[7] = 1;
+        weights[9] = 2;
+        weights[10] = 2;
+        match zone {
+            1 => weights[0] += 5,
+            2 => weights[2] += 5,
+            3 => {
+                weights[9] += 3;
+                weights[1] += 2;
+            }
+            4 => {
+                weights[3] += 3;
+                weights[5] += 2;
+            }
+            _ => {}
+        }
+        weights
+    }
+}
+
 // Resolve a single visible object, including the regional bias, before anyone claims it.
 fn material(rules: &Balance, zone: usize, slot: usize, id: u32) -> usize {
     if id <= 24 && zone == 0 {
         return FIRST[slot];
     }
-    let mut weights = [0u32; 12];
-    for row in rules.loot {
-        for (w, n) in weights.iter_mut().zip(row) {
-            *w += u32::from(n);
-        }
-    }
-    if zone == 1 {
-        weights[0] += 5;
-    }
-    if zone == 2 {
-        weights[2] += 5;
-    }
-    weights[7] = 1;
-    weights[9] = 2;
-    weights[10] = 2;
+    let weights = rules.drift_weights(zone);
     let mut r = id.wrapping_mul(2654435761).rotate_left(13) % weights.iter().sum::<u32>();
     for (i, w) in weights.into_iter().enumerate() {
         if r < w {

@@ -1,5 +1,5 @@
 uniform mat4 projectionMatrix;
-uniform float time, day, zone, hullSpan, overhang;
+uniform float time, day, front, passage, hullSpan, overhang;
 uniform sampler2D detail, hull, mirror;
 varying vec3 waterPosition;
 varying vec3 normalAndFold;
@@ -7,7 +7,7 @@ varying vec2 mirrorUv;
 varying float wakeDistance;
 
 uniform float cloud, trailSpan;
-uniform vec3 deckPlane;
+uniform vec3 deckPlane, fromShallow, fromDeep, toShallow, toDeep;
 uniform vec2 wind;
 uniform sampler2D trails;
 uniform vec4 impacts[IMPACT_COUNT];
@@ -46,8 +46,14 @@ void main() {
 
   // Shallow turquoise and deeper blue, with a cooler night tint.
   float depth = smoothstep(1.5, 10.7, length(p) + 1.46*(swell.b-0.5) + 2.8*(swath.b-0.5) - 2.5*height);
-  vec3 shallows = zone == 1.0 ? vec3(0.012,0.54,0.37) : vec3(0.002,0.46,0.55);
-  vec3 deep = zone == 2.0 ? vec3(0.008,0.057,0.21) : vec3(0.001,0.143,0.385);
+  // Passage wraps at a multiple of the texture period. The boundary travels
+  // in raft-local coordinates, even when the player rotates the camera.
+  vec4 flow = texture2D(detail,(warped-vec2(passage,0.0))*vec2(0.0625,0.125));
+  float bank = p.x + 0.16*p.y + 2.7*(flow.b-0.5) + 1.6*(swell.b-0.5);
+  float blend = smoothstep(-2.8,2.8,front-clamp(bank,-24.0,24.0));
+  vec3 shallows = mix(fromShallow,toShallow,blend);
+  vec3 deep = mix(fromDeep,toDeep,blend);
+  depth = clamp(depth+(flow.b-0.5)*0.48,0.0,1.0);
   // Large patches of light carry the eye across open water at min zoom.
   deep *= mix(0.62,1.33,swath.b);
   vec3 water = mix(shallows,deep,depth);
@@ -88,6 +94,8 @@ void main() {
   water += vec3(1.0,0.96,0.84)*glint*(1.0-0.88*shade)*mix(0.14,1.0,sun);
 
   float foam = foamCoverage(p, warped, current, swell, chop, fine, shore, wake, fold, pixel);
+  float streak = smoothstep(0.69,0.86,flow.b)*smoothstep(0.55,0.89,flow.a);
+  foam = max(foam,streak*(0.23+0.41*chop.b));
   foam = max(foam,impact.z*(0.43+0.57*fine.a));
   water = mix(water,vec3(0.82,0.984,1.0),foam*(0.91-0.16*cloud));
   gl_FragColor = vec4(water*mix(vec3(0.052,0.14,0.29),vec3(1.0),day),1.0);

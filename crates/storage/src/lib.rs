@@ -16,7 +16,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/001_saves.sql"),
     include_str!("../../../migrations/002_environment.sql"),
 ];
-pub const FORMAT: i64 = 3;
+pub const FORMAT: i64 = 5;
 
 pub async fn open(path: &str, role: &str) -> Result<SqlitePool, Error> {
     let db = SqlitePool::connect_with(

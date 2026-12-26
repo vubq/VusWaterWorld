@@ -15,7 +15,6 @@ const sounds = {
   salvage: ['water', 0.74, 1.08],
   construction: ['hammer', 0.42, 0.98],
   assignment: ['assign', 0.2, 1.12],
-  departure: ['sail', 0.62, 0.96],
   discovery: ['discover', 0.18, 1],
   newJourney: ['sail', 0.5, 1.1],
 } as const satisfies Record<Cue | 'click' | 'open' | 'close' | 'page', readonly [string, number, number]>

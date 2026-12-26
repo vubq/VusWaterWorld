@@ -1,7 +1,7 @@
 import { items } from '../../game/inventory'
 import { shortcut } from './commandBar'
 import type { Setup, Action, Game } from '../../game/types'
-import { structures, places, techs } from '../../game/catalog'
+import { structures, techs } from '../../game/catalog'
 import { availableCells } from '../../game/placement'
 import { siteKey } from '../../game/sites'
 import { hudMotion } from './motion'
@@ -27,7 +27,7 @@ interface Hooks {
   invalidate(): void
   sound: Sound
 }
-const pages = ['build', 'bag', 'depot', 'team', 'science', 'map', 'settings', 'restart', 'end']
+const pages = ['build', 'bag', 'depot', 'team', 'science', 'region', 'settings', 'restart', 'end']
 const credits = [
   'https://opengameart.org/content/water-splashes',
   'https://creativecommons.org/licenses/by/3.0/',
@@ -45,7 +45,6 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     chosenSkill: 0,
     floatId: 0,
     person: 0,
-    selection: 0,
     speed: 1,
     rain: false,
     angle: 0,
@@ -296,13 +295,20 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
-    const inspect = /^(item|inspect|cargo|driftItem)(\d+)(?:-(\d+))?$/.exec(key)
+    const inspect = /^(item|inspect|cargo|driftItem|regionItem)(\d+)(?:-(\d+))?$/.exec(key)
     if (inspect) {
       const [, prefix, id, ordinal] = inspect
       const item = Number(id)
       if (!items[item]) return
       if (prefix === 'item') show('bag', key)
-      const source = prefix === 'cargo' ? 'pocket' : prefix === 'driftItem' ? 'float' : 'stock'
+      const source =
+        prefix === 'regionItem'
+          ? 'region'
+          : prefix === 'cargo'
+            ? 'pocket'
+            : prefix === 'driftItem'
+              ? 'float'
+              : 'stock'
       s.layers.push({
         kind: 'item',
         source,
@@ -317,12 +323,10 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
-    if (key === 'map') h.sound.play('page')
-    else if (pages.includes(key) || (!s.panel && /^person\d+$/.test(key))) h.sound.play('open')
-    else if (!/^(job|tech|zone|confirm)/.test(key)) h.sound.play('click')
+    if (pages.includes(key) || (!s.panel && /^person\d+$/.test(key))) h.sound.play('open')
+    else if (!/^(job|tech|confirm)/.test(key)) h.sound.play('click')
     if (pages.includes(key)) {
       cancelPlacement()
-      s.selection = key === 'map' ? s.g.zone : 0
       show(key, key)
       return
     }
@@ -337,24 +341,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
-    if (/^spot\d+$/.test(key)) {
-      s.selection = i
-      changed()
-      const detail = frame().detailSheet
-      if (detail !== undefined) turnSheet(detail)
-      return
-    }
     if (/^speed[0-3]$/.test(key)) {
       speed(!i && !s.speed ? lastSpeed : i)
       return
     }
     if (/^tech[0-2]$/.test(key)) {
       h.send({ type: 'research', tech: i })
-      return
-    }
-    if (/^zone[0-2]$/.test(key)) {
-      if (!s.g.tech[2]) return
-      h.send({ type: 'travel', zone: i })
       return
     }
     if (key === 'confirm' && (s.panel === 'restart' || s.panel === 'end')) {
@@ -465,17 +457,13 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       announce('Đã đặt ' + structures[a.kind].toLowerCase() + ' · Tự phân công')
     }
     if (a?.type === 'research') toast('Đã học ' + techs[a.tech])
-    if (a?.type === 'travel') {
-      show('')
-      toast('Đã đến ' + places[next.zone])
-    }
     if (a?.type === 'restart') {
       cancelPlacement()
       show('')
       speed(1)
       h.camera('reset')
       s.gains = undefined
-      s.person = s.selection = 0
+      s.person = 0
       toast('Bắt đầu hải trình mới')
     }
     if (a?.type === 'tick' && next.buildings.length > prior.buildings.length)
@@ -508,7 +496,6 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         selectedNpc: s.selectedNpc,
         characterTab: s.characterTab,
         layers: s.layers,
-        selection: s.selection,
         angle: s.angle,
         hover: s.hover,
         pressed: s.pressed,

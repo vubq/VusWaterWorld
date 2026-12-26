@@ -13,7 +13,7 @@ export function contextualHint(f: PaperFrame, safe: Rect) {
   if (
     s.panel &&
     !hit.disabled &&
-    !/^(plan|inspect|driftItem|learn|spin|skill\d|cargo|spot|staff|speed|found)/.test(key)
+    !/^(plan|inspect|regionItem|driftItem|learn|spin|skill\d|cargo|staff|speed|found)/.test(key)
   )
     return
   const w = Math.min(safe.w, Math.max(64, Math.ceil(measureText(hit.label, 14, true)) + 24))

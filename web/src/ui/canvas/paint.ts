@@ -1,5 +1,4 @@
 import { iconNames, iconUrl } from '../assets/art'
-import chartRaw from '../assets/chart.svg?raw'
 import { compass } from '../assets/compass'
 import { portrait } from '../assets/portrait'
 import type { Chip } from './types'
@@ -30,7 +29,7 @@ let revision = 0,
 export function version(redraw: () => void) {
   if (!preloaded) {
     preloaded = true
-    for (const name of [...iconNames, 'compass-dial', 'sea-chart']) art(name, redraw)
+    for (const name of [...iconNames, 'compass-dial']) art(name, redraw)
   }
   if (!fontsRequested && typeof document !== 'undefined' && document.fonts) {
     fontsRequested = true
@@ -56,8 +55,6 @@ export function art(name: string, redraw: () => void) {
       .replace(/<g id="needle">[\s\S]*?<\/g>/, '')
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')
     url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dial)
-  } else if (name === 'sea-chart') {
-    url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(chartRaw)
   } else {
     const match = /^portrait([0-2]):(.*)$/.exec(name)
     if (match) {

@@ -1,6 +1,6 @@
 # Biển Vô Tận
 
-Game sinh tồn và quản lý cộng đồng trên biển dành cho một người chơi. Sau trận đại hồng thủy, Minh, An và Hải sống trên một chiếc bè. Bạn phân công từng người, vớt vật tư, mở rộng bè, nghiên cứu và tìm đường đến những vùng biển mới.
+Game sinh tồn và quản lý cộng đồng trên biển dành cho một người chơi. Sau trận đại hồng thủy, Minh, An và Hải sống trên một chiếc bè. Bạn phân công từng người, vớt vật tư, mở rộng bè, nghiên cứu và khám phá các vùng biển dọc đường.
 
 **[Chơi bản chính thức](https://vuswaterworld.tail52a635.ts.net/)** · **[Chơi bản dev công khai](https://vuswaterworld-dev.tail52a635.ts.net/)** · [Hướng dẫn chơi](docs/gameplay.md) · [Lộ trình](docs/roadmap.md)
 
@@ -30,7 +30,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 1. Chạm một vật trôi để xem và đánh dấu ưu tiên. NPC vớt bằng tay sát mạn hoặc bơi ra giăng lưới, mỗi lần lấy một món, tối đa ba món mỗi chuyến rồi mang về kho.
 2. Mở **Xây dựng → Sàn bè → Đặt xây**, chọn ô xanh. Có thể chọn thợ hoặc để nhóm tự phân công. Chạm NPC rồi chọn **ⓘ**, hoặc mở **Thành viên** và chọn một thẻ. Chọn **Túi** để xem bốn ô hành trang. Chạm món đồ để mở chi tiết. Năm ô trang bị quanh nhân vật đang khóa.
-3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**.
+3. Bè tự trôi qua từng vùng ngẫu nhiên trong 2–5 ngày game. Mở **Vùng biển** (M), chạm hình vật tư để xem tên và công dụng.
 
 Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Trên DEV, đồng hồ tiếp tục chạy khi mở bảng quản lý. Dùng nút tạm dừng cạnh đồng hồ nếu cần thời gian suy nghĩ. Bảng dài có nút lật trang ở chân bảng. Bạn cũng có thể vuốt ngang hoặc nhấn ← và →. Chỉnh âm lượng trong **Cài đặt**.
 

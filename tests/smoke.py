@@ -360,7 +360,7 @@ def menus(d):
     assert len(initial["people"]) == 3
     for key, label in [
         ("build", "Xây dựng"),
-        ("map", "Hải đồ"),
+        ("region", "Vùng biển"),
         ("item4", "Kho đồ"),
         ("team", "Thành viên"),
         ("settings", "Cài đặt"),
@@ -393,12 +393,24 @@ def menus(d):
             p.keyboard.press("Escape")
             d.wait("s.panel==='build' && !s.layers.length && s.placing===-1")
             assert d.snapshot()["game"] == initial
-        elif key == "map":
-            current = next(r for r in d.hud()["page"]["rows"] if r.get("kind") == "inspector")
-            assert current["value"] == "Ở đây"
-            assert d.row("zone2")["disabled"]
-            d.key("spot2")
-            assert d.row("spot2")["active"] and d.row("spot2")["title"] == "Eo Thép"
+        elif key == "region":
+            rows = d.hud()["page"]["rows"]
+            assert rows[0]["title"] == "Biển Lặng"
+            assert [r["key"] for r in rows if r.get("key")] == [
+                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 7, 9, 10]
+            ]
+            assert not any(r.get("value") or r.get("active") for r in rows)
+            assert "leg" not in initial["voyage"]
+            assert "drift_weights" not in d.snapshot()
+            check_layout(d)
+            p.wait_for_timeout(250)
+            d.screen("region")
+            d.key("regionItem9")
+            d.wait("s.layers[0]?.source==='region' && s.layers[0].item===9")
+            d.screen("region-item")
+            d.key("dismiss")
+            d.wait("s.panel==='region' && !s.layers.length")
+            assert d.snapshot()["game"] == initial
         elif key == "item4":
             d.wait("s.layers[0]?.item===4 && s.layers[0].source==='stock'")
             assert not any(h["key"].startswith("inspect") for h in d.hud()["hits"])
@@ -516,7 +528,7 @@ def menus(d):
             d.wait("s.panel==='settings' && s.hits.some(h=>h.key==='restart')")
         d.close()
     if not d.t:
-        for key, panel in [("b", "build"), ("i", "bag"), ("t", "team"), ("r", "science"), ("m", "map"), ("Escape", "settings")]:
+        for key, panel in [("b", "build"), ("i", "bag"), ("t", "team"), ("r", "science"), ("m", "region"), ("Escape", "settings")]:
             p.keyboard.press(key)
             d.wait("s.panel===arg", panel)
             p.keyboard.press("Escape")
@@ -732,19 +744,40 @@ def advanced(d):
     d.wait("s.g.tech[2]")
     d.close()
     d.wait_audio("discover")
-    for i in range(3):
-        d.key("team")
-        d.key("person" + str(i))
-        if not d.snapshot()["game"]["people"][i]["returning"]:
-            d.key("recall")
-        d.close()
+    d.key("region")
+    d.key("regionItem0")
+    d.wait("s.layers[0]?.source==='region'")
+    assert not any(r.get("active") or r.get("value") for r in d.hud()["page"]["rows"])
+    d.p.wait_for_timeout(230)
+    d.screen("region-research")
+    d.key("dismiss")
+    assert "travel" not in d.posts
+    d.close()
+    # Approach a boundary on the local server, then let real-time ticks carry
+    # the raft across with the region panel open. No clicks and no forced dismissal.
+    state = d.snapshot()
+    while True:
+        v = state["game"]["voyage"]
+        remaining = v["duration"] - v["elapsed"]
+        if remaining <= 5:
+            break
+        res = d.p.request.post(
+            d.endpoint,
+            data=dict(revision=state["revision"], action=dict(type="tick", steps=min(12, remaining - 5))),
+        )
+        assert res.ok
+        state = res.json()
+    d.reload()
+    d.key("region")
     d.key("speed3")
-    d.wait("s.g.people.every(p=>!p.swimming && p.target===null)", timeout=18000)
+    d.wait("s.g.zone===arg", v["next"])
     d.pause()
-    d.key("map")
-    d.key("zone1")
-    d.wait("s.g.zone===1 && s.panel===''")
-    assert d.snapshot()["game"]["zone"] == 1
+    assert d.hud()["panel"] == "region"
+    assert d.hud()["page"]["rows"][0]["title"] == [
+        "Biển Lặng", "Rừng Chìm", "Eo Thép", "Vườn Rong", "Rạn Hồng"
+    ][v["next"]]
+    assert d.snapshot()["game"]["zone"] == v["next"]
+    d.close()
     d.key("settings")
     d.key("restart")
     d.key("confirm")

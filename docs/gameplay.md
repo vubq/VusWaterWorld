@@ -2,18 +2,26 @@
 
 [Trang chính](../README.md) · [Bản dev](https://vuswaterworld-dev.tail52a635.ts.net/) · [Bối cảnh thế giới](world.md) · [Lộ trình](roadmap.md)
 
-Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và mở đường đến hai vùng biển mới. Ván chơi tiếp tục sau khi khám phá. Khi cả ba người qua đời, hành trình kết thúc.
+Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và xây dựng bè khi trôi qua nhiều vùng biển. Ván chơi tiếp tục sau khi khám phá. Khi cả ba người qua đời, hành trình kết thúc.
 
 ## Chơi trên DEV
 
 1. Chạm một món đang trôi để ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Một NPC vớt bằng tay ở mạn hoặc xuống nước giăng lưới. Luôn giữ ít nhất một người sống trên bè.
 2. Chạm NPC → **ⓘ → Túi** để xem hàng đang mang. Mỗi lần vơ được **1 món**, tối đa **3 món mỗi chuyến**. Bốn ô hành trang dùng chung cho hàng và khẩu phần. **Gọi về** ngắt chuyến, mang đồ đang có về và giữ người ở bè 30 bước. Kho chỉ tăng sau khi giao.
 3. Mở **Xây dựng**, chạm hình **Sàn bè** hoặc **Kho đồ** để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh (cho sàn) hoặc 4 ô sàn trống `2×2` (cho Kho đồ). Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Chạm trực tiếp vào **Kho đồ** trên bè để xem thông tin kho, sức chứa, nhấn **Mở kho** (mở bảng kho hiện tại) hoặc xem nút **Nâng cấp** (đang tạm khóa). Công việc vận hành khác sẽ được thiết kế cùng từng công trình mới.
-4. Vớt cuộn giấy niêm sáp để lấy tri thức. Dùng 8 tri thức, 6 gỗ và 4 kim loại ở **Giải mã tín hiệu**. Gọi người đang bơi về trước khi đổi vùng trên Hải đồ. Mỗi chuyến dùng 2 thức ăn và 2 nước. Đây là lựa chọn tự do. Không có màn hay giới hạn ngày.
+4. Mở **Vùng biển** bằng biểu tượng sóng để xem tên, cảnh quan và các loại vật tư có thể trôi đến. Chạm từng ô để xem tên và công dụng. Mọi thông tin này có sẵn từ đầu. **Giải mã tín hiệu** vẫn dùng 8 tri thức, 6 gỗ và 4 kim loại để khám phá nguồn gốc trận mưa.
+
+### Trôi theo hải lưu
+
+Bè tự trôi từ đầu ván. Màu nước chuyển dần qua hai mạn, cảnh vật lướt qua, vật tư tiếp tục trôi theo tốc độ riêng. Khi tâm bè qua ranh giới, cửa sổ Vùng biển cập nhật ngay cả khi đang mở. Không thu phí, không yêu cầu gọi người bơi về hoặc dừng xây dựng.
+
+- Mỗi vùng, kể cả vùng đầu tiên, kéo dài ngẫu nhiên **2–5 ngày trong game**. Một ngày có 480 bước, mỗi bước 3 phút trong game. Ở 1×, bè ở trong một vùng khoảng 16–40 phút chơi. Tăng tốc và tạm dừng áp dụng cho cả hải lưu. Tải lại giữ vùng hiện tại và thời gian đã trôi.
+- Ván mới khởi hành ở **Biển Lặng**. Khi ra khỏi một vùng, bè có thể trôi đến bất kỳ vùng nào khác, kể cả nơi vừa rời. Hành trình vô tận, không đánh số hay báo trước điểm đến.
+- Mỗi vùng có cảnh quan riêng. Các ô chỉ cho biết loại vật tư có thể xuất hiện trong vùng. Món đang trôi vẫn giữ loại, số lượng và ưu tiên. Cảnh quan ở xa như rong và san hô chỉ để nhận biết vùng.
 
 ### Điều khiển nhanh trên DEV
 
-- Trên máy tính, nhấn **B** để xây, **I** để xem kho, **T** để xem đội, **R** để nghiên cứu, **M** để xem Hải đồ. Các phím này dùng khi đang nhìn bè, chưa mở bảng hay đặt sàn.
+- Trên máy tính, nhấn **B** để xây, **I** để xem kho, **T** để xem đội, **R** để nghiên cứu, **M** để xem Vùng biển. Các phím này dùng khi đang nhìn bè, chưa mở bảng hay đặt sàn.
 - **Esc** lùi một bước khi xem mẫu xây, xem vật phẩm, xem thành viên từ thẻ chân dung hoặc xác nhận hủy. Từ màn hình chơi trống, **Esc** mở Cài đặt. **Tab** chọn nút, **Enter** kích hoạt. **Space** dừng hoặc chạy lại khi chưa chọn nút. **1–3** chọn tốc độ. Lật trang bằng mũi tên, phím trái phải hoặc vuốt ngang.
 - Trên điện thoại, chạm để chọn và nhấn giữ để xem gợi ý ở các nút biểu tượng hoặc kỹ năng. Kéo trên biển để xoay, chụm để thu nhỏ, chạm la bàn để về góc ban đầu. Chọn tốc độ bất cứ lúc nào trong khi chơi.
 - Chạm hình công trình chỉ mở chi tiết. Chạm ngoài cửa sổ hoặc nhấn **×** để về lưới mẫu. Nút **Đặt xây** bị khóa khi hết vị trí.
@@ -43,7 +51,7 @@ Người bơi chỉ nối chuyến với món còn trống cùng phía bè, các
 - **Thành viên** mở các thẻ có chân dung, nghề, cấp nghề, sức khỏe và hoạt động. Chạm một thẻ để mở khung nhân vật. Mũi tên góc trái quay lại các thẻ nếu đi từ đây. Dấu × đóng cả khung và trở về bè.
 - Trên khung 3D, nút xoay đổi góc nhìn theo từng phần tư vòng. Năm ô bên cạnh có biểu tượng khóa.
 - **Chỉ số** có sức khỏe, nhu cầu, thuộc tính và nút gọi về. **Túi** hiển thị số ô đã dùng, tải trọng và từng chồng vật phẩm. **Kỹ năng** cho chọn nghề chính và học kỹ thuật. **Sinh hoạt** cho đổi ca và chọn người hướng dẫn. Chuyển tab giữ nguyên người và góc nhìn.
-- Thanh HUD chính giữ đồng hồ, 5 tài nguyên, nút Cài đặt, la bàn đặt lại góc nhìn và 5 biểu tượng chức năng dưới đáy (Xây dựng, Kho đồ, Thành viên, Nghiên cứu, Hải đồ). Xoay và thu phóng trực tiếp bằng chuột/cảm ứng.
+- Thanh HUD chính giữ đồng hồ, 5 tài nguyên, nút Cài đặt, la bàn đặt lại góc nhìn và 5 biểu tượng chức năng dưới đáy (Xây dựng, Kho đồ, Thành viên, Nghiên cứu, Vùng biển). Xoay và thu phóng trực tiếp bằng chuột/cảm ứng.
 
 ### Hai nghề và trang bị
 

@@ -6,7 +6,7 @@ const tools = [
   ['bag', 'Kho đồ', 'I'],
   ['team', 'Thành viên', 'T'],
   ['science', 'Nghiên cứu', 'R'],
-  ['map', 'Hải đồ', 'M'],
+  ['region', 'Vùng biển', 'M'],
 ] as const
 
 export function shortcut(code: string) {

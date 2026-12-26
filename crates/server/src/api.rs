@@ -33,7 +33,7 @@ pub(crate) struct Setup {
     professions: &'static [simulation::Profession],
     buildable: &'static [usize],
     research: [Stock; 3],
-    travel: Stock,
+    drift_items: [Vec<usize>; simulation::ZONES],
 }
 pub(crate) async fn start(
     State(app): State<App>,
@@ -47,7 +47,7 @@ pub(crate) async fn start(
         professions: simulation::PROFESSIONS,
         buildable: simulation::BUILDABLE,
         research: app.rules.research,
-        travel: app.rules.travel,
+        drift_items: std::array::from_fn(|zone| app.rules.drift_items(zone)),
     }))
 }
 pub(crate) async fn update(
@@ -61,11 +61,18 @@ pub(crate) async fn update(
         return Err(CONFLICT);
     }
     state.game.prepare(&app.rules);
+    let restart = matches!(req.action, Action::Restart);
+    if !restart {
+        state.game.voyage.seed_once(route_seed);
+    }
     state
         .game
         .apply(req.action, &app.rules)
         .map_err(|msg| (StatusCode::UNPROCESSABLE_ENTITY, msg))?;
     state.game.prepare(&app.rules);
+    if restart {
+        state.game.voyage.seed_once(route_seed);
+    }
     state.revision += 1;
 
     if !storage::save(&app.db, &id, &state)
@@ -75,4 +82,9 @@ pub(crate) async fn update(
         return Err(CONFLICT);
     }
     Ok(Json(state))
+}
+
+fn route_seed() -> u32 {
+    use std::hash::{BuildHasher, RandomState};
+    RandomState::new().hash_one(0u8) as u32
 }

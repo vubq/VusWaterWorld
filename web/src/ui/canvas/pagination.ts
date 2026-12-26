@@ -1,4 +1,4 @@
-// A band is an indivisible visual row, e.g. the whole chart including its pins.
+// A band is an indivisible visual row, e.g. a row of material slots.
 // A heading or a group of related rows can stay together if they fit on a fresh page.
 export interface Band {
   y: number
