@@ -63,3 +63,41 @@ export function waterDetail() {
   texture.needsUpdate = true
   return texture
 }
+
+// A sparse layer of foam fragments travelling with the surface. Bake the
+// curved strands once and let mipmaps filter them at oblique angles and zoom.
+export function spindrift() {
+  const size = 512
+  const pixels = new Uint8Array(size * size)
+  let seed = 1741
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  for (let i = 0; i < 145; i++) {
+    const x = random() * size,
+      z = random() * size
+    const length = 4 + random() ** 2 * 26
+    const bend = (random() - 0.5) * 6,
+      slope = (random() - 0.5) * 0.46
+    const strength = 105 + 150 * random()
+    for (let n = 0; n < length * 1.7; n++) {
+      const u = random(),
+        d = u - 0.5
+      const px = x + d * length
+      const pz = z + slope * d * length + bend * d * d + (random() - 0.5) * (random() < 0.76 ? 1 : 6)
+      const radius = (0.6 + random() * 1.16) * (1 - 1.9 * d * d)
+      for (let row = Math.floor(pz - radius); row <= pz + radius; row++) {
+        for (let col = Math.floor(px - radius); col <= px + radius; col++) {
+          const j = ((row + size) % size) * size + ((col + size) % size)
+          const w = 1 - ((px - col) ** 2 + (pz - row) ** 2) / (radius * radius)
+          pixels[j] = Math.max(pixels[j], w * strength)
+        }
+      }
+    }
+  }
+  const texture = new T.DataTexture(pixels, size, size, T.RedFormat)
+  texture.wrapS = texture.wrapT = T.RepeatWrapping
+  texture.generateMipmaps = true
+  texture.minFilter = T.LinearMipmapLinearFilter
+  texture.magFilter = T.LinearFilter
+  texture.needsUpdate = true
+  return texture
+}

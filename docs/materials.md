@@ -34,7 +34,8 @@ Ván mới có 8 ván tàu, 3 dây dù, 1 can nhôm, 8 gói lương khô và 10 
 ## Cân bằng và mở rộng
 
 - [Cấu hình Rust](../config/balance/default.toml) giữ bảng nguồn theo ID vùng và ID món. [Thu gom](../crates/simulation/src/salvage.rs) bố trí lượt đầu từ mảnh vỡ gần bè, sau đó xáo từng nhóm 100 lần sinh. Cùng mã vật và hạt giống cho cùng vị trí trong nhóm. Khi đổi vùng, áp bảng của vùng hiện tại cho lần sinh tiếp theo, giữ nguyên món cũ đến khi được vớt hoặc trôi qua. Hạt giống vật tư được lưu riêng với hải lưu.
-- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Một vị trí đã được vớt chờ 48 bước mới sinh lại theo cấu hình chuẩn.
+- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Món đã vớt nhường chỗ sau 48 bước theo cấu hình chuẩn. Món bị bỏ lỡ nhường chỗ sau 6 bước. Món tiếp theo có ID mới, đến từ trước mũi bè và không kế thừa ưu tiên hay người nhận việc.
+- Vận tốc tương đối theo +X là 30–34 cm/bước, có thể chậm theo vật phía trước để giữ khoảng cách tâm 110 cm. Vượt mép sau của sàn hoàn thành 1,5 ô thì hết hạn vớt. Lúc này chỉ bỏ mục tiêu, giữ nguyên số đồ đã nằm trong lưới và kho.
 - Khi thêm món, ghi rõ nguồn, vùng, lý do nổi, chi phí cơ hội của ô kho, đầu ra dùng vào đâu và trường hợp thiếu nguyên liệu. Đối chiếu [danh mục](../web/src/game/materials.ts), [model](../web/src/models/props/salvage/), [icon](../web/src/ui/assets/icons/), kho, túi và CLI. Không đổi thứ tự ID đã phát hành. Nếu mở rộng mảng, kiểm tra chuyển đổi trên bản sao DB. Công thức xây và nghiên cứu hiện chỉ nhận ID 0–5. Cần mở rộng cả chi phí, vận chuyển, tiêu hao, hoàn vật tư, HUD và kiểm thử trước khi dùng ID khác.
 - Chạy [kiểm thử](testing.md) trên nhiều hạt giống. Đo ngày thiếu nước, thức ăn, thời điểm đủ nguyên liệu, thời điểm kho đầy và số món chưa có công dụng. Kho đầy vẫn cần người chơi xây thêm kho.
 

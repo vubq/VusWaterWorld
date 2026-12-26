@@ -4,6 +4,10 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-80` | `done` | `810911b` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push bè trôi, rẽ nước SDF và vật tư vượt mạn (phiên 77–79) lên `origin/dev` | [2026-12-27-80-drift-passing-git.md](sessions/2026-12-27-80-drift-passing-git.md) |
+| `2026-12-27-79` | `done` | `810911b` + thay đổi DEV | Vật tư trôi qua hai mạn, hết hạn sau đuôi bè, NPC bơi đón và thả mục tiêu bị lỡ, triển khai DEV | [2026-12-27-79-passing-salvage.md](sessions/2026-12-27-79-passing-salvage.md) |
+| `2026-12-27-78` | `done` | `810911b` + thay đổi DEV | Tăng cảm giác trôi ở 1×, bọt qua mạn, vệt sau bè theo SDF, quay video và triển khai DEV | [2026-12-27-78-drift.md](sessions/2026-12-27-78-drift.md) |
+| `2026-12-26-77` | `done` | `810911b` + thay đổi DEV | Khóa đáy biển/caustics với cảnh quan, đồng bộ dòng chảy & sóng 3D, rẽ nước bám hình SDF thật & cá lướt theo hải trình, deploy DEV | [2026-12-26-77-raft-headway-wake.md](sessions/2026-12-26-77-raft-headway-wake.md) |
 | `2026-12-26-76` | `done` | `278784f` → commit trên `dev` | Nâng cấp 12 model vật tư với atlas procedural chung & bề mặt bo mượt, xuất `materials.png`, deploy DEV & push `dev` | [2026-12-26-76-salvage-models.md](sessions/2026-12-26-76-salvage-models.md) |
 | `2026-12-26-75` | `done` | `3695fb4` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push chất liệu vân gỗ bè và bảng màu kho cấp 1 (phiên 73–74) lên `origin/dev` | [2026-12-26-75-raft-timber-git.md](sessions/2026-12-26-75-raft-timber-git.md) |
 | `2026-12-26-74` | `done` | `3695fb4` + thay đổi DEV | Thử sàn mật ong, mái nâu đỏ và dây kem. So ảnh và triển khai DEV | [2026-12-26-74-wood-color.md](sessions/2026-12-26-74-wood-color.md) |

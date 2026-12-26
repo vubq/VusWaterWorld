@@ -29,7 +29,9 @@ Bè tự trôi từ đầu ván. Màu nước chuyển dần qua hai mạn, cả
 
 ### Chuyến thu gom
 
-Mỗi vật trôi cho đúng một đơn vị. Có [11 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Vật đã được nhận sẽ biến mất khỏi biển. Vị trí đó có thể xuất hiện vật mới sau 48 bước theo cấu hình mặc định. Vùng biển thay đổi tần suất xuất hiện từng loại.
+Mỗi vật trôi cho đúng một đơn vị. Có [11 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Sau đợt đầu gần bè, vật tư tới từ phía trước và lần lượt trôi dọc hai mạn. Vùng biển thay đổi tần suất xuất hiện từng loại.
+
+Một món vượt quá mép sau sàn 1,5 ô sẽ mất, kể cả khi đã ưu tiên hoặc có người đang đuổi theo. NPC bơi về với phần đã vớt. Xây thêm sàn ở đuôi bè giúp kéo dài đoạn có thể vớt. Dừng thời gian cũng dừng trôi.
 
 Người bơi chỉ nối chuyến với món còn trống cùng phía bè, cách tối đa 1,85 ô và đủ sức để bơi về. Họ về sớm nếu thiếu sức, không còn mục tiêu phù hợp, đã đạt ngưỡng tải hoặc vừa vớt đúng vật tư công trường đang thiếu. Đồ trong lưới đã nằm trong hành trang. Đến kho mới giao và nhận XP.
 

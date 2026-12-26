@@ -78,7 +78,7 @@ test('swells stay non-folding and buoyancy remains bounded during long sessions'
   const position = {},
     tilt = {}
   for (let i = 0; i < 1000; i++) {
-    wavePhases(i * 3600, phase)
+    wavePhases(i * 3600, phase, i * 17.5)
     assert.ok(phase.every((v) => Math.abs(v) < Math.PI * 2))
     const x = 8 * Math.sin(i),
       z = 8 * Math.cos(i)
@@ -108,6 +108,49 @@ test('the hull foam field follows extensions and clears removed floors', async (
   assert.ok(distance(4, 0) > 1)
 })
 
+test('wake starts at real sterns, fans out at corners and follows rebuilt piers', async () => {
+  const { hullField } = await import('../web/src/terrain/ocean/hull.ts')
+  const { wakeField } = await import('../web/src/terrain/ocean/wake.ts')
+  const field = hullField()
+  const wake = wakeField(field.texture.image.width, field.span)
+  const { width, height, data } = wake.texture.image
+  const pixel = (x, z, c = 0) => {
+    const ix = Math.floor(((x + field.span / 2) * width) / wake.extent.x)
+    const iz = Math.floor(((z + field.span / 2) * height) / wake.extent.y)
+    return data[2 * (iz * width + ix) + c]
+  }
+  const rebuild = (tiles) => {
+    field.update(tiles)
+    wake.update(field.data, 0.187)
+  }
+  rebuild([])
+  assert.equal(pixel(-3, 0), 0)
+  assert.equal(pixel(2.63, 0), 0)
+  assert.ok(pixel(3, 0) > pixel(5, 0) && pixel(5, 0) > 0)
+  assert.equal(pixel(9, 0), 0)
+  for (const sign of [-1, 1]) {
+    assert.ok(pixel(4, sign * 2.86, 1) > 85)
+    assert.equal(pixel(4, sign * 4, 1), 0)
+  }
+  rebuild([
+    [0, 3, 0],
+    [0, 4, 0],
+    [0, 5, 0],
+    [0, 0, 3],
+    [0, 0, 4],
+  ])
+  assert.equal(pixel(4, 0), 0)
+  assert.ok(pixel(6, 0) > pixel(6, 1))
+  assert.ok(pixel(9, 0) > 0)
+  assert.ok(pixel(1, 4) > 0)
+  assert.equal(pixel(-1, 4), 0)
+  assert.equal(pixel(3, 5), 0)
+  rebuild([])
+  assert.equal(pixel(1, 4), 0)
+  assert.equal(pixel(9, 0), 0)
+  assert.equal(wake.texture.image.data, data)
+})
+
 test('rough seas keep the rigid deck clear of crests even on one-sided layouts', async () => {
   const { buoyancy, wavePhases, waves, freeboard } = await import('../web/src/terrain/ocean/waves.ts')
   const motion = buoyancy()
@@ -123,7 +166,7 @@ test('rough seas keep the rigid deck clear of crests even on one-sided layouts',
     const radius = layout.length ? 5.5 : 2.5
     let maxHeave = 0
     for (let i = 0; i < 600; i++) {
-      wavePhases(i * 0.15, phases)
+      wavePhases(i * 0.15, phases, i * 0.15 * 0.39)
       const { y, xSlope, zSlope } = motion.sample(phases, gain)
       maxHeave = Math.max(maxHeave, Math.abs(y))
       assert.ok(Math.hypot(xSlope, zSlope) < 0.025)

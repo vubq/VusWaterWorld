@@ -10,6 +10,12 @@ pub struct Float {
     pub priority: i8,
     pub goods: [u16; 12],
 }
+// The raft passes terrain at 39 cm/tick. Floating goods travel a little
+// slower than the surface (35 cm/tick), with the same current on both sides.
+fn drift_speed(id: u32) -> i16 {
+    30 + (id % 5) as i16
+}
+const MISSED_DELAY: u32 = 6;
 const NET_LIMIT: u16 = 3;
 // Centimetres between centres. The longest rotating plank sweeps ~88 cm.
 // Leave room for swell and a visible strip of water between neighbours.
@@ -77,7 +83,7 @@ pub fn initial() -> Vec<Float> {
                 -150, -65, -45, 35, 140, 155, -400, -370, -255, -235, 295, 275,
             ][i as usize],
             z: (315 + (i % 3) as i16 * 72) * if i % 2 == 0 { 1 } else { -1 },
-            speed: 5 + (i % 4) as i16,
+            speed: drift_speed(i + 1),
             priority: 0,
             equipment: None,
             goods: [0; 12],
@@ -122,10 +128,25 @@ impl Game {
     pub(crate) fn tide(&mut self, rules: &Balance) {
         self.move_floats(rules, true)
     }
+    // Coordinates refer to tile centres. Leave a final 1.5 tiles of water
+    // beyond the physical stern for a swimmer already within reach.
+    fn salvage_limit(&self) -> i16 {
+        let stern = self
+            .buildings
+            .iter()
+            .filter(|b| b.0 == 0)
+            .map(|b| b.1)
+            .max()
+            .unwrap_or(2);
+        stern.max(2) * 100 + 200
+    }
     fn move_floats(&mut self, rules: &Balance, moving: bool) {
         let mut edge = [2, 2];
-        for &(k, _, z) in &self.buildings {
+        let mut bow = -2;
+        let limit = self.salvage_limit();
+        for &(k, x, z) in &self.buildings {
             if k == 0 {
+                bow = bow.min(x);
                 let side = usize::from(z < 0);
                 edge[side] = edge[side].max(z.abs())
             }
@@ -147,17 +168,14 @@ impl Game {
                 f.goods = [0; 12];
                 f.goods[k] = 1;
             }
-            let spawn = (moving && f.x > 800) || f.goods == [0; 12];
+            // Upgrade the old 5–9 cm/tick drift in place. Preserve the ID,
+            // priority, contents and any existing claim when loading a save.
+            if (5..=9).contains(&f.speed) {
+                f.speed = drift_speed(f.id);
+            }
+            let spawn = f.goods == [0; 12];
             if spawn {
                 let first = f.id <= 12;
-                if f.x > 800 {
-                    for p in &mut self.people {
-                        if p.target == Some(slot) {
-                            p.target = None;
-                            p.returning = true;
-                        }
-                    }
-                }
                 self.serial += 1;
                 f.id = self.serial;
                 f.priority = 0;
@@ -166,7 +184,7 @@ impl Game {
                 f.goods = [0; 12];
                 f.goods[rules.material(self.zone, slot, f.id, self.drift_seed)] = 1;
                 if !first {
-                    f.x = -440 - (seed % 155) as i16;
+                    f.x = bow * 100 - 370 - (seed % 170) as i16;
                 }
                 f.z = sign
                     * (min
@@ -177,7 +195,7 @@ impl Game {
                         } else {
                             54 + ((seed >> 8) % 108) as i16
                         });
-                f.speed = 5 + (f.id % 5) as i16;
+                f.speed = drift_speed(f.id);
             }
             f.z = sign * f.z.abs().max(min);
             order[count] = (spawn, std::cmp::Reverse(f.x), slot);
@@ -199,7 +217,22 @@ impl Game {
                 let gap = (DRIFT_GAP * DRIFT_GAP - dz * dz - 1).isqrt() + 1;
                 x = x.min(other.x.saturating_sub(gap as i16));
             }
-            self.objects[slot].x = x;
+            let f = &mut self.objects[slot];
+            f.x = x;
+            if moving && x > limit {
+                // Claims and priority never keep a missed object afloat.
+                // Retain its last position and velocity for the trailing wake.
+                f.goods.fill(0);
+                f.priority = 0;
+                f.equipment = None;
+                self.drift[slot] = self.ticks + MISSED_DELAY;
+                for p in &mut self.people {
+                    if p.target == Some(slot) {
+                        p.target = None;
+                        p.returning = p.swimming || p.has_cargo();
+                    }
+                }
+            }
         }
     }
     // The outer water lane is clear even when the deck has fingers or bays.
@@ -245,6 +278,7 @@ impl Game {
         {
             return None;
         }
+        let limit = self.salvage_limit();
         let can_swim = self
             .people
             .iter()
@@ -254,6 +288,7 @@ impl Game {
             .enumerate()
             .filter_map(|(slot, f)| {
                 if f.priority < 0
+                    || f.x + f.speed > limit
                     || self.drift[slot] > self.ticks
                     || self.people.iter().any(|q| q.target == Some(slot))
                 {
@@ -267,19 +302,23 @@ impl Game {
                     let d = distance(p.water, (f.x, f.z));
                     if p.water.1.signum() != f.z.signum()
                         || d > 185
-                        || f.x > 405
                         || p.stamina < 47 + d as u16 / 10
                     {
                         return None;
                     }
                     d
                 } else {
-                    let edge = self.shore(f.z, f.x + 25);
-                    let d = distance((edge.0 * 100, edge.1 * 100), (f.x + 25, f.z));
+                    let ahead = f.x + f.speed;
+                    let edge = self.shore(f.z, ahead);
+                    let walk = (p.pos.0 - edge.0).abs() + (p.pos.1 - edge.1).abs();
+                    if ahead + walk * f.speed > limit {
+                        return None;
+                    }
+                    let d = distance((edge.0 * 100, edge.1 * 100), (ahead, f.z));
                     if d > 335 || d > BANK_REACH && (!can_swim || p.stamina < 45 + d as u16 / 9) {
                         return None;
                     }
-                    if p.has_cargo() && ((p.pos.0 - edge.0).abs() + (p.pos.1 - edge.1).abs() > 2) {
+                    if p.has_cargo() && walk > 2 {
                         return None;
                     }
                     d
@@ -344,13 +383,12 @@ impl Game {
         let f = &self.objects[slot];
         let dest = (f.x, f.z);
         let side = f.z.signum();
-        let edge = self.shore(f.z, f.x + 20);
+        let edge = self.shore(f.z, f.x + f.speed);
         let lane = self.bank(side) * 100 + LANDING;
         let p = &self.people[i];
         if f.priority < 0
             || self.drift[slot] > self.ticks
             || p.stamina < 29
-            || f.x > 740
             || p.packages >= NET_LIMIT
             || (p.swimming && p.water.1.signum() != side)
         {
@@ -374,6 +412,7 @@ impl Game {
         let d = distance(start, dest);
         if !p.swimming && d > BANK_REACH {
             if d > 370
+                || f.x + f.speed > self.salvage_limit()
                 || !self
                     .people
                     .iter()
@@ -390,15 +429,16 @@ impl Game {
         }
         if p.swimming && d > 65 {
             let p = &mut self.people[i];
-            let target = if start.1.abs() < lane {
-                (start.0, side * lane)
+            let step = (48 + (p.rate(0) / 10) as i16) * rules.work_speed[0] as i16;
+            p.water = if start.1.abs() < lane {
+                // Clear any deck extension before turning into the current.
+                swim(start, (start.0, side * lane), step)
             } else {
-                (dest.0 + 6, side * dest.1.abs().max(lane))
+                // Leave the last stretch for the net at the next tick's position.
+                let target = (dest.0 + f.speed, side * dest.1.abs().max(lane));
+                let reach = (distance(start, target) - 47).max(1);
+                swim(start, target, step.min(reach))
             };
-            // Leave the last stretch for the net, even on accelerated DEV settings.
-            let step =
-                ((48 + (p.rate(0) / 10) as i16) * rules.work_speed[0] as i16).min((d - 47).max(1));
-            p.water = swim(start, target, step);
             p.stamina = p.stamina.saturating_sub(match p.branches[0] {
                 5 => 1,
                 3 => 2,
@@ -417,6 +457,7 @@ impl Game {
             return;
         }
         self.objects[slot].goods[k] = 0;
+        self.objects[slot].speed = 0;
         self.objects[slot].priority = 0;
         self.drift[slot] = self.ticks + rules.respawn_ticks;
         let p = &mut self.people[i];
@@ -460,19 +501,136 @@ mod tests {
         game.people[0].target = Some(8);
         game.objects[8].x = -600;
         game.objects[10].x = -600;
-        game.objects[8].speed = 5;
-        game.objects[10].speed = 9;
+        game.objects[8].speed = 30;
+        game.objects[10].speed = 34;
         game.prepare(&rules);
         assert_eq!(game.objects[10].x, -710);
         game.tide(&rules);
-        assert_eq!(game.objects[10].x, -705);
+        assert_eq!(game.objects[10].x, -680);
         game.objects[10].goods = [0; 12];
         game.tide(&rules);
-        assert_eq!(game.objects[8].x, -590);
-        assert!(game.objects[10].x <= -700);
+        assert_eq!(game.objects[8].x, -540);
+        assert!(game.objects[10].x <= -650);
         assert_eq!(game.objects[8].id, id);
         assert_eq!(game.objects[8].priority, 1);
         assert_eq!(game.people[0].target, Some(8));
+    }
+
+    #[test]
+    fn missed_claim_is_lost_even_after_reloading_and_reusing_the_slot() {
+        let rules = Balance::load("").unwrap();
+        let mut game = Game::default();
+        game.drift.fill(500);
+        game.drift[0] = 0;
+        game.prepare(&rules);
+        let id = game.objects[0].id;
+        game.target(0, id, 1).unwrap();
+        game.objects[0].speed = 7; // previous save
+        game.objects[0].x = 390;
+        game.buildings.extend([(0, -3, 0), (0, 3, 0)]);
+        let p = &mut game.people[0];
+        p.swimming = true;
+        p.target = Some(0);
+        p.cargo[2] = 1;
+        p.packages = 1;
+        let stock = game.stock;
+        game.prepare(&rules);
+        assert_eq!(game.objects[0].x, 390);
+        assert_eq!(game.objects[0].speed, drift_speed(id));
+        assert_eq!(game.objects[0].priority, 1);
+        for tick in 1..=4 {
+            game.ticks = tick;
+            game.tide(&rules);
+            if tick < 4 {
+                assert_eq!(game.people[0].target, Some(0));
+                assert_eq!(game.objects[0].id, id);
+            }
+        }
+        assert!(game.objects[0].x > 500);
+        assert_eq!(game.objects[0].priority, 0);
+        assert_eq!(game.objects[0].goods, [0; 12]);
+        assert_eq!(game.people[0].target, None);
+        assert!(game.people[0].returning);
+        assert_eq!(game.people[0].cargo[2], 1);
+        assert_eq!(game.people[0].packages, 1);
+        assert_eq!(game.stock, stock);
+        assert_eq!(game.collected, 0);
+        assert!(game.target(0, id, 1).is_err());
+        let mut loaded: Game =
+            serde_json::from_str(&serde_json::to_string(&game).unwrap()).unwrap();
+        loaded.prepare(&rules);
+        assert_eq!(loaded, game);
+        loaded.ticks = loaded.drift[0];
+        loaded.tide(&rules);
+        let new = &loaded.objects[0];
+        assert_ne!(new.id, id);
+        assert!(new.x < -600);
+        assert_eq!(new.goods.iter().sum::<u16>(), 1);
+        assert_eq!(new.priority, 0);
+        assert!(loaded.target(0, id, 1).is_err());
+    }
+
+    #[test]
+    fn ignored_supplies_cross_the_entire_raft_and_leave() {
+        let rules = Balance::load("").unwrap();
+        let mut game = Game::default();
+        game.prepare(&rules);
+        let first = game.serial;
+        for slot in 0..12 {
+            game.target(slot, game.objects[slot].id, -1).unwrap();
+        }
+        for tick in 1..=40 {
+            game.ticks = tick;
+            let positions: Vec<_> = game.objects.iter().map(|f| f.x).collect();
+            game.tide(&rules);
+            for (i, f) in game.objects.iter().enumerate() {
+                if f.id <= first && game.drift[i] <= tick {
+                    assert!((30..=34).contains(&(f.x - positions[i])));
+                }
+            }
+        }
+        assert!(game.objects.iter().all(|f| f.id > first));
+        assert_eq!(game.collected, 0);
+    }
+
+    #[test]
+    fn swimmer_can_close_the_last_gap_on_a_receding_supply() {
+        let rules = Balance::load("").unwrap();
+        let mut game = Game::default();
+        game.drift.fill(500);
+        game.drift[0] = 0;
+        game.prepare(&rules);
+        game.objects[0].x = 0;
+        game.objects[0].speed = 34;
+        let p = &mut game.people[0];
+        p.water = (-100, game.objects[0].z);
+        p.swimming = true;
+        p.target = Some(0);
+        for _ in 0..6 {
+            game.salvage(0, 0, &rules);
+            if game.people[0].target.is_none() {
+                break;
+            }
+            game.tide(&rules);
+        }
+        assert_eq!(game.people[0].packages, 1);
+        assert_eq!(game.objects[0].speed, 0);
+        assert_eq!(game.drift[0], rules.respawn_ticks);
+    }
+
+    #[test]
+    fn swimmer_clears_the_side_of_an_extended_deck_before_intercepting() {
+        let rules = Balance::load("").unwrap();
+        let mut game = Game::default();
+        game.buildings.push((0, 1, 3));
+        game.prepare(&rules);
+        game.objects[0].x = 125;
+        let p = &mut game.people[0];
+        p.water = (0, 380);
+        p.swimming = true;
+        p.target = Some(0);
+        game.salvage(0, 0, &rules);
+        assert_eq!(game.people[0].water, (0, 405));
     }
 
     #[test]

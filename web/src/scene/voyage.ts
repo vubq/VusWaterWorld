@@ -20,6 +20,10 @@ const draft = [0, 0.21, 0.23, 0.14, 0.14]
 const washRadius = [0, 0.77, 0.55, 1.07, 1.07]
 const spacing = 5.62
 const span = spacing * count
+// Heavy wooden raft speed through anchored coastal landmarks (tiles per tick).
+// Keeps seabed, rooted trees and surface current physically locked together.
+const driftRate = 0.39
+const surfaceRatio = 0.9
 
 // Use world coordinates for placement so a reload or a change in speed
 // cannot rearrange terrain. All offsets stay constant as a patch passes by.
@@ -89,11 +93,19 @@ export function createVoyage(
     last = 0,
     start = 0,
     from = 0,
-    to = 0
+    to = 0,
+    surfaceTravel = 0,
+    headway = 0,
+    distance = 0
   const clearance = [0, 0]
   function sync(g: Game, reset: boolean) {
     ticks = g.ticks
-    if (reset) visual = ticks
+    if (reset) {
+      visual = ticks
+      distance = visual * driftRate
+      surfaceTravel = distance * surfaceRatio
+      headway = 1
+    }
     const v = g.voyage
     const exiting = v.elapsed >= v.duration / 2
     from = exiting ? g.zone : v.previous
@@ -114,13 +126,25 @@ export function createVoyage(
     if (reset) for (const b of banks) b.z = clearance[b.row % 2]
   }
   function advance(t: number, speed: number) {
-    const dt = t - last
+    const dt = Math.max(0, t - last)
     last = t
     const step = dt * speed
-    visual = Math.min(ticks + 1, visual + step * (1 + Math.max(0, ticks - visual) * 0.9))
-    const distance = visual * 0.46
-    const front = (visual - start) * 0.46
+    const prevVisual = visual
+    // Ease through the 200 ms polling jitter instead of halting at every tick.
+    // Bound extrapolation when the server is late. Never rewind on a speed change.
+    const correction = T.MathUtils.clamp((ticks + 0.5 - visual) * 0.26, -0.28, 0.9)
+    visual = Math.max(visual, Math.min(ticks + 1.5, visual + step * (1 + correction)))
+    const dVisual = Math.max(0, visual - prevVisual)
+    distance = visual * driftRate
+    const front = (visual - start) * driftRate
+    // Water surface streams past the hull in lockstep with voyage progress,
+    // leaving only soft ambient wind ripples when paused.
+    surfaceTravel += dVisual * driftRate * surfaceRatio + dt * (speed > 0 ? 0.035 : 0.025)
+    const targetHeadway = dVisual > 0 ? Math.min(1.9, 0.72 + 0.36 * speed) : 0
+    headway += (targetHeadway - headway) * Math.min(1, dt * 3.5)
     u.passage.value = distance % 256
+    u.waterPassage.value = surfaceTravel % 256
+    u.headway.value = headway
     u.front.value = front
     if (camera) clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     for (const b of banks) {
@@ -144,7 +168,7 @@ export function createVoyage(
       // Compare stationary coordinates instead of subtracting two animated
       // floats every frame. A tree cannot switch species as it drifts by.
       const worldX = b.offset - cell * span - span / 2 + b.shift
-      const zone = worldX + b.side * (inner + b.lateral) * 0.16 < -start * 0.46 ? to : from
+      const zone = worldX + b.side * (inner + b.lateral) * 0.16 < -start * driftRate ? to : from
       const { above, below } = b
       if (zone !== b.zone) {
         b.zone = zone
@@ -179,5 +203,17 @@ export function createVoyage(
       b.contact?.set(x, z, b.hasLand ? b.scale * washRadius[zone] * (1 - fade) : 0)
     }
   }
-  return { sync, advance }
+  return {
+    sync,
+    advance,
+    get visualTick() {
+      return visual
+    },
+    get distance() {
+      return distance
+    },
+    get waterTravel() {
+      return surfaceTravel
+    },
+  }
 }

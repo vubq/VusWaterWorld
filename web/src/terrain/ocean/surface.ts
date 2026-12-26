@@ -3,7 +3,8 @@ import waterShader from './water.frag.glsl?raw'
 import foamShader from './foam.glsl?raw'
 import optics from './optics.glsl?raw'
 import * as T from 'three'
-import { waterDetail } from './detail'
+import { spindrift, waterDetail } from './detail'
+import { wakeField } from './wake'
 import { hullField } from './hull'
 import { foamTrails } from './trails'
 import { floatOnWaves, waves, wavePhases } from './waves'
@@ -13,6 +14,7 @@ export const bankSlots = 10
 export function ocean(drifts: T.Object3D[], overhang: number) {
   const phases = new Float32Array(waves.length)
   const hull = hullField()
+  const wake = wakeField(hull.texture.image.width, hull.span)
   const trails = foamTrails()
   const wakes = drifts.map(() => new T.Vector2())
   const impacts = Array.from({ length: 4 }, () => new T.Vector4(0, 0, -10, 0))
@@ -22,6 +24,8 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
     day: { value: 1 },
     front: { value: 0 },
     passage: { value: 0 },
+    waterPassage: { value: 0 },
+    headway: { value: 0 },
     banks: { value: Array.from({ length: bankSlots * 2 }, () => new T.Vector3()) },
     fromOptics: { value: new T.Vector3() },
     toOptics: { value: new T.Vector3() },
@@ -41,6 +45,9 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
     wakes: { value: wakes },
     impacts: { value: impacts },
     detail: { value: waterDetail() },
+    spindrift: { value: spindrift() },
+    wakeMap: { value: wake.texture },
+    wakeSpan: { value: wake.extent },
     hull: { value: hull.texture },
     hullSpan: { value: hull.span },
     overhang: { value: overhang },
@@ -73,8 +80,8 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
       },
     }),
   )
-  function advance(t: number, gain: number, cloud: number, x: number, z: number) {
-    wavePhases(t, phases)
+  function advance(t: number, gain: number, cloud: number, x: number, z: number, travel = 0) {
+    wavePhases(t, phases, travel)
     uniforms.time.value = t
     uniforms.gain.value = gain
     uniforms.cloud.value = cloud
@@ -103,10 +110,11 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
       else wakes[i].set(100, 100)
     })
     const wind = uniforms.wind.value
-    trails.advance(uniforms.time.value, wind.x, wind.y, drifts, waterline)
+    trails.advance(uniforms.time.value, wind.x, wind.y, drifts, waterline, uniforms.headway.value)
   }
   function updateHull(floors: Parameters<typeof hull.update>[0]) {
     hull.update(floors)
+    wake.update(hull.data, overhang)
     trails.layout(hull.texture, hull.span, overhang)
   }
   return { mesh, uniforms, advance, phases, updateWakes, updateHull, splash, reset }

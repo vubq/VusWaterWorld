@@ -19,10 +19,10 @@ export const waves = spectrum.map(([direction, length, amplitude, steepness, pha
   }
 })
 
-export function wavePhases(t: number, output: Float32Array) {
+export function wavePhases(t: number, output: Float32Array, travel = 0) {
   for (let i = 0; i < waves.length; i++) {
     const w = waves[i]
-    output[i] = (w.phase - w.speed * t) % tau
+    output[i] = (w.phase - w.speed * t - w.x * travel) % tau
   }
 }
 
@@ -105,10 +105,10 @@ export function buoyancy() {
     const det = xx * zz - xz * xz
     const dx = (xh * zz - zh * xz) / det,
       dz = (zh * xx - xh * xz) / det
-    const damping = Math.min(0.52, 0.084 / (radius * Math.hypot(dx, dz)))
+    const damping = Math.min(0.66, 0.084 / (radius * Math.hypot(dx, dz)))
     pose.xSlope = dx * damping
     pose.zSlope = dz * damping
-    const heave = 0.76 * mean - (pose.xSlope * mx + pose.zSlope * mz) / count
+    const heave = 0.94 * mean - (pose.xSlope * mx + pose.zSlope * mz) / count
     // Even the low corner of a long asymmetric deck must clear the crests.
     const drop = radius * Math.hypot(pose.xSlope, pose.zSlope)
     pose.y = Math.max(heave, gain * maxCrest + drop + 0.009 - freeboard)

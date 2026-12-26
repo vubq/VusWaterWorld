@@ -28,5 +28,5 @@ export function hullField() {
     for (const [, x, z] of floors) stamp(x, z, 0.5)
     texture.needsUpdate = true
   }
-  return { texture, span, update }
+  return { texture, span, data, update }
 }

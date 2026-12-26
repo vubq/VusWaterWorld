@@ -39,22 +39,42 @@ function separateOnWaves(targets: T.Group[]) {
 export function createDrifts(scene: T.Scene) {
   const drifts = Array.from({ length: 12 }, () => {
     const obj = new T.Group()
-    obj.rotation.order = 'XZY'
-    scene.add(obj)
-    return { obj, item: -1, id: -1 }
+    // Once past the stern the same mesh coasts briefly, outside picking and
+    // active water contacts. Never duplicate its geometry or material.
+    const wash = new T.Group()
+    obj.rotation.order = wash.rotation.order = 'XZY'
+    obj.visible = wash.visible = false
+    scene.add(obj, wash)
+    return { obj, wash, item: -1, id: -1, x: 0, z: 0, dx: 0, dz: 0, arrived: -Infinity, missed: 0 }
   })
   const targets = drifts.map((d) => d.obj)
-  const last = targets.map(() => new T.Vector2())
-  const dest = targets.map(() => new T.Vector2())
-  let start = 0,
-    duration = 1
-  function sync(g: Game, t: number, reset: boolean, speed: number) {
-    duration = 1 / Math.max(1, speed)
-    start = t
-    targets.forEach((obj, i) => {
+  let ticks = 0
+  function sync(g: Game, reset: boolean) {
+    const steps = Math.max(1, g.ticks - ticks)
+    ticks = g.ticks
+    drifts.forEach((entry, i) => {
+      const { obj, wash } = entry
       const f = g.objects[i]
+      const active = g.drift[i] <= ticks
+      const same = !reset && entry.id === f.id
+      if (!active && same && obj.visible && f.speed > 0) {
+        entry.missed = ticks
+        wash.add(obj.children[0])
+        wash.visible = true
+      }
+      obj.visible = active
+      if (reset || active || !same) {
+        if (wash.children.length) obj.add(wash.children[0])
+        wash.visible = false
+      }
+      entry.id = f.id
+      if (!active) {
+        entry.dx = f.speed / 100
+        entry.dz = 0
+        entry.x = f.x / 100
+        return
+      }
       const item = f.goods.findIndex((n) => n > 0)
-      const entry = drifts[i]
       if (item >= 0 && entry.item !== item) {
         const piece = driftModel(item)
         piece.traverse((node) => {
@@ -64,33 +84,34 @@ export function createDrifts(scene: T.Scene) {
         obj.clear().add(piece)
         entry.item = item
       }
-      const nx = f.x / 100,
-        nz = f.z / 100
-      if (reset || entry.id !== f.id || !obj.visible || Math.hypot(dest[i].x - nx, dest[i].y - nz) > 2.5)
-        last[i].set(nx, nz)
-      else last[i].copy(dest[i])
-      entry.id = f.id
-      dest[i].set(nx, nz)
-      obj.visible = g.drift[i] <= g.ticks
+      const x = f.x / 100,
+        z = f.z / 100
+      const follow = same && Math.hypot(x - entry.x, z - entry.z) <= 2.5
+      entry.dx = follow ? (x - entry.x) / steps : 0
+      entry.dz = follow ? (z - entry.z) / steps : 0
+      if (!same) entry.arrived = reset ? -Infinity : ticks
+      entry.x = x
+      entry.z = z
     })
   }
-  function animate(t: number, phases: Float32Array, gain: number) {
-    const u = Math.min(1, Math.max(0, (t - start) / duration))
-    drifts.forEach(({ obj }, i) => {
+  function animate(t: number, phases: Float32Array, gain: number, visualTick: number) {
+    // Use the same fractional clock as terrain and wake, even at 3× or paused.
+    const offset = T.MathUtils.clamp(visualTick - ticks - 1, -1, 0.5)
+    drifts.forEach((entry, i) => {
+      const { wash, x, z, dx, dz } = entry
+      const obj = entry.obj.visible ? entry.obj : wash
       if (!obj.visible || !obj.children.length) return
-      const piece = obj.children[0]
-      const a = last[i],
-        b = dest[i]
-      floatOnWaves(
-        a.x + (b.x - a.x) * u,
-        a.y + (b.y - a.y) * u,
-        phases,
-        obj.position,
-        obj.rotation,
-        gain,
-      )
+      const age = visualTick - entry.missed
+      const travel = obj === wash ? age - 1 : offset
+      floatOnWaves(x + dx * travel, z + dz * offset, phases, obj.position, obj.rotation, gain)
+      if (obj === wash) {
+        obj.position.y -= 0.65 * T.MathUtils.smoothstep(age, 1, 4)
+        if (age >= 4) obj.visible = false
+      } else {
+        obj.position.y -= 0.4 * (1 - T.MathUtils.smoothstep(visualTick - entry.arrived, 0, 1))
+      }
       obj.rotation.y = i * 1.422 + 0.12 * Math.sin(t + i)
-      piece.rotation.z = 0.035 * Math.sin(t * 1.55 + i)
+      obj.children[0].rotation.z = 0.035 * Math.sin(t * 1.55 + i)
     })
     separateOnWaves(targets)
   }

@@ -150,24 +150,48 @@ def check_deck(browser, url):
           const frozen=upper.children.map(m=>m.position.clone())
           passage.advance(2,0)
           if(upper.children.some((m,i)=>!m.position.equals(frozen[i])))throw Error('drift while paused')
+          // Simulate tick responses arriving 150 ms late and check that a
+          // frame never stalls, including across the 256-cell texture wrap.
+          let t=2
+          for(const speed of [1,2,3]) {
+            const first=655
+            passage.sync(snapshot(first,1,300,0,2),true)
+            const start=passage.distance
+            for(let i=1;i<=240;i++){
+              const elapsed=Math.max(0,Math.floor((i/60-.15)*speed))
+              passage.sync(snapshot(first+elapsed,1,300+elapsed,0,2),false)
+              const before=passage.distance
+              t+=1/60
+              passage.advance(t,speed)
+              const dx=passage.distance-before
+              if(!(dx>.004*speed && dx<.009*speed))throw Error('uneven drift '+dx)
+              const wrapped=water.uniforms.passage.value
+              if(wrapped<0||wrapped>=256)throw Error('unbounded travel')
+            }
+            if(Math.abs(passage.distance-start-4*speed*.39)>.22)throw Error('wrong travel rate')
+            const stopped=passage.distance
+            for(let i=0;i<100;i++)passage.advance(t+=1/60,0)
+            if(passage.distance!==stopped||water.uniforms.headway.value>.01)throw Error('wake while paused')
+          }
         }
         // Six rotating planks on each side, at the smallest server spacing,
         // including the displacement between ticks under the strongest waves.
         const {createDrifts}=await import('/src/scene/drift.ts')
         const {wavePhases,waves}=await import('/src/terrain/ocean/waves.ts')
-        const fleet=createDrifts(new Group()),phases=new Float32Array(waves.length)
+        const driftScene=new Group(),fleet=createDrifts(driftScene),phases=new Float32Array(waves.length)
         const floats={ticks:0,drift:Array(12).fill(0),objects:models.map((_,i)=>({
           id:i+13,x:-275+110*(i>>1),z:i%2?-296:296,goods:[1]
         }))}
-        fleet.sync(floats,0,true,1)
+        fleet.sync(floats,true)
         for(let frame=0;frame<720;frame++){
           const t=frame/30
           if(frame%30===0){
-            for(const f of floats.objects)f.x+=7
-            fleet.sync(floats,t,false,1)
+            floats.ticks++
+            for(const f of floats.objects)f.x+=32
+            fleet.sync(floats,false)
           }
           wavePhases(t,phases)
-          fleet.animate(t,phases,1.21)
+          fleet.animate(t,phases,1.21,t+1)
           for(const [i,obj] of fleet.targets.entries()){
             const p=obj.position
             for(let j=0;j<i;j++){
@@ -178,10 +202,37 @@ def check_deck(browser, url):
         }
         floats.objects[0].id+=100
         floats.objects[0].x-=145
-        fleet.sync(floats,24,false,3)
-        fleet.animate(24,phases,0)
+        fleet.sync(floats,false)
+        fleet.animate(24,phases,0,24)
         if(Math.abs(fleet.targets[0].position.x-floats.objects[0].x/100)>.001)
           throw Error('replacement interpolated from old object')
+        // Passing supplies leave picking immediately and their mesh keeps
+        // drifting with the voyage. A caught supply goes straight to the net.
+        const missed=fleet.targets[2].children[0], caught=fleet.targets[3].children[0]
+        const before=fleet.targets[2].position.x
+        floats.ticks=25
+        for(const i of [2,3]){
+          floats.drift[i]=i===2?31:73
+          Object.assign(floats.objects[i],{goods:[0],speed:i===2?32:0,x:floats.objects[i].x+32})
+        }
+        fleet.sync(floats,false)
+        fleet.animate(25,phases,0,25)
+        if(fleet.targets[2].visible || fleet.targets[3].visible || caught.parent.visible || !missed.parent.visible)
+          throw Error('missed and collected items must leave picking, only missed items coast')
+        fleet.animate(26,phases,0,26)
+        const trailing=missed.parent.position.x
+        if(Math.abs(trailing-before-.32)>.001) throw Error('wrong trailing speed')
+        fleet.animate(27,phases,0,26)
+        if(missed.parent.position.x!==trailing) throw Error('drift while paused')
+        fleet.animate(30,phases,0,30)
+        if(missed.parent.visible) throw Error('missed item never left')
+        floats.ticks=31
+        Object.assign(floats.objects[2],{id:201,goods:[1],x:-690})
+        fleet.sync(floats,false)
+        fleet.animate(31,phases,0,31)
+        if(!fleet.targets[2].visible || missed.parent!==fleet.targets[2] ||
+           Math.abs(fleet.targets[2].position.x+6.9)>.001) throw Error('slot not reused at bow')
+
         for (const side of [-1,1]) for(const edge of [2,4]) {
             const actor=survivor(1),root=actor.root, deck=new Group()
             deck.add(root)

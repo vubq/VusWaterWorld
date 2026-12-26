@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Bè trôi, rẽ nước theo SDF và vật tư trôi qua hai mạn trên DEV
+
+- Khóa đáy biển, bãi cạn, mảng màu nước sâu và vệt sáng đáy (`caustics`) cùng gốc tọa độ với cảnh quan năm vùng ([water.frag.glsl](web/src/terrain/ocean/water.frag.glsl), [optics.glsl](web/src/terrain/ocean/optics.glsl)); đồng bộ nhịp trôi cảnh `0,39` ô/bước, dòng mặt nước (`90%` + gió), bọt trôi ngoài khơi ([detail.ts](web/src/terrain/ocean/detail.ts)), sóng Gerstner 3D ([waves.ts](web/src/terrain/ocean/waves.ts)), đàn cá ([wildlife.ts](web/src/scene/wildlife.ts)) và rong Vườn Rong ([material.ts](web/src/models/props/seascape/material.ts)).
+- Thêm trường vệt rẽ nước theo SDF thân bè ([wake.ts](web/src/terrain/ocean/wake.ts), [foam.glsl](web/src/terrain/ocean/foam.glsl), [trails.ts](web/src/terrain/ocean/trails.ts)) dựng lại mỗi khi mở rộng sàn — nhấn bọt đón nước phía mũi `−X` và vệt nước khuấy bám chính xác mọi hình dạng bè (vuông, chữ thập, cầu tàu, góc lõm), kèm đoạn quay [docs/raft-drift.mp4](docs/raft-drift.mp4).
+- Chuyển vật tư trôi qua hai mạn theo nhịp bè trong Rust ([salvage.rs](crates/simulation/src/salvage.rs)): vận tốc `30–34 cm/bước`, sinh trước mũi, hết quyền chọn/thu khi vượt mép sau sàn `1,5` ô (lỡ nhường chỗ sau `6` bước, vớt sau `48` bước), NPC bơi đón theo vận tốc và giữ hàng đã vớt khi mất mục tiêu; [drift.ts](web/src/scene/drift.ts) nội suy theo hải trình và tách món đã tuột khỏi vùng bấm.
+
 ## 2026-12-26 · Nâng cấp 12 model vật tư và atlas chất liệu chung trên DEV
 
 - Thêm atlas chất liệu procedural `512×512` dùng chung ([material.ts](web/src/models/props/salvage/material.ts)) gồm 10 bề mặt (thớ gỗ, dây gai bện, nhôm xước gỉ, giấy bạc, nhựa/xốp, vân tre/rong, vải buồm, đá bọt, vòng gỗ) và bộ dựng lưới bo mượt có chỉ mục `SalvageMesh` ([shapes.ts](web/src/models/props/salvage/shapes.ts)) có đổ bóng tiếp xúc và vệt ẩm mép nước.

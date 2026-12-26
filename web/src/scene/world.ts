@@ -105,8 +105,8 @@ export function createWorld(
     time = t
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
-    sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ)
     voyage.advance(t, speed())
+    sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ, voyage.waterTravel)
     const pose = raft.animate(
       t,
       sea.uniforms.day.value,
@@ -117,8 +117,8 @@ export function createWorld(
       onSplash,
     )
     if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
-    wildlife(t)
-    drift.animate(t, sea.phases, sky.gain)
+    wildlife(t, voyage.distance)
+    drift.animate(t, sea.phases, sky.gain, voyage.visualTick)
     sea.updateWakes(pose)
     if (wet !== sky.rain > 0.08) {
       wet = !wet
@@ -171,7 +171,7 @@ export function createWorld(
       splashes.clear()
       chips.clear()
     }
-    if (reset || action?.type === 'tick') drift.sync(next, time, reset, speed())
+    if (reset || action?.type === 'tick') drift.sync(next, reset)
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
     building.sync(next.buildings, next.sites, action?.type === 'tick' ? time : undefined)
@@ -187,7 +187,6 @@ export function createWorld(
     if (raft.sync(next, reset)) renderer.shadowMap.needsUpdate = true
     minute = minuteOfDay(next)
     voyage.sync(next, reset)
-    drift.targets.forEach((obj, i) => (obj.visible = next.drift[i] <= next.ticks))
     mirror.invalidate()
     loop.start()
   }

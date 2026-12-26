@@ -78,13 +78,21 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Mặt biển | [Lưới](../web/src/terrain/ocean/surface.ts) · [Màu và ánh sáng](../web/src/terrain/ocean/water.frag.glsl) · [Phản chiếu](../web/src/terrain/ocean/reflection.ts) · [Khúc xạ](../web/src/terrain/ocean/refraction.ts) · [Ánh sáng dưới nước](../web/src/terrain/ocean/optics.glsl) |
 | Cảnh vùng biển | [Thư viện cụm](../web/src/models/props/seascape.ts) · [Hải lưu và bố trí](../web/src/scene/voyage.ts) · [Rừng Chìm](../web/src/models/props/seascape/forest.ts) · [Eo Thép](../web/src/models/props/seascape/strait.ts) · [Vườn Rong và Biển Lặng](../web/src/models/props/seascape/garden.ts) · [Rạn Hồng](../web/src/models/props/seascape/reef.ts) |
 | Sóng và bọt nước | [Thông số sóng](../web/src/terrain/ocean/waves.ts) · [Chuyển động](../web/src/terrain/ocean/water.vert.glsl) · [Bọt nước](../web/src/terrain/ocean/foam.glsl) · [Đường viền bè](../web/src/terrain/ocean/hull.ts) |
-| Vệt bọt và nước bắn | [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
+| Vệt bọt và nước bắn | [Rẽ nước sau bè](../web/src/terrain/ocean/wake.ts) · [Bọt trôi ngoài khơi](../web/src/terrain/ocean/detail.ts) · [Bọt trôi](../web/src/terrain/ocean/trails.ts) · [Giọt bắn khi vớt đồ hoặc xây sàn](../web/src/vfx/spray.ts) |
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
 | Giao diện | [HUD trong cùng canvas](../web/src/ui/canvas/deck.ts) · [Nét vẽ, màu, icon](../web/src/ui/canvas/paint.ts) · [Bảng](../web/src/ui/canvas/panels.ts) · [Ghép lên WebGL](../web/src/render/canvasUi.ts) |
 | Minh họa HUD | [40 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Minh họa vùng biển](../web/src/ui/assets/regionBanner.ts) · [Nút sóng](../web/src/ui/assets/icons/region.svg) |
 | Chỉ báo và tương tác | [Tình trạng thành viên](../web/src/game/condition.ts) · [Công trường](../web/src/ui/canvas/workCard.ts) · [Vùng nhận phím/chạm](../web/src/ui/canvas/input.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
+
+### Chuyển động của bè
+
+[Xem đoạn quay 1×](raft-drift.mp4). Camera bám bè. Cảnh và các mảng bọt nhỏ đi theo +X trong hệ tọa độ bè. Đầu đón nước ở −X. Giữ các điểm sáng chuyển động ngay cả giữa biển trống để người chơi đọc được hướng trôi.
+
+- [Vật tư](../web/src/scene/drift.ts) đi theo đồng hồ nội suy của [cảnh biển](../web/src/scene/voyage.ts). Rust quyết định vị trí và lúc hết hạn. Món hụt rời vùng chọn ngay rồi trôi khuất trong sóng bằng cùng model. Vật đã vớt dừng hẳn và rời mặt biển ngay. Khi ID thay đổi, đặt model ở vị trí mới, tránh kéo ngược từ đuôi về mũi.
+- [Đường viền](../web/src/terrain/ocean/hull.ts) lưu khoảng cách có dấu đến mặt sàn. Mỗi lần ghép hoặc bỏ ô, tính lại [vệt nước](../web/src/terrain/ocean/wake.ts) dựa trên khoảng cách này và phần gỗ nổi nhô ra. Kênh đỏ lưu nước khuấy sau mỗi hàng gỗ, kênh xanh lá lưu bọt tách ở góc. Kiểm tra bè chữ thập, ô lồi và cầu hẹp. Tránh dùng khung chữ nhật bao bè.
+- [Shader bọt](../web/src/terrain/ocean/foam.glsl) lấy mẫu vệt đã tính, làm lệch theo sóng và giảm dần khi tạm dừng. Bọt ngoài khơi dùng texture lặp có mipmap. Tần số theo trục trôi phải khớp chu kỳ 256 ô của shader. Sóng 3D dùng quãng đường liên tục trước khi lấy phần dư pha từng sóng.
 
 ### Cảnh quan vùng biển
 

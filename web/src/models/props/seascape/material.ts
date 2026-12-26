@@ -94,7 +94,8 @@ export function coastMaterials(clock: T.IUniform<number>, grain: T.IUniform<T.Te
         #if HABITAT == 3
           float tip=smoothstep(-0.29,0.52,position.y);
           float current=tide*1.42+position.x*2.7+position.z;
-          transformed.xz+=tip*vec2(0.114*sin(current),0.055*cos(current*0.84));
+          vec2 flowDir=normalize(vec2(modelMatrix[0][0],modelMatrix[2][0])+vec2(1e-5,0.0));
+          transformed.xz+=tip*(0.085*flowDir+vec2(0.114*sin(current),0.055*cos(current*0.84)));
           transformed.y+=0.051*tip*sin(tide*1.85+position.z*3.0);
         #elif HABITAT == 1
           float swing=sin(1.3*tide+position.x*3.0+position.z);
