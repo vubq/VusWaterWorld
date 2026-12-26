@@ -47,6 +47,7 @@ export function createRaft(scene: T.Scene) {
     phases: Float32Array,
     weather: Weather,
     speed: number,
+    splash: (x: number, z: number) => void,
   ) {
     const pose = motion.sample(phases, weather.gain)
     deck.position.y = freeboard + pose.y
@@ -57,7 +58,8 @@ export function createRaft(scene: T.Scene) {
       const movement = builders[i].animate(t, speed, phases, weather.gain)
       actor.assign(movement.job)
       if (actor.moving(movement.moving)) shadowChanged = true
-      actor.animate(t, movement.motion, movement.water)
+      actor.animate(t, movement.motion, movement.water, movement.action)
+      if (movement.splash) splash(movement.splash.x, movement.splash.z)
     })
     for (const p of people)
       if (p.visible && !p.userData.wet) patch(p.position.x, 0.006, p.position.z, 0.77 * entityScale)

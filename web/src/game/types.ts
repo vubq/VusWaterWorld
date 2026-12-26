@@ -4,6 +4,7 @@ export interface Person {
   pos: [number, number]
   water: [number, number]
   target: number | null
+  packages: number
   returning: boolean
   swimming: boolean
   resting: boolean

@@ -63,15 +63,15 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.sites` | Công trường theo thứ tự đặt, tối đa một công trường mỗi tọa độ |
 | `game.tech` | 3 cờ boolean cho Lọc nhiều tầng, Lưới đôi, Giải mã tín hiệu |
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép |
-| `game.objects`, `game.drift` | 12 vật có ID theo vòng trôi, vị trí tương đối ×100, tốc độ, ưu tiên và hàng. Trường `equipment` giữ cho ván cũ. Vật xuất hiện khi drift[i] ≤ ticks |
+| `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ và ưu tiên. Mỗi vật đang nổi có đúng một phần tử `goods` bằng 1, các phần tử còn lại bằng 0. Trường `equipment` giữ cho ván cũ. Vật xuất hiện khi drift[i] ≤ ticks |
 | `game.extra` | Hàng ID 6–11. Đang dùng 7 vỏ chai, 9 xơ, 10 vải |
 | `game.gear`, `game.drops` | Dữ liệu trang bị cũ, đã tắt hiệu ứng và mượn đồ. Hàng chờ nhập kho dạng [x,z,hàng] |
-| `game.collected` | Số lượt thu hồi đã giao thành công, một kiện có thể được chia thành nhiều chuyến |
+| `game.collected` | Số món thu hồi đã giao, giữ nguyên điểm tích lũy cũ |
 | `game.log` | Tối đa 20 chuỗi, mới nhất trước |
 
 `Site` có tọa độ, loại, `worker` thực hiện, `assigned` chỉ định, `priority`, đường và mốc tới nơi. `WorkOrder` trải phẳng trong JSON gồm `work,total,cost,supplied,spent,fraction,credit`. Ở đơn vị công n, số vật tư lắp lũy kế bằng `round(sum(cost) × n / total)`. Hàng ở kho, đang mang, đã tập kết và đã dùng được hạch toán riêng.
 
-`Person` có ID ổn định, `job` ưu tiên, `xp` và `branches` theo ID nghề. Các ô 1–3 giữ lịch sử. `pos` là ô sàn, `water` dùng đơn vị như vật trôi. `target` giữ chỗ theo slot, `haul` xác định công trường của vật tư trong túi. `cargo` lưu lượng hàng cần giao. Để tính bốn ô và tải trọng, cộng `meals`, `bottles` và `empty` lần lượt vào các ID 3, 4 và 7 trước khi chia chồng. Phần cá nhân không được tính là hàng cần giao. `found` của ván cũ chiếm một ô đến khi giao. Xem [kiểu dữ liệu](../web/src/game/types.ts). Hai lệnh cũ `collect` và `assign` đã gỡ.
+`Person` có ID ổn định, `job` ưu tiên, `xp` và `branches` theo ID nghề. Các ô 1–3 giữ lịch sử. `pos` là ô sàn, `water` dùng đơn vị như vật trôi. `target` giữ chỗ theo slot, `haul` xác định công trường của vật tư trong túi. `cargo` lưu lượng hàng cần giao. `packages` đếm món đã vớt trong chuyến hiện tại, tối đa 3 cho chuyến mới, về 0 khi dỡ hàng. Ván JSON 3 cũ giữ nguyên hàng trong kho và trên người. Với kiện hỗn hợp còn trôi, `prepare` giữ một đơn vị của loại đầu tiên theo ID, giữ mã vật và ưu tiên. Không cấp phần còn lại vào kho. Để tính bốn ô và tải trọng, cộng `meals`, `bottles` và `empty` lần lượt vào các ID 3, 4 và 7 trước khi chia chồng. Phần cá nhân không được tính là hàng cần giao. `found` của ván cũ chiếm một ô đến khi giao. Xem [kiểu dữ liệu](../web/src/game/types.ts). Hai lệnh cũ `collect` và `assign` đã gỡ.
 
 ## Ghi đồng thời và lỗi
 

@@ -28,7 +28,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 ## Chơi lần đầu trên DEV
 
-1. Chạm một vật trôi để xem và đánh dấu ưu tiên. NPC tự lấy sát mạn hoặc bơi ra, mang về và nhập kho.
+1. Chạm một vật trôi để xem và đánh dấu ưu tiên. NPC vớt bằng tay sát mạn hoặc bơi ra giăng lưới, mỗi lần lấy một món, tối đa ba món mỗi chuyến rồi mang về kho.
 2. Mở **Xây dựng → Sàn bè → Đặt xây**, chọn ô xanh. Có thể chọn thợ hoặc để nhóm tự phân công. Chạm NPC rồi chọn **ⓘ**, hoặc mở **Thành viên** và chọn một thẻ. Chọn **Túi** để xem bốn ô hành trang. Chạm món đồ để mở chi tiết. Năm ô trang bị quanh nhân vật đang khóa.
 3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**.
 

@@ -241,7 +241,7 @@ function end({ g }: HudState): Page {
       kind: 'inspector',
     },
     {
-      title: 'Đã vớt ' + g.collected + ' kiện hàng',
+      title: 'Đã vớt ' + g.collected + ' món đồ',
       detail: 'Ưu tiên thức ăn và nước ngọt ở hành trình sau.',
       icon: 'bag',
     },

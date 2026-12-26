@@ -1,11 +1,18 @@
 import * as T from 'three'
 import { avoidObstacles, route } from './builder'
+import { board } from './boarding'
 import { footprint } from '../game/catalog'
 import type { Game, Person } from '../game/types'
 import type { ConstructionMotion } from '../models/characters/motion'
+import { buildSeconds } from '../models/characters/animation/build'
 import { strideLength } from '../models/characters/animation/walk'
-import { driftModel } from '../models/props/drift'
 import { floatOnWaves } from '../terrain/ocean/waves'
+import type { ActionMotion } from '../models/characters/animation/actions'
+
+// A preferred profession or generic cargo alone never implies a salvage trip.
+function salvageTrip(p: Person, g: Game) {
+  return (p.target != null && !!g.objects[p.target]) || (p.returning && p.packages > 0)
+}
 
 export function crewMotion(id: number, root: T.Object3D) {
   let person: Person,
@@ -17,27 +24,68 @@ export function crewMotion(id: number, root: T.Object3D) {
     distance = 0,
     yaw = 0.7,
     water = 0,
-    goalWater = 0,
-    fromWater = 0
+    clock = 0
   let site = false,
     low = false,
     working = false
-  const pack = driftModel(1)
-  pack.scale.setScalar(0.64)
-  root.add(pack)
-  const previous = new T.Vector3(),
+  const from = new T.Vector3(),
+    to = new T.Vector3(),
+    previous = new T.Vector3(),
     surface = new T.Vector3(),
     tilt = { x: 0, z: 0 }
+  const action: ActionMotion = {
+    time: 0,
+    progress: 1,
+    crossing: 0,
+    salvaging: false,
+    hauling: false,
+    unload: false,
+    items: [],
+    catchAt: null,
+  }
+
   function sync(g: Game, reset: boolean) {
     const next = g.people[id]
     const work = g.sites.find((s) => s.worker === id)
     site = !!work
     working = site && next.working
     low = work?.kind === 0
+    // Orders can cancel a task without advancing the simulation (also on pause).
+    // Update intent without restarting an in-flight crossing or replaying a catch.
+    if (!reset && g.ticks === tick) {
+      const changed =
+        next.target !== person.target ||
+        next.returning !== person.returning ||
+        next.haul !== person.haul ||
+        next.packages !== person.packages
+      if (changed) {
+        action.salvaging = salvageTrip(next, g)
+        action.hauling = next.haul != null
+        action.catchAt = null
+        action.unload = false
+        person = next
+      }
+      return changed
+    }
+    const old = reset ? undefined : person
     person = next
-    root.userData.wet = person.swimming
-    pack.visible = root.userData.carry = person.found != null || person.cargo.some((n) => n > 0)
-    if (!reset && g.ticks === tick) return false
+    action.crossing = old ? Number(person.swimming) - Number(old.swimming) : 0
+    action.unload = !!old?.packages && !next.packages && !next.cargo.some(Boolean)
+    action.catchAt = null
+    action.splashed = false
+    const added =
+      old && next.packages > old.packages ? next.cargo.findIndex((n, k) => n > old.cargo[k]) : -1
+    const caughtSlot = added >= 0 ? (old?.target ?? null) : null
+    action.salvaging = salvageTrip(next, g) || caughtSlot != null
+    action.hauling = next.haul != null
+    const load = next.cargo
+    if (!old || (added < 0 && next.packages !== old.packages) || !next.packages) action.items = []
+    // Retain the stacking order across strokes. A restored trip only has counts.
+    if (added >= 0 && action.items.length < 3) action.items.push(added)
+    if (action.items.length === 0)
+      for (let k = 0; k < load.length; k++) {
+        for (let j = 0; j < load[k] && action.items.length < 3; j++) action.items.push(k)
+      }
     const [x, z] = person.swimming ? person.water.map((v) => v / 100) : person.pos
     const dest = new T.Vector3(x, 0, z)
     let wx = x,
@@ -48,8 +96,8 @@ export function crewMotion(id: number, root: T.Object3D) {
       )
       if (other.length > 1) {
         const j = other.indexOf(person)
-        dest.x += (j - (other.length - 1) / 2) * 0.31
-        dest.z += j % 2 ? 0.145 : -0.145
+        dest.x += (j - (other.length - 1) / 2) * 0.28
+        dest.z += j % 2 ? 0.125 : -0.125
       }
       if (work) {
         const [fw, fd] = footprint(work.kind)
@@ -58,46 +106,91 @@ export function crewMotion(id: number, root: T.Object3D) {
         if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : 0.28)
       }
     }
-    const from = root.position.clone().setY(0)
+    from.copy(root.position).setY(0)
     const points =
-      person.swimming || water > 0.05 ? [from, dest] : avoidObstacles([from, dest], g, { x: wx, z: wz })
-    const end = points[points.length - 1]
-    if (work && working) yaw = Math.atan2(wx - end.x, wz - end.z)
+      person.swimming || action.crossing
+        ? [from, dest]
+        : avoidObstacles([from, dest], g, { x: wx, z: wz })
+    to.copy(points[points.length - 1])
+    if (action.crossing) {
+      if (action.crossing > 0 && Math.hypot(from.x - next.pos[0], from.z - next.pos[1]) > 0.45)
+        from.set(next.pos[0], 0, next.pos[1])
+      const side = Math.sign(action.crossing > 0 ? to.z : from.z)
+      yaw = side * action.crossing > 0 ? 0 : Math.PI
+    } else if (caughtSlot != null) {
+      const f = g.objects[caughtSlot]
+      action.catchAt = new T.Vector3(f.x / 100, 0, f.z / 100)
+      action.catchYaw = caughtSlot * 1.422
+      yaw = Math.atan2(action.catchAt.x - x, action.catchAt.z - z)
+    } else if (action.unload) {
+      let best = Infinity
+      for (const [kind, x0, z0] of g.buildings)
+        if (kind === 4) {
+          const dx = x0 + 0.5 - x,
+            dz = z0 + 0.5 - z
+          if (dx * dx + dz * dz < best) {
+            best = dx * dx + dz * dz
+            yaw = Math.atan2(dx, dz)
+          }
+        }
+    } else if (work && working) yaw = Math.atan2(wx - to.x, wz - to.z)
+    else if (next.target != null && from.distanceTo(to) < 0.05) {
+      const f = g.objects[next.target]
+      yaw = Math.atan2(f.x / 100 - x, f.z / 100 - z)
+    }
     duration = Math.max(1, Math.min(3, g.ticks - tick))
     tick = g.ticks
     elapsed = 0
-    fromWater = water
-    goalWater = Number(person.swimming)
     path = undefined
-    if (reset || from.distanceTo(end) > 3.5) {
-      root.position.copy(end)
-      water = fromWater = goalWater
-    } else if (from.distanceTo(end) > 0.005) path = route(points)
-    return !!path || reset
+    if (reset || (!action.crossing && from.distanceTo(to) > 3.5)) {
+      root.position.copy(to)
+      water = Number(person.swimming)
+      elapsed = duration
+    } else if (!action.crossing && from.distanceTo(to) > 0.005) path = route(points)
+    return !!path || reset || action.salvaging || action.unload || !!action.crossing
   }
   function animate(t: number, speed: number, phases: Float32Array, gain: number) {
     const dt = Math.min(0.12, Math.max(0, t - last)) * speed
     last = t
-    elapsed += dt
+    clock += dt
+    action.time = clock
+    // Leave room for the clock's 200 ms poll. Integrate the rate so pressing
+    // pause or changing speed never rewinds an ongoing jump or net stroke.
+    elapsed += dt / (speed === 3 ? 0.6 : speed === 2 ? 0.8 : 0.96)
     const a = Math.min(1, elapsed / duration)
-    water = fromWater + (goalWater - fromWater) * a * a * (3 - 2 * a)
+    action.progress = a
     let walking = false
-    if (path) {
-      previous.copy(root.position).setY(0)
-      path.getPoint(a, root.position)
-      const d = root.position.distanceTo(previous)
-      if (d > 0.00001) {
-        yaw = Math.atan2(root.position.x - previous.x, root.position.z - previous.z)
-        distance += d
-        walking = true
-      }
-      if (a >= 1) path = undefined
-    }
     root.position.y = 0
+    if (action.crossing) {
+      water =
+        action.crossing > 0
+          ? board(root.position, from, to, a, true)
+          : board(root.position, to, from, a, false)
+    } else {
+      water = Number(person.swimming)
+      if (path) {
+        previous.copy(root.position).setY(0)
+        path.getPoint(a, root.position)
+        const d = root.position.distanceTo(previous)
+        if (d > 0.00001) {
+          if (!action.catchAt && !action.unload)
+            yaw = Math.atan2(root.position.x - previous.x, root.position.z - previous.z)
+          distance += d
+          walking = true
+        }
+        if (a >= 1) path = undefined
+      }
+      if (action.catchAt && !water)
+        root.position.z = to.z + Math.sign(action.catchAt.z) * 0.26 * Math.sin(Math.PI * a)
+    }
+    const splash =
+      !!root.userData.wet !== water > 0.55 || (action.catchAt && a >= 0.5 && !action.splashed)
+    if (action.catchAt && a >= 0.5) action.splashed = true
+    root.userData.wet = water > 0.55
     if (water > 0) {
       floatOnWaves(root.position.x, root.position.z, phases, surface, tilt, gain)
       const deck = root.parent!
-      root.position.y =
+      root.position.y +=
         water *
         (surface.y -
           deck.position.y +
@@ -105,19 +198,26 @@ export function crewMotion(id: number, root: T.Object3D) {
           deck.rotation.z * root.position.x -
           0.74 * root.scale.y)
     }
-    pack.position.set(0.19, 0.55 + 0.29 * water, 0.22 - 0.55 * water)
+    if (action.catchAt) {
+      const f = action.catchAt
+      floatOnWaves(f.x, f.z, phases, surface, tilt, gain)
+      action.contact ??= new T.Vector3()
+      action.contact.copy(surface)
+    }
     const motion: ConstructionMotion = {
       yaw,
       strike: 0,
       stride: walking && water < 0.3 ? distance / (strideLength * root.scale.y) : undefined,
       working,
-      workCycle: (t / 2.4 + id * 0.2) % 1,
+      workCycle: (clock / buildSeconds + id * 0.2) % 1,
       low: low ? 1 : 0,
     }
     return {
       motion,
       water,
-      moving: walking || water > 0 || working,
+      action,
+      splash: splash ? (action.contact && action.catchAt ? action.contact : root.position) : null,
+      moving: walking || water > 0 || working || action.salvaging || action.unload || !!action.crossing,
       job: site || working ? 5 : person.resting ? 4 : 0,
     }
   }

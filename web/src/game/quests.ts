@@ -15,7 +15,7 @@ export function quest(g: Game): [string, number, number, string, string] {
       milestones[0],
       g.collected,
       3,
-      'Chạm kiện trôi để ưu tiên. Thủy thủ sẽ bơi ra vớt khi đến gần.',
+      'Chạm vật trôi để ưu tiên. Thủy thủ sẽ bơi ra vớt khi đến gần.',
       '',
     ]
   if (!floor) return [milestones[1], floor, 1, 'Đặt một ô sàn ở mép bè và đợi thợ ghép ván.', 'build']
@@ -24,7 +24,7 @@ export function quest(g: Game): [string, number, number, string, string] {
       milestones[2],
       Math.min(8, g.stock[5]),
       8,
-      'Thu hồi tri thức từ các kiện trôi để mở hải trình.',
+      'Thu hồi tri thức từ vật trôi để mở hải trình.',
       'science',
     ]
   if (!g.zone)

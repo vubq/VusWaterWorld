@@ -6,7 +6,7 @@
 
 - Cảnh Blender `assets/characters/survivors.blend` (tạo bằng [avatars-blender.py](../scripts/avatars-blender.py)) có hai collection `male` và `female`. Chọn `male_Avatar` hoặc `female_Avatar` trong Outliner, bật **Overlays** bằng Shift + Alt + Z và chuyển sang **Pose Mode** bằng Ctrl + Tab. Chọn xương, nhấn R để xoay. Alt + R trả góc xoay về ban đầu.
 - Hai tệp `assets/characters/base-male.glb` và `assets/characters/base-female.glb` (xuất bằng `python3 tests/avatars.py --export`) dùng diện mạo Minh và An với hệ số chiều cao 1. Hai file giữ tư thế gốc, tay hơi mở, tách `Body`, `Underwear`, `Face` (cả đầu) và `Hair`. Màu nằm trên đỉnh lưới. Có thể ẩn tóc để thử tóc mới. Đồ lót là một phần của bộ nền, giữ lại khi thiết kế đồ ngoài.
-- Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Hai clip đã xuất thành keyframe. Blender giữ các xương FK để chỉnh tiếp. Phần tính góc khớp chân chạy trong Three.js.
+- Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Ba clip đã xuất thành keyframe. Blender giữ các xương FK để chỉnh tiếp. Phần tính góc khớp chân chạy trong Three.js.
 
 ## Hoạt ảnh Idle, Walk và Build
 
@@ -17,10 +17,29 @@
 | [Build](../web/src/models/characters/animation/build.ts) | 2,4 giây | Thi công tay không (không cầm dụng cụ): chân trụ so le bám sàn, cúi thấp hơn khi ghép sàn bè (`kind = 0`) hoặc đứng khuỵu nhẹ cho công trình; luân phiên giữ–đặt ván, kéo siết dây buộc trái/phải và ép chặt bằng hai lòng bàn tay; tự hạ tay nghỉ chờ khi thiếu vật tư. |
 
 - **Dáng đứng trong game** (nhân vật dựng bằng code) khác clip GLB hữu hạn: chân giữ chỗ, vai hạ và khuỷu tay không đối xứng, thở/chớp mắt lệch nhịp. [Bộ chọn động tác](../web/src/models/characters/animation/standing.ts) dùng ID nhân vật và thời gian hiển thị để lần lượt rút bốn động tác: đổi chân trụ, nhìn ngang, thả cổ tay, nhấc rồi thả một vai. Mỗi nhân vật có cửa sổ riêng 11,5–14 giây với một động tác dài 3,1–4,8 giây; còn lại chỉ thở và chớp mắt. Không lặp liền động tác kể cả lúc đổi nhóm. Chuyển sang đi, làm xây dựng hay nghỉ thì dáng đứng tan dần. Không tạo hành vi mới cho nghề, không dùng RNG của mô phỏng và không lưu lịch hoạt ảnh. Clip GLB trong bảng trên giữ vòng lặp sáu giây cũ để tiếp tục dùng trong Blender.
-- Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc, tính độ dài cung và điều khiển pha thi công `Build` (tự dừng khi game tạm dừng hoặc thiếu vật tư, tăng nhịp nhẹ theo tốc độ `1×–3×`). [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
+- Trong game, [crewMotion.ts](../web/src/scene/crewMotion.ts) bám đường đi Rust, bo các góc, tính độ dài cung và điều khiển pha thi công `Build` (tự dừng khi game tạm dừng hoặc thiếu vật tư, tăng nhịp nhẹ theo tốc độ `1×–3×`). [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
 - Hai base, năm bộ mẫu cũ và hai bộ khởi đầu xuất cục bộ trong `assets/characters/outfits/` đều chứa ba clip tại chỗ (`Idle`, `Walk`, `Build`). Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk` hoặc `Build`, game ưu tiên clip tương ứng lúc di chuyển/thi công.
 - Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle`, `an_Walk` hoặc `an_Build`. Đặt vùng phát từ 0 đến 359 cho Idle, 0 đến 47 cho Walk hoặc 0 đến 143 cho Build. Khung cuối lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
 - [tests/animation.ts](../tests/animation.ts) lấy mẫu từ cùng mã chuyển động để tạo clip khi xuất GLB, kiểm tra điểm nối, tiếp xúc sàn, dừng và đổi tuyến. Video là bản xem trước riêng, không được tạo lại bởi lệnh xuất GLB.
+
+## Đạo cụ theo hành động
+
+[crewMotion.ts](../web/src/scene/crewMotion.ts) chuyển trạng thái mô phỏng thành `ActionMotion`. [survivor.ts](../web/src/models/characters/survivor.ts) tạo tư thế nền, hòa dáng bơi rồi gọi [actions.ts](../web/src/models/characters/animation/actions.ts) mỗi khung hình. Khi NPC đổi việc, trình dựng chọn lại các lớp hiển thị từ trạng thái hiện tại. Cách này xử lý cả chuyển trực tiếp từ việc này sang việc khác và ngắt việc khi đồng hồ dừng.
+
+| Tình huống | Trang bị cầm tay | Động tác và đạo cụ |
+| --- | --- | --- |
+| Đứng, đi bình thường, chờ vật tư | Hiện món đang gắn | Tay trống nếu chưa gắn đồ |
+| Nghỉ, bơi thông thường, qua mạn | Ẩn đồ hai tay | [Bơi](../web/src/models/characters/animation/swim.ts), [chống tay và co chân](../web/src/models/characters/animation/boarding.ts) |
+| Bơi vớt vật trôi | Ẩn đồ hai tay | [Giăng và túm lưới](../web/src/models/characters/animation/net.ts) theo độ ngập, gồm lúc bơi về có hàng. Khi gọi về tay trắng, thu lưới ngay |
+| Nhặt sát mạn, vận chuyển vật tư xây dựng, giao hàng | Ẩn đồ hai tay | [Động tác trên sàn](../web/src/models/characters/animation/deckWork.ts) dùng [model hàng](../web/src/models/characters/animation/cargo.ts) lúc nhặt hoặc vận chuyển. Người thu gom lên sàn đi về kho tay không |
+| Đang thi công | Ẩn đồ hai tay | Clip nền giữ và siết dây bằng tay. [Búa](../web/src/models/characters/animation/hammering.ts) gắn tay phải ở nhịp gõ cuối chu kỳ, đồng bộ với tốc độ mô phỏng |
+
+### Thêm động tác hoặc trang bị
+
+1. Thêm lựa chọn trong `selectAction` và khai báo chính sách `equipmentVisible` cho tay trái, tay phải. Dùng dữ liệu hành động cụ thể. Khi thêm việc dưới nước, giữ nhánh bơi thường làm mặc định. Chỉ nhánh thu gom được vẽ lưới. Tránh suy đoán từ chuỗi mô tả, nghề ưu tiên hay vật trong túi.
+2. Với rig dựng bằng code, dùng `actor.setHandEquipment('Right', model)` hoặc `'Left'` để gắn một model riêng của NPC vào nhóm dưới `Socket_RightGrip` hoặc `Socket_LeftGrip`. Truyền `null` để tháo. Lớp hoạt ảnh chỉ ẩn nhóm cha nên giữ nguyên trạng thái từng bộ phận. Thay món trong lúc ẩn sẽ hiện đúng món mới sau đó. Hệ thống trang bị trong gameplay vẫn khóa. GLB ngoài dùng clip riêng, cần liên kết rig thủ công khi tích hợp.
+3. Đặt động tác riêng trong `animation/`, dùng [grasp.ts](../web/src/models/characters/animation/grasp.ts) để khép ngón sau tư thế nền. Đạo cụ tạm dùng model riêng, tạo khi cần, tái sử dụng và ẩn ngay khi rời động tác. Không gắn đạo cụ vào nhóm trang bị, ghi vào túi hay cộng thuộc tính. Giữ nguyên thân, tóc, quần áo và phụ kiện trừ khi hành động có yêu cầu riêng.
+4. Bổ sung bài thử đổi và tháo trang bị giữa chừng, chuyển thẳng giữa các việc, hủy cùng tick và tải lại ván. Kiểm tra cả hai tay ở tất cả nhân vật. Đối chiếu [kiểm thử](testing.md).
 
 ## Thay diện mạo
 
@@ -35,7 +54,7 @@ Mã nằm ở [web/src/models/characters](../web/src/models/characters/). Chỉn
 | `style` nữ | `bun`, `bob`, `pony`, `braid`, `waves`, `pixie` |
 | `beard` nam | `none`, `stache`, `goatee`, `trim`, `full` |
 
-[appearance.ts](../web/src/models/characters/appearance.ts) tính tỷ lệ cơ thể. [sculpt.ts](../web/src/models/characters/sculpt.ts) dựng khối mượt với vật liệu `MeshLambertMaterial` riêng (`flatShading: false`), tính pháp tuyến mượt theo ngưỡng góc gãy `64°` (giữ cạnh sắc ở mũ, đế giày, đai lưng, túi), chia mượt đường cong `lock` bằng Catmull-Rom và dùng khối cầu mịn cho mắt/tai/búi tóc. [body.ts](../web/src/models/characters/body.ts) và [underwear.ts](../web/src/models/characters/underwear.ts) dựng lớp gốc. [face.ts](../web/src/models/characters/face.ts) và [hair.ts](../web/src/models/characters/hair.ts) dựng đầu, mắt, miệng, râu và tóc. Game ghép hình thể và đồ mặc vào một `SkinnedMesh` cho mỗi nhân vật. Hai tay để trống ở mọi nghề, kể cả thi công. Model dụng cụ được giữ ở [tools](../web/src/models/tools/).
+[appearance.ts](../web/src/models/characters/appearance.ts) tính tỷ lệ cơ thể. [sculpt.ts](../web/src/models/characters/sculpt.ts) dựng khối mượt với vật liệu `MeshLambertMaterial` riêng (`flatShading: false`), tính pháp tuyến mượt theo ngưỡng góc gãy `64°` (giữ cạnh sắc ở mũ, đế giày, đai lưng, túi), chia mượt đường cong `lock` bằng Catmull-Rom và dùng khối cầu mịn cho mắt/tai/búi tóc. [body.ts](../web/src/models/characters/body.ts) và [underwear.ts](../web/src/models/characters/underwear.ts) dựng lớp gốc. [face.ts](../web/src/models/characters/face.ts) và [hair.ts](../web/src/models/characters/hair.ts) dựng đầu, mắt, miệng, râu và tóc. Game ghép hình thể và đồ mặc vào một `SkinnedMesh` cho mỗi nhân vật. Các nhân vật khởi đầu để trống hai tay. Đạo cụ xuất hiện theo hành động. Model dụng cụ được giữ ở [tools](../web/src/models/tools/).
 
 ## So sánh bốn thể hình
 

@@ -148,8 +148,12 @@ impl Game {
                 self.construct(n, i);
             }
             Task::Salvage(slot) => {
-                self.people[i].target = Some(slot);
-                self.salvage(i, slot, rules)
+                if self.people[i].target.is_none() {
+                    self.people[i].target = Some(slot);
+                    self.people[i].reason = "Đón vật tư".into();
+                } else {
+                    self.salvage(i, slot, rules)
+                }
             }
             Task::Idle => {
                 let p = &mut self.people[i];
@@ -194,7 +198,7 @@ impl Game {
         if delivered && count > 0 {
             if self.collected < 3 && self.collected + u32::from(count) >= 3 {
                 self.record(
-                    "Dưới đáy thùng có dòng chữ khắc ngược. Có lẽ còn những người khác ngoài kia.",
+                    "Một món đồ vừa vớt có dòng chữ khắc ngược. Có lẽ còn những người khác ngoài kia.",
                 )
             }
             self.collected += u32::from(count);

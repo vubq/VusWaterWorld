@@ -31,7 +31,7 @@ function details(s: HudState, layer: ItemWindow) {
   if (source === 'float') {
     const slot = g.objects.findIndex((o) => o.id === s.floatId)
     const n = slot >= 0 && g.drift[slot] <= g.ticks ? g.objects[slot].goods[k] : 0
-    return { title: 'Vật trôi', n, summary: n ? 'Trong kiện  ×' + n : 'Đã rời kiện', note: '' }
+    return { title: 'Vật trôi', n, summary: n ? 'Trên biển  ×' + n : 'Không còn trên biển', note: '' }
   }
   const { stacks, counts } = depotInventory(g)
   const total = counts[k]

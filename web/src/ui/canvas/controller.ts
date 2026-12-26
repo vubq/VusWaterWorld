@@ -448,7 +448,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       })
       if (!gains.length) gains.push([-1, next.collected - prior.collected])
       s.gains = gains
-      announce('Đã nhập kho · ' + (next.collected - prior.collected) + ' kiện')
+      announce('Đã nhập kho · ' + (next.collected - prior.collected) + ' món')
       clearTimeout(deliveryExpiry)
       deliveryExpiry = window.setTimeout(() => {
         s.gains = undefined
@@ -457,7 +457,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     if (a?.type === 'target') {
       if (s.panel === 'float' && s.floatId === a.id) show('')
-      toast(a.mode > 0 ? 'Đã ưu tiên kiện hàng' : a.mode < 0 ? 'Đã bỏ qua' : 'Thủy thủ tự chọn')
+      toast(a.mode > 0 ? 'Đã ưu tiên món đồ' : a.mode < 0 ? 'Đã bỏ qua' : 'Thủy thủ tự chọn')
     }
     if (a?.type === 'build') {
       cancelPlacement()
@@ -491,7 +491,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       Math.floor(next.ticks / 20) !== Math.floor(prior.ticks / 20) &&
       next.people.some((p) => p.health && (p.thirst < 30 || p.hunger < 30))
     )
-      toast('Thiếu khẩu phần · Ưu tiên kiện và thùng nước')
+      toast('Thiếu khẩu phần · Ưu tiên đồ ăn và chai nước')
     if (!next.people.some((p) => p.health)) {
       speed(0)
       show('end')

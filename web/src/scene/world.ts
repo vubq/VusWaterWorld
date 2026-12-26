@@ -50,6 +50,10 @@ export function createWorld(
   const shower = rain(scene, sea)
   const splashes = spray(scene)
   const chips = woodChips(raft.deck)
+  function onSplash(x: number, z: number) {
+    sea.splash(x, z, 0.64)
+    splashes.burst(x, 0, z, sea.uniforms.time.value, 0.51)
+  }
   let time = 0
   function impact(site: Site, count: number, resource: number) {
     const { x, z, kind, worker } = site
@@ -100,7 +104,15 @@ export function createWorld(
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
     sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ)
-    const pose = raft.animate(t, sea.uniforms.day.value, shadows.patch, sea.phases, sky, speed())
+    const pose = raft.animate(
+      t,
+      sea.uniforms.day.value,
+      shadows.patch,
+      sea.phases,
+      sky,
+      speed(),
+      onSplash,
+    )
     if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
     wildlife(t)
     drift.animate(t, sea.phases, sky.gain)
@@ -156,15 +168,6 @@ export function createWorld(
       splashes.clear()
       chips.clear()
     }
-    if (action?.type === 'tick')
-      next.people.forEach((p, i) => {
-        const actor = raft.people[i]
-        if (!!actor.userData.wet !== p.swimming || (p.swimming && next.ticks % 2 === 0)) {
-          const { x, z } = actor.position
-          sea.splash(x, z, 0.6)
-          splashes.burst(x, 0, z, sea.uniforms.time.value, 0.43)
-        }
-      })
     if (reset || action?.type === 'tick') drift.sync(next, time, reset, speed())
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors

@@ -35,7 +35,7 @@ Sự thật này **không được kể thẳng ở màn mở đầu**. Người
 
 ## 3. Cộng đồng sống sót và nhân vật
 
-Trên DEV, manh mối thứ hai xuất hiện khi giao đủ ba lượt hàng. Minh ưu tiên xây, An và Hải ưu tiên thu gom. Cả nhóm có thể chuyển nghề. Bảng dưới mô tả production.
+Trên DEV, manh mối thứ hai xuất hiện khi giao đủ ba món thu hồi. Dấu khắc ngược nằm trên một món đồ vừa vớt. Minh ưu tiên xây, An và Hải ưu tiên thu gom. Cả nhóm có thể chuyển nghề. Bảng dưới mô tả production.
 
 ### Ba thành viên khởi đầu (đã có ở `0.1.0`)
 

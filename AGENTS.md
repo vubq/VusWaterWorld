@@ -36,6 +36,13 @@
 - **NPC theo kiểu RPG.** Chọn người → ⓘ hoặc thẻ Thành viên → nhân vật 3D, ô mặc đồ, thanh chỉ số và các tab. Thiết kế tăng cấp, phân điểm, so sánh trang bị và cây kỹ năng bằng hình khi được duyệt. Phân biệt cấp nghề và cấp nhân vật. Không hiển thị dữ liệu giả hoặc kích hoạt tính năng chưa có luật.
 - **PC và mobile.** Lật trang tại chỗ, giữ mép dưới khi màn dọc hoặc thấp, nút lùi ở góc. Vùng chạm chính ≥44 × 44 px CSS. Không dùng focus HTML mặc định cho HUD. Giữ dấu chọn bàn phím, hỗ trợ chạm và giảm chuyển động. Khi sửa hiển thị, kiểm tra [luồng HUD](docs/testing.md#kiểm-tra-hud-và-thao-tác) trên game thật, cả màn dọc và ngang.
 
+## Quy tắc bắt buộc cho hoạt ảnh NPC và đạo cụ
+
+- Đọc [quy tắc hoạt ảnh theo hành động](docs/avatars.md#đạo-cụ-theo-hành-động). Thêm hành động vào [actions.ts](web/src/models/characters/animation/actions.ts), quy định rõ từng tay được hiện trang bị nào và tách động tác đặc thù thành module. Chọn theo hành động đang diễn ra. Nghề, trạng thái bơi hoặc có hàng trong túi không đủ để suy ra đạo cụ.
+- Gắn model trang bị cầm tay qua `setHandEquipment`. Đạo cụ tạm thuộc hoạt ảnh, độc lập với trang bị và túi đồ. Không sửa dữ liệu để đổi hình. Giữ quần áo, tóc và phụ kiện khi hành động không yêu cầu thay đổi. Khi kết thúc, đổi hoặc hủy việc, trả đúng trang bị hiện tại kể cả vừa thay hoặc tháo giữa chừng.
+- Lưới mềm chỉ hiện khi đã xuống nước vớt vật trôi, kể cả đoạn bơi mang đồ về. Thu lưới trước khi lên sàn. Bơi vì việc khác, nhặt sát mạn và giao hàng đều không hiện lưới. Chỉ hiện búa ở nhịp gõ khi đang thi công.
+- Kiểm tra `tests/models.py` và `tests/avatars.py` khi sửa rig hoặc hoạt ảnh. Thử đổi thẳng giữa hai hành động, ngắt lúc tạm dừng và tải lại khi đang làm.
+
 ## Quy tắc bắt buộc khi tạo hoặc thay model xây dựng
 
 - Mỗi loại có thể xây, kể cả sàn và GLB, phải có **một model chia thành các bộ phận có tên, lắp theo tiến độ và vật tư đã dùng**. Hình mờ chỉ dùng lúc ngắm ô đặt. Sau khi đặt chỉ hiện dấu quây bằng vật liệu sinh tồn và các phần đã lắp. Bảo đảm có các hình thái nền, thân, chi tiết và hoàn thành. Từng công trình tự chọn mốc phù hợp.

@@ -167,7 +167,7 @@ fn research_opens_travel_and_zone_bonus() {
     assert_eq!(g.stock[3], previous[3] - 2);
     assert_eq!(g.stock[4], previous[4] - 2);
     advance(&mut g, 1);
-    assert_eq!(g.objects[0].goods[0], 5);
+    assert!(g.objects.iter().all(|f| f.goods.iter().sum::<u16>() == 1));
 }
 
 #[test]
@@ -541,4 +541,117 @@ fn storage_depot_occupies_four_tiles_and_expands_capacity() {
     assert_eq!(full.stock[0], 46 * 99 + 50);
     assert_eq!(full.used_slots(), 51);
     assert!(full.drops.is_empty());
+}
+
+#[test]
+fn single_items_and_three_scoops_before_unloading() {
+    let mut g = asleep_sea();
+    for i in [0, 2, 4] {
+        g.drift[i] = 0;
+    }
+    g.prepare(&RULES);
+    for (i, f) in g.objects.iter_mut().step_by(2).take(3).enumerate() {
+        f.goods = [0; 12];
+        f.goods[i] = 1;
+        f.x = 100;
+        f.z = 387 + 8 * i as i16;
+        f.speed = 0;
+    }
+    g.people[0].recall_until = 100;
+    g.people[2].recall_until = 100;
+    let initial = g.stock;
+    let mut caught = 0;
+    let mut entered = false;
+    let mut climbed = false;
+    for _ in 0..30 {
+        advance(&mut g, 1);
+        let p = &g.people[1];
+        if p.swimming {
+            assert!(p.water.1 >= 300);
+            entered = true;
+        } else if entered {
+            climbed = true;
+        }
+        if g.collected > 0 {
+            break;
+        }
+        assert_eq!(g.stock, initial);
+        assert!(p.packages >= caught && p.packages <= caught + 1);
+        assert_eq!(p.packages, p.cargo.iter().sum::<u16>());
+        caught = p.packages;
+        g = copy(&g);
+    }
+    assert!(entered && climbed);
+    assert_eq!((caught, g.collected), (3, 3));
+    for (k, n) in initial.iter().enumerate().take(3) {
+        assert_eq!(g.stock[k], n + 1)
+    }
+    assert_eq!(g.people[1].packages, 0);
+    assert!(!g.people[1].has_cargo());
+}
+
+#[test]
+fn raft_extensions_and_legacy_debris_keep_net_trips_valid() {
+    let mut g = Game::default();
+    g.objects[0].goods = [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    g.people[0].cargo[0] = 2;
+    g.people[0].returning = true;
+    g.buildings
+        .extend([(0, 0, 3), (0, 0, 4), (0, 1, 3), (0, -1, -3)]);
+    g.prepare(&RULES);
+    assert_eq!(g.people[0].cargo[0], 2);
+    for _ in 0..960 {
+        advance(&mut g, 1);
+        for (i, f) in g.objects.iter().enumerate() {
+            assert_eq!(
+                f.goods.iter().sum::<u16>(),
+                u16::from(g.drift[i] <= g.ticks)
+            );
+        }
+        for p in &g.people {
+            assert!(p.packages <= 3);
+            if p.swimming {
+                for &(_, x, z) in g.buildings.iter().filter(|&&(k, _, _)| k == 0) {
+                    assert!((x * 100 - p.water.0).abs().max((z * 100 - p.water.1).abs()) >= 90);
+                }
+            }
+        }
+    }
+    assert!(g.collected > 20);
+}
+
+#[test]
+fn full_pocket_without_a_matching_stack_and_stale_claim() {
+    let mut g = asleep_sea();
+    g.drift[0] = 0;
+    g.prepare(&RULES);
+    let id = g.objects[0].id;
+    g.objects[0].x = 100;
+    g.objects[0].z = 300;
+    g.objects[0].speed = 0;
+    for i in [0, 2] {
+        g.people[i].recall_until = 100;
+    }
+    let p = &mut g.people[1];
+    p.meals = 1;
+    p.bottles = 1;
+    p.cargo[9] = 1;
+    p.cargo[10] = 1;
+    assert_eq!(p.load(), 4);
+    advance(&mut g, 1);
+    assert!(g.people[1].returning || !g.people[1].has_cargo());
+    assert_eq!(g.objects[0].goods[0], 1);
+    advance(&mut g, 6);
+    assert!(g.drift[0] > g.ticks);
+    assert!(
+        g.apply(
+            Target {
+                slot: 0,
+                id,
+                mode: 1
+            },
+            &RULES
+        )
+        .is_err()
+    );
 }

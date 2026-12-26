@@ -58,6 +58,147 @@ def check_deck(browser, url):
         const {plans,segment,previewModel,siteGuides}=await import('/src/models/buildings/stages.ts')
         const {workSites}=await import('/src/scene/sites.ts')
         const Group=segment(0,0,1).constructor
+        // Test the real rig, tool pivot and deck clearance on both shores. Render
+        // updates must sample an absolute pose rather than integrate offsets.
+        const {survivor}=await import('/src/models/characters/survivor.ts')
+        const {crewMotion}=await import('/src/scene/crewMotion.ts')
+        const {floatReach}=await import('/src/models/raft/floats.ts')
+        const {driftModel}=await import('/src/models/props/drift.ts')
+        const {board}=await import('/src/scene/boarding.ts')
+        const models=[0,1,2,3,4,5,7,9,10].map(driftModel)
+        if(new Set(models.map(m=>m.name)).size!==9)throw Error('resource silhouettes')
+        for (const side of [-1,1]) for(const edge of [2,4]) {
+            const actor=survivor(1),root=actor.root, deck=new Group()
+            deck.add(root)
+            deck.position.y=.222
+            const rig=crewMotion(0,root)
+            const p={health:100,working:false,swimming:false,packages:0,target:0,returning:false,job:0,
+                     cargo:Array(12).fill(0),pos:[1,edge*side],water:[100,side*(100*edge+105)]}
+            const game={people:[p],ticks:0,sites:[],buildings:edge===2?[]:[[0,1,3*side],[0,1,4*side]],
+                        objects:[{x:100,z:side*(100*edge+137)}]}
+            let t=0
+            const frame=(speed=1)=>{
+                const m=rig.animate(t,speed,new Float32Array(4),1)
+                actor.animate(t,m.motion,m.water,m.action)
+                root.updateMatrixWorld(true)
+                const net=root.getObjectByName('GatheringNet')
+                const show=m.water>.55 && (p.target===0 || (p.packages>0 && p.returning))
+                if(!!net?.visible!==show)throw Error('net outside water salvage or missing on trip')
+                const goods=root.getObjectByName('AnimatedCargo')
+                if(!show && !m.action.catchAt && goods.visible)throw Error('goods left in hands')
+                if(net?.visible) {
+                    if(!net.isInstancedMesh)throw Error('missing soft net')
+                    if(!net.instanceMatrix.array.every(Number.isFinite))throw Error('invalid cord')
+                    // Reconstruct the first endpoint of each drawstring segment
+                    // from its cylinder axis. Check the rendered mesh, not rig metadata.
+                    const corner=i=>{
+                        const m=net.matrix.clone()
+                        net.getMatrixAt(i,m)
+                        return root.position.clone().set(0,-.5,0).applyMatrix4(m).applyMatrix4(net.matrixWorld)
+                    }
+                    const palm=side=>root.getObjectByName('Socket_'+side+'Grip').getWorldPosition(root.position.clone())
+                    if(corner(0).distanceTo(palm('Right'))>.002)throw Error('detached right corner')
+                    if(m.action.catchAt && m.action.progress>=.39 && m.action.progress<=.53) {
+                        if(corner(6).distanceTo(palm('Left'))>.002 || corner(6).distanceTo(corner(0))<.32)
+                            throw Error('net not spread across both hands')
+                    }else if(!m.action.catchAt && !m.action.unload && corner(0).distanceTo(corner(6))>.004)
+                        throw Error('loose net while carrying')
+                }
+                return m
+            }
+            rig.sync(structuredClone(game),true);frame()
+            const run=(wet,collect=false)=>{
+                game.ticks++
+                p.swimming=wet
+                if(collect){p.cargo[0]++;p.packages++;p.target=null;p.returning=true}
+                rig.sync(structuredClone(game),false)
+                for(let j=1;j<=60;j++){
+                    t+=1/60
+                    const m=frame(j<30 ? 1 : 2)
+                    if(m.water>0 && side*root.position.z<edge+.5+floatReach+.16)
+                        throw Error('wet inside hull')
+                    if(collect && !wet && Math.abs(root.position.z-p.pos[1])>.31)throw Error('sliding on deck')
+                    if(j===23) {
+                        const at=root.position.clone()
+                        frame(0)
+                        if(at.distanceTo(root.position)>1e-6)throw Error('pause moved character')
+                    }
+                }
+            }
+            if(root.getObjectByName('GatheringNet'))throw Error('net created before entering water')
+            run(true);run(true,true);run(true)
+            rig.sync(structuredClone(game),true);frame()
+            run(false)
+            if(Math.abs(root.position.z-p.pos[1])>.001 || Math.abs(root.position.y)>.001) throw Error('bad landing')
+            p.target=0;p.returning=false;game.objects[0].z=side*(100*edge+96)
+            run(false);run(false,true)
+            p.packages=0;p.cargo.fill(0)
+            run(false)
+            if(root.getObjectByName('GatheringNet').visible)throw Error('net still visible after unloading')
+            // An unrelated swim, even with cargo and the salvage profession,
+            // must never re-enable a mesh cached from the preceding trip.
+            p.returning=false;p.cargo[1]=1
+            run(true);run(true);run(false)
+            p.cargo.fill(0);p.target=0
+            run(true)
+            p.target=null;p.returning=true
+            rig.sync(structuredClone(game),false);frame(0)
+            run(true);run(false)
+            const land=root.position.clone(),water=land.clone()
+            water.z+=side*1.05
+            const point=land.clone()
+            for(let j=0;j<=100;j++)for(const out of [true,false]) {
+                const depth=board(point,land,water,j/100,out)
+                if(depth>0 && side*point.z<edge+.5+floatReach+.16)throw Error('invalid clearance')
+            }
+        }
+        // Simulate future hand equipment without inventing inventory IDs.
+        for (const id of [0,1,2]) {
+            const actor=survivor(id),root=actor.root
+            const left=new Group(),right=new Group(),next=new Group(),hiddenPart=new Group()
+            right.add(hiddenPart);hiddenPart.visible=false
+            const body=root.getObjectByName('Survivor')
+            actor.setHandEquipment('Left',left);actor.setHandEquipment('Right',right)
+            let time=0
+            const motion={time:1,progress:.5,crossing:0,salvaging:false,hauling:false,unload:false,
+                          items:[],catchAt:null}
+            const working={yaw:0,working:true,workCycle:.81,strike:0}
+            const draw=(job,work,water,action)=>{
+                actor.assign(job)
+                actor.animate(time+=.1,work,water,action)
+                root.updateMatrixWorld(true)
+            }
+            const check=(equipped,prop=null)=>{
+                if(left.parent.visible!==equipped || (right.parent??next.parent).visible!==equipped)
+                    throw Error('incorrect equipment visibility')
+                for(const name of ['GatheringNet','AnimatedCargo','BuildHammer'])
+                    if(!!root.getObjectByName(name)?.visible !== (prop===name))
+                        throw Error('unexpected prop '+name+' expected '+prop)
+                if(hiddenPart.visible || !body.visible || body!==root.getObjectByName('Survivor'))
+                    throw Error('equipment override changed appearance')
+            }
+            draw(0);check(true)
+            draw(0,{...working,stride:.1});check(true)
+            draw(0,undefined,1);check(false)
+            draw(0,undefined,1,{...motion,salvaging:true});check(false,'GatheringNet')
+            actor.setHandEquipment('Right',next)
+            if(right.parent || next.parent.visible)throw Error('swap while underwater')
+            draw(0,undefined,1,motion);check(false)
+            draw(0,undefined,0,{...motion,crossing:1});check(false)
+            draw(0,undefined,0,{...motion,catchAt:root.position.clone(),items:[0]});check(false,'AnimatedCargo')
+            draw(0,undefined,0,{...motion,unload:true});check(false)
+            draw(0,undefined,0,{...motion,hauling:true,items:[0]});check(false,'AnimatedCargo')
+            draw(5,working);check(false,'BuildHammer')
+            draw(5,{...working,workCycle:.32});check(false)
+            draw(5,{...working,working:false});check(true)
+            draw(4);check(false)
+            draw(0);check(true)
+            draw(0,undefined,1,{...motion,salvaging:true});check(false,'GatheringNet')
+            draw(0);check(true)
+            actor.setHandEquipment('Right',null)
+            draw(0,undefined,1);draw(0)
+            if(next.parent || !left.parent.visible)throw Error('restored removed item')
+        }
         const {installed}=await import('/src/game/sites.ts')
         const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0]]
         for (const [kind,id] of buildingIds.entries()) {
@@ -277,7 +418,7 @@ def check(browser, url):
         tech=[False] * 3,
         zone=0,
         drift=[0] * 12,
-        objects=[dict(x=i * 40, z=300) for i in range(12)],
+        objects=[dict(x=i * 40, z=300, goods=[1] + [0] * 11) for i in range(12)],
         collected=0,
         log=[],
     )

@@ -1,3 +1,4 @@
+import { actionLayer, type ActionMotion } from './animation/actions'
 import { swim } from './animation/swim'
 import * as T from 'three'
 import { entityScale } from '../../render/scale'
@@ -33,7 +34,8 @@ export function survivor(id: number) {
   function assign(next: number) {
     job = next
   }
-  function animate(t: number, construction?: ConstructionMotion, water = 0) {
+  const actions = avatar && actionLayer(avatar)
+  function animate(t: number, construction?: ConstructionMotion, water = 0, action?: ActionMotion) {
     const first = last === undefined
     const dt = first ? 0 : Math.max(0, t - last!)
     last = t
@@ -62,7 +64,7 @@ export function survivor(id: number) {
       }
       mixer.update(dt)
     }
-    if (!avatar) return
+    if (!avatar || !actions) return
     const k = first ? 1 : 1 - Math.exp(-dt * 14)
     const wk = first ? 1 : 1 - Math.exp(-dt * 10)
     blend.walk += (Number(onFoot) - blend.walk) * k
@@ -87,7 +89,14 @@ export function survivor(id: number) {
       },
       blend,
     )
-    swim(avatar, t, water, !!root.userData.carry)
+    swim(avatar, action?.time ?? t, water)
+    actions.update(
+      water,
+      action,
+      atSite && construction?.working === true,
+      !onFoot && job === 4,
+      workCycle,
+    )
   }
   let outfit = ''
   function equip(gear: (number | null)[]) {
@@ -123,5 +132,5 @@ export function survivor(id: number) {
     for (const node of casters) node.castShadow = !value
     return true
   }
-  return { root, assign, animate, moving, equip }
+  return { root, assign, animate, moving, equip, setHandEquipment: actions?.setHandEquipment }
 }

@@ -38,7 +38,7 @@ impl Game {
     pub(crate) fn floor(&self, x: i16, z: i16) -> bool {
         (x.abs() <= 2 && z.abs() <= 2) || self.buildings.contains(&(0, x, z))
     }
-    fn occupied(&self, cell: Cell) -> bool {
+    pub(crate) fn occupied(&self, cell: Cell) -> bool {
         self.buildings
             .iter()
             .any(|&(k, a, b)| k != 0 && covers((a, b), k, cell))

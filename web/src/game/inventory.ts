@@ -81,7 +81,7 @@ export const descriptions = [
   'Nước chưa qua xử lý.',
   'Được mang về kho sau khi uống.',
   'Vật tư lọc nước dự trữ.',
-  'Sợi thu được từ các kiện trôi.',
+  'Sợi thu được từ vật trôi.',
   'Vải thu hồi trên biển.',
   'Nguyên liệu thực phẩm.',
 ]

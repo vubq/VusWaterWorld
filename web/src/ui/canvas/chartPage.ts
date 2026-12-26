@@ -159,10 +159,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
                   ? Math.min(3, group.length)
                   : 3
       const gridW = (rowW - gap * (cols - 1)) / cols
-      const cw =
-        layout === 'bag-grid'
-          ? Math.min(Math.floor(gridW), compact ? 54 : 64)
-          : gridW
+      const cw = layout === 'bag-grid' ? Math.min(Math.floor(gridW), compact ? 54 : 64) : gridW
       const startX = pad + (rowW - (cols * cw + (cols - 1) * gap)) / 2
       if (layout === 'bag-grid') bagPageMax = top + 5 * cw + 4 * gap + footer + 10
       for (let start = 0; start < group.length; start += cols) {
@@ -289,7 +286,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       r.layout === 'zone-grid' && r.value === 'Khóa'
         ? r.title + ' · Cần Giải mã tín hiệu'
         : r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'science' && q.danger)
-          ? 'Tìm tri thức trong kiện trôi'
+          ? 'Tìm tri thức từ cuộn giấy'
           : r.title + (r.value ? ' · ' + r.value : ''),
       x + inset + (e.x + gap) * scale,
       y + top + (e.y - off) * scale,

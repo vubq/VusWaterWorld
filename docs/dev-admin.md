@@ -39,4 +39,4 @@ npm run dev:balance -- reset
 
 Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
 
-`build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Chỉ sàn ID 0 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `loot` có bốn nhóm vật trôi. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.
+`build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Sàn ID 0 và Kho ID 4 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `loot` có bốn hàng giữ tương thích. Cộng theo cột cho trọng số gỗ, dây, kim loại, thức ăn, nước và tri thức. Ngoài ra vỏ chai, xơ và vải có trọng số 1, 2 và 2. Vùng 1 cộng 5 cho gỗ, vùng 2 cộng 5 cho kim loại. Lượt đầu vùng xuất phát có sẵn các món mẫu. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.

@@ -58,6 +58,13 @@ python3 -m venv "$venv"
 | Lật trang dài sang ngắn, xoay màn hình, thử giảm chuyển động | Đổi nội dung tại chỗ, khung không chớp mất, mép neo và vùng chạm khớp với hình. Không phụ thuộc hover hay màu để hiểu cảnh báo. |
 | Kiểm tra chức năng còn khóa | Tab bỏ qua ô khóa. Chạm vào không gửi lệnh hay trừ vật tư. Khi mở tính năng RPG sau này, kiểm tra xem trước, hủy, thiếu điểm, túi đầy, thao tác lặp và phản hồi máy chủ. |
 
+### Kiểm tra chuyến thu gom
+
+- `tests/models.py` gắn model thử vào hai tay của cả ba NPC, kiểm tra trang bị khi đổi việc, thay hoặc tháo đồ dưới nước, giao hàng, nghỉ, gõ búa và chờ vật tư. Thử hủy chuyến ở cùng tick trong lúc tạm dừng. Chạy thêm `tests/avatars.py` để kiểm tra xương, trang phục và clip GLB.
+- `tests/models.py` lấy mẫu chuyển động có rig ở hai mạn bè ban đầu và sau khi nối sàn. Kiểm tra vị trí ướt nằm ngoài phao, hai góc lưới tại tay khi xòe và khi túm, chuyển tốc độ, tạm dừng và vớt bằng tay từ sàn. Thử cả bơi việc khác, gọi về tay trắng, tải lại giữa chuyến và giao hàng.
+- Trên ván thử, theo dõi NPC ra mạn tay không, lưới hiện khi xuống nước vớt, thu lại trước khi lên bè. Kiểm tra người đi đến kho và giao hàng tay không. Chọn món sát mạn và món xa. Kiểm tra 1× và 3×, gọi về giữa chuyến, túi gần đầy và tải lại ván đang bơi.
+- `crates/simulation/tests/game.rs` kiểm tra từng đơn vị, ba lượt vơ liên tiếp, số dư kho, hồi phục ván, sàn nối dài và sinh tồn 30 ngày.
+
 ### Kiểm tra nhân vật
 
 Dùng ván thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hiện nút thông tin. Mở khung và xoay 3D. Thử từ thẻ Thành viên, chuyển đủ bốn tab, chọn ô túi rồi quay lại hai lần. Kiểm tra thời gian vẫn chạy, avatar không cắt tóc, các ô không chồng và HUD giữ tiêu điểm bàn phím. Kiểm tra 5 ô trang bị có khóa, chỉ nút xoay hoạt động. Khi NPC đã giao hàng, mở Túi và chạm thức ăn, nước. Kiểm tra đóng chi tiết bằng chạm ngoài, × và Esc vẫn ở đúng người và tab. Mở Kho, chọn vật phẩm bằng Tab và Enter, nhấn Esc để kiểm tra trả tiêu điểm. Kiểm tra mép dưới Cài đặt đứng yên khi đổi trang trên điện thoại dọc và ngang.

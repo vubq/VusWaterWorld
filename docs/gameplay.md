@@ -6,10 +6,10 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 ## Chơi trên DEV
 
-1. Chọn một vật trôi để xem hàng, ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Vật hiển thị di chuyển tương đối với bè. Khi vật đủ gần, một người giữ mục tiêu, tìm đường ra mạn rồi vớt hoặc bơi ra đón. Người cuối cùng chỉ vớt sát mạn. Chạm vật không tăng kho.
-2. Chạm NPC trên bè, chọn **ⓘ → Túi**. Bốn ô chứa chung hàng và khẩu phần. NPC có thể gom tiếp nếu còn chỗ. Họ về kho khi đạt khoảng 75% sức chứa hoặc tải trọng, khi bơi về, có công trường cần giao hàng hoặc hết mục tiêu phù hợp. **Gọi về** ngắt chuyến và giữ người ở bè 30 bước. Kho chỉ nhận hàng khi người đó giao.
+1. Chạm một món đang trôi để ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Một NPC vớt bằng tay ở mạn hoặc xuống nước giăng lưới. Luôn giữ ít nhất một người sống trên bè.
+2. Chạm NPC → **ⓘ → Túi** để xem hàng đang mang. Mỗi lần vơ được **1 món**, tối đa **3 món mỗi chuyến**. Bốn ô hành trang dùng chung cho hàng và khẩu phần. **Gọi về** ngắt chuyến, mang đồ đang có về và giữ người ở bè 30 bước. Kho chỉ tăng sau khi giao.
 3. Mở **Xây dựng**, chạm hình **Sàn bè** hoặc **Kho đồ** để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh (cho sàn) hoặc 4 ô sàn trống `2×2` (cho Kho đồ). Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Chạm trực tiếp vào **Kho đồ** trên bè để xem thông tin kho, sức chứa, nhấn **Mở kho** (mở bảng kho hiện tại) hoặc xem nút **Nâng cấp** (đang tạm khóa). Công việc vận hành khác sẽ được thiết kế cùng từng công trình mới.
-4. Tìm tri thức trong kiện gỗ. Dùng 8 tri thức, 6 gỗ và 4 kim loại ở **Giải mã tín hiệu**. Gọi người đang bơi về trước khi đổi vùng trên Hải đồ. Mỗi chuyến dùng 2 thức ăn và 2 nước. Đây là lựa chọn tự do. Không có màn hay giới hạn ngày.
+4. Vớt cuộn giấy niêm sáp để lấy tri thức. Dùng 8 tri thức, 6 gỗ và 4 kim loại ở **Giải mã tín hiệu**. Gọi người đang bơi về trước khi đổi vùng trên Hải đồ. Mỗi chuyến dùng 2 thức ăn và 2 nước. Đây là lựa chọn tự do. Không có màn hay giới hạn ngày.
 
 ### Điều khiển nhanh trên DEV
 
@@ -18,6 +18,12 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 - Trên điện thoại, chạm để chọn và nhấn giữ để xem gợi ý ở các nút biểu tượng hoặc kỹ năng. Kéo trên biển để xoay, chụm để thu nhỏ, chạm la bàn để về góc ban đầu. Chọn tốc độ bất cứ lúc nào trong khi chơi.
 - Chạm hình công trình chỉ mở chi tiết. Chạm ngoài cửa sổ hoặc nhấn **×** để về lưới mẫu. Nút **Đặt xây** bị khóa khi hết vị trí.
 - Trong cửa sổ chi tiết, mỗi nguyên liệu ghi số đang có trong kho trên số cần dùng. Dấu kiểm báo đủ, số đỏ báo thiếu. Vẫn có thể đặt kế hoạch xây thiếu vật tư. Khi nhiều ô đang thi công, sơ đồ thu nhỏ đánh dấu vị trí từng ô bằng chấm đỏ. Ký hiệu cột A–K, hàng 1–11 giữ nguyên khi xoay camera. Nếu các nhãn phần trăm quá sát nhau, xem đủ các ô trong **Xây dựng**.
+
+### Chuyến thu gom
+
+Mỗi vật trôi cho đúng một đơn vị. Ván gỗ, cuộn dây, tấm kim loại, hộp thức ăn, chai nước, cuộn giấy, vỏ chai, bó xơ và vải có hình riêng. Vật đã được nhận sẽ biến mất khỏi biển. Vị trí đó có thể xuất hiện vật mới sau 35 bước theo cấu hình mặc định. Vùng biển thay đổi tần suất xuất hiện từng loại.
+
+Người bơi chỉ nối chuyến với món còn trống cùng phía bè, cách tối đa 1,85 ô và đủ sức để bơi về. Họ về sớm nếu thiếu sức, không còn mục tiêu phù hợp, đã đạt ngưỡng tải hoặc vừa vớt đúng vật tư công trường đang thiếu. Đồ trong lưới đã nằm trong hành trang. Đến kho mới giao và nhận XP.
 
 ### Kho, xây dựng và sinh hoạt
 
@@ -44,7 +50,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 - Minh ưu tiên xây, An và Hải ưu tiên thu gom ở ván mới. Nghề chính tăng độ ưu tiên. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
 - XP đến khi giao hàng hoặc hoàn thành công trình, chia theo đóng góp. Cấp nghề L cần tổng cộng `10 × L × (L + 1)` XP. Lợi thế tốc độ theo cấp là `80 × L / (10 + L)` phần trăm, còn chịu ảnh hưởng của năng khiếu và tình trạng. Chọn kỹ thuật cơ bản ở cấp 5, chọn một nhánh ở 10, nâng nhánh ở 15. Cấp nghề độc lập với LV nhân vật dự kiến sau này.
 - Trong **Sinh hoạt**, chọn người hướng dẫn có cấp cao hơn ở nghề đang làm để nhận thêm XP và tăng tin cậy. Hồ sơ lưu kỷ niệm học việc gần nhất.
-- **Trang bị** đang khóa. Kiện trôi mới chỉ chứa vật tư. Các món đã thu được ở ván cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.
+- **Trang bị** đang khóa. Lưới chỉ xuất hiện trong hoạt ảnh vớt đồ dưới nước. Khi trở lên bè, NPC đi tay không và hàng vẫn nằm trong túi. Các món đã thu được ở ván cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.
 
 ## Bản production 0.1.0
 

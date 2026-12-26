@@ -1,25 +1,14 @@
 import * as T from 'three'
 
 import { driftModel } from '../models/props/drift'
-import { customModel } from '../models/library'
-import { driftIds } from '../models/library/catalog'
 import { floatOnWaves } from '../terrain/ocean/waves'
 import type { Game } from '../game/types'
 export function createDrifts(scene: T.Scene) {
-  const shapes = driftIds.map((_, kind) => driftModel(kind))
-
-  const drifts = Array.from({ length: 12 }, (_, i) => {
+  const drifts = Array.from({ length: 12 }, () => {
     const obj = new T.Group()
-    const kind = i % driftIds.length
-    const piece = customModel(driftIds[kind]) ?? shapes[kind].clone()
-    piece.traverse((node) => {
-      node.castShadow = false
-      node.layers.enable(1)
-    })
     obj.rotation.order = 'XZY'
-    obj.add(piece)
     scene.add(obj)
-    return { obj, piece }
+    return { obj, item: -1 }
   })
   const targets = drifts.map((d) => d.obj)
   const last = targets.map(() => new T.Vector2())
@@ -31,10 +20,20 @@ export function createDrifts(scene: T.Scene) {
     start = t
     targets.forEach((obj, i) => {
       const f = g.objects[i]
+      const item = f.goods.findIndex((n) => n > 0)
+      const entry = drifts[i]
+      if (item >= 0 && entry.item !== item) {
+        const piece = driftModel(item)
+        piece.traverse((node) => {
+          node.castShadow = false
+          node.layers.enable(1)
+        })
+        obj.clear().add(piece)
+        entry.item = item
+      }
       const nx = f.x / 100,
         nz = f.z / 100
-      if (reset || !obj.visible || Math.hypot(dest[i].x - nx, dest[i].y - nz) > 2.5)
-        last[i].set(nx, nz)
+      if (reset || !obj.visible || Math.hypot(dest[i].x - nx, dest[i].y - nz) > 2.5) last[i].set(nx, nz)
       else last[i].copy(dest[i])
       dest[i].set(nx, nz)
       obj.visible = g.drift[i] <= g.ticks
@@ -42,7 +41,9 @@ export function createDrifts(scene: T.Scene) {
   }
   function animate(t: number, phases: Float32Array, gain: number) {
     const u = Math.min(1, Math.max(0, (t - start) / duration))
-    drifts.forEach(({ obj, piece }, i) => {
+    drifts.forEach(({ obj }, i) => {
+      if (!obj.visible || !obj.children.length) return
+      const piece = obj.children[0]
       const a = last[i],
         b = dest[i]
       floatOnWaves(

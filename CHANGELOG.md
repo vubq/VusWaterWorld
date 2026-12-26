@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Vật trôi đơn và hoạt ảnh theo hành động trên DEV
+
+- Mỗi vật trôi cho một món. NPC nhặt sát mạn hoặc bơi vớt, gom tối đa ba món mỗi chuyến rồi giao về kho.
+- NPC bước qua phao trước khi xuống nước, giăng lưới mềm khi vớt và chống tay để leo lên bè.
+- Tách đạo cụ theo hành động khỏi trang bị. Búa chỉ hiện khi gõ, lưới chỉ hiện trong chuyến vớt dưới nước.
+
 ## 2026-12-26 · Kho đồ Cấp 1 (2×2) và hệ ô chứa 50 ô / 99 mỗi ô trên DEV
 
 - Gỡ toàn bộ vật thể khởi đầu cũ (lều, luống rau, bếp lửa, thùng/hòm rải sẵn) và khởi tạo bè 5×5 với **1 Kho đồ Cấp 1** rộng **4 ô bè (`2×2`)** đặt ở khu trung tâm.
