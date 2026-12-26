@@ -1,6 +1,7 @@
 import { hudMotion } from '../web/src/ui/canvas/motion.ts'
 import { paginate } from '../web/src/ui/canvas/pagination.ts'
 import { test } from 'node:test'
+import { buildPose } from '../web/src/models/characters/animation/build.ts'
 import { standing } from '../web/src/models/characters/animation/standing.ts'
 import assert from 'node:assert/strict'
 import { availableCells } from '../web/src/game/placement.ts'
@@ -375,4 +376,29 @@ test('turning a sheet keeps the window opaque and resizes only the body, includi
   assert.equal(draw(b, 510), 130)
   reduce.matches = true
   assert.equal(draw(a, 520), 270)
+})
+
+test('bare-handed build pose loops seamlessly, stays asymmetric, crouches lower for floors, and keeps elbows bent', () => {
+  const start = buildPose(0, 0.35, 0)
+  const end = buildPose(1, 0.35, 0)
+  for (const key of ['hipX', 'hipDrop', 'hipZ', 'spineX', 'spineY', 'chestX', 'chestY', 'headX']) {
+    assert.ok(Math.abs(start[key] - end[key]) < 1e-12, 'loop seam ' + key)
+  }
+  assert.ok(Math.abs(start.left.upperX - end.left.upperX) < 1e-12)
+  assert.ok(Math.abs(start.right.forearmX - end.right.forearmX) < 1e-12)
+  let maxAsym = 0
+  for (let i = 0; i <= 48; i++) {
+    const u = i / 48
+    const stand = buildPose(u, 0, 0)
+    const crouch = buildPose(u, 1, 0)
+    const hit = buildPose(u, 1, 1)
+    assert.ok(crouch.hipDrop > stand.hipDrop + 0.04)
+    assert.ok(crouch.spineX > stand.spineX + 0.1)
+    for (const p of [stand, crouch, hit]) {
+      assert.ok(p.left.forearmX <= -0.18 && p.right.forearmX <= -0.18)
+      assert.ok(p.left.upperZ > 0 && p.right.upperZ < 0)
+    }
+    maxAsym = Math.max(maxAsym, Math.abs(stand.left.upperX - stand.right.upperX))
+  }
+  assert.ok(maxAsym > 0.35)
 })

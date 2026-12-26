@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Game, Site } from '../game/types'
 import { settleTime } from './sites'
 import { shortage } from '../game/sites'
+import { buildSeconds } from '../models/characters/animation/build'
 import { strideLength } from '../models/characters/animation/walk'
 
 // Round corners locally within the server's tiles. Sample in units of deck
@@ -50,6 +51,7 @@ export function builder(id: number, home: readonly [number, number, number], roo
     returnFrom = 0
   let blocked = false,
     workStart = -1,
+    workCycle = (id * 0.31) % 1,
     last = 0,
     previousTick = -1
 
@@ -92,7 +94,8 @@ export function builder(id: number, home: readonly [number, number, number], roo
     return changed
   }
   function animate(t: number, speed: number) {
-    const dt = Math.max(0, t - last) * speed
+    const step = Math.max(0, t - last)
+    const dt = step * speed
     last = t
     if (!site && !retreat) return undefined
     // Catch a tick that arrived early without rewinding or teleporting the feet.
@@ -118,14 +121,24 @@ export function builder(id: number, home: readonly [number, number, number], roo
     const direction = retreat ? -1 : 1
     const dx = arrived ? arrived.x - root.position.x : (ahead.x - behind.x) * direction
     const dz = arrived ? arrived.z - root.position.z : (ahead.z - behind.z) * direction
-    const phase = (t - workStart) / settleTime
+    const working = Boolean(arrived && !blocked && arrived.arrival <= previousTick)
+    if (working && speed > 0) {
+      const tempo = 0.65 + 0.35 * speed
+      workCycle = (workCycle + (step * tempo) / buildSeconds) % 1
+    }
+    const phase = workStart >= 0 ? (t - workStart) / settleTime : -1
     const strike =
-      arrived && phase <= 1.5
-        ? Math.sin((Math.PI * Math.min(1, phase)) / 2) ** 2 * Math.min(1, (1.5 - phase) * 2)
-        : arrived && !blocked && arrived.arrival <= previousTick
-          ? 0.1 * (1 - Math.cos(t * 8 + id))
-          : 0
-    return { yaw: Math.atan2(dx, dz), strike, stride: arrived ? undefined : cycle }
+      arrived && phase >= 0 && phase <= 1.6
+        ? Math.sin((Math.PI * Math.min(1, phase)) / 2) ** 2 * Math.min(1, (1.6 - phase) * 2)
+        : 0
+    return {
+      yaw: Math.atan2(dx, dz),
+      strike,
+      stride: arrived ? undefined : cycle,
+      working,
+      workCycle,
+      low: arrived?.kind === 0 ? 1 : 0,
+    }
   }
   return { sync, animate }
 }

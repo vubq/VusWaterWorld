@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-40` | `done` | `31289a8` → commit trên `dev` | Bổ sung hoạt ảnh thi công tay không `Build` (căn đặt, kéo dây trái/phải, ép chặt, cúi thấp cho sàn bè, tự nghỉ khi thiếu vật tư, clip GLB), deploy & push `origin/dev` | [2026-12-26-40-bare-handed-build-animation.md](sessions/2026-12-26-40-bare-handed-build-animation.md) |
 | `2026-12-26-39` | `done` | `a88ce33` → commit trên `dev` | Chốt, cập nhật CHANGELOG, commit & push cụm HUD Canvas Hải đồ (phiên 34–38) lên `origin/dev` | [2026-12-26-39-canvas-hud-git.md](sessions/2026-12-26-39-canvas-hud-git.md) |
 | `2026-12-26-38` | `done` | `a88ce33` + local | Đổi nội dung tại chỗ, giữ tiêu đề và co giãn thân bảng theo trang, deploy DEV | [2026-12-26-38-sheet-motion.md](sessions/2026-12-26-38-sheet-motion.md) |
 | `2026-12-26-37` | `done` | `a88ce33` + local | Lật trang thay cuộn, vẽ lại 23 SVG sinh tồn, kiểm thử và deploy DEV | [2026-12-26-37-pages-icons.md](sessions/2026-12-26-37-pages-icons.md) |

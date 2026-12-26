@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Rig } from '../web/src/models/characters/rig'
 import { pose } from '../web/src/models/characters/motion'
+import { buildSeconds } from '../web/src/models/characters/animation/build'
 import { idleSeconds } from '../web/src/models/characters/animation/idle'
 import { strideLength, walkSeconds } from '../web/src/models/characters/animation/walk'
 import { builder } from '../web/src/scene/builder'
@@ -28,12 +29,17 @@ export function bake(rig: Rig) {
       const u = i / frames
       times.push(u * seconds)
       const walking = name === 'Walk'
+      const building = name === 'Build'
       pose(
         rig,
         u * seconds,
         0,
-        walking ? 5 : 0,
-        walking ? { yaw: 0, strike: 0, stride: u } : undefined,
+        walking || building ? 5 : 0,
+        walking
+          ? { yaw: 0, strike: 0, stride: u }
+          : building
+            ? { yaw: 0, strike: 0, working: true, workCycle: u, low: 0.35 }
+            : undefined,
         undefined,
         'clip',
       )
@@ -55,7 +61,48 @@ export function bake(rig: Rig) {
     }
     return new T.AnimationClip(name, seconds, tracks)
   }
-  return [loop('Idle', idleSeconds, 30), loop('Walk', walkSeconds, 60)]
+  return [
+    loop('Idle', idleSeconds, 30),
+    loop('Walk', walkSeconds, 60),
+    loop('Build', buildSeconds, 60),
+  ]
+}
+
+export function checkBuild(rig: Rig) {
+  const foot = new T.Vector3()
+  const left = new T.Vector3()
+  const right = new T.Vector3()
+  for (const low of [0, 1]) {
+    let minY = Infinity,
+      maxY = -Infinity,
+      maxAsymmetry = 0
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72
+      const strike = i === 62 ? 1 : 0
+      pose(rig, u * buildSeconds, 0, 5, { yaw: 0, strike, working: true, workCycle: u, low }, undefined, 'clip')
+      rig.root.updateMatrixWorld()
+      for (const side of ['Left', 'Right'] as const) {
+        assert(rig.bones[`${side}Forearm`].rotation.x < -0.08, 'elbow hyperextension ' + side)
+        rig.slots[`${side}Boot`].getWorldPosition(foot).divideScalar(rig.root.scale.x)
+        assert(Math.abs(foot.y) < 0.002, 'build foot contact ' + side + ' low=' + low)
+      }
+      rig.slots.LeftGrip.getWorldPosition(left).divideScalar(rig.root.scale.x)
+      rig.slots.RightGrip.getWorldPosition(right).divideScalar(rig.root.scale.x)
+      minY = Math.min(minY, left.y, right.y)
+      maxY = Math.max(maxY, left.y, right.y)
+      maxAsymmetry = Math.max(maxAsymmetry, Math.abs(left.z - right.z) + Math.abs(left.y - right.y))
+    }
+    assert(maxY - minY > 0.14, 'build hand travel low=' + low)
+    assert(maxAsymmetry > 0.12, 'build asymmetric hands low=' + low)
+  }
+  // Waiting at site when blocked by missing materials lowers hands below active work.
+  pose(rig, 0.5, 0, 5, { yaw: 0, strike: 0, working: false, workCycle: 0.14, low: 0 })
+  rig.root.updateMatrixWorld()
+  const waitingY = rig.slots.RightGrip.getWorldPosition(right).y
+  pose(rig, 0.5, 0, 5, { yaw: 0, strike: 0, working: true, workCycle: 0.14, low: 0 })
+  rig.root.updateMatrixWorld()
+  const workingY = rig.slots.RightGrip.getWorldPosition(right).y
+  assert(workingY > waitingY + 0.08, 'active build raises hands above waiting stance')
 }
 
 export function checkFootwork(rig: Rig) {

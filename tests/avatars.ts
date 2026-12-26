@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bake, checkFootwork, checkRoutes } from './animation'
+import { bake, checkBuild, checkFootwork, checkRoutes } from './animation'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createAvatar } from '../web/src/models/characters/avatar'
@@ -224,6 +224,7 @@ async function verifyAvatars() {
       const actor = createAvatar({ ...base, build, height: 1 })
       const { root, meshes } = actor
       checkFootwork(actor)
+      checkBuild(actor)
       pose(actor, 0, 0, 0)
       inspect(meshes[0])
       const shoulder = shoulderWidth(meshes[0])

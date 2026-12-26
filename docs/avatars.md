@@ -8,17 +8,18 @@
 - Hai tệp `assets/characters/base-male.glb` và `assets/characters/base-female.glb` (xuất bằng `python3 tests/avatars.py --export`) dùng diện mạo Minh và An với hệ số chiều cao 1. Hai file giữ tư thế gốc, tay hơi mở, tách `Body`, `Underwear`, `Face` (cả đầu) và `Hair`. Màu nằm trên đỉnh lưới. Có thể ẩn tóc để thử tóc mới. Đồ lót là một phần của bộ nền, giữ lại khi thiết kế đồ ngoài.
 - Đây là rig biến dạng điều khiển bằng xoay xương (FK). Các file giữ xương, trọng số và điểm gắn. Hoạt ảnh trong game được tính tại [motion.ts](../web/src/models/characters/motion.ts). Hai clip đã xuất thành keyframe. Blender giữ các xương FK để chỉnh tiếp. Phần tính góc khớp chân chạy trong Three.js.
 
-## Hoạt ảnh Idle và Walk
+## Hoạt ảnh Idle, Walk và Build
 
 | Clip trong GLB | Chu kỳ | Hoạt động |
 | --- | --- | --- |
 | [Idle](../web/src/models/characters/animation/idle.ts) | 6 giây | Thở, nghiêng vai, đổi trọng tâm, nhìn quanh và chớp mắt. Các NPC có độ lệch thời gian riêng. |
 | [Walk](../web/src/models/characters/animation/walk.ts) | 0,8 giây | Hai bước mỗi chu kỳ. Hông chuyển trọng tâm, chân trụ bám sàn, cổ chân nghiêng lúc nhấc, tay đánh ngược chân. |
+| [Build](../web/src/models/characters/animation/build.ts) | 2,4 giây | Thi công tay không (không cầm dụng cụ): chân trụ so le bám sàn, cúi thấp hơn khi ghép sàn bè (`kind = 0`) hoặc đứng khuỵu nhẹ cho công trình; luân phiên giữ–đặt ván, kéo siết dây buộc trái/phải và ép chặt bằng hai lòng bàn tay; tự hạ tay nghỉ chờ khi thiếu vật tư. |
 
 - **Dáng đứng trong game** (nhân vật dựng bằng code) khác clip GLB hữu hạn: chân giữ chỗ, vai hạ và khuỷu tay không đối xứng, thở/chớp mắt lệch nhịp. [Bộ chọn động tác](../web/src/models/characters/animation/standing.ts) dùng ID nhân vật và thời gian hiển thị để lần lượt rút bốn động tác: đổi chân trụ, nhìn ngang, thả cổ tay, nhấc rồi thả một vai. Mỗi nhân vật có cửa sổ riêng 11,5–14 giây với một động tác dài 3,1–4,8 giây; còn lại chỉ thở và chớp mắt. Không lặp liền động tác kể cả lúc đổi nhóm. Chuyển sang đi, làm xây dựng hay nghỉ thì dáng đứng tan dần. Không tạo hành vi mới cho nghề, không dùng RNG của mô phỏng và không lưu lịch hoạt ảnh. Clip GLB trong bảng trên giữ vòng lặp sáu giây cũ để tiếp tục dùng trong Blender.
-- Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc và tính độ dài cung. [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
-- Hai base, năm bộ mẫu cũ và hai bộ khởi đầu xuất cục bộ trong `assets/characters/outfits/` đều chứa hai clip tại chỗ. Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk`, game ưu tiên clip này lúc di chuyển.
-- Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle` hoặc `an_Walk`. Đặt vùng phát từ 0 đến 359 cho Idle hoặc 0 đến 47 cho Walk. Khung 360 hoặc 48 lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
+- Trong game, [builder.ts](../web/src/scene/builder.ts) bám đường đi Rust, bo các góc, tính độ dài cung và điều khiển pha thi công `Build` (tự dừng khi game tạm dừng hoặc thiếu vật tư, tăng nhịp nhẹ theo tốc độ `1×–3×`). [survivor.ts](../web/src/models/characters/survivor.ts) xoay theo cung ngắn và hòa tư thế theo thời gian thực. Hoạt ảnh đi theo quãng đường khi tới công trường và trở về. Phân công xây dựng để quan sát, không cần đổi nghề hay tải lại ván.
+- Hai base, năm bộ mẫu cũ và hai bộ khởi đầu xuất cục bộ trong `assets/characters/outfits/` đều chứa ba clip tại chỗ (`Idle`, `Walk`, `Build`). Để phát Walk trên đường thẳng, di chuyển gốc theo +Z một đoạn `0.64 × hệ số chiều cao` mỗi chu kỳ. Khi dùng model nhập ngoài có clip `Walk` hoặc `Build`, game ưu tiên clip tương ứng lúc di chuyển/thi công.
+- Cảnh Blender mở ở Idle, 60 fps. Chọn armature, vào **Dope Sheet → Action Editor**, chọn đúng tiền tố của rig, ví dụ `an_Idle`, `an_Walk` hoặc `an_Build`. Đặt vùng phát từ 0 đến 359 cho Idle, 0 đến 47 cho Walk hoặc 0 đến 143 cho Build. Khung cuối lặp lại tư thế đầu. Dùng **Rest Position** để xem tư thế gốc khi thiết kế trang phục.
 - [tests/animation.ts](../tests/animation.ts) lấy mẫu từ cùng mã chuyển động để tạo clip khi xuất GLB, kiểm tra điểm nối, tiếp xúc sàn, dừng và đổi tuyến. Video là bản xem trước riêng, không được tạo lại bởi lệnh xuất GLB.
 
 ## Thay diện mạo

@@ -163,6 +163,7 @@ class Driver:
                     break
                 self.key(button)
                 self.wait("s.sheet!==arg", s["sheet"])
+                self.p.wait_for_timeout(210)
         raise AssertionError(f"unreachable control {k} in {self.hud()['panel']}")
 
     def swipe_page(self):

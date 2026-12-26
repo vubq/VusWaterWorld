@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Hoạt ảnh thi công tay không (Build)
+
+- Bổ sung mô-đun hoạt ảnh thi công tay không `Build` (`2,4 giây`, không cầm dụng cụ) trong `web/src/models/characters/animation/build.ts` với 4 nhịp bất đối xứng (căn đặt, kéo dây trái/phải, ép chặt), tự cúi thấp hơn cho sàn bè và hạ tay nghỉ khi chờ vật tư, giữ hai chân trụ bám sàn bằng IK (`walk.ts`).
+- Tích hợp xuất clip `'Build'` (`144` khung hình @ 60 fps) trong `tests/animation.ts` và `scripts/avatars-blender.py`, bổ sung kiểm thử `checkBuild` trên đủ 8 thể hình và hỗ trợ ưu tiên clip `'Build'` cho model GLB nhập ngoài.
+
 ## 2026-12-26 · HUD Canvas Hải đồ gỗ ấm, lưới icon ít chữ và lật trang mượt
 
 - Chuyển toàn bộ HUD sang vẽ trực tiếp trong cùng canvas Three.js bằng atlas động 1 lượt vẽ (`web/src/render/canvasUi.ts`, `web/src/ui/canvas/`), gỡ bỏ các module/CSS HUD DOM cũ.

@@ -49,13 +49,14 @@ for index, name in enumerate(names):
             assert obj.find_armature() == rig and obj.data.color_attributes
             obj.data.color_attributes.active_color_index = 0
     actions = {track.name: track.strips[0].action for track in rig.animation_data.nla_tracks}
-    assert set(actions) == {'Idle', 'Walk'}
+    assert set(actions) == {'Idle', 'Walk', 'Build'}
     rig.animation_data.action = None
     for track in rig.animation_data.nla_tracks:
         track.mute = True
+    expected_frames = {'Idle': 360, 'Walk': 48, 'Build': 144}
     for label, action in actions.items():
         action.name = name + '_' + label
-        assert abs(action.frame_range[1] - (360 if label == 'Idle' else 48)) < .01
+        assert abs(action.frame_range[1] - expected_frames[label]) < .01
     for bone in rig.pose.bones:
         bone.matrix_basis.identity()
     # Exercise the actual armature modifier, then restore the neutral pose.
@@ -71,14 +72,14 @@ for index, name in enumerate(names):
     bone.rotation_euler.x = 0
     assert max((a - b).length for a, b in zip(rest, positions())) < 1e-5
     bone.rotation_mode = 'QUATERNION'
-    for label, joint in [('Walk', 'LeftThigh'), ('Idle', 'Head')]:
+    for label, joint in [('Walk', 'LeftThigh'), ('Idle', 'Head'), ('Build', 'RightUpperArm')]:
         rig.animation_data.action = actions[label]
         scene.frame_set(0)
         start = rig.pose.bones[joint].rotation_quaternion.copy()
         scene.frame_set(int(actions[label].frame_range[1] / 4))
         assert start.rotation_difference(rig.pose.bones[joint].rotation_quaternion).angle > .02
     scene.frame_set(0)
-    print(name, 'rig and both actions verified')
+    print(name, 'rig and all three actions verified')
     if wardrobe:
         layers = [obj for obj in objects if '_Wear_' in obj.name]
         assert all(any('_Wear_' + slot + '_' in obj.name for obj in layers)
