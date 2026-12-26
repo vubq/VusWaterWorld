@@ -67,6 +67,7 @@ def check_deck(browser, url):
         const {board}=await import('/src/scene/boarding.ts')
         const models=Array.from({length:12},(_,i)=>driftModel(i))
         if(new Set(models.map(m=>m.name)).size!==12)throw Error('resource silhouettes')
+        const driftMaterial=models[0].material
         for (const [i,mesh] of models.entries()) {
           const geo=mesh.geometry
           geo.computeBoundingBox()
@@ -75,8 +76,12 @@ def check_deck(browser, url):
           for(let j=0;j<vertices.count;j++)
             if(Math.hypot(vertices.getX(j),vertices.getY(j),vertices.getZ(j))>.45)
               throw Error('exceeds rotating drift clearance '+mesh.name)
-          if(!geo.attributes.position.array.every(Number.isFinite)||min.y>=0||max.y<=.04
-            ||max.z-min.z>.92||max.x-min.x>.92||geo.attributes.position.count>4800
+          const {normal,color,uv}=geo.attributes
+          if(!geo.index||geo.index.count%3||geo.index.array.some(k=>k>=vertices.count)
+            ||[vertices,normal,color,uv].some(a=>!a||a.count!==vertices.count||!a.array.every(Number.isFinite))
+            ||mesh.material!==driftMaterial||mesh.material.flatShading||!mesh.material.map
+            ||min.y>=0||max.y<=.04
+            ||max.z-min.z>.92||max.x-min.x>.92||vertices.count>4800
             ||driftModel(i).geometry!==geo) throw Error('bad drift geometry '+mesh.name)
         }
         // World-space terrain survives a zone boundary and leaves room for

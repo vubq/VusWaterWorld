@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-76` | `done` | `278784f` → commit trên `dev` | Nâng cấp 12 model vật tư với atlas procedural chung & bề mặt bo mượt, xuất `materials.png`, deploy DEV & push `dev` | [2026-12-26-76-salvage-models.md](sessions/2026-12-26-76-salvage-models.md) |
 | `2026-12-26-75` | `done` | `3695fb4` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push chất liệu vân gỗ bè và bảng màu kho cấp 1 (phiên 73–74) lên `origin/dev` | [2026-12-26-75-raft-timber-git.md](sessions/2026-12-26-75-raft-timber-git.md) |
 | `2026-12-26-74` | `done` | `3695fb4` + thay đổi DEV | Thử sàn mật ong, mái nâu đỏ và dây kem. So ảnh và triển khai DEV | [2026-12-26-74-wood-color.md](sessions/2026-12-26-74-wood-color.md) |
 | `2026-12-26-73` | `done` | `3695fb4` + thay đổi DEV | Thử gỗ bè có vân, mái kho lợp chồng và dây buộc, kiểm thử và triển khai DEV | [2026-12-26-73-raft-timber.md](sessions/2026-12-26-73-raft-timber.md) |

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { Model } from '../../render/geometry'
 import { driftScale } from '../../render/scale'
 import { materials, type MaterialKey } from '../../game/materials'
+import { SalvageMesh } from './salvage/shapes'
 import { plank } from './salvage/plank'
 import { cord } from './salvage/cord'
 import { can } from './salvage/can'
@@ -16,7 +16,7 @@ import { pumice } from './salvage/pumice'
 import { customModel } from '../library'
 import { salvageIds } from '../library/catalog'
 
-const shapesByKey: Record<MaterialKey, (m: Model) => void> = {
+const shapesByKey: Record<MaterialKey, (m: SalvageMesh) => void> = {
   plank,
   cord,
   can,
@@ -39,8 +39,9 @@ export function driftModel(item: number): T.Object3D {
   if (imported) return imported
   let template = shapes.get(item)
   if (!template) {
-    const m = new Model()
-    m.scoped([0, 0, 0], driftScale, () => shapesByKey[materials[item][0]](m))
+    const m = new SalvageMesh()
+    shapesByKey[materials[item][0]](m)
+    m.scale(driftScale)
     template = m.mesh()
     template.name = id
     template.castShadow = false

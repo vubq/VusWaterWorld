@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Nâng cấp 12 model vật tư và atlas chất liệu chung trên DEV
+
+- Thêm atlas chất liệu procedural `512×512` dùng chung ([material.ts](web/src/models/props/salvage/material.ts)) gồm 10 bề mặt (thớ gỗ, dây gai bện, nhôm xước gỉ, giấy bạc, nhựa/xốp, vân tre/rong, vải buồm, đá bọt, vòng gỗ) và bộ dựng lưới bo mượt có chỉ mục `SalvageMesh` ([shapes.ts](web/src/models/props/salvage/shapes.ts)) có đổ bóng tiếp xúc và vệt ẩm mép nước.
+- Dựng lại toàn bộ 12 model vật tư (`plank`, `cord`, `can`, `ration`, `canteen`, `recorder`, `bamboo`, `empty`, `foam`, `kelp`, `sailcloth`, `pumice`; `488`–`1.460` tam giác/món, `maxR <= 0.419`) đồng bộ mỹ thuật với bản đồ bán hiện thực, bè/kho cấp 1 và 12 biểu tượng HUD `salvage-*` mà không tăng draw call (`32–33` calls, `49 FPS` PC / `54 FPS` mobile trên Intel UHD).
+- Cập nhật bảng đối chiếu [docs/materials.png](docs/materials.png), tài liệu [docs/assets.md](docs/assets.md) và mở rộng kiểm thử `tests/models.py` khóa chặt vật liệu dùng chung, bề mặt mượt và chỉ mục đỉnh.
+
 ## 2026-12-26 · Chất liệu vân gỗ bè và bảng màu kho cấp 1 trên DEV
 
 - Thêm texture vân gỗ, mặt cắt và dây buộc sinh bằng code (`web/src/models/construction/timber.ts`, `512×1024`) dùng chung với chiếu UV và đổ tối tiếp xúc theo đỉnh trong [geometry.ts](web/src/render/geometry.ts); gộp sàn bè còn 3 lượt vẽ `InstancedMesh` và đồng bộ khóa cache thi công theo tọa độ `(x, z)`.
