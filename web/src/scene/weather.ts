@@ -1,4 +1,4 @@
-// Local visual weather derived from the saved clock. No changes to survival rules.
+// Keep the front in sync with heavy_rain in wellbeing.rs. Only visuals ease between ticks.
 export function weather() {
   let cloud = 0,
     rain = 0,

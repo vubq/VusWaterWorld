@@ -79,7 +79,6 @@ export function colonyIntent(
   } else if (/^job\d+$/.test(key)) send({ type: 'preference', skill: n, person })
   else if (/^learn\d+$/.test(key)) send({ type: 'learn', person, skill: s.chosenSkill, branch: n })
   else if (/^mentor\d+$/.test(key)) send({ type: 'teach', person, mentor: p.mentor === n ? null : n })
-  else if (key === 'shift') send({ type: 'shift', person, shift: (p.shift + 1) % 3 })
   else return false
   return true
 }

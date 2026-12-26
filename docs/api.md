@@ -35,9 +35,11 @@ Kết quả lần lượt là `0 [8, 3, 1, 8, 10, 0]` và `1 [8, 3, 1, 8, 10, 0]
 | --- | --- |
 | `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game |
 | `{"type":"target","slot":0,"id":13,"mode":1}` | Đọc ID thực từ objects[slot]. 1 ưu tiên, 0 tự chọn, −1 bỏ qua. ID đã trôi qua bị từ chối |
-| `{"type":"preference","person":0,"skill":4}` | Ưu tiên nghề có trong professions. 0 thu gom, 4 xây dựng |
+| `{"type":"preference","person":0,"skill":4}` | Đặt nghề chính lên Cao. Nếu nghề chính cũ ở mức Cao thì hạ về Vừa. |
+| `{"type":"job_priority","person":0,"skill":4,"level":2}` | Mức tự nhận việc 0 tắt, 1 thấp, 2 vừa, 3 cao. ID nghề 0 thu gom, 4 xây dựng. |
+| `{"type":"collection","item":0,"rule":{"mode":"limit","amount":100}}` | Quy tắc cho loại có thể trôi. `limit` và `reserve` cần `amount` 1–999. `auto`, `stop`, `always` chỉ cần `mode`. Không áp dụng cho bình rỗng. |
 | `{"type":"recall","person":0}` | Gọi về giao hàng và nghỉ nhận việc 30 bước |
-| `{"type":"shift","person":0,"shift":1}` | 0 linh hoạt, 1 ngày, 2 đêm |
+| `{"type":"shift","person":0,"shift":1}` | 0 linh hoạt, 1 ngày 06–22, 2 đêm 16–08 |
 | `{"type":"teach","person":0,"mentor":1}` | Chọn người hướng dẫn hoặc null để ngừng |
 | `{"type":"learn","person":0,"skill":4,"branch":1}` | 1 cơ bản, 2 hoặc 3 chuyên sâu. Nâng tiếp cùng nhánh |
 | `{"type":"equip","person":0,"gear":75}` | Lệnh tương thích đang khóa. Máy chủ từ chối và giữ nguyên ván |
@@ -64,6 +66,7 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `drift_items` | Chỉ có ở GET. Mỗi vùng có một mảng ID vật tư có thể sinh, sắp theo ID. Không truyền trọng số. |
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép, 3 Vườn Rong, 4 Rạn Hồng |
 | `game.voyage` | `previous` và `next` phục vụ chuyển cảnh, `elapsed` và `duration` tính bằng bước (960–2400 bước mỗi vùng), `state` lưu trạng thái bộ sinh ngẫu nhiên |
+| `game.collection` | 12 quy tắc theo ID vật tư. Ô 7 giữ mặc định. Mục tiêu và hàng đang về cùng chiếm hạn mức. |
 | `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ và ưu tiên. Mỗi vật đang nổi có đúng một phần tử `goods` bằng 1, các phần tử còn lại bằng 0. Trường `equipment` giữ cho ván cũ. Vật xuất hiện khi drift[i] ≤ ticks |
 | `game.extra` | [ID 6–11](materials.md) gồm ống tre, bình rỗng, phao xốp, rong bẹ, vải buồm, đá bọt |
 | `game.drift_seed` | Hạt giống xáo vật tư độc lập với hải lưu. Giá trị 0 khi chưa khởi tạo |
@@ -73,7 +76,9 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 
 `Site` có tọa độ, loại, `worker` thực hiện, `assigned` chỉ định, `priority`, đường và mốc tới nơi. `WorkOrder` trải phẳng trong JSON gồm `work,total,cost,supplied,spent,fraction,credit`. Ở đơn vị công n, số vật tư lắp lũy kế bằng `round(sum(cost) × n / total)`. Hàng ở kho, đang mang, đã tập kết và đã dùng được hạch toán riêng.
 
-`Person` có ID ổn định, `job` ưu tiên, `xp` và `branches` theo ID nghề. Các ô 1–3 giữ lịch sử. `pos` là ô sàn, `water` dùng đơn vị như vật trôi. `target` giữ chỗ theo slot, `haul` xác định công trường của vật tư trong túi. `cargo` lưu lượng hàng cần giao. `packages` đếm món đã vớt trong chuyến hiện tại, tối đa 3 cho chuyến mới, về 0 khi dỡ hàng. Ván JSON 3 cũ giữ nguyên hàng trong kho và trên người. Với kiện hỗn hợp còn trôi, `prepare` giữ một đơn vị của loại đầu tiên theo ID, giữ mã vật và ưu tiên. Không cấp phần còn lại vào kho. Để tính bốn ô và tải trọng, cộng `meals`, `bottles` và `empty` lần lượt vào các ID 3, 4 và 7 trước khi chia chồng. Phần cá nhân không được tính là hàng cần giao. `found` của ván cũ chiếm một ô đến khi giao. Xem [kiểu dữ liệu](../web/src/game/types.ts). Các lệnh cũ `collect`, `assign` và `travel` đã gỡ. Máy chủ chọn hạt giống khi ghi lần đầu hoặc chơi lại. Khi `duration = 0`, hải lưu chưa khởi tạo. Chỉ `tick` đẩy bè đi.
+`Person` có ID ổn định, `job` nghề chính, `priorities` mức tự nhận việc, `xp` và `branches` theo ID nghề. Các ô 1–3 giữ lịch sử. `pos` là ô sàn, `water` dùng đơn vị như vật trôi. `target` giữ chỗ theo slot, `haul` xác định công trường của vật tư trong túi. `cargo` lưu lượng hàng cần giao. `packages` đếm món đã vớt trong chuyến hiện tại, tối đa 3 cho chuyến mới, về 0 khi dỡ hàng. Ván JSON 3 cũ giữ nguyên hàng trong kho và trên người. Với kiện hỗn hợp còn trôi, `prepare` giữ một đơn vị của loại đầu tiên theo ID, giữ mã vật và ưu tiên. Không cấp phần còn lại vào kho. Để tính bốn ô và tải trọng, cộng `meals`, `bottles` và `empty` lần lượt vào các ID 3, 4 và 7 trước khi chia chồng. Phần cá nhân không được tính là hàng cần giao. `found` của ván cũ chiếm một ô đến khi giao. Xem [kiểu dữ liệu](../web/src/game/types.ts). Các lệnh cũ `collect`, `assign` và `travel` đã gỡ. Máy chủ chọn hạt giống khi ghi lần đầu hoặc chơi lại. Khi `duration = 0`, hải lưu chưa khởi tạo. Chỉ `tick` đẩy bè đi.
+
+`cold` và `injury` là độ lạnh và thương tích 0–100. HUD dùng `100 - cold` để biểu diễn thân nhiệt. `recovering` đánh dấu nghỉ ngắn, `resting` đánh dấu ngủ hoặc ngoài ca. Máy chủ cập nhật theo bước kể cả khi cửa sổ đang mở.
 
 ## Ghi đồng thời và lỗi
 
@@ -91,6 +96,6 @@ Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đ
 
 ## SQLite và thay đổi định dạng
 
-[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` JSON (DEV hiện 6). Khi đọc 1 hoặc 2, Rust chuyển hồ sơ, XP, giữ sàn và tiến độ sàn, loại công trình mẫu ID 1–3 và hoàn vật tư. GET không ghi. Ván thiếu `voyage` giữ nguyên vùng, khởi tạo hải lưu khi đồng hồ chạy. JSON 4 bỏ `leg`, giữ vùng, thời gian đã trôi và hai vùng liền kề, lấy thời lượng dài mới một lần từ trạng thái đã lưu. Khi đọc JSON 1–5, giữ số lượng theo vị trí ID trong kho, hàng đang giao, công trường và túi. Đổi vỏ chai chưa vớt trên biển thành can nhôm kín, giữ ID và lệnh ưu tiên. POST hợp lệ tiếp theo lưu định dạng 6 với `drift_seed`. Máy chủ cũ cần bản sao trước nâng cấp để quay lui. Lệnh kiểm tra DB đọc từng ván, mã hóa rồi giải mã lại và so sánh trong bộ nhớ.
+[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` JSON (DEV hiện 7). Khi đọc 1 hoặc 2, Rust chuyển hồ sơ, XP, giữ sàn và tiến độ sàn, loại công trình mẫu ID 1–3 và hoàn vật tư. GET không ghi. Ván thiếu `voyage` giữ nguyên vùng, khởi tạo hải lưu khi đồng hồ chạy. JSON 4 bỏ `leg`, giữ vùng, thời gian đã trôi và hai vùng liền kề, lấy thời lượng dài mới một lần từ trạng thái đã lưu. Khi đọc JSON 1–5, giữ số lượng theo vị trí ID trong kho, hàng đang giao, công trường và túi. Đổi vỏ chai chưa vớt trên biển thành can nhôm kín, giữ ID và lệnh ưu tiên. Khi đọc JSON 1–6, đặt nghề chính mức Cao, nghề khác mức Vừa. Các quy tắc mặc định tự động. Độ lạnh và thương tích khởi tạo bằng 0. POST hợp lệ tiếp theo lưu định dạng 7. Máy chủ cũ cần bản sao trước nâng cấp để quay lui. Lệnh kiểm tra DB đọc từng ván, mã hóa rồi giải mã lại và so sánh trong bộ nhớ.
 
 `revision` chỉ theo dõi thứ tự ghi. Ngoại trừ giá và thời lượng đã chốt của công trường, bảng giá, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV có thể tạo thêm bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).

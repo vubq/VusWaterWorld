@@ -35,6 +35,24 @@ Một món vượt quá mép sau sàn 1,5 ô sẽ mất, kể cả khi đã ưu 
 
 Người bơi chỉ nối chuyến với món còn trống cùng phía bè, cách tối đa 1,85 ô và đủ sức để bơi về. Họ về sớm nếu thiếu sức, không còn mục tiêu phù hợp, đã đạt ngưỡng tải hoặc vừa vớt đúng vật tư công trường đang thiếu. Đồ trong lưới đã nằm trong hành trang. Đến kho mới giao và nhận XP.
 
+### Điều phối và dự trữ
+
+Mở **Thành viên → chọn người → Kỹ năng hoặc Sinh hoạt → Phân việc**. Mỗi nghề có bốn mức **Tắt / Thấp / Vừa / Cao**. Chọn là áp dụng ngay cho người đó. Tắt một nghề sẽ nhả việc tự nhận, thợ đang mang hàng trả về kho. Lệnh giao đích danh tại công trường được ưu tiên kể cả khi đã tắt tự xây. Khi người đó hết ca hoặc cần hồi sức, công trình giữ phần đã lắp và vật tư đã giao. Bạn có thể đổi thợ.
+
+NPC cân nhắc tay nghề, nhu cầu sinh tồn, mức gấp của công trường, đường đi, thời gian còn lại để đón vật và các mục tiêu đồng đội đã nhận. Khi hai món tương đương, nhóm thường chia hai mạn. Hải tò mò nên để ý hộp dữ liệu hơn. Người bơi về chỉ tiện vớt trong tầm lưới, vẫn tôn trọng giới hạn chuyến, lệnh gọi về và điều kiện an toàn.
+
+Chạm **Kho đồ → biểu tượng móc cạnh sức chứa** để chọn một trong 11 loại vật trôi, kể cả loại kho đang hết. Cũng có thể chạm thẳng một chồng trong kho rồi chọn **Thu gom**. Đóng cửa sổ sẽ bỏ thay đổi chưa áp dụng.
+
+| Chế độ | Tác dụng sau khi nhấn Áp dụng |
+| --- | --- |
+| Tự động | Cân nhắc nhu cầu cả bè. Ưu tiên lương khô và bình nước khi lượng dự kiến dưới 12. |
+| Dừng | Nhả các mục tiêu loại này, giữ đồ đã vớt. |
+| Giới hạn | Dừng khi đủ số đặt và tự gom lại khi giảm xuống. |
+| Dự trữ | Ưu tiên dưới ngưỡng đã đặt. Khi đạt ngưỡng vẫn có thể gom. |
+| Ưu tiên | Luôn nâng ưu tiên loại này nếu có thể lấy an toàn. |
+
+Ngưỡng từ 1 đến 999. Ví dụ kho có 98 ván, một người mang về 1 ván, một người đang đón 1 ván. Nếu đặt giới hạn 100, người thứ ba tìm món khác. Tính cả bãi tạm, loại trừ khẩu phần cá nhân và hàng đang giao công trường. Giới hạn chỉ áp dụng cho việc vớt mới. Việc trả hàng hoặc hạ ngưỡng không xóa đồ. Đánh dấu một vật trên biển không vượt qua lệnh Dừng, giới hạn, túi đầy hay điều kiện an toàn. Dưới 4 suất ăn hoặc nước, ưu tiên cứu đói và khát trong các món được phép gom.
+
 ### Kho, xây dựng và sinh hoạt
 
 - Mỗi ngày 480 bước, một bước tương ứng 3 phút trong game và 1 giây ở tốc độ 1×. Bảng quản lý vẫn cho mô phỏng chạy. Nút dừng cạnh đồng hồ dừng thời gian. Tab ẩn không yêu cầu chạy bù.
@@ -42,7 +60,9 @@ Người bơi chỉ nối chuyến với món còn trống cùng phía bè, các
 - Túi trống có 4 ô. Một suất ăn chiếm 1 ô, ăn hết sẽ trả ô đó. Lấy thêm nước dùng thêm một ô. Khi uống, nước chuyển thành bình rỗng và bình cũng dùng chỗ đến khi được trả về kho. Một ô chứa tối đa 3 suất ăn, 2 bình nước hoặc 4 bình rỗng. Hàng cùng loại xếp chung đến giới hạn từng ô. Khi về kho, NPC giao phần hàng cần chuyển và giữ phần cá nhân.
 - Bè khởi đầu 5×5 đặt sẵn **1 Kho đồ Cấp 1** chiếm **4 ô bè (`2×2`)** ở khu trung tâm `(-1, -1)` (không còn lều, luống rau hay bếp lửa cũ). Mỗi Kho đồ cấp 1 mở thêm **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô xếp tối đa `99` đơn vị** của một loại vật phẩm; khi đầy 99, số dư tự động tràn sang ô trống kế tiếp. Ván mới có sẵn 8 ván tàu, 3 dây dù, 1 can nhôm, 8 lương khô và 10 bình nước trong kho. Hàng dư ở bãi tạm tự chuyển vào chỗ trống khi mở thêm ô. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
 - **Sàn bè** mặc định tốn `4 ván tàu, 1 dây dù` (`20` công); **Kho đồ cấp 1** tốn `10 ván tàu, 4 dây dù` (`40` công, đặt trên 4 ô sàn trống `2×2`). Đặt công trình hay phân thợ giữ nguyên số dư. Thợ đến kho lấy hàng, giao tới công trường và lắp theo mốc. Chỉ vật tư lắp xong mới bị tiêu hao. Hủy trả vật tư còn nguyên, giữ phần đã tiêu. Bè khởi đầu 5×5, giới hạn hiện tại 11×11.
-- NPC tự ăn lúc độ no còn 55 hoặc ít hơn và uống khi chỉ số nước còn 68 hoặc ít hơn. Hết khẩu phần thì đi lấy ở kho. Khi đói hoặc khát đến 0, sức khỏe giảm dần. Ca ngày và ca đêm ưu tiên nghỉ sớm hơn ngoài ca khi mệt. Người quá mệt tự nghỉ bên cạnh kho. Người qua đời để lại đồ.
+- NPC tự ăn lúc độ no còn 55 hoặc ít hơn và uống khi chỉ số nước còn 68 hoặc ít hơn. Hết khẩu phần thì đi lấy ở kho. Khi đói hoặc khát đến 0, sức khỏe giảm dần. Ca ngày làm từ 06:00 tới 22:00. Ca đêm làm từ 16:00 tới 08:00 hôm sau. Người hết ca lên bè, trả hàng rồi nghỉ. Ca linh hoạt tự chọn lúc ngủ theo độ mệt. Người quá mệt có thể ngủ ngay trong ca.
+- **Thể lực** giảm khi bơi và xây, hồi nhanh trên sàn. **Mệt mỏi** tích lũy khi thức và tăng nhanh hơn lúc lao động. Nghỉ ngắn để hồi sức và ngủ để giảm mệt là hai trạng thái riêng. NPC ngủ cạnh kho, vẫn ăn uống khi cần.
+- **Thân nhiệt** là thang giữ ấm 0–100 trong game. Ở dưới nước và gặp mưa lớn dễ lạnh. NPC lên bè hong khô khi lạnh nhiều. **Thương tích** tăng khi bơi quá sức, quá lạnh hoặc kiệt quệ vì thiếu ăn uống. Nghỉ và ăn uống đủ giúp hồi phục. Thiếu ăn, thiếu nước, mệt, lạnh, bị thương và tinh thần thấp làm chậm công việc. Người qua đời để lại đồ.
 - Từ ván cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì ván cũ không lưu giá riêng. Xem [API](api.md).
 
 ### Xem nhân vật
@@ -57,7 +77,7 @@ Người bơi chỉ nối chuyến với món còn trống cùng phía bè, các
 
 ### Hai nghề và trang bị
 
-- Minh ưu tiên xây, An và Hải ưu tiên thu gom ở ván mới. Nghề chính tăng độ ưu tiên. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
+- Minh ưu tiên xây, An và Hải ưu tiên thu gom ở ván mới. Chọn nghề chính đặt ưu tiên nghề đó lên Cao và hạ nghề chính cũ từ Cao xuống Vừa. Có thể điều chỉnh từng mức riêng trong Phân việc. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
 - XP đến khi giao hàng hoặc hoàn thành công trình, chia theo đóng góp. Cấp nghề L cần tổng cộng `10 × L × (L + 1)` XP. Lợi thế tốc độ theo cấp là `80 × L / (10 + L)` phần trăm, còn chịu ảnh hưởng của năng khiếu và tình trạng. Chọn kỹ thuật cơ bản ở cấp 5, chọn một nhánh ở 10, nâng nhánh ở 15. Cấp nghề độc lập với LV nhân vật dự kiến sau này.
 - Trong **Sinh hoạt**, chọn người hướng dẫn có cấp cao hơn ở nghề đang làm để nhận thêm XP và tăng tin cậy. Hồ sơ lưu kỷ niệm học việc gần nhất.
 - **Trang bị** đang khóa. Lưới chỉ xuất hiện trong hoạt ảnh vớt đồ dưới nước. Khi trở lên bè, NPC đi tay không và hàng vẫn nằm trong túi. Các món đã thu được ở ván cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.

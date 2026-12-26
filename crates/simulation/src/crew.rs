@@ -19,6 +19,10 @@ pub struct Gear {
 pub struct Person {
     pub id: usize,
     pub job: usize,
+    pub priorities: Vec<u8>,
+    pub cold: u16,
+    pub injury: u16,
+    pub recovering: bool,
     pub health: u16,
     pub hunger: u16,
     pub thirst: u16,
@@ -69,6 +73,7 @@ impl Person {
         Self {
             id,
             job,
+            priorities: Self::initial_priorities(job),
             xp,
             branches: vec![0; crate::catalog::SKILLS],
             pos: HOME[id],
@@ -124,7 +129,11 @@ impl Person {
                     _ => 0,
                 }
                 + 5 * i32::from(self.id == 0 && k == 4)
-                - 20 * i32::from(self.mood < 40 || self.fatigue > 85))
+                - 12 * i32::from(self.mood < 40)
+                - 15 * i32::from(self.fatigue >= 75)
+                - 12 * i32::from(self.hunger < 30 || self.thirst < 30)
+                - 10 * i32::from(self.cold >= 50)
+                - i32::from(self.injury) / 4)
             / 100) as u16
     }
     pub fn slots(&self) -> u16 {

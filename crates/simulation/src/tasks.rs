@@ -85,7 +85,7 @@ impl Game {
         let mut top = i32::MIN;
         if let Some((slot, score)) = self.plan_salvage(i) {
             best = Task::Salvage(slot);
-            top = score + if p.job == SALVAGE { 50 } else { 0 };
+            top = score + p.job_score(SALVAGE);
         }
         if p.has_cargo() {
             return if matches!(best, Task::Idle) {
@@ -95,12 +95,16 @@ impl Game {
             };
         }
         let estimate = |job: usize, (x, z): Cell, prio: u8, pinned: bool| {
-            200 * i32::from(prio) + i32::from(p.rate(job)) / 2 + if p.job == job { 50 } else { 0 }
+            160 * i32::from(prio) + p.job_score(job)
                 - 5 * i32::from((x - p.pos.0).abs() + (z - p.pos.1).abs())
-                + if pinned { 600 } else { 0 }
+                + if pinned { 1200 } else { 0 }
         };
         for (n, s) in self.sites.iter().enumerate() {
-            if s.priority == 0 || s.worker.is_some() || s.assigned.is_some_and(|j| i != j) {
+            if (p.priorities[CONSTRUCTION] == 0 && s.assigned.is_none())
+                || s.priority == 0
+                || s.worker.is_some()
+                || s.assigned.is_some_and(|j| i != j)
+            {
                 continue;
             }
             if s.order.missing(&self.stock).is_some() {
@@ -120,8 +124,23 @@ impl Game {
         if !p.returning && p.has_cargo() && (p.load() > p.slots() || p.weight() > p.capacity()) {
             self.release(i);
         }
+        if self.people[i].swimming
+            && (self.people[i].unsafe_to_swim() || self.people[i].off_shift(self.ticks))
+        {
+            self.release(i);
+        }
         if self.people[i].swimming && self.people[i].target.is_none() {
-            self.beach(i);
+            // On the way home only scoop within net reach, never detour.
+            let p = &self.people[i];
+            if p.returning
+                && p.packages > 0
+                && !p.unsafe_to_swim()
+                && let Some((slot, _)) = self.plan_salvage(i)
+            {
+                self.salvage(i, slot, rules);
+            } else {
+                self.beach(i);
+            }
             return;
         }
         if self.people[i].returning {

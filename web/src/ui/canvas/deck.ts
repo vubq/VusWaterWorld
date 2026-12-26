@@ -1,4 +1,5 @@
 import { buildWindow } from './buildPlan'
+import { orderWindow } from './orderWindow'
 import { itemWindow } from './itemWindow'
 import { contextualHint, delivery } from './feedback'
 import { character, npcButton } from './character'
@@ -147,7 +148,8 @@ export function deck(
     const layer = s.layers.at(-1)
     const bounds = { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 }
     if (layer?.kind === 'build') buildWindow(f, bounds, layer)
-    else if (layer) itemWindow(f, bounds, layer)
+    else if (layer?.kind === 'item') itemWindow(f, bounds, layer)
+    else if (layer) orderWindow(f, bounds, layer)
     else contextualHint(f, safe)
     return f.frame
   }
@@ -280,7 +282,11 @@ export function deck(
       glyph(c, ['floor', '', '', '', 'bag'][s.placing] ?? 'build', 13, 10, 26, redraw, ink)
       text(
         c,
-        s.placing === 0 ? 'Chọn ô xanh cạnh bè' : s.placing === 4 ? 'Chọn 4 ô sàn (2×2)' : 'Chọn vị trí đặt',
+        s.placing === 0
+          ? 'Chọn ô xanh cạnh bè'
+          : s.placing === 4
+            ? 'Chọn 4 ô sàn (2×2)'
+            : 'Chọn vị trí đặt',
         cw / 2,
         25,
         16,

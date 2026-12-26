@@ -28,7 +28,7 @@ impl Game {
         if p.swimming {
             return false;
         }
-        p.stamina = (p.stamina + 3).min(100);
+
         let hungry = p.hunger <= 55;
         let thirsty = p.thirst <= 68;
         if hungry && p.meals > 0 {
@@ -64,34 +64,15 @@ impl Game {
             }
             return true;
         }
-        let p = &mut self.people[i];
-        let hour = ((self.ticks + 160) % 480) / 20;
-        let off = match p.shift {
-            1 => !(6..22).contains(&hour),
-            2 => (8..16).contains(&hour),
-            _ => false,
-        };
-        if p.fatigue >= 90 || off && p.fatigue >= 60 || p.resting {
-            if !p.resting {
-                self.release(i);
-                self.people[i].resting = true
-            }
-            let (store, area) = self.nearest_store(i);
-            if self.walk_area(i, store, area, "Tìm chỗ nghỉ") {
-                let p = &mut self.people[i];
-                p.reason = "Đang nghỉ ngơi".into();
-                p.fatigue = p.fatigue.saturating_sub(3);
-                p.mood = (p.mood + 1).min(100);
-                p.resting = p.fatigue > 5;
-            }
-            return true;
-        }
-        false
+        self.rest_if_needed(i)
     }
     pub(crate) fn tick(&mut self, rules: &Balance) {
         if self.ended() {
             return;
         }
+        // Charge the interval just spent in the water before entering a new
+        // region. Its weather starts affecting the crew on the next step.
+        let rain = crate::wellbeing::heavy_rain(self.ticks, self.zone);
         self.ticks += 1;
         let t = self.ticks;
         self.voyage.advance(&mut self.zone);
@@ -99,19 +80,18 @@ impl Game {
         self.validate_assignments();
         self.restock();
         for p in &mut self.people {
-            p.working = false;
             if p.health == 0 {
                 continue;
             }
-            if t.is_multiple_of(4) && !p.resting {
-                p.fatigue = (p.fatigue + 1).min(100)
-            }
+            p.exertion(t, rain);
+            p.working = false;
             if (t + p.id as u32 * 5).is_multiple_of(rules.needs_interval) {
                 p.hunger = p.hunger.saturating_sub(4);
                 p.thirst = p.thirst.saturating_sub(if p.id == 1 { 3 } else { 4 });
                 if p.hunger == 0 || p.thirst == 0 {
                     p.health = p.health.saturating_sub(6);
                     p.mood = p.mood.saturating_sub(8);
+                    p.injury = (p.injury + 3).min(100);
                 } else if p.hunger > 30 && p.thirst > 30 {
                     p.health = (p.health + 3).min(100);
                     p.mood = (p.mood + 1).min(100)
@@ -123,11 +103,9 @@ impl Game {
         ids.rotate_left(t as usize % self.people.len());
         ids.sort_by_key(|&i| {
             let p = &self.people[i];
-            let k = if let Some(s) = self
-                .sites
-                .iter()
-                .find(|s| s.priority > 0 && s.worker.is_none())
-            {
+            let k = if let Some(s) = self.sites.iter().find(|s| {
+                s.priority > 0 && s.worker.is_none() && s.order.missing(&self.stock).is_none()
+            }) {
                 if s.assigned == Some(i) {
                     return 0;
                 }
@@ -135,7 +113,7 @@ impl Game {
             } else {
                 SALVAGE
             };
-            500 - p.rate(k) - if p.job == k { 50 } else { 0 }
+            500 - p.job_score(k)
         });
         for i in ids {
             if self.people[i].health > 0 {

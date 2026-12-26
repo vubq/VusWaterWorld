@@ -9,9 +9,12 @@ mod economy;
 mod orders;
 pub use orders::WorkOrder;
 mod lifecycle;
+mod policy;
+pub use policy::Collection;
 mod salvage;
 mod tasks;
 mod voyage;
+mod wellbeing;
 pub use catalog::{BUILDABLE, PROFESSIONS, Profession};
 pub use crew::Gear;
 pub use salvage::Float;
@@ -36,6 +39,15 @@ pub enum Action {
     },
     Recall {
         person: usize,
+    },
+    JobPriority {
+        person: usize,
+        skill: usize,
+        level: u8,
+    },
+    Collection {
+        item: usize,
+        rule: Collection,
     },
     Preference {
         person: usize,
@@ -108,6 +120,8 @@ pub struct Game {
     #[serde(default)]
     pub voyage: Voyage,
     pub drift: [u32; 12],
+    #[serde(default)]
+    pub collection: [Collection; 12],
     pub collected: u32,
     pub log: Vec<String>,
 }
@@ -134,6 +148,7 @@ impl Default for Game {
             zone: 0,
             voyage: Voyage::default(),
             drift: [0; 12],
+            collection: [Collection::Auto; 12],
             collected: 0,
             log: vec![intro.into()],
         }
@@ -227,8 +242,25 @@ impl Game {
                 }
             }
         }
+        if self.collection.iter().any(|r| !r.valid()) || self.collection[7] != Collection::Auto {
+            return Err("Invalid collection policy");
+        }
         // New professions only append IDs. Grow existing profiles in memory.
         for person in &mut self.people {
+            if !catalog::active(person.job)
+                || person.shift > 2
+                || person.target.is_some_and(|n| n >= 12)
+                || person.priorities.iter().any(|&n| n > 3)
+                || person.cold > 100
+                || person.injury > 100
+            {
+                return Err("Invalid crew orders");
+            }
+            if format < 7 || person.priorities.is_empty() {
+                person.priorities = Person::initial_priorities(person.job);
+            } else if person.priorities.len() < catalog::SKILLS {
+                person.priorities.resize(catalog::SKILLS, 2);
+            }
             if person.xp.len() < 5 || person.branches.len() < 5 {
                 return Err("Missing skill data");
             }
@@ -293,8 +325,19 @@ impl Game {
             }
             Action::Target { slot, id, mode } => self.target(slot, id, mode)?,
             Action::Recall { person } => self.recall(person)?,
+            Action::JobPriority {
+                person,
+                skill,
+                level,
+            } => self.set_priority(person, skill, level)?,
+            Action::Collection { item, rule } => self.set_collection(item, rule, rules)?,
             Action::Preference { person, skill } if catalog::active(skill) => {
-                self.living(person)?.job = skill
+                let p = self.living(person)?;
+                if p.priorities[p.job] == 3 {
+                    p.priorities[p.job] = 2;
+                }
+                p.job = skill;
+                p.priorities[skill] = 3;
             }
             Action::Shift { person, shift } if shift <= 2 => self.living(person)?.shift = shift,
             Action::Teach { person, mentor } => {

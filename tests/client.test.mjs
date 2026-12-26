@@ -533,3 +533,14 @@ test('HUD camera buttons ease, accept direct input and respect reduced motion', 
     else globalThis.devicePixelRatio = ratio
   }
 })
+
+test('crew status distinguishes cooling, wounds, a short break and sleep', async () => {
+  const { condition, urgent } = await import('../web/src/game/condition.ts')
+  const p = { health: 90, hunger: 90, thirst: 90, cold: 0, injury: 0, fatigue: 0 }
+  assert.equal(condition({ ...p, cold: 55 }), 'Nhiễm lạnh')
+  assert.equal(condition({ ...p, injury: 50 }), 'Bị thương')
+  assert.equal(condition({ ...p, recovering: true }), 'Hồi sức')
+  assert.equal(condition({ ...p, fatigue: 80 }), 'Buồn ngủ')
+  assert.equal(urgent({ ...p, cold: 75 }), true)
+  assert.equal(urgent({ ...p, injury: 50 }), true)
+})

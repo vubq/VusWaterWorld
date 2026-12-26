@@ -65,13 +65,36 @@ export function itemWindow(base: PaperFrame, safe: Rect, layer: ItemWindow) {
   const { s, redraw } = base
   const { title, n, summary, note } = details(s, layer)
   const item = layer.item
+  const policy =
+    layer.source === 'stock' && s.setup.drift_items.some((ids) => ids.includes(item))
+      ? s.g.collection[item]
+      : undefined
   detailWindow(base, safe, {
     id: 'window-item',
     title: items[item],
     icon: layer.source === 'region' ? 'region' : layer.source === 'float' ? 'hook' : 'bag',
-    stamp: [item, title, n, summary, note],
+    stamp: [item, title, n, summary, note, policy],
     width: 320,
-    height: note ? 201 : 172,
+    height: (note ? 201 : 172) + (policy ? 48 : 0),
+    controls: policy
+      ? (a) => {
+          const title = {
+            auto: 'Tự động',
+            stop: 'Tạm dừng',
+            always: 'Ưu tiên',
+            limit: 'Giới hạn',
+            reserve: 'Ưu tiên dưới',
+          }[policy.mode]
+          a.action(
+            'edit-rule',
+            'Thu gom · ' + title + ('amount' in policy ? ' ' + policy.amount : ''),
+            'hook',
+            14,
+            a.h - 53,
+            a.w - 28,
+          )
+        }
+      : undefined,
     draw(c, w) {
       c.save()
       c.translate(16, 59)

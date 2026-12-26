@@ -1,3 +1,4 @@
+import { orderInput } from './orderWindow'
 import { items } from '../../game/inventory'
 import { shortcut } from './commandBar'
 import type { Setup, Action, Game } from '../../game/types'
@@ -164,6 +165,16 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   }
   function action(key: string) {
     if (!key) return
+    const order = orderInput(s, key, h.send)
+    if (order) {
+      if (order === 'open') {
+        s.hover = s.pressed = ''
+        if (s.focus) s.focus = 'dismiss'
+      }
+      if (order !== 'sent') h.sound.play(order)
+      changed()
+      return
+    }
     const active = s.layers.at(-1)
     if (active && !key.startsWith('speed')) {
       if (active.kind === 'build' && key === 'place' + active.building && s.panel === 'build') {

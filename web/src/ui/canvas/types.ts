@@ -1,4 +1,4 @@
-import type { Game, Setup } from '../../game/types'
+import type { Game, Setup, CollectionRule } from '../../game/types'
 export interface ItemWindow {
   kind: 'item'
   source: 'stock' | 'pocket' | 'float' | 'region'
@@ -11,6 +11,9 @@ export interface BuildWindow {
   building: number
   returnFocus: string
 }
+export type OrderWindow =
+  | { kind: 'jobs' | 'policies'; returnFocus: string }
+  | { kind: 'rule'; item: number; mode: CollectionRule['mode']; amount: number; returnFocus: string }
 export interface HudState {
   g: Game
   setup: Setup
@@ -18,7 +21,7 @@ export interface HudState {
   selectedNpc: number | null
   fromTeam: boolean
   characterTab: 'stats' | 'pocket' | 'skills' | 'social'
-  layers: (ItemWindow | BuildWindow)[]
+  layers: (ItemWindow | BuildWindow | OrderWindow)[]
   facing: number
   chosenSkill: number
   floatId: number

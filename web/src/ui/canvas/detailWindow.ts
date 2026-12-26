@@ -1,4 +1,5 @@
 import { dot, enamel, focus, glyph, ink, pale, paper, text, woodFrame } from './paint'
+import { Panel } from './rpgFrame'
 import { PaperFrame } from './paperFrame'
 import type { Rect } from './types'
 
@@ -9,6 +10,7 @@ interface Detail {
   stamp: unknown
   width: number
   height: number
+  controls?(panel: Panel): void
   action?: { key: string; label: string; disabled: boolean }
   draw(c: CanvasRenderingContext2D, w: number, h: number, buttonState: string): void
 }
@@ -57,6 +59,11 @@ export function detailWindow(base: PaperFrame, safe: Rect, detail: Detail) {
   top.hit('', title, x, y, w, h, false, 'shield')
   top.hit(key, 'Đóng thông tin', x + w - 52, y + 3, 48, 48)
   if (action) top.hit(action.key, action.label, x + 14, y + h - 58, w - 28, 48, action.disabled)
+  if (detail.controls) {
+    const panel = new Panel(top, { x, y, w, h })
+    detail.controls(panel)
+    panel.finish(detail.id + '-controls', detail.stamp)
+  }
   frame.overlay = top.frame.regions
   frame.hits = [...top.frame.hits, ...frame.hits.filter((v) => v.key.startsWith('speed'))]
   frame.tabKeys = frame.hits.filter((hit) => !hit.kind && !hit.disabled).map((hit) => hit.key)

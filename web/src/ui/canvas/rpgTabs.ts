@@ -9,8 +9,8 @@ export const level = (p: Person, k: number) => Math.floor((Math.sqrt(1 + 0.4 * p
 export function stats(a: Panel) {
   const { w, h, person: p } = a
   const short = h < 235
-  const values = [p.health, p.hunger, p.thirst, p.stamina, p.mood, p.fatigue]
-  const gap = (h - 44 - (short ? 26 : 54)) / 3
+  const values = [p.health, p.hunger, p.thirst, p.stamina, p.mood, p.fatigue, 100 - p.cold, p.injury]
+  const gap = (h - 44 - (short ? 21 : 54)) / 4
   a.paint((c) => {
     const [trait, effect] = traits[p.id].split(' · ')
     if (!short) {
@@ -25,12 +25,27 @@ export function stats(a: Panel) {
       const x = (i % 2) * cw + 5,
         y = y0 + Math.floor(i / 2) * gap,
         sz = Math.min(28, gap - 2)
-      const color = ['#d85640', '#da8b29', '#358cc4', '#4da382', '#a583bd', '#ab7959'][i]
-      a.icon(c, ['heart', 'food', 'water', 'hook', 'sun', 'moon'][i], x + sz / 2, y + gap / 2, sz)
+      const color = [
+        '#d85640',
+        '#da8b29',
+        '#358cc4',
+        '#4da382',
+        '#a583bd',
+        '#ab7959',
+        '#428da2',
+        '#bf513e',
+      ][i]
+      a.icon(
+        c,
+        ['heart', 'food', 'water', 'hook', 'sun', 'moon', 'temperature', 'bandage'][i],
+        x + sz / 2,
+        y + gap / 2,
+        sz,
+      )
       const tx = x + sz + 4
       text(
         c,
-        ['Sức khỏe', 'Độ no', 'Nước', 'Thể lực', 'Tinh thần', 'Mệt mỏi'][i],
+        ['Sức khỏe', 'Độ no', 'Nước', 'Thể lực', 'Tinh thần', 'Mệt mỏi', 'Thân nhiệt', 'Thương tích'][i],
         tx,
         y + gap / 2 - 4,
         short ? 12 : 14,
@@ -43,7 +58,7 @@ export function stats(a: Panel) {
       meter(c, tx, y + gap / 2 + 5, cw - sz - 16, v, '#dcc8a1', color, short ? 4 : 7)
     })
     const bottom = h - 44
-    const rowH = bottom - y0 - 3 * gap
+    const rowH = bottom - y0 - 4 * gap
     for (let i = 0; i < 3; i++) {
       const x = (i * w) / 3
       text(
@@ -64,7 +79,17 @@ export function stats(a: Panel) {
   a.paint((c) => {
     const on = condition(p)
     a.icon(c, short ? 'star' : 'heart', 15, h - 22, 22)
-    text(c, short ? traits[p.id].split(' · ')[0] : on, 32, h - 21, 15, sea, true, 'left', w - bw - 36)
+    text(
+      c,
+      short && on === 'Khỏe mạnh' ? traits[p.id].split(' · ')[0] : on,
+      32,
+      h - 21,
+      15,
+      sea,
+      true,
+      'left',
+      w - bw - 36,
+    )
   })
   a.action(
     'recall',
@@ -150,7 +175,7 @@ export function skills(a: Panel) {
     )
   if (!compact)
     a.paint((c) => {
-      text(c, 'Cấp ' + l, 6, 56, 15, sea, true)
+      text(c, 'Cấp ' + l + '  ·  +' + Math.floor((80 * l) / (l + 10)) + '%', 6, 56, 15, sea, true)
       text(c, p.xp[k] + ' / ' + target + ' XP', w - 6, 56, 13, ink, true, 'right')
       meter(c, 6, 68, w - 12, (100 * (p.xp[k] - base)) / (target - base), '#dec597', sea, 6)
     })
@@ -226,20 +251,8 @@ export function skills(a: Panel) {
       locked || !p.health,
     )
   }
-  const bw = Math.min(w * 0.58, 193)
-  a.paint((c) =>
-    text(
-      c,
-      compact ? p.xp[k] + ' / ' + target + ' XP' : 'Tốc độ  +' + Math.floor((80 * l) / (l + 10)) + '%',
-      6,
-      h - 21,
-      14,
-      sea,
-      true,
-      'left',
-      w - bw - 10,
-    ),
-  )
+  const bw = w / 2
+  a.action('jobs', 'Phân việc', 'team', 0, h - 44, bw, false, !p.health)
   a.action(
     'job' + k,
     p.job === k ? 'Nghề chính' : 'Ưu tiên nghề',
@@ -256,8 +269,8 @@ export function social(a: Panel) {
   const others = s.g.people.filter((q) => q.id !== p.id)
   const compact = h < 212
   a.action(
-    'shift',
-    'Ca ' + ['linh hoạt', 'ngày', 'đêm'][p.shift],
+    'jobs',
+    'Phân việc · Ca ' + ['linh hoạt', 'ngày', 'đêm'][p.shift],
     p.shift === 2 ? 'moon' : 'sun',
     0,
     0,

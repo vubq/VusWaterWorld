@@ -270,7 +270,9 @@ impl Game {
 
     pub(crate) fn plan_salvage(&self, i: usize) -> Option<(usize, i32)> {
         let p = &self.people[i];
-        if p.recall_until > self.ticks
+        if p.priorities[crate::catalog::SALVAGE] == 0
+            || p.off_shift(self.ticks)
+            || p.recall_until > self.ticks
             || p.stamina < 40
             || p.full()
             || p.haul.is_some()
@@ -279,66 +281,102 @@ impl Game {
             return None;
         }
         let limit = self.salvage_limit();
-        let can_swim = self
-            .people
-            .iter()
-            .any(|q| q.id != i && q.health > 0 && !q.swimming);
+        let pending = self.incoming(true);
+        let mut busy = [false; 2];
+        for other in &self.people {
+            if let Some(slot) = other.target {
+                busy[usize::from(self.objects[slot].z < 0)] = true;
+            }
+        }
+        let can_swim = !p.unsafe_to_swim()
+            && self
+                .people
+                .iter()
+                .any(|q| q.id != i && q.health > 0 && !q.swimming);
         self.objects
             .iter()
             .enumerate()
             .filter_map(|(slot, f)| {
                 if f.priority < 0
-                    || f.x + f.speed > limit
+                    || !p.returning && f.x + f.speed > limit
                     || self.drift[slot] > self.ticks
                     || self.people.iter().any(|q| q.target == Some(slot))
                 {
                     return None;
                 }
                 let k = f.goods.iter().position(|&v| v > 0)?;
-                if !p.can_add(k) || self.room_for_after(k, &p.cargo) == 0 {
+                let count = self.qty(k).saturating_add(pending[k]);
+                let rule = self.collection[k];
+                if !rule.allows(count) || !p.can_add(k) || self.room_for_after(k, &pending) == 0 {
                     return None;
                 }
-                let d = if p.swimming {
+                let (d, walk, start) = if p.swimming {
                     let d = distance(p.water, (f.x, f.z));
                     if p.water.1.signum() != f.z.signum()
-                        || d > 185
+                        || d > if p.returning { 65 } else { 185 }
                         || p.stamina < 47 + d as u16 / 10
                     {
                         return None;
                     }
-                    d
+                    (d, 0, p.water)
                 } else {
                     let ahead = f.x + f.speed;
                     let edge = self.shore(f.z, ahead);
                     let walk = (p.pos.0 - edge.0).abs() + (p.pos.1 - edge.1).abs();
-                    if ahead + walk * f.speed > limit {
-                        return None;
-                    }
                     let d = distance((edge.0 * 100, edge.1 * 100), (ahead, f.z));
-                    if d > 335 || d > BANK_REACH && (!can_swim || p.stamina < 45 + d as u16 / 9) {
+                    if d > 335
+                        || d > BANK_REACH && (!can_swim || p.stamina < 45 + d as u16 / 9)
+                        || p.has_cargo() && walk > 2
+                    {
                         return None;
                     }
-                    if p.has_cargo() && walk > 2 {
-                        return None;
-                    }
-                    d
+                    (
+                        d,
+                        walk,
+                        (edge.0 * 100, edge.1 * 100 + f.z.signum() * LANDING),
+                    )
                 };
-                let need = if (k == 3 || k == 4) && self.stock[k] < 12 {
-                    300
+                // Forecast the earliest reachable tick, including the walk,
+                // launch and net reach. Do not send someone after a lost race.
+                let mut eta = if p.returning { 0 } else { 1 + walk };
+                if !p.returning && (p.swimming || d > BANK_REACH) {
+                    let launch = eta + i16::from(!p.swimming);
+                    let pace = 48 + (p.rate(0) / 10) as i16;
+                    eta = (launch..=launch + 12).find(|&n| {
+                        let x = f.x + n * f.speed;
+                        x <= limit && distance(start, (x, f.z)) <= 65 + (n - launch) * pace
+                    })?;
+                }
+                let end = f.x + eta * f.speed;
+                if end > limit {
+                    return None;
+                }
+                let critical = k == 3 || k == 4;
+                let need = if critical && count < 4 {
+                    450
+                } else if rule.urgent(count) {
+                    360
+                } else if critical && count < 12 && !matches!(rule, crate::Collection::Reserve(_)) {
+                    320
                 } else if k < 6
                     && self
                         .sites
                         .iter()
-                        .any(|s| s.priority > 0 && s.order.remaining()[k] > self.stock[k])
+                        .any(|s| s.priority > 0 && s.order.remaining()[k] > count)
                 {
-                    220
+                    235
                 } else {
                     10
                 };
+                let expiring = (90 - i32::from(limit - end) / 3).max(0);
+                let crowded = busy[usize::from(f.z < 0)] && !p.swimming;
+                let curious = p.id == 2 && k == 5;
                 Some((
                     slot,
-                    need + 400 * i32::from(f.priority) + i32::from(p.rate(0)) / 4
-                        - i32::from(d) / 10,
+                    need + 500 * i32::from(f.priority) + expiring + 25 * i32::from(curious)
+                        - 45 * i32::from(crowded)
+                        - 6 * i32::from(eta)
+                        - i32::from(d) / 12,
                 ))
             })
             .max_by_key(|&(_, score)| score)
@@ -411,7 +449,8 @@ impl Game {
         };
         let d = distance(start, dest);
         if !p.swimming && d > BANK_REACH {
-            if d > 370
+            if p.unsafe_to_swim()
+                || d > 370
                 || f.x + f.speed > self.salvage_limit()
                 || !self
                     .people
@@ -452,7 +491,11 @@ impl Game {
             self.release(i);
             return;
         };
-        if !p.can_add(k) || self.room_for_after(k, &p.cargo) == 0 {
+        let count = self.qty(k).saturating_add(self.incoming(false)[k]);
+        if !self.collection[k].allows(count)
+            || !p.can_add(k)
+            || self.room_for_after(k, &p.cargo) == 0
+        {
             self.release(i);
             return;
         }
@@ -475,7 +518,7 @@ impl Game {
                 .sites
                 .iter()
                 .any(|s| s.priority > 0 && s.order.remaining()[k] > self.stock[k]);
-        let next = if urgent {
+        let next = if urgent || self.people[i].returning {
             None
         } else {
             self.plan_salvage(i).map(|a| a.0)

@@ -54,6 +54,12 @@
 | Sinh hoạt | Dùng biểu tượng ca làm và chân dung người hướng dẫn. Đánh dấu lựa chọn hiện tại, giải thích điều kiện khi cần. |
 | Trang bị | Đặt ô theo vị trí cơ thể, hình chìm gợi loại đồ. Phân biệt ô trống, đang mặc, bị khóa và món không phù hợp. |
 
+### Điều phối và chính sách thu gom
+
+**Phân việc** mở từ Kỹ năng hoặc Sinh hoạt. Mỗi nghề có icon và bốn nút chọn mức. Ca đang chọn hiện giờ làm. Chọn mức hoặc ca áp dụng ngay theo phản hồi máy chủ. Dùng cả chấm tròn và nền tương phản để đánh dấu lựa chọn.
+
+**Thu gom** thuộc Kho đồ. Móc trên đầu khung mở lưới mọi loại có thể vớt, kể cả vật tư chưa có trong kho. Chi tiết một chồng cũng mở cùng cửa sổ chỉnh quy tắc. Dùng ô chế độ có hình, hiện bộ chỉnh số riêng cho Giới hạn và Dự trữ. Chỉ nút Áp dụng gửi lệnh. Giữ nguyên trang và chồng khi đóng lớp con. Túi, vật đang trôi và vùng biển giữ vai trò riêng.
+
 ### Cấp, thay đồ và cây kỹ năng khi được triển khai
 
 **Giới hạn hiện nay.** DEV có hai nghề thu gom và xây dựng, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.

@@ -1,6 +1,10 @@
 export interface Person {
   id: number
   job: number
+  priorities: number[]
+  cold: number
+  injury: number
+  recovering: boolean
   pos: [number, number]
   water: [number, number]
   target: number | null
@@ -64,7 +68,10 @@ export interface Site {
   route: [number, number][]
   arrival: number
 }
+export type CollectionRule =
+  { mode: 'auto' | 'stop' | 'always' } | { mode: 'reserve' | 'limit'; amount: number }
 export interface Game {
+  collection: CollectionRule[]
   sites: Site[]
   ticks: number
   stock: number[]
@@ -103,6 +110,8 @@ export type Action =
   | { type: 'tick'; steps: number }
   | { type: 'target'; slot: number; id: number; mode: number }
   | { type: 'recall'; person: number }
+  | { type: 'job_priority'; person: number; skill: number; level: number }
+  | { type: 'collection'; item: number; rule: CollectionRule }
   | { type: 'preference'; person: number; skill: number }
   | { type: 'shift'; person: number; shift: number }
   | { type: 'teach'; person: number; mentor: number | null }

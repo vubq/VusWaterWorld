@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Điều phối nhân vật và dự trữ vật tư trên DEV
+
+- Chọn ca làm và mức ưu tiên từng nghề trong khung nhân vật. NPC cân nhắc thời gian đón vật trôi và chia nhau hai mạn bè.
+- Tách hồi sức ngắn hạn với giấc ngủ. Mưa lớn, thời gian bơi và thương tích ảnh hưởng tới hiệu suất làm việc.
+- Kho đồ cho phép đặt quy tắc thu gom cho 11 loại vật tư, kể cả khi kho đã hết món đó. Ván cũ giữ nguyên đồ và nghề chính khi nâng lên JSON 7.
+
 ## 2026-12-27 · Bè trôi, rẽ nước theo SDF và vật tư trôi qua hai mạn trên DEV
 
 - Khóa đáy biển, bãi cạn, mảng màu nước sâu và vệt sáng đáy (`caustics`) cùng gốc tọa độ với cảnh quan năm vùng ([water.frag.glsl](web/src/terrain/ocean/water.frag.glsl), [optics.glsl](web/src/terrain/ocean/optics.glsl)); đồng bộ nhịp trôi cảnh `0,39` ô/bước, dòng mặt nước (`90%` + gió), bọt trôi ngoài khơi ([detail.ts](web/src/terrain/ocean/detail.ts)), sóng Gerstner 3D ([waves.ts](web/src/terrain/ocean/waves.ts)), đàn cá ([wildlife.ts](web/src/scene/wildlife.ts)) và rong Vườn Rong ([material.ts](web/src/models/props/seascape/material.ts)).

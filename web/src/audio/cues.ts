@@ -5,6 +5,8 @@ const cues = {
   target: 'salvage',
   build: 'construction',
   recall: 'assignment',
+  job_priority: 'assignment',
+  collection: 'assignment',
   preference: 'assignment',
   shift: 'assignment',
   teach: 'assignment',

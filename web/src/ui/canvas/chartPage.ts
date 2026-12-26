@@ -246,6 +246,10 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     tabs.push('back')
     p.icon = 'back'
   }
+  const policies = s.panel === 'bag'
+  if (policies) {
+    f.hit('policies', 'Quy tắc thu gom', x + w - 101, y + head / 2 - 20, 46, 44)
+  }
   for (const e of visible) {
     const r = e.row
     if (!r.key) continue
@@ -254,7 +258,9 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     const gap = slider ? 14 : 0
     f.hit(
       r.key,
-      r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'salvage-recorder' && q.danger)
+      r.layout === 'research' &&
+        r.disabled &&
+        r.chips?.some((q) => q.icon === 'salvage-recorder' && q.danger)
         ? 'Tìm hộp dữ liệu trôi trên biển'
         : r.title + (r.value ? ' · ' + r.value : ''),
       x + inset + (e.x + gap) * scale,
@@ -265,6 +271,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       slider ? 'slider' : undefined,
     )
   }
+  if (policies) tabs.push('policies')
   const arrows = [
     { key: 'prev-page', label: 'Trang trước', dir: -1, disabled: index === 0 },
     { key: 'next-page', label: 'Trang sau', dir: 1, disabled: index === count - 1 },
@@ -280,12 +287,28 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   f.region(
     'chart-sheet',
     { x, y, w, h: top - 2 },
-    [p.title, p.icon, p.headerChip, closable, f.state('close'), f.state('back'), capacity],
+    [
+      p.title,
+      p.icon,
+      p.headerChip,
+      closable,
+      f.state('close'),
+      f.state('back'),
+      f.state('policies'),
+      capacity,
+    ],
     (c) => {
       woodFrame(c, 1, 1, w - 2, capacity - 2, 14, paper)
       const chipW = p.headerChip ? chipWidth(p.headerChip, 24, 12) : 0
-      const chipX = w - (closable ? 57 : 15) - chipW
+      const chipX = w - (closable ? 57 : 15) - chipW - (policies ? 45 : 0)
       heading(c, w, head, p.icon ?? 'map', p.title, chipX - 69, redraw)
+      if (policies) {
+        const state = f.state('policies'),
+          cy = head / 2 + 2
+        socket(c, w - 78, cy, 18, state === 'pressed')
+        glyph(c, 'hook', w - 91, cy - 13, 26, redraw, ink)
+        focus(c, w - 97, cy - 19, 38, 38, state)
+      }
       if (s.panel === 'restart') focus(c, 11, 7, 42, 42, f.state('back'))
       if (p.headerChip) drawChip(c, chipX, head / 2 - 10, 24, p.headerChip, redraw, 12)
       if (closable) {
