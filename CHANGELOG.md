@@ -1,6 +1,12 @@
-# Lịch sử Biển Vô Tận
+# Lịch sử Thế giới nước vô tận của Vũ
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
+
+## 2026-12-27 · Tài khoản và PostgreSQL trên DEV
+
+- Chuyển 27 hành trình sang PostgreSQL, đối chiếu từng bản lưu và thử khôi phục từ bản sao.
+- Chủ game cấp mã riêng cho từng người. Mở lại trang và chọn **Vào game** để tiếp tục khi còn phiên.
+- Màn đầu có ô mã với con trỏ ngang, dấu phân nhóm và nút hiện mã giữ vị trí đang sửa.
 
 ## 2026-12-27 · Điều phối nhân vật và dự trữ vật tư trên DEV
 

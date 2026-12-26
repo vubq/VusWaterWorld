@@ -1,4 +1,5 @@
 mod api;
+mod auth;
 use api::{start, update};
 use axum::{Router, routing::get};
 use simulation::Balance;
@@ -7,7 +8,9 @@ use tower_http::services::ServeDir;
 
 #[derive(Clone)]
 struct App {
-    db: sqlx::SqlitePool,
+    db: sqlx::PgPool,
+    local: bool,
+    budget: Arc<auth::Budget>,
     rules: Arc<Balance>,
 }
 
@@ -26,19 +29,10 @@ fn balance(role: &str, path: &std::path::Path) -> Result<Balance, storage::Error
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let role = env::var("GAME_ENV").unwrap_or_else(|_| "local".into());
-    let (path, addr) = match role.as_str() {
-        "dev" => (
-            "/var/lib/vuswaterworld-dev/dev.sqlite".into(),
-            "127.0.0.1:19091".into(),
-        ),
-        "production" => (
-            "/var/lib/vuswaterworld-production/production.sqlite".into(),
-            "127.0.0.1:19092".into(),
-        ),
-        "local" => (
-            env::var("GAME_DB").unwrap_or_else(|_| "world.sqlite".into()),
-            env::var("GAME_ADDR").unwrap_or_else(|_| "127.0.0.1:3100".into()),
-        ),
+    let addr = match role.as_str() {
+        "dev" => "127.0.0.1:19091".into(),
+        "production" => "127.0.0.1:19092".into(),
+        "local" => env::var("GAME_ADDR").unwrap_or_else(|_| "127.0.0.1:3100".into()),
         _ => return Err("Unknown GAME_ENV".into()),
     };
 
@@ -55,11 +49,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         std::path::Path::new("/etc/vuswaterworld-dev/balance.toml"),
     )?);
     match args.as_slice() {
-        [flag, copy] if flag == "--check-db" && std::path::Path::new(copy).is_file() => {
-            let db = storage::open(copy, &role).await?;
+        [flag, copy] if flag == "--check-db" => {
+            let db = storage::open(&role, Some(copy)).await?;
             println!(
                 "Validated {} saves ({role})",
-                storage::check_all(&db).await?
+                storage::check_all(&db, &role).await?
             );
             db.close().await;
             return Ok(());
@@ -67,10 +61,30 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         [] => (),
         _ => return Err("Usage: server [--check-db COPY]".into()),
     }
-    let db = storage::open(&path, &role).await?;
+    let db = storage::open(&role, None).await?;
+    use axum::{
+        extract::DefaultBodyLimit,
+        http::{HeaderValue, header},
+        routing::post,
+    };
+    let api = Router::new()
+        .route("/session", get(auth::current))
+        .route("/login", post(auth::login))
+        .route("/logout", post(auth::logout))
+        .route("/world", get(start).post(update))
+        .layer(DefaultBodyLimit::max(4096))
+        .layer(tower_http::set_header::SetResponseHeaderLayer::overriding(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("no-store"),
+        ))
+        .with_state(App {
+            db,
+            rules,
+            local: role == "local",
+            budget: Arc::new(auth::Budget::new()),
+        });
     let app = Router::new()
-        .route("/api/world/{id}", get(start).post(update))
-        .with_state(App { db, rules })
+        .nest("/api", api)
         .fallback_service(ServeDir::new("web/dist").precompressed_gzip());
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     println!("Thế giới nước vô tận của Vũ {role} http://{addr}");

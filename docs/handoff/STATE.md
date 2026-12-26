@@ -2,23 +2,25 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-27 00:53 (+07)
-- **Trạng thái công việc**: `done` · Phiên 83 đã đổi tên, làm màn mở hải trình và kiểm tra bản DEV công khai.
-- **Nhánh & Commit**: `dev` · `36daa7d` + phiên 83 chưa commit. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-005233` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-27 01:20 (+07)
+- **Trạng thái công việc**: `done` · Phiên 85 đã chỉnh ô nhập mã, triển khai và kiểm thử DEV.
+- **Nhánh & Commit**: `dev` · `d32fbcc` + phiên 84–85 chưa commit. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-011854` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-27-83-embark.md](sessions/2026-12-27-83-embark.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-27-85-code-field.md](sessions/2026-12-27-85-code-field.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
-- **Stack**: Luật mô phỏng & máy chủ **Rust** (`crates/simulation`, `crates/server`, Axum + SQLx + SQLite WAL); client **TypeScript + Vite + Three.js + WebGL2 + GLSL** (`web/src/`).
+- **Stack**: Luật mô phỏng & máy chủ **Rust** (`crates/simulation`, `crates/server`, Axum + SQLx + PostgreSQL 16); client **TypeScript + Vite + Three.js + WebGL2 + GLSL** (`web/src/`).
 - **Mỹ thuật đang chốt**: *High-Craft Stylized Low-Poly Diorama* cho bè/kho/nhân vật và chuẩn *Stylized Semi-Realistic* phiên 71 cho bản đồ/môi trường. Bè và kho dùng vân gỗ procedural (`construction/timber.ts`), 12 vật tư dùng atlas procedural chung (`props/salvage/material.ts`, smooth-shaded, vệt ẩm mép nước), mặt nước bán hiện thực có sóng mũi & đuôi rẽ nước chữ V; HUD vẽ trong **cùng canvas Three.js** theo nét Hải đồ (gỗ mật ong, đồng, xanh biển đậm, giấy kem, mực `#3d271d`, 43 icon SVG, font **Baloo 2 Variable** ≤ `800` + **Signika Variable** ≤ `700`).
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 12 vật tư mới & Cảm giác bè trôi trên DEV)
-- DEV có 3 thành viên, hai nghề thu gom và xây dựng, tối đa 12 vật trôi, **Sàn bè** (`1×1`) và **Kho đồ Cấp 1** (`2×2`), 5 vùng biển, 1 công nghệ giải mã. SQLite schema 2, JSON 7. `Game::upgrade()` tự bổ sung kho khởi đầu cho ván cũ (`Validated 27 saves (dev)`).
+- DEV có 3 thành viên, hai nghề thu gom và xây dựng, tối đa 12 vật trôi, **Sàn bè** (`1×1`) và **Kho đồ Cấp 1** (`2×2`), 5 vùng biển, 1 công nghệ giải mã. PostgreSQL schema 1, JSON 7. `Game::upgrade()` tự bổ sung kho khởi đầu cho dữ liệu cũ (`Validated 27 saves (dev)`).
+- **[Ô đăng nhập](../login-code.png) (phiên 85)** · `ui/canvas/codeField.ts` vẽ mặt nạ hình thoi và con trỏ ngang theo ô nhập gốc. Không có nút sao chép, khung không đổi khi chạm.
+- **[Tài khoản](../accounts.md) (phiên 84)** · PostgreSQL `vuswaterworld-dev`, Unix socket peer, JSONB 7, 27 tài khoản cũ đã đối chiếu. Chủ game cấp mã qua `npm run dev:account -- create`. Không ghi mã vào log. Phiên cookie 30 ngày. Mở lại trang → Vào game. CLI vật tư dùng số tài khoản. [Backup PostgreSQL](../../deploy/README.md#sao-lưu), không dùng bản SQLite cũ cho DEV. Production vẫn ở SQLite.
 - **[Màn mở hải trình](../hud.md#màn-mở-hải-trình) (phiên 83)** · Ba lớp SVG tại `ui/assets/embark/`. Nạp trước đủ bốn tệp WOFF2, giữ font hệ thống hết phiên nếu lỗi hoặc quá 6,5 giây. Mở tương tác sau `world.firstFrame`.
-- **Điều phối & sinh hoạt (phiên 81)** · [Luật DEV](../gameplay.md#điều-phối-và-dự-trữ). `policy.rs` giữ mức tự nhận từng nghề và 5 chế độ thu gom theo vật tư, tính cả mục tiêu lẫn hàng đang về. `wellbeing.rs` xử lý ca, ngủ, hồi sức, nhiễm lạnh theo mưa và thương tích. `orderWindow.ts` mở từ Kỹ năng/Sinh hoạt hoặc Kho đồ. Khi đọc ván cũ, ưu tiên Cao cho nghề chính, Vừa cho nghề khác. Mặc định tự động gom.
+- **Điều phối & sinh hoạt (phiên 81)** · [Luật DEV](../gameplay.md#điều-phối-và-dự-trữ). `policy.rs` giữ mức tự nhận từng nghề và 5 chế độ thu gom theo vật tư, tính cả mục tiêu lẫn hàng đang về. `wellbeing.rs` xử lý ca, ngủ, hồi sức, nhiễm lạnh theo mưa và thương tích. `orderWindow.ts` mở từ Kỹ năng/Sinh hoạt hoặc Kho đồ. Khi đọc dữ liệu cũ, ưu tiên Cao cho nghề chính, Vừa cho nghề khác. Mặc định tự động gom.
 - **[Bè trôi và rẽ nước](../assets.md#chuyển-động-của-bè) (phiên 77–78)** · `scene/voyage.ts` cho cảnh trôi +X 0,39 ô/bước, dòng mặt 90% cộng gió, dự đoán tối đa 1,5 bước. Sóng 3D, đáy biển, đàn cá và rong đồng bộ chuyến đi. `terrain/ocean/wake.ts` tạo vệt sau bè theo SDF khi đổi sàn. `foam.glsl` nhấn đầu đón nước −X, `detail.ts` thêm bọt qua mạn. Giữ giới hạn sàn và hành lang vớt.
 - **[12 model vật tư mới](../materials.png) (phiên 76, `810911b`)** · `props/salvage/material.ts` sinh 1 atlas procedural `512×512` dùng chung 1 `MeshLambertMaterial` (`flatShading: false`), `shapes.ts` dựng lưới indexed bo mượt + AO + vệt ẩm đáy nước (`488`–`1.460` tris/món, `maxR <= 0.419`), khớp 12 icon HUD `salvage-*`.
 - **Vật trôi & vật tư sau lũ (phiên 64–65, 79)** · Tốc độ +X 30–34 cm/bước, mất sau khi vượt mép sau sàn 1,5 ô. Đồ lỡ nhường chỗ sau 6 bước, đồ vớt sau 48 bước. ID mới xuất hiện phía trước. NPC đón theo vận tốc và giữ đồ đã vớt khi mất mục tiêu. 11 loại trôi, 1 bình rỗng sau uống; `salvage.rs` giữ khoảng cách tâm 110 cm, `scene/drift.ts` tách sau sóng, giữ bán kính model ≤0,45 ô. Sàn 4 ván + 1 dây, kho 10 ván + 4 dây, giải mã 2 ván + 1 can + 3 hộp. Chưa có sản xuất.
@@ -35,14 +37,14 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: Không còn việc dở. Đã kiểm tra Chrome ở kích thước PC và mobile, chưa thử điện thoại thật.
+- **Đang dở**: Không còn việc dở. Đã kiểm tra Chrome trên PC và mô phỏng mobile, chưa thử điện thoại thật.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).
-  - Giữ ổn định thứ tự ID tài nguyên/công trình/nghề trong Rust & JSON lưu ván ([docs/api.md](../api.md)).
+  - Giữ ổn định thứ tự ID tài nguyên/công trình/nghề trong Rust & JSON lưu hành trình ([docs/api.md](../api.md)).
 
 ## 5. Đọc thêm theo đúng nhu cầu (không đọc tràn lan)
 - Bối cảnh, bí mật cốt truyện, hệ thống NPC tương lai, ranh giới mỹ thuật → [docs/world.md](../world.md)
 - Luật chơi & số liệu cân bằng → [docs/gameplay.md](../gameplay.md) · Lộ trình → [docs/roadmap.md](../roadmap.md)
 - Kiến trúc & phụ thuộc → [docs/development.md](../development.md) · Asset & GLB → [docs/assets.md](../assets.md)
-- API & SQLite → [docs/api.md](../api.md) · Kiểm thử → [docs/testing.md](../testing.md) · Triển khai → [deploy/README.md](../../deploy/README.md)
+- API & PostgreSQL → [docs/api.md](../api.md) · Kiểm thử → [docs/testing.md](../testing.md) · Triển khai → [deploy/README.md](../../deploy/README.md)

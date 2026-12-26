@@ -8,9 +8,11 @@
 
 Xem ảnh chụp [điện thoại dọc](embark-mobile.png) và [màn ngang](embark-landscape.png).
 
+Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi chạm vào ô, giữ nguyên khung và dùng con trỏ gạch ngang. [Che từng ký tự bằng hình thoi](login-code.png), giữ dấu phân nhóm. Bật hoặc tắt hiện mã phải giữ vị trí nhập và vùng chọn. Chỉ hiển thị hình trang trí trong lớp phủ, không đưa mã thật vào đó.
+
 - Hiện cảnh bình minh ngay khi trình duyệt đọc CSS. Ba lớp SVG ở `web/src/ui/assets/embark/` dùng chung đường chân trời. Giữ buồm, tên game và thanh tải tách nhau khi xoay máy. Tắt chuyển động khi người chơi bật giảm chuyển động.
-- Tải đồng thời ván, model, biểu tượng và chữ. Chỉ hiện chữ khi đã chọn xong font cho cả màn mở và HUD. Tải đủ bộ Latin và tiếng Việt của Baloo 2 và Signika. Khi tải lỗi hoặc quá 6,5 giây, giữ font hệ thống đến lần mở lại, kể cả khi đo chiều rộng nhãn.
-- Thanh tải tiến theo bốn nhóm trên và khung hình đầu tiên. Chỉ mở tương tác và chạy đồng hồ sau khi vẽ xong cả biển và HUD. Khi không vào được ván, giữ nút **Thử lại** dùng được bằng bàn phím ngay cả khi WebGL lỗi.
+- Tải đồng thời phiên, model, biểu tượng và chữ. Chỉ hiện chữ khi đã chọn xong font cho cả màn mở và HUD. Tải đủ bộ Latin và tiếng Việt của Baloo 2 và Signika. Khi tải lỗi hoặc quá 6,5 giây, giữ font hệ thống đến lần mở lại, kể cả khi đo chiều rộng nhãn.
+- Sau bốn nhóm trên, hiển thị [đăng nhập](login-mobile.png) hoặc [Vào game](login-ready.png). Chỉ tải thế giới khi người chơi xác nhận. Xem [màn ngang](login-landscape.png). Chỉ mở tương tác và chạy đồng hồ sau khi vẽ xong cả biển và HUD. Khi không vào được game, giữ nút **Thử lại** dùng được bằng bàn phím ngay cả khi WebGL lỗi.
 
 ## Chọn thông tin nào để hiện
 
@@ -84,7 +86,7 @@ Xem ảnh chụp [điện thoại dọc](embark-mobile.png) và [màn ngang](emb
 3. **Phân trang tại chỗ.** Đổi nội dung trong khung đang mở bằng mũi tên, vuốt ngang hoặc phím. Hiện số trang khi có nhiều trang. Giữ cụm hình và thông tin liên quan cùng nhau. Neo đáy ở màn dọc hoặc thấp, giữ tiêu đề ổn định ở màn ngang lớn. Co giãn thân khung liên tục, tránh biến mất rồi hiện lại. Không dùng thanh cuộn trang web.
 4. **Điều khiển.** Vùng chạm chính tối thiểu 44 × 44 px CSS và không chồng nhau. Tính lại sau xoay thiết bị, chừa mép an toàn và thanh hệ thống. Tab đi theo thứ tự đọc, Enter kích hoạt. Vẽ dấu chọn bàn phím theo nét game. Chuột và chạm dùng trạng thái sáng, nhấn lún, đã chọn hoặc khóa. Không để viền focus mặc định của trình duyệt lên hình.
 5. **Hình và âm.** Dùng giấy kem, gỗ mật ong, đồng, xanh biển đậm và mực nâu `#3d271d`. Vẽ bằng SVG hoặc code theo nét Hải đồ. Dùng Baloo 2 cho tiêu đề và Signika cho nhãn, số. Thử trên bọt sóng sáng và biển tối. Kiểm tra dấu tiếng Việt. Phản hồi nhấn ngay, chỉ báo thành công khi máy chủ xác nhận. Tôn trọng tắt âm và giảm chuyển động.
-6. **An toàn khi đang chơi.** Mở, xem, đổi tab và quay lại không gửi lệnh tiêu tài nguyên. Kiểm tra lại điều kiện khi xác nhận. Tránh gửi trùng do chạm nhanh. Nếu ván thay đổi, cập nhật số liệu và lý do tại chỗ, giữ đường quay lại. Dùng thông báo ngắn kèm biểu tượng khi chưa thể thực hiện.
+6. **An toàn khi đang chơi.** Mở, xem, đổi tab và quay lại không gửi lệnh tiêu tài nguyên. Kiểm tra lại điều kiện khi xác nhận. Tránh gửi trùng do chạm nhanh. Nếu dữ liệu thay đổi, cập nhật số liệu và lý do tại chỗ, giữ đường quay lại. Dùng thông báo ngắn kèm biểu tượng khi chưa thể thực hiện.
 
 ## Trước khi duyệt một giao diện
 

@@ -28,7 +28,7 @@ Nếu nhánh đã phân kỳ, dừng để kiểm tra lịch sử và thử lạ
 
 ## Triển khai PRODUCTION
 
-Chỉ chạy khi có yêu cầu deploy production. Kiểm tra SHA trên `origin/production` khớp phiên bản đã duyệt. Script chỉ nhận nhánh production sạch đã push. Nó cài phụ thuộc, kiểm thử và build, sao lưu DB hiện có, thử migration trên bản sao và giải mã từng ván trước khi thay `current`. Lần đầu dùng DB mới. Chỉ server và web được đưa vào release cùng mã Git.
+Chỉ chạy khi có yêu cầu deploy production. Kiểm tra SHA trên `origin/production` khớp phiên bản đã duyệt. Script chỉ nhận nhánh production sạch đã push. Nó cài phụ thuộc, kiểm thử và build, sao lưu DB hiện có, thử migration trên bản sao và giải mã từng hành trình trước khi thay `current`. Lần đầu chuyển từ bản sao SQLite của đúng môi trường. Không kết nối chéo. Chỉ server và web được đưa vào release cùng mã Git.
 
 ```bash
 git switch production
@@ -40,9 +40,11 @@ Kiểm tra HTTP, trạng thái Funnel và HTTPS theo [hướng dẫn máy chủ]
 
 ## Thay đổi DB
 
-Thêm tệp SQL có số thứ tự trong [migrations](../migrations/), nối vào danh sách trong [storage](../crates/storage/src/lib.rs). Không sửa migration đã áp dụng. Khi đổi cấu trúc JSON, tăng `FORMAT`, thêm nhánh giải mã phiên bản trước và kiểm thử khứ hồi. Không thay ID cũ. Thử bản sao DB trước mỗi lần nâng cấp. Việc sao lưu có thể diễn ra khi đang chơi, nên nếu cần một điểm khôi phục chính xác hãy tạm ngừng ghi trước khi sao lưu.
+Thêm tệp SQL có số thứ tự trong [migrations/postgres](../migrations/postgres/), bổ sung bước nâng cấp giao dịch cho cả bản sao và DB chính ở [trình triển khai](../deploy/shared/postgres.py), đồng bộ phiên bản trong [storage](../crates/storage/src/lib.rs). Không sửa migration đã áp dụng. Khi đổi cấu trúc JSON, tăng `FORMAT`, thêm nhánh giải mã phiên bản trước và kiểm thử khứ hồi. Không thay ID cũ. Thử bản sao DB trước mỗi lần nâng cấp. Việc sao lưu có thể diễn ra khi đang chơi, nên nếu cần một điểm khôi phục chính xác hãy tạm ngừng ghi trước khi sao lưu.
 
 ## Quay lại bản trước
+
+Chỉ dùng hướng dẫn bên dưới cho hai release cùng dùng PostgreSQL. Không chuyển symlink về bản SQLite sau khi đã nhận lệnh mới trên PostgreSQL. Bản sao cũ sẽ thiếu các thay đổi đó.
 
 Xác nhận bản cũ đọc được schema và JSON hiện tại trên bản sao. Nếu có thay đổi không tương thích, dừng ghi, sao lưu cả DB mới, đối chiếu dữ liệu và lập kế hoạch khôi phục riêng. Không tự ghi đè DB bằng backup. Với hai phiên bản tương thích, chạy trong Bash sau khi đã chọn đúng môi trường và đường dẫn bản cũ.
 
@@ -55,7 +57,7 @@ Xác nhận bản cũ đọc được schema và JSON hiện tại trên bản s
   test "$(dirname "$(realpath "$previous")")" = "$base/releases"
   test -x "$previous/server"
   test -s "$previous/web/dist/index.html"
-  sudo python3 deploy/shared/backup.py "$role"
+  sudo /usr/bin/python3 deploy/shared/postgres.py backup "$role"
   sudo ln -s "$(realpath "$previous")" "$base/current.rollback"
   sudo mv -Tf "$base/current.rollback" "$base/current"
   sudo systemctl restart "vuswaterworld-$role.service"

@@ -21,16 +21,6 @@ npm run build
 base=/opt/vuswaterworld-$role
 unit=vuswaterworld-$role
 release="$base/releases/$(date +%Y%m%d-%H%M%S)"
-state=/var/lib/$unit
-db=$state/$role.sqlite
-scratch=$(mktemp -d)
-cleanup() {
-  for file in "$scratch"/copy.sqlite{,-shm,-wal}; do
-    if [[ -f $file ]]; then unlink "$file"; fi
-  done
-  rmdir "$scratch"
-}
-trap cleanup EXIT
 sudo install -d -m 755 "$base/releases"
 sudo mkdir -m 755 "$release"
 sudo install -d -m 755 "$release/web/dist"
@@ -48,34 +38,23 @@ if [[ -n $(git status --porcelain) || $(git rev-parse HEAD) != "$commit" ]]; the
 fi
 printf '%s\n' "$commit" | sudo tee "$release/REVISION" >/dev/null
 
-# The first DEV cutover adopts its legacy world.sqlite after a verified backup.
-legacy=false
-if [[ $role == dev ]] && ! sudo test -f "$db" && sudo test -f "$state/world.sqlite"; then
-  legacy=true
-fi
-if sudo test -f "$db" || $legacy; then
-  backup=$(sudo python3 deploy/shared/backup.py "$role")
-  echo "Backup: $backup"
-  sudo cat "$backup" > "$scratch/copy.sqlite"
-  GAME_ENV="$role" "$release/server" --check-db "$scratch/copy.sqlite"
-elif [[ -L $base/current ]]; then
-  echo "Refusing to start an empty replacement DB" >&2
-  exit 1
-fi
-
-if $legacy; then
+# Validate a restored PostgreSQL dump, or rehearse the first SQLite cutover.
+if sudo /usr/bin/python3 deploy/shared/postgres.py preflight "$role" "$release/server"; then
+  :
+else
+  code=$?
+  [[ $code == 10 ]] || exit "$code"
   sudo systemctl stop "$unit.service"
-  # Keep all frames together even if SQLite did not checkpoint on shutdown.
-  for suffix in '' -wal -shm; do
-    if sudo test -f "$state/world.sqlite$suffix"; then
-      sudo mv -T "$state/world.sqlite$suffix" "$db$suffix"
-    fi
-  done
+  if ! sudo /usr/bin/python3 deploy/shared/postgres.py activate "$role" "$release/server"; then
+    sudo systemctl start "$unit.service"
+    exit 1
+  fi
 fi
 sudo ln -s "$release" "$base/current.next"
 sudo mv -Tf "$base/current.next" "$base/current"
 sudo systemctl restart "$unit.service"
 curl --noproxy '*' -fsS --retry 6 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" | cmp - web/dist/index.html
+curl --noproxy '*' -fsS "http://127.0.0.1:$port/api/session" | grep -qx null
 sudo systemctl enable --now "$unit-serve.timer"
 sudo systemctl start "$unit-serve.service"
 if ! systemctl is-active --quiet "$unit-serve.service"; then

@@ -5,12 +5,12 @@ if [[ $# == 0 || $1 == --help ]]; then
     exit 0
 fi
 if [[ -t 0 ]]; then
-    read -rsp 'Mã ván DEV (ocean.save): ' save
+    read -rp 'Số tài khoản DEV: ' save
     echo
 else
     read -r save
 fi
-[[ "$save" =~ ^[A-Fa-f0-9]{32}$ ]] || { echo 'Invalid DEV save ID' >&2; exit 1; }
+[[ "$save" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid account number' >&2; exit 1; }
 sudo systemctl is-active --quiet vuswaterworld-dev.service
 # Use the same DynamicUser and private state directory as DEV.
 printf '%s\n' "$save" | sudo systemd-run --wait --pipe --collect --quiet \

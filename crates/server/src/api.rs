@@ -1,29 +1,22 @@
 use crate::App;
 use axum::{
     Json,
-    extract::{Path, State},
-    http::StatusCode,
+    extract::State,
+    http::{HeaderMap, StatusCode},
 };
 use serde::{Deserialize, Serialize};
 use simulation::{Action, Stock};
-use sqlx::SqlitePool;
+
 use storage::Snapshot;
 #[derive(Deserialize)]
 pub(crate) struct Request {
     revision: i64,
     action: Action,
 }
-type Error = (StatusCode, &'static str);
-fn internal(err: impl std::fmt::Display) -> Error {
-    eprintln!("{err}");
+pub(crate) type Error = (StatusCode, &'static str);
+pub(crate) fn internal(_err: impl std::fmt::Display) -> Error {
+    eprintln!("Game storage or session error");
     (StatusCode::INTERNAL_SERVER_ERROR, "Lỗi lưu hành trình")
-}
-async fn load(db: &SqlitePool, id: &str) -> Result<Snapshot, Error> {
-    if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err((StatusCode::BAD_REQUEST, "Mã không hợp lệ"));
-    }
-
-    storage::load(db, id).await.map_err(internal)
 }
 #[derive(Serialize)]
 pub(crate) struct Setup {
@@ -37,9 +30,10 @@ pub(crate) struct Setup {
 }
 pub(crate) async fn start(
     State(app): State<App>,
-    Path(id): Path<String>,
+    headers: HeaderMap,
 ) -> Result<Json<Setup>, Error> {
-    let mut state = load(&app.db, &id).await?;
+    let id = crate::auth::require(&app, &headers).await?;
+    let mut state = storage::load(&app.db, id).await.map_err(internal)?;
     state.game.prepare(&app.rules);
     Ok(Json(Setup {
         state,
@@ -52,11 +46,12 @@ pub(crate) async fn start(
 }
 pub(crate) async fn update(
     State(app): State<App>,
-    Path(id): Path<String>,
+    headers: HeaderMap,
     Json(req): Json<Request>,
 ) -> Result<Json<Snapshot>, Error> {
-    const CONFLICT: Error = (StatusCode::CONFLICT, "Ván chơi đã thay đổi ở cửa sổ khác");
-    let mut state = load(&app.db, &id).await?;
+    const CONFLICT: Error = (StatusCode::CONFLICT, "Dữ liệu đã thay đổi ở cửa sổ khác");
+    let id = crate::auth::require(&app, &headers).await?;
+    let mut state = storage::load(&app.db, id).await.map_err(internal)?;
     if state.revision != req.revision {
         return Err(CONFLICT);
     }
@@ -75,10 +70,7 @@ pub(crate) async fn update(
     }
     state.revision += 1;
 
-    if !storage::save(&app.db, &id, &state)
-        .await
-        .map_err(internal)?
-    {
+    if !storage::save(&app.db, id, &state).await.map_err(internal)? {
         return Err(CONFLICT);
     }
     Ok(Json(state))

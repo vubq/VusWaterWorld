@@ -11,7 +11,8 @@
     "dev:admin": "./deploy/dev/admin.sh",
     "dev:balance": "./deploy/dev/balance.sh",
     "deploy": "./deploy/release-dev.sh",
-    "deploy:production": "./deploy/release-production.sh"
+    "deploy:production": "./deploy/release-production.sh",
+    "dev:account": "/usr/bin/python3 deploy/dev/account.py"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

@@ -2,7 +2,8 @@ import { createWorld } from './scene/world'
 import { gameHud } from './ui/canvas/controller'
 import { prepareIcons } from './ui/canvas/paint'
 import { bootFailure, embark, loadLettering } from './ui/canvas/boot'
-import { worldApi } from './app/api'
+import { board } from './ui/canvas/boarding'
+import { accounts, worldApi } from './app/api'
 import { session } from './app/session'
 import { startClock } from './app/clock'
 import { createSound } from './audio/player'
@@ -15,16 +16,18 @@ import type { Snapshot, Action } from './game/types'
 async function start() {
   const canvas = document.querySelector('canvas')!
   const cover = embark(canvas)
-  const api = worldApi()
-  const [setup] = await Promise.all([
-    api.connect().then((save) => {
+  const [current] = await Promise.all([
+    accounts.current().then((session) => {
       cover.advance()
-      return save
+      return session
     }),
     loadLettering().then(cover.advance),
     prepareIcons().then(cover.advance),
     prepareModels([...starterIds, ...characterIds, ...driftIds, 'wildlife/shoal']).then(cover.advance),
   ])
+  const binding = await board(current, accounts)
+  const api = worldApi(binding)
+  const setup = await api.load()
   const sound = createSound(),
     audio = actionAudio(sound.play)
   let ui: ReturnType<typeof gameHud> | undefined
@@ -78,6 +81,9 @@ async function start() {
     )
   })
 }
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload()
+})
 void start().catch((err) => {
   console.error(err)
   bootFailure()

@@ -10,6 +10,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument('role', choices=('dev', 'production'))
 args = parser.parse_args()
 role = args.role
+if (Path("/opt") / f"vuswaterworld-{role}" / "postgres-enabled").exists():
+    raise SystemExit("SQLite retired. Use postgres.py backup " + role)
 state = Path('/var/lib') / f'vuswaterworld-{role}'
 source = state / f'{role}.sqlite'
 if role == 'dev' and not source.exists():

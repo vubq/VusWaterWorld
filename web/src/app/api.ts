@@ -1,47 +1,61 @@
 import type { Action, Setup, Snapshot } from '../game/types'
-export function worldApi() {
-  let id = localStorage.getItem('ocean.save')
-  if (!id) {
-    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (v) =>
-      v.toString(16).padStart(2, '0'),
-    ).join('')
-    localStorage.setItem('ocean.save', id)
-  }
-  const url = '/api/world/' + id
+
+export interface Identity {
+  account: number
+  binding: string
+}
+
+async function auth(path: string, body?: object, binding?: string): Promise<Identity | null> {
+  const res = await fetch('/api/' + path, {
+    method: body ? 'POST' : 'GET',
+    cache: 'no-store',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(binding ? { 'X-VWW-Session': binding } : {}),
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 401 && path === 'login') throw Error('Mã không đúng hoặc đã bị khóa')
+  if (res.status === 429) throw Error('Thử lại sau một phút')
+  if (!res.ok) throw Error('Chưa thể kết nối. Thử lại nhé!')
+  return res.json()
+}
+
+export const accounts = {
+  current: () => auth('session'),
+  login: (code: string) => auth('login', { code }),
+  logout: (binding: string) => auth('logout', {}, binding),
+}
+
+export function worldApi(binding: string) {
+  const url = '/api/world'
+  const headers = { 'X-VWW-Session': binding, 'Content-Type': 'application/json' }
   const load = async (): Promise<Setup> => {
-    const res = await fetch(url, { cache: 'no-store' })
+    const res = await fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    if (res.status === 401) location.reload()
     if (!res.ok) throw Error('Không tải được hành trình')
     return res.json()
   }
 
-  async function connect() {
-    let setup: Setup | undefined
-    for (let attempt = 0; attempt < 10 && !setup; attempt++) {
-      try {
-        setup = await load()
-      } catch {
-        await new Promise((r) => setTimeout(r, 750))
-      }
-    }
-    if (!setup) throw Error('Không kết nối được máy chủ trò chơi.')
-
-    return setup
-  }
   async function submit(
     revision: number,
     action: Action,
   ): Promise<{ snapshot: Snapshot } | { rejected: string } | { conflict: true }> {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ revision, action }),
       signal: AbortSignal.timeout(6000),
     })
-
+    if (res.status === 401) {
+      location.reload()
+      return { rejected: 'Phiên đã thay đổi' }
+    }
     if (res.status === 422) return { rejected: await res.text() }
     if (!res.ok) return { conflict: true }
     return { snapshot: await res.json() }
   }
-  return { connect, load, submit }
+  return { load, submit }
 }
 export type WorldApi = ReturnType<typeof worldApi>

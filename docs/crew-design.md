@@ -8,7 +8,7 @@
 
 ## Nguyên tắc xuyên suốt · Sinh tồn tự do trong một thế giới liên tục
 
-**Một ván, một lịch sử, phát triển không có đích cuối.** Mở rộng bè, sống bằng nghề cá ở Biển Lặng hàng trăm ngày, tổ chức đoàn thám hiểm, giữ đảo hay xây thương cảng đều là lựa chọn hợp lệ. Người chơi có thể đổi hướng bất kỳ lúc nào. Mục tiêu gợi ý có thể ẩn. Nhật ký ghi lại chuyện đã xảy ra. Không có màn, lượt, chuỗi nhiệm vụ bắt buộc, ngày phán xét, mùa xóa tiến độ hay trùm cuối khóa việc chơi tiếp.
+**Mỗi tài khoản có lịch sử riêng, phát triển không có đích cuối.** Mở rộng bè, sống bằng nghề cá ở Biển Lặng hàng trăm ngày, tổ chức đoàn thám hiểm, giữ đảo hay xây thương cảng đều là lựa chọn hợp lệ. Người chơi có thể đổi hướng bất kỳ lúc nào. Mục tiêu gợi ý có thể ẩn. Nhật ký ghi lại chuyện đã xảy ra. Không có màn, lượt, chuỗi nhiệm vụ bắt buộc, ngày phán xét, mùa xóa tiến độ hay trùm cuối khóa việc chơi tiếp.
 
 - **Thời gian** trôi đồng thời cho người, biển, vật tư và công trình. Ngày đêm là nhịp tự nhiên. Tạm dừng và tăng tốc thuộc quyền người chơi. Bước tính nội bộ chỉ phục vụ mô phỏng. Giữ hành vi hiện tại khi đóng game trong bản đầu, tránh để dân chết khi người chơi vắng mặt. Có thể cân nhắc chế độ tiến triển ngoại tuyến riêng sau này.
 - **Tự do phát triển** qua kiến thức, vật liệu, kinh nghiệm và quan hệ. Người chơi có thể học cách làm tời từ bản vẽ, thử nghiệm hoặc đổi công nghệ với phe khác. Các hướng đánh cá, xưởng cơ khí, thương mại, cứu hộ, thám hiểm và phòng thủ hỗ trợ lẫn nhau. Cho phép dùng song song và tháo dỡ để đổi hướng. Mỗi công nghệ mở thêm cách giải quyết một vấn đề.
@@ -16,7 +16,7 @@
 - **Thế giới mở liên tục.** Về lâu dài dùng tọa độ vùng lớn và vị trí cục bộ. Sinh vùng chưa biết bằng hạt giống ổn định, lưu phần đã thay đổi. Đảo có nguồn tái tạo dài hạn, sản lượng phụ thuộc khai thác, kho, tuyến vận chuyển và quyền kiểm soát. Đi xa rồi quay lại vẫn nhận ra nơi cũ. Các hiện tượng lạ hé lộ qua vật vớt, tần số radio và nhân chứng, kể cả khi đã sống lâu ở một vùng.
 - **Quy mô mở.** Lưới 11×11 hiện chỉ là giới hạn kỹ thuật của bản thử. Thay dần bằng cụm ô cấp phát khi xây, đồ thị lối đi theo khu vực, kho vệ tinh, bè phụ và hạm đội. Không lấy 11×11, ba nhân vật hay một cấp tối đa duy nhất làm trần thiết kế. Năng lực vận hành do người, lương thực, diện tích, độ bền và khoảng cách quyết định.
 - **Chiều sâu lâu dài.** Khi tay nghề đã thành thạo, người chơi còn có thể truyền nghề, thử công thức, phát triển công cụ, gây dựng uy tín và tổ chức cộng đồng mới. Thiết bị có tuổi thọ, vật tư có đầu ra qua sửa chữa, xuất khẩu và xây dựng. Cho phép tắt bảo trì không thiết yếu. Tránh tăng số việc vặt theo cấp số nhân.
-- **Thất bại và tiếp nối.** Đề xuất giữ mất mát thật của cá nhân, cho phép khôi phục cộng đồng. Nếu cả bè mất người, có thể cho một nhóm trôi dạt tiếp quản xác bè và lịch sử cũ, hoặc để người chơi tự chọn kết thúc ván. Đây là lựa chọn cần duyệt riêng vì bản hiện tại kết thúc khi toàn bộ dân qua đời.
+- **Thất bại và tiếp nối.** Đề xuất giữ mất mát thật của cá nhân, cho phép khôi phục cộng đồng. Nếu cả bè mất người, có thể cho một nhóm trôi dạt tiếp quản xác bè và lịch sử cũ, hoặc để người chơi tự chọn kết thúc hành trình. Đây là lựa chọn cần duyệt riêng vì bản hiện tại kết thúc khi toàn bộ dân qua đời.
 
 Mọi con số bên dưới là giả thuyết cân bằng hoặc số liệu của DEV đã ghi rõ. Các mốc triển khai ở cuối tài liệu chỉ để chia việc kỹ thuật. Người chơi không phải vượt qua chúng.
 
@@ -24,7 +24,7 @@ Mọi con số bên dưới là giả thuyết cân bằng hoặc số liệu c�
 
 Người chơi là người dẫn dắt cộng đồng. Bạn quyết định mở rộng về phía nào, ai được xuống nước, thứ gì phải dự trữ, ai cần được đào tạo và có đáng mạo hiểm vì một kiện hàng hay không. Từng người trên bè có quyền tự giải quyết những việc nhỏ để đạt mục tiêu đó.
 
-**Cảnh thử đầu tiên.** Bạn đặt hai ô sàn, một máy lọc và một lưới cá. Đánh dấu máy lọc ưu tiên cao, chỉ định Hải phụ trách nếu muốn. Minh mang gỗ, Hải đi lắp, An phát hiện một ván đang trôi tới. Cả nhóm còn thiếu đúng một gỗ cho toàn bộ kế hoạch. An chờ ván tới gần để bớt tốn sức, xuống nước, kéo về mạn khuất sóng rồi đặt vào kho. Khi máy lọc xây xong, bạn chạm máy, đặt lọc 10 chai và chọn người vận hành. Nếu một thùng đẹp hơn trôi qua lúc An đã mệt, cô bỏ qua. Chạm vào An thấy dòng “Để dành sức quay về”.
+**Cảnh thử đầu tiên.** Bạn đặt hai ô sàn, một máy lọc và một lưới cá. Đánh dấu máy lọc ưu tiên cao, chỉ định Hải phụ trách nếu muốn. Minh mang gỗ, Hải đi lắp, An phát hiện một tấm gỗ đang trôi tới. Cả nhóm còn thiếu đúng một gỗ cho toàn bộ kế hoạch. An chờ tấm gỗ tới gần để bớt tốn sức, xuống nước, kéo về mạn khuất sóng rồi đặt vào kho. Khi máy lọc xây xong, bạn chạm máy, đặt lọc 10 chai và chọn người vận hành. Nếu một thùng đẹp hơn trôi qua lúc An đã mệt, cô bỏ qua. Chạm vào An thấy dòng “Để dành sức quay về”.
 
 Trong cảnh này người chơi đưa ra nhiều quyết định có hậu quả rõ ràng. Chọn hướng cơi bè có thể chắn lối xuống nước. Ưu tiên lọc nước khiến lưới hoàn thành muộn hơn. Cho phép bơi xa mở thêm cơ hội nhưng tăng thời gian vắng người trên bè. Lượng nước đặt lọc quyết định thời gian thợ rời các việc khác.
 
@@ -49,7 +49,7 @@ Trong cảnh này người chơi đưa ra nhiều quyết định có hậu qu�
 | [economy.rs](../crates/simulation/src/economy.rs) và [lifecycle.rs](../crates/simulation/src/lifecycle.rs) | Sáu số đếm giới hạn 99, máy lọc và lưới cộng thẳng vào kho. | Kho theo lô, đồ mang tay, thiết bị có đầu ra chờ nhận. Tri thức thuộc cộng đồng. |
 | [raft.ts](../web/src/scene/raft.ts) và [avatar](avatars.md) | Hoạt ảnh theo nghề và công trường. Đã có rig cùng trang phục tách lớp. | Hoạt ảnh theo hành động, trang bị hiển thị qua điểm gắn sẵn có. |
 
-**Giữ lại** đồng hồ 480 bước/ngày, thẩm quyền mô phỏng của Rust, bằng chứng thi công theo vật tư, hệ thống ván lưu có phiên bản, HUD Hải đồ và ba nhân vật đầu. Chưa cần thay máy chủ hay DB để thử cơ chế này.
+**Giữ lại** đồng hồ 480 bước/ngày, thẩm quyền mô phỏng của Rust, bằng chứng thi công theo vật tư, hệ thống lưu trữ có phiên bản, HUD Hải đồ và ba nhân vật đầu. Chưa cần thay máy chủ hay DB để thử cơ chế này.
 
 ## 3. Lệnh, công trình và khả năng tự xoay xở
 
@@ -97,7 +97,7 @@ Với 10 chai, tổng công là 100. Ở 36 công đã dùng **4 nước thô, 4
 - **Thiếu hàng** thì ngừng ngay trước mốc chưa trả được, hiển thị nguyên nhân và cho phép thợ làm việc khác. Khi hết chỗ đầu ra, dừng trước chai tiếp theo. Hàng đã hoàn thành luôn tính vào số đã làm dù vẫn trên máy, chưa giao hoặc đã được uống.
 - **Tạm dừng, mất thợ, hỏng máy** giữ sản phẩm đang làm và nhật ký nguyên liệu đã dùng. **Hủy** giữ thành phẩm, hoàn vật tư chưa dùng và trả chai rỗng nếu đã đưa vào máy mà chưa đóng xong. Nước thô và vật liệu lọc đã xử lý được ghi nhận là hao phí. Hiển thị khoản mất trước khi xác nhận. Không trao XP sản phẩm lần thứ hai.
 - **Đổi số lượng** cho phép tăng hoặc giảm phần chưa bắt đầu. Cần xác nhận hủy riêng để bỏ sản phẩm dở. Đổi thứ tự ưu tiên mặc định sau đơn vị hiện tại. **Nhiều máy** chỉ chia cùng đơn khi người chơi cho phép và mỗi máy giữ riêng số thứ tự sản phẩm, tránh làm dư.
-- **Lưu và tải** giữ ID lệnh, phiên bản công thức, số lượng, thứ tự, công tích lũy, mốc đã trả, đóng góp từng người, đồ trong máy, đầu ra và trạng thái giao. Rust xác nhận mốc nguyên liệu, sản phẩm và XP cùng thay đổi trạng thái. Khi ván cũ có sẵn máy và lưới, chuyển sang Chờ lệnh, gợi ý tạo lệnh đầu tiên. Loại bỏ sản lượng cộng định kỳ của công trình và nghề tương ứng khi thay cơ chế.
+- **Lưu và tải** giữ ID lệnh, phiên bản công thức, số lượng, thứ tự, công tích lũy, mốc đã trả, đóng góp từng người, đồ trong máy, đầu ra và trạng thái giao. Rust xác nhận mốc nguyên liệu, sản phẩm và XP cùng thay đổi trạng thái. Khi bản lưu cũ có sẵn máy và lưới, chuyển sang Chờ lệnh, gợi ý tạo lệnh đầu tiên. Loại bỏ sản lượng cộng định kỳ của công trình và nghề tương ứng khi thay cơ chế.
 
 Dùng chung nguyên tắc cho xưởng may, bếp, xưởng mộc, lưới cá và nghiên cứu. Ví dụ lưới phải được người thả theo lệnh, chờ cá, rồi có người thu. Thời gian môi trường như cá bơi vào lưới được tách khỏi công của thợ. Việc vận hành máy lọc đòi hỏi có người trực tiếp làm suốt phần công.
 
@@ -116,7 +116,7 @@ Bộ lập kế hoạch chỉ đề xuất công thức đã mở khóa. Chỉ t
 
 Giữ gốc tọa độ gần tâm bè. Tốc độ tương đối của vật bằng vận tốc vật trong thế giới trừ vận tốc bè. Vật nặng chìm sâu chịu dòng chảy nhiều, vật nhẹ nổi cao chịu gió nhiều. Khi cả hai trôi cùng tốc độ, khoảng cách gần như đứng yên. Bẻ hướng hoặc thả neo có thể trở thành quyết định chiến thuật về sau.
 
-Rust sinh vật từ phía dòng vào theo hạt giống ván, vùng biển và thời tiết. Dùng luồng ngẫu nhiên riêng cho vật trôi, nhân vật và sự kiện. Tạo thành dải, có khoảng lặng. Giới hạn số vật đang hoạt động gần bè. Đưa đồ trôi ra xa khỏi mô phỏng chi tiết khi không còn người, dây hoặc nhiệm vụ liên quan. Đồ đi sát sàn phải trôi dọc mạn hoặc mắc vào thiết bị, tránh xuyên sàn. Một cụm ván lớn có thể tách thành nhiều chuyến.
+Rust sinh vật từ phía dòng vào theo hạt giống thế giới, vùng biển và thời tiết. Dùng luồng ngẫu nhiên riêng cho vật trôi, nhân vật và sự kiện. Tạo thành dải, có khoảng lặng. Giới hạn số vật đang hoạt động gần bè. Đưa đồ trôi ra xa khỏi mô phỏng chi tiết khi không còn người, dây hoặc nhiệm vụ liên quan. Đồ đi sát sàn phải trôi dọc mạn hoặc mắc vào thiết bị, tránh xuyên sàn. Một cụm gỗ lớn có thể tách thành nhiều chuyến.
 
 ### Quyết định lấy hay bỏ
 
@@ -149,10 +149,10 @@ Có dấu bọt khi xuống nước, tay kéo kiện và vệt nước khi bơi.
 | Cá nhân | So sánh việc có thể làm theo sức, kỹ năng, tính cách và lệnh | An phù hợp chuyến xa, Minh gần bến nhận, Hải đang lắp nốt máy |
 | Bộ thực hiện | Nhớ hành động đang ở bước nào, xử lý gián đoạn | Đang kéo hàng thì nhận lệnh về, kiểm tra có cần cắt dây |
 
-Đề xuất kết hợp **cây hành vi nhỏ** cho các tình huống bắt buộc, **Utility AI** để chấm điểm việc thường và **máy trạng thái** cho từng chuỗi hành động cần lưu lại. Với ván đơn, các luật minh bạch chạy trong Rust giúp tái hiện lỗi, kiểm soát chi phí và giải thích quyết định ngay trên HUD.
+Đề xuất kết hợp **cây hành vi nhỏ** cho các tình huống bắt buộc, **Utility AI** để chấm điểm việc thường và **máy trạng thái** cho từng chuỗi hành động cần lưu lại. Với chế độ chơi đơn, các luật minh bạch chạy trong Rust giúp tái hiện lỗi, kiểm soát chi phí và giải thích quyết định ngay trên HUD.
 
 1. **Phản ứng tức thời.** Thoát hiểm, bảo toàn đường về, xử lý kiệt sức hoặc khát nguy cấp. Cứu người khi người cứu có thể về an toàn. Mô phỏng không tự dừng khi có thông báo.
-2. **Mệnh lệnh và nhu cầu chung.** Cứu hộ, ưu tiên đơn nước đã duyệt, lệnh làm ngay, việc thường, học nghề hoặc giải trí. Cho phép ưu tiên sinh tồn vượt việc trang trí. Tránh bỏ mẻ nước sắp xong vì một ván vừa trôi đến.
+2. **Mệnh lệnh và nhu cầu chung.** Cứu hộ, ưu tiên đơn nước đã duyệt, lệnh làm ngay, việc thường, học nghề hoặc giải trí. Cho phép ưu tiên sinh tồn vượt việc trang trí. Tránh bỏ mẻ nước sắp xong vì một tấm gỗ vừa trôi đến.
 3. **Lọc cứng.** Loại việc bị cấm, đã có người giữ, không có đường tới, quá tải, hết chỗ giao hoặc vượt khả năng quay lại. Một nhân vật liều lĩnh cũng không thể bỏ qua bước này.
 4. **Xếp hạng trong cùng mức ưu tiên.** Thử trọng số 30% nhu cầu chung, 20% cửa sổ cơ hội, 15% chất lượng dự báo theo nghề, 15% tiết kiệm thời gian tới lúc hoàn tất, 10% sức lực phù hợp và 10% sở thích. Chuẩn hóa từng giá trị về 0–1. Khi tranh việc, ghép cặp người và việc theo điểm, ưu tiên người ít phương án thay thế khi điểm sát nhau. Dùng thời gian chờ và ID để xử lý bằng điểm.
 5. **Giữ việc ổn định.** Thử yêu cầu việc mới hơn ít nhất 0,15 điểm trong cùng mức. Chỉ đổi ở điểm có thể dừng an toàn. Mối nguy và lệnh thu hồi được xét ngay. Khi đích không tới được, đợi đổi đường hoặc hết thời gian chờ trước khi thử lại.
@@ -160,7 +160,7 @@ Có dấu bọt khi xuống nước, tay kéo kiện và vệt nước khi bơi.
 
 ### Giữ chỗ và sở hữu
 
-Giữ đồng thời số lượng ở nguồn, sức chứa ở đích, dụng cụ và chỗ thao tác cần cho chặng sắp làm. Nếu thiếu một điều kiện, hủy toàn bộ lần giữ đó. Ưu tiên giữ theo lô nhỏ, tự hết hạn nếu không có tiến triển. Kiểm tra khi đổi lệnh, chấn thương, chết, thay sàn, mất đường, tải lại ván. Người bỏ việc trước khi nhặt chỉ nhả chỗ. Sau khi nhặt phải giao lại, đặt xuống ô hợp lệ hoặc thả thành vật trôi. Hai người không thể sở hữu cùng một kiện.
+Giữ đồng thời số lượng ở nguồn, sức chứa ở đích, dụng cụ và chỗ thao tác cần cho chặng sắp làm. Nếu thiếu một điều kiện, hủy toàn bộ lần giữ đó. Ưu tiên giữ theo lô nhỏ, tự hết hạn nếu không có tiến triển. Kiểm tra khi đổi lệnh, chấn thương, chết, thay sàn, mất đường, tải lại hành trình. Người bỏ việc trước khi nhặt chỉ nhả chỗ. Sau khi nhặt phải giao lại, đặt xuống ô hợp lệ hoặc thả thành vật trôi. Hai người không thể sở hữu cùng một kiện.
 
 **Ví dụ kế toán** có 5 gỗ trong kho, giữ 2 để giao, còn 3 tự do. Nhặt 2 thì kho vật lý còn 3, trên tay có 2. Đặt cạnh công trường thì bãi có 2. Lắp 1 mới tiêu hao 1, còn 4 trên toàn bè chưa lắp. HUD có thể ghi “4 gỗ · 3 dùng tự do”. Giữ đúng nguyên tắc đặt, đổi và chỉ định thợ không tiêu vật tư. Khi chưa làm vận chuyển vật lý cho công trình, vẫn dùng trừ dần từ kho như hiện tại.
 
@@ -180,7 +180,7 @@ Khát và đói ưu tiên dùng khẩu phần cá nhân rồi mới đi lấy th
 | Nhu yếu phẩm | Nước sạch, khẩu phần kín | Ăn, uống, tiếp tế | Ngay |
 | Thực phẩm | Cá tươi, rong, rau, muối | Bữa chín, đồ khô, phân ủ | Khi có bếp và bảo quản |
 | Vật liệu nhẹ | Vải cũ, bạt, nhựa nổi, can rỗng | Áo, túi, mái hứng mưa, phao cứu hộ | Khi có bàn may và bồn chứa |
-| Gỗ và kim loại tinh chế | Khúc gỗ, ván xẻ, đinh, tấm thép | Sàn cấp cao, thân tàu, tời | Khi có xưởng và nguồn gỗ lớn |
+| Gỗ và kim loại tinh chế | Khúc gỗ, gỗ xẻ, đinh, tấm thép | Sàn cấp cao, thân tàu, tời | Khi có xưởng và nguồn gỗ lớn |
 | Chăm sóc | Vải sạch, thảo dược, băng, thuốc | Sơ cứu, điều trị, phòng bệnh | Khi vết thương có thời gian hồi phục |
 | Kỹ thuật | Dây đồng, bánh răng, linh kiện, pin | Bơm, đèn, radio, máy dò | Khi cần vận hành và bảo trì |
 | Tri thức | Bản vẽ giấy, sổ tay, mẫu nghiên cứu | Đọc tại bàn, sửa bản vẽ, đổi bản sao | Tri thức đã học lưu riêng với vật phẩm |
@@ -287,7 +287,7 @@ Cho phép để AI tự chọn hoặc người chơi ghim nghề chính và ngh�
 
 ### Cấp, kinh nghiệm và chuyên môn
 
-Mỗi hồ sơ nghề lưu XP tích lũy, thiên hướng học, kỹ thuật đã học, định hướng chuyên môn và người hướng dẫn nếu có. Cấp tính từ XP. Có thể dùng thử công thức tổng XP để đạt cấp L là `10 × L × (L + 1)`. Cấp 1 cần 20 XP, cấp 5 cần 300, cấp 10 cần 1.100. Cấp đầu dễ cảm nhận, lên cao cần thực hành lâu hơn. Không đặt trần cấp chung cho ván. Các tên bậc dưới đây chỉ nhằm giúp người chơi đọc trình độ.
+Mỗi hồ sơ nghề lưu XP tích lũy, thiên hướng học, kỹ thuật đã học, định hướng chuyên môn và người hướng dẫn nếu có. Cấp tính từ XP. Có thể dùng thử công thức tổng XP để đạt cấp L là `10 × L × (L + 1)`. Cấp 1 cần 20 XP, cấp 5 cần 300, cấp 10 cần 1.100. Cấp đầu dễ cảm nhận, lên cao cần thực hành lâu hơn. Không đặt trần cấp chung cho hành trình. Các tên bậc dưới đây chỉ nhằm giúp người chơi đọc trình độ.
 
 | Cấp nghề tham khảo | Tên bậc | Hướng phát triển |
 | --- | --- | --- |
@@ -354,8 +354,8 @@ Một người A lâu năm có thể vượt người S mới đến về tổng
 - Bắt đầu LV 1. Thử ngưỡng lên cấp kế tiếp là `100 + 25 × (LV − 1)` XP. Giữ phần dư khi lên cấp. Mỗi LV mới nhận **2 điểm thuộc tính**. Mỗi 5 LV, ở LV 5, 10, 15…, nhận **1 điểm kỹ năng chung**. Điểm kỹ năng nghề nhận riêng từ nghề đó, mỗi 5 cấp nghề.
 - XP nhân vật đến từ hoàn thành việc hữu ích như giao kiện, chế tạo, thi công, cứu hộ và nghiên cứu. XP nghề theo công được xác nhận của đúng nghề. Ví dụ một chai có ngân sách 4 XP nhân vật và 8 XP vận hành trước hệ số hạng. Thợ A làm trọn chai nhận 5 và 10, thợ S nhận 6 và 12. Người chỉ mang chai về kho nhận phần thưởng vận chuyển riêng nếu có. Tách một lệnh 10 chai thành 10 lệnh không tạo thêm XP.
 - Người chơi xem trước tác dụng rồi xác nhận. Ví dụ cộng 2 Khéo léo cho thợ mộc hoặc 1 Sức bền và 1 Nhanh nhẹn cho người thu hồi. AI không tiêu điểm. Cho phép lưu mẫu phân điểm khi dân đông, chỉ áp dụng khi người chơi bật cho đúng người hoặc nhóm. Luôn giữ lựa chọn tự phân từng lần.
-- Để phù hợp ván dài, tách điểm đã đầu tư khỏi nền 1–10. Thử mức cộng hiệu dụng `10 × p / (20 + p)` khi đã đầu tư p điểm vào một thuộc tính, tính từ tổng điểm thay vì làm tròn mỗi lần. Ví dụ 5 điểm cho +2, 20 điểm cho +5. Hiển thị mức tăng kế tiếp và tác dụng cụ thể. Cho phép đổi cách phân bổ qua huấn luyện sau này, không đổi hạng hay xóa nghề.
-- Lưu số điểm đã cấp, còn dư, đã phân, kỹ năng đã học và nhánh đang dùng. Máy chủ kiểm tra điều kiện, tổng điểm và phiên bản ván khi xác nhận. Không hiện hộp thoại bắt buộc hay tạm dừng game khi lên cấp.
+- Để phù hợp hành trình dài, tách điểm đã đầu tư khỏi nền 1–10. Thử mức cộng hiệu dụng `10 × p / (20 + p)` khi đã đầu tư p điểm vào một thuộc tính, tính từ tổng điểm thay vì làm tròn mỗi lần. Ví dụ 5 điểm cho +2, 20 điểm cho +5. Hiển thị mức tăng kế tiếp và tác dụng cụ thể. Cho phép đổi cách phân bổ qua huấn luyện sau này, không đổi hạng hay xóa nghề.
+- Lưu số điểm đã cấp, còn dư, đã phân, kỹ năng đã học và nhánh đang dùng. Máy chủ kiểm tra điều kiện, tổng điểm và phiên bản hành trình khi xác nhận. Không hiện hộp thoại bắt buộc hay tạm dừng game khi lên cấp.
 
 ### Cây kỹ năng và chuyên môn nghề
 
@@ -426,7 +426,7 @@ Mỗi người có 1–3 đặc điểm tương thích, một sở thích và m�
 | An · Dẻo dai | Ngư dân 3, trục vớt 2. Bền 8, nhanh 6, bơi tốt | Đón kiện, ra lưới, cứu hộ. Tự nghỉ trước khi thiếu sức về |
 | Hải · Tò mò | Nghiên cứu 3, vận hành 2. Tư duy 8, quan sát 7 | Theo dõi vật lạ, thu nước, học bản vẽ. Vẫn xây được khi chỉ định |
 
-Giữ lý lịch ba người ổn định giữa các ván. Thuộc tính chưa nêu có thể bắt đầu ở 5, nghề chưa học ở cấp 0. Cấu hình này dành cho ván mới. Tránh ràng buộc năng lực vào vị trí trong mảng nhân vật.
+Giữ lý lịch ba người ổn định giữa các tài khoản. Thuộc tính chưa nêu có thể bắt đầu ở 5, nghề chưa học ở cấp 0. Cấu hình này dành cho hành trình mới. Tránh ràng buộc năng lực vào vị trí trong mảng nhân vật.
 
 ## 9. Trang bị gắn với công việc
 
@@ -462,7 +462,7 @@ Chọn người rồi chọn đích hoặc chọn đích rồi chọn người �
 
 **Ví dụ phân công theo nhóm.** Chọn hình công việc, chạm các chân dung để lập nhóm rồi chọn một trong ba trạng thái Ưu tiên, Có thể hoặc Tránh. Đánh dấu người đã chọn bằng dấu kiểm. Khóa các trường hợp bị cấm vì an toàn, chạm để xem lý do. Chỉ áp dụng sau khi duyệt nhóm. Khi có nhiều đội, dùng trang chân dung và mẫu nhóm đã lưu.
 
-## 11. Kỹ thuật và ván đang chơi
+## 11. Kỹ thuật và hành trình đang chơi
 
 ### Ranh giới đề xuất
 
@@ -475,17 +475,17 @@ Chọn người rồi chọn đích hoặc chọn đích rồi chọn người �
 | `crates/simulation/src/construction.rs` | Giữ nghiệp vụ tiến độ. Tách phần tìm đường dùng chung sang mô-đun điều hướng khi thêm tuyến lấy hàng |
 | `config/` | ID ổn định cho vật phẩm, công thức, cân bằng, tính cách và nhóm rơi theo vùng. Kiểm tra dữ liệu trùng, tham chiếu thiếu và vòng công thức lúc nạp |
 | `web/src/scene/`, `models/`, `vfx/`, `ui/canvas/` | Nội suy đường đi, diễn hoạt lấy đồ và bơi, biểu tượng, lệnh, âm thanh phản hồi |
-| Lưu trữ | SQLite tiếp tục giữ ván có phiên bản. Khi dữ liệu lớn, tách vùng, lịch sử và phần thay đổi sau khi đo dung lượng và thời gian ghi |
+| Lưu trữ | PostgreSQL giữ dữ liệu có phiên bản. Khi dữ liệu lớn, tách vùng, lịch sử và phần thay đổi sau khi đo dung lượng và thời gian ghi |
 
-Các đường dẫn mới là gợi ý tổ chức khi triển khai. Giữ mã đơn giản cho ván ít người. Chưa có lý do để dùng dịch vụ AI bên ngoài cho quyết định từng bước.
+Các đường dẫn mới là gợi ý tổ chức khi triển khai. Giữ mã đơn giản cho hành trình ít người. Chưa có lý do để dùng dịch vụ AI bên ngoài cho quyết định từng bước.
 
 ### Nhịp chạy và hiệu năng
 
 - Giữ một đồng hồ mô phỏng. Mỗi bước xử lý đầu vào, dịch chuyển tương đối, nhu cầu và nguy hiểm, xác minh chỗ giữ, phân việc cần thiết, thực thi và phát sự kiện. Khi lệnh tiến nhiều bước, xử lý từng bước theo cùng thứ tự. Tình huống đồng thời có quy tắc ID ổn định.
 - Di chuyển logic theo bước, kiểm tra cắt nhau trên đoạn đường để vật trôi nhanh không lướt qua tay. Client nội suy giữa các vị trí và động tác. Thử chia nhỏ bước chỉ cho chuyển động nếu cần. Thời gian tạm dừng, tăng tốc, FPS và kích thước màn hình không được đổi kết quả.
 - Khi có việc mới, người rảnh hoặc biến cố, cập nhật các ứng viên liên quan. Xét nguy hiểm mỗi bước. Có thể rải đánh giá việc thường qua 3–5 bước, tránh quét toàn bộ người × vật × công trình cho mỗi khung hình. Dùng khoảng cách ước lượng trước, tìm đường thật cho vài phương án tốt nhất. Vô hiệu hóa tuyến cũ khi sàn hoặc lối lên thay đổi.
-- Lúc đầu chỉ mô phỏng chi tiết quanh bè. Đo chi phí với 3, 12, 50, 100 người và nhiều vật trôi. Theo dõi thời gian mô phỏng p95, số lần tìm đường, kích thước phản hồi, thời gian ghi DB và khung hình mobile. Khi cần, thay gửi toàn bộ ván mỗi lần bằng phần thay đổi có phiên bản cùng khả năng tải lại đầy đủ.
-- Hạm đội và phe ở xa dùng tổng lượng cung cầu, chuyến hàng và thời gian đến. Khi tới gần khôi phục chi tiết từ cùng số dư, người, rủi ro và lô hàng. Tránh cộng sản lượng hai lần. Lưu lịch sử quan trọng, gộp bản ghi lặp, tách dữ liệu khu vực đã rời khỏi bộ nhớ. Rà soát giới hạn bộ đếm thời gian và ID khi chuyển định dạng lưu cho ván dài.
+- Lúc đầu chỉ mô phỏng chi tiết quanh bè. Đo chi phí với 3, 12, 50, 100 người và nhiều vật trôi. Theo dõi thời gian mô phỏng p95, số lần tìm đường, kích thước phản hồi, thời gian ghi DB và khung hình mobile. Khi cần, thay gửi toàn bộ hành trình mỗi lần bằng phần thay đổi có phiên bản cùng khả năng tải lại đầy đủ.
+- Hạm đội và phe ở xa dùng tổng lượng cung cầu, chuyến hàng và thời gian đến. Khi tới gần khôi phục chi tiết từ cùng số dư, người, rủi ro và lô hàng. Tránh cộng sản lượng hai lần. Lưu lịch sử quan trọng, gộp bản ghi lặp, tách dữ liệu khu vực đã rời khỏi bộ nhớ. Rà soát giới hạn bộ đếm thời gian và ID khi chuyển định dạng lưu cho hành trình dài.
 
 ### Chuyển đổi an toàn
 
@@ -493,7 +493,7 @@ Các đường dẫn mới là gợi ý tổ chức khi triển khai. Giữ mã 
 2. Thêm bộ đọc cho các định dạng cũ 1 và 2. Dự kiến ghi định dạng mới khi lưu lần tiếp theo. Đổi thứ tự ID cũ bị cấm. Dùng bảng ánh xạ rõ ràng cho sáu mục cũ, giữ số lượng, tri thức, công nghệ và Nhật ký. Khi đổi đơn vị khẩu phần phải kiểm tra giá trị dự trữ tương đương, không âm thầm giảm số ngày sống được.
 3. Ba người cũ có ID bền vững và hồ sơ cố định. Ánh xạ bốn XP cũ theo thứ tự trục vớt, ngư dân, vận hành và nghiên cứu. Giữ cấp đã đạt, chuyển phần XP dư theo tiến độ tương đương, lưu lại XP gốc để đối chiếu. Nghề đang chọn thành ưu tiên ban đầu, nghỉ thành trạng thái nghỉ. Bảo toàn sức khỏe, phần việc đã làm và mọi công trường dở dang. Chuyển thợ đúng người, giữ chi phí gốc và số đã dùng. Tính lại đường về điểm đứng hợp lệ.
 4. Chuyển các vị trí đang có đồ thành vật trôi gần bè, giữ thời gian còn lại của vị trí đã vớt trong đợt sinh chuyển tiếp. Giữ số lần vớt và manh mối. Sau chuyển đổi, ghi nhận lần thu hồi thứ ba khi giao thành công. Cập nhật nhiệm vụ gợi ý, picking, âm thanh, hiệu ứng và từ chối lệnh nhận thẳng kiểu cũ trên máy chủ.
-5. Khởi tạo túi trống cho ván cũ rồi để NPC lấy khẩu phần từ kho thực. Ghi nhận đích, hành động, đồ đang cầm, từng lô trong túi, mục đích sử dụng, vỏ chai, túi đeo, tiến độ, điều kiện giữ chỗ và trạng thái sinh ngẫu nhiên. Sau khi tải, dựng lại các chỉ mục tạm và kiểm tra tính duy nhất. Không tạo lại vật đã nhập kho. Đảm bảo CLI DEV, kiểm tra phiên bản và xử lý xung đột ván cũ vẫn hoạt động.
+5. Khởi tạo túi trống cho bản lưu cũ rồi để NPC lấy khẩu phần từ kho thực. Ghi nhận đích, hành động, đồ đang cầm, từng lô trong túi, mục đích sử dụng, vỏ chai, túi đeo, tiến độ, điều kiện giữ chỗ và trạng thái sinh ngẫu nhiên. Sau khi tải, dựng lại các chỉ mục tạm và kiểm tra tính duy nhất. Không tạo lại vật đã nhập kho. Đảm bảo CLI DEV, kiểm tra phiên bản và xử lý xung đột bản lưu cũ vẫn hoạt động.
 
 ## 12. Thứ tự làm và cách biết đã chơi được
 
@@ -507,7 +507,7 @@ Theo [lộ trình tám giai đoạn](roadmap.md#các-mốc-đề-xuất), thử 
 - Thử túi đầy một phần, còn ô nhưng quá tải, nhiều ô gần trống nhưng không xếp vừa loại mới, kho đầy, hết nước, giành chai cuối, đổi túi nhỏ và hỏng túi giữa biển. Tải lại giữa lúc gom, uống và giao. Kiểm tra mọi món có đúng một nơi chứa, vỏ chai được giữ và khẩu phần cá nhân không bị trả cùng hàng.
 - Cho nhiều người tranh một vật, một suất ăn, một chỗ ngủ và một móc. Kiểm tra không âm kho, không có hai chủ, tổng nhập trừ tổng dùng và mất bằng tồn thực gồm hàng trên tay và trong túi. Hủy việc ở mọi chặng phải hết chỗ giữ không hợp lệ.
 - Kiểm tra mạn bị xây kín, vật trôi qua góc bè, đổi dòng giữa chuyến, người cuối cùng bị thương, kho đầy, hết dây, đóng game và tải lại. Có hành động cứu hoặc giải thích cụ thể khi bị chặn.
-- Mô phỏng nhiều hạt giống trong 30, 300 và 3.000 ngày để phát hiện cạn tài nguyên bắt buộc, tăng trưởng mất kiểm soát, kẹt việc và phình dữ liệu. Đo thời gian nhàn rỗi, quãng đi tay không, thiếu nước, số lần đổi việc, sản lượng thực và tỉ lệ quay về. **Đây là thời lượng kiểm thử**, ván chơi không có giới hạn ngày.
-- Trên PC, điện thoại dọc và ngang, thử cùng một ván. Kiểm tra điều người, thao tác một tay, độ rõ khi thu nhỏ, animation bơi có tải, đổi người giữa chừng, lưu và đường dẫn về bè.
+- Mô phỏng nhiều hạt giống trong 30, 300 và 3.000 ngày để phát hiện cạn tài nguyên bắt buộc, tăng trưởng mất kiểm soát, kẹt việc và phình dữ liệu. Đo thời gian nhàn rỗi, quãng đi tay không, thiếu nước, số lần đổi việc, sản lượng thực và tỉ lệ quay về. **Đây là thời lượng kiểm thử**, trò chơi không có giới hạn ngày.
+- Trên PC, điện thoại dọc và ngang, thử cùng một hành trình. Kiểm tra điều người, thao tác một tay, độ rõ khi thu nhỏ, animation bơi có tải, đổi người giữa chừng, lưu và đường dẫn về bè.
 
-**Nên thử trước tiên** một tình huống trọn vẹn với ba người, một kiện hàng có thật và một công trường thiếu gỗ. Đây là phép thử đồng thời cho quyền điều phối, chuyển động, AI, quyền sở hữu vật tư và lưu ván. Khi xem cảnh đó, người chơi cần hiểu được ai đang làm gì, vì sao và họ sẽ làm gì tiếp.
+**Nên thử trước tiên** một tình huống trọn vẹn với ba người, một kiện hàng có thật và một công trường thiếu gỗ. Đây là phép thử đồng thời cho quyền điều phối, chuyển động, AI, quyền sở hữu vật tư và lưu hành trình. Khi xem cảnh đó, người chơi cần hiểu được ai đang làm gì, vì sao và họ sẽ làm gì tiếp.

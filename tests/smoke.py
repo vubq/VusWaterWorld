@@ -6,7 +6,7 @@ from itertools import combinations
 from pathlib import Path
 from os import environ
 from urllib.parse import urlsplit
-import base64, math, sqlite3, subprocess, tempfile
+import base64, math, secrets, hashlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 
 URL = environ.get("GAME_URL", "")
@@ -15,7 +15,7 @@ PROBE = "()=>window.__vusHud()"
 
 
 def safe_target():
-    # No public URL or a server using an arbitrary SQLite file: this test sends RESTART.
+    # No public URL or a server using an arbitrary database: this test sends RESTART.
     u = urlsplit(URL)
     assert (
         u.scheme == "http"
@@ -29,22 +29,52 @@ def safe_target():
         for i in Path(f"/proc/{pid}/environ").read_bytes().decode().split(chr(0))
         if "=" in i
     )
-    db = Path(env["GAME_DB"]).resolve()
+    db = Path(env["GAME_PG_SOCKET"]).resolve()
     assert (
         env.get("GAME_ENV") == "local"
         and env.get("GAME_ADDR") == f"127.0.0.1:{u.port}"
         and db.is_relative_to(Path("/tmp"))
-        and db.is_file()
+        and db == Path(environ["GAME_PG_SOCKET"])
+        and (db / ".s.PGSQL.5432").is_socket()
     )
     listeners = subprocess.check_output(["ss", "-lnpt"]).decode().splitlines()
     assert any(
         env["GAME_ADDR"] in line and f"pid={pid}," in line for line in listeners
     ), "GAME_URL does not belong to the scratch PID"
-    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as c:
-        assert c.execute(
-            "SELECT name FROM environment WHERE singleton=1"
-        ).fetchone() == ("local",)
+    assert sql("SELECT name FROM environment WHERE singleton") == "local"
     return True
+
+
+def sql(query):
+    return subprocess.run(
+        [
+            "psql",
+            "-XqAt",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-h",
+            environ["GAME_PG_SOCKET"],
+            "-d",
+            "vuswaterworld-local",
+        ],
+        check=True,
+        text=True,
+        input=query,
+        stdout=subprocess.PIPE,
+    ).stdout.strip()
+
+
+def account():
+    raw = secrets.token_bytes(16)
+    digest = hashlib.sha256(raw).hexdigest()
+    sql(f"INSERT INTO accounts(code_hash) VALUES(decode('{digest}','hex'))")
+    return raw.hex()
+
+
+def enter(page, code=None):
+    if code:
+        page.fill("#access", code)
+    page.click("#play", timeout=10000)
 
 
 def color_bins(page, bounds):
@@ -86,7 +116,7 @@ class Driver:
             "request",
             lambda r: (
                 self.posts.append(r.post_data_json["action"]["type"])
-                if r.method == "POST" and "/api/world/" in r.url
+                if r.method == "POST" and "/api/world" in r.url
                 else None
             ),
         )
@@ -98,12 +128,15 @@ class Driver:
           const go=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.__played.push(names.get(this.buffer)||this.buffer.duration);return go.apply(this,args);};
         """)
         p.goto(URL, wait_until="networkidle")
+        self.p.fill("#access", account())
         self.ready()
-        self.endpoint = (
-            URL + "/api/world/" + p.evaluate("localStorage.getItem('ocean.save')")
-        )
+        self.endpoint = URL + "/api/world"
+        self.headers = {
+            "X-VWW-Session": p.request.get(URL + "/api/session").json()["binding"]
+        }
 
     def ready(self):
+        enter(self.p)
         self.p.wait_for_selector("#embark", state="detached")
         assert self.p.title() == "Thế giới nước vô tận của Vũ"
         self.p.wait_for_function("window.__vusHud?.()?.hits?.length>0")
@@ -130,7 +163,7 @@ class Driver:
         )
 
     def snapshot(self):
-        res = self.p.request.get(self.endpoint)
+        res = self.p.request.get(self.endpoint, headers=self.headers)
         assert res.ok
         return res.json()
 
@@ -353,7 +386,16 @@ def menus(d):
     for region in ("cargo", "belt"):
         v = color_bins(p, next(r for r in regions if r["id"] == region))
         assert v[0] >= 12 and v[1] >= 5 and v[2] >= 5, (region, v)
-    removed_hits = {"goals", "log", "rotate", "plus", "minus", "person0", "person1", "person2"}
+    removed_hits = {
+        "goals",
+        "log",
+        "rotate",
+        "plus",
+        "minus",
+        "person0",
+        "person1",
+        "person2",
+    }
     assert not any(h["key"] in removed_hits for h in d.hud()["hits"])
     assert not any(r["id"] in {"objective", "camera-bar", "crew0"} for r in regions)
     check_layout(d)
@@ -371,14 +413,23 @@ def menus(d):
         d.wait("s.page?.title===arg", label)
         assert d.hud()["focus"] == "" and d.hud()["speed"] == 0
         if key == "build":
-            plans = [r for r in d.hud()["page"]["rows"] if r.get("key","").startswith("plan")]
-            assert len(plans) == 2 and [r["icon"] for r in plans] == ["floor", "storage"]
+            plans = [
+                r
+                for r in d.hud()["page"]["rows"]
+                if r.get("key", "").startswith("plan")
+            ]
+            assert len(plans) == 2 and [r["icon"] for r in plans] == [
+                "floor",
+                "storage",
+            ]
             assert all(r["layout"] == "build-grid" and "chips" not in r for r in plans)
             assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
             p.wait_for_timeout(230)
             d.screen("build")
             d.key("plan4")
-            d.wait("s.layers[0]?.kind==='build' && s.layers[0]?.building===4 && s.placing===-1")
+            d.wait(
+                "s.layers[0]?.kind==='build' && s.layers[0]?.building===4 && s.placing===-1"
+            )
             d.wait("s.hits.some(h=>h.key==='place4' && !h.disabled)")
             check_layout(d)
             p.wait_for_timeout(150)
@@ -456,7 +507,9 @@ def menus(d):
             d.key("policy5")
             d.key("mode-reserve")
             d.key("save-rule")
-            d.wait("s.g.collection[5].mode==='reserve' && s.g.collection[5].amount===15")
+            d.wait(
+                "s.g.collection[5].mode==='reserve' && s.g.collection[5].amount===15"
+            )
             d.key("mode-auto")
             d.key("save-rule")
             d.wait("s.g.collection[5].mode==='auto'")
@@ -471,7 +524,9 @@ def menus(d):
             d.screen("character")
             assert len([h for h in d.hud()["hits"] if h["key"].startswith("slot")]) == 5
             d.key("spin")
-            assert all(h["disabled"] for h in d.hud()["hits"] if h["key"].startswith("slot"))
+            assert all(
+                h["disabled"] for h in d.hud()["hits"] if h["key"].startswith("slot")
+            )
             _, sx, sy = d.hit("slot4")
             d.viewport_tap(sx, sy)
             assert d.hud()["characterTab"] == "stats" and not d.hud()["layers"]
@@ -511,7 +566,9 @@ def menus(d):
                 return next(r for r in d.hud()["regions"] if r["id"] == "chart-sheet")
 
             def footer_y():
-                return next(r["y"] for r in d.hud()["regions"] if r["id"] == "chart-footer")
+                return next(
+                    r["y"] for r in d.hud()["regions"] if r["id"] == "chart-footer"
+                )
 
             anchored = header()
             bottom = footer_y()
@@ -565,7 +622,14 @@ def menus(d):
             d.wait("s.panel==='settings' && s.hits.some(h=>h.key==='restart')")
         d.close()
     if not d.t:
-        for key, panel in [("b", "build"), ("i", "bag"), ("t", "team"), ("r", "science"), ("m", "region"), ("Escape", "settings")]:
+        for key, panel in [
+            ("b", "build"),
+            ("i", "bag"),
+            ("t", "team"),
+            ("r", "science"),
+            ("m", "region"),
+            ("Escape", "settings"),
+        ]:
             p.keyboard.press(key)
             d.wait("s.panel===arg", panel)
             p.keyboard.press("Escape")
@@ -617,7 +681,7 @@ def construction(d, kind):
     prev = d.snapshot()["game"]
     d.key("build")
     d.key("plan" + str(kind))
-    d.wait("s.layers[0]?.building===arg && s.placing===-1",kind)
+    d.wait("s.layers[0]?.building===arg && s.placing===-1", kind)
     d.key("place" + str(kind))
     d.wait("s.placing===arg", kind)
     d.p.wait_for_timeout(200)
@@ -759,7 +823,9 @@ def advanced(d):
     assert len(state["game"]["buildings"]) == 2
     assert (
         d.p.request.post(
-            d.endpoint, data={"revision": 0, "action": {"type": "restart"}}
+            d.endpoint,
+            headers=d.headers,
+            data={"revision": 0, "action": {"type": "restart"}},
         ).status
         == 409
     )
@@ -769,6 +835,7 @@ def advanced(d):
             break
         res = d.p.request.post(
             d.endpoint,
+            headers=d.headers,
             data=dict(revision=state["revision"], action=dict(type="tick", steps=12)),
         )
         assert res.ok
@@ -800,7 +867,11 @@ def advanced(d):
             break
         res = d.p.request.post(
             d.endpoint,
-            data=dict(revision=state["revision"], action=dict(type="tick", steps=min(12, remaining - 5))),
+            headers=d.headers,
+            data=dict(
+                revision=state["revision"],
+                action=dict(type="tick", steps=min(12, remaining - 5)),
+            ),
         )
         assert res.ok
         state = res.json()
@@ -810,16 +881,20 @@ def advanced(d):
     d.wait("s.g.zone===arg", v["next"])
     d.pause()
     assert d.hud()["panel"] == "region"
-    assert d.hud()["page"]["rows"][0]["title"] == [
-        "Biển Lặng", "Rừng Chìm", "Eo Thép", "Vườn Rong", "Rạn Hồng"
-    ][v["next"]]
+    assert (
+        d.hud()["page"]["rows"][0]["title"]
+        == ["Biển Lặng", "Rừng Chìm", "Eo Thép", "Vườn Rong", "Rạn Hồng"][v["next"]]
+    )
     assert d.snapshot()["game"]["zone"] == v["next"]
     d.close()
     d.key("settings")
     d.key("restart")
     d.key("confirm")
     d.wait("s.g.buildings.length===1 && s.panel===''")
-    assert d.snapshot()["game"]["buildings"] == [[4, -1, -1]] and d.posts.count("restart") == 1
+    assert (
+        d.snapshot()["game"]["buildings"] == [[4, -1, -1]]
+        and d.posts.count("restart") == 1
+    )
 
 
 def crowded_sites(d):
@@ -828,9 +903,12 @@ def crowded_sites(d):
     for x in (-3, 3):
         for z in range(-2, 3):
             r = d.p.request.post(
-                d.endpoint, data=dict(
-                    revision=state["revision"], action=dict(type="build", kind=0, x=x, z=z)
-                )
+                d.endpoint,
+                headers=d.headers,
+                data=dict(
+                    revision=state["revision"],
+                    action=dict(type="build", kind=0, x=x, z=z),
+                ),
             )
             assert r.ok
             state = r.json()
@@ -864,6 +942,7 @@ def recover(browser):
         if kind == "conflict":
             winner = d.p.request.post(
                 d.endpoint,
+                headers=d.headers,
                 data=dict(
                     revision=s0["revision"],
                     action=dict(type="preference", person=0, skill=4),
@@ -872,7 +951,7 @@ def recover(browser):
             assert winner.ok
         else:
             d.p.route(
-                "**/api/world/*",
+                "**/api/world",
                 lambda r: r.abort() if r.request.method == "POST" else r.continue_(),
             )
         # A stale/conflicted or undelivered job assignment cannot replace authoritative state.
@@ -885,15 +964,15 @@ def recover(browser):
         before = d.snapshot()
         assert before["game"]["people"][0]["job"] == 4
         if kind == "offline":
-            d.p.unroute("**/api/world/*")
+            d.p.unroute("**/api/world")
         _, x, y = d.hit("retry")
         with d.p.expect_navigation(wait_until="networkidle"):
             d.viewport_tap(x, y)
         d.ready()
         d.pause()
         # Verify opaque save identity without ever writing the identifier to logs.
-        new_id = d.p.evaluate("localStorage.getItem('ocean.save')")
-        assert d.endpoint == URL + "/api/world/" + new_id
+        new_id = d.p.request.get(URL + "/api/session").json()["binding"]
+        assert new_id == d.headers["X-VWW-Session"]
         after = d.snapshot()
         assert after["game"]["people"][0]["job"] == before["game"]["people"][0]["job"]
         assert after["revision"] >= before["revision"] and not d.hud()["notice"]
@@ -906,6 +985,7 @@ def recover(browser):
         """const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:orig.call(this,k,...a)}"""
     )
     p.goto(URL, wait_until="networkidle")
+    enter(p, account())
     retry = p.get_by_role("button", name="Thử lại")
     retry.wait_for()
     assert retry.evaluate("b=>document.activeElement===b")
@@ -916,10 +996,105 @@ def recover(browser):
     )
 
 
+def accounts(browser):
+    # Credentials exist only inside this isolated PostgreSQL cluster and browser context.
+    a, b = account(), account()
+    ctx = browser.new_context(viewport=dict(width=390, height=844))
+    p = ctx.new_page()
+    p.add_init_script("window.setInterval=()=>0")
+    api = ctx.request
+    world, session = URL + "/api/world", URL + "/api/session"
+
+    def active():
+        return {"X-VWW-Session": api.get(session).json()["binding"]}
+
+    assert api.get(world).status == 401
+    assert api.post(URL + "/api/login", data={"code": "invalid"}).status == 401
+    assert (
+        api.post(URL + "/api/login", data={"code": secrets.token_hex(16)}).status == 401
+    )
+    assert api.get(session).json() is None
+    p.goto(URL)
+    p.evaluate("code=>localStorage.setItem('ocean.save',code)", a)
+    p.reload()
+    p.wait_for_selector("#access")
+    assert p.input_value("#access") == a
+    field = p.locator("#access")
+    assert not p.locator("#copy-code").count()
+    frame = p.locator(".keyhole")
+    shadow = frame.evaluate("e=>getComputedStyle(e).boxShadow")
+    field.click()
+    assert frame.evaluate("e=>getComputedStyle(e).boxShadow") == shadow
+    assert field.evaluate("e=>getComputedStyle(e).outlineStyle==='none'")
+    assert p.locator(".code-ink i").count() == len(a)
+    field.press("Home")
+    caret = p.locator(".code-caret")
+    p.wait_for_function("""() => {
+        const start = document.querySelector('.code-ink').getBoundingClientRect().x
+        const cursor = document.querySelector('.code-caret').getBoundingClientRect().x
+        return Math.abs(start-cursor)<1
+    }""")
+    first = caret.bounding_box()
+    field.press("ArrowRight")
+    p.wait_for_function(
+        "x=>document.querySelector('.code-caret').getBoundingClientRect().x>x",
+        arg=first["x"],
+    )
+    assert first["width"] > first["height"]
+    for mode in ("text", "password"):
+        p.click("#show-code")
+        assert field.evaluate("e=>[e.type,e.selectionStart,e.selectionEnd]") == [
+            mode,
+            1,
+            1,
+        ]
+    field.press("Shift+ArrowRight")
+    caret.wait_for(state="hidden")
+    field.fill("-".join(a[i : i + 8] for i in range(0, len(a), 8)))
+    assert p.locator(".code-ink .separator").count() == 3
+    enter(p)
+    p.wait_for_selector("#embark", state="detached")
+    assert not p.evaluate("localStorage.getItem('ocean.save') || document.cookie")
+    cookie = ctx.cookies()[0]
+    assert (
+        cookie["httpOnly"] and cookie["sameSite"] == "Strict" and cookie["expires"] > 0
+    )
+    ha = active()
+    assert api.get(world, headers=ha).json()["revision"] == 0
+    cmd = {"revision": 0, "action": {"type": "tick", "steps": 1}}
+    assert api.post(world, headers=ha, data=cmd).ok
+    p.reload()
+    p.wait_for_selector("#leave")
+    assert not p.is_visible("#access") and not p.evaluate("window.__vusHud?.()")
+    p.click("#leave")
+    p.wait_for_selector("#access")
+    assert api.get(world, headers=ha).status == 401
+    assert api.post(URL + "/api/login", data={"code": b}).ok
+    hb = active()
+    assert api.post(world, headers=ha, data=cmd).status == 401
+    assert api.get(world, headers=hb).json()["revision"] == 0
+    assert api.post(URL + "/api/login", data={"code": a.upper()}).ok
+    assert api.get(world, headers=active()).json()["revision"] == 1
+    assert api.get(world, headers=hb).status == 401
+    number = api.get(session).json()["account"]
+    sql(
+        f"UPDATE sessions SET created_at=now()-interval '31 days', expires_at=now()-interval '1 day' WHERE account_id={int(number)}"
+    )
+    assert api.get(session).json() is None
+    assert api.get(world, headers=ha).status == 401
+    ctx.close()
+    print(
+        "PASS owner-issued codes, legacy login, persistent session, logout, isolation, stale tab and expiry",
+        flush=True,
+    )
+
+
 def loading_screen(browser):
     # A cold Vietnamese subset must not expose fallback metrics on the HUD.
     for fail in (False, True):
-        p = browser.new_page(viewport=dict(width=390, height=844), reduced_motion="reduce")
+        p = browser.new_page(
+            viewport=dict(width=390, height=844), reduced_motion="reduce"
+        )
         p.add_init_script("""
             window.__VUS_HUD_PROBE__ = true
             window.setInterval = () => 0
@@ -933,22 +1108,32 @@ def loading_screen(browser):
         held = []
         p.route("**/*baloo-2-vietnamese*.woff2", lambda route: held.append(route))
         p.goto(URL, wait_until="domcontentloaded")
-        p.wait_for_function("document.querySelector('#embark')?.style.getPropertyValue('--loaded') >= 0.4")
-        assert held and p.locator('link[rel=preload][as=font]').count() == 4
+        p.wait_for_function(
+            "document.querySelector('#embark')?.style.getPropertyValue('--loaded') >= 0.4"
+        )
+        assert held and p.locator("link[rel=preload][as=font]").count() == 4
         assert p.evaluate("""() => document.querySelector('canvas').inert && !window.firstLetter &&
             getComputedStyle(document.querySelector('#embark strong')).visibility==='hidden' &&
             document.querySelector('#embark .skiff').getAnimations().length === 0""")
         for route in held:
             route.abort() if fail else route.continue_()
-        p.wait_for_selector('#embark', state='detached')
-        assert p.evaluate("!document.querySelector('canvas').inert && __vusHud().hits.length > 0")
+        enter(p, account())
+        p.wait_for_selector("#embark", state="detached")
+        assert p.evaluate(
+            "!document.querySelector('canvas').inert && __vusHud().hits.length > 0"
+        )
         first = p.evaluate("window.firstLetter")
         if fail:
-            assert "Variable" not in first["font"] and p.evaluate("document.documentElement.classList.contains('system-type')")
+            assert "Variable" not in first["font"] and p.evaluate(
+                "document.documentElement.classList.contains('system-type')"
+            )
         else:
             assert first["loaded"] == 4 and "Variable" in first["font"], first
         p.close()
-    print("PASS delayed Vietnamese font, first HUD paint, reduced motion and font failure", flush=True)
+    print(
+        "PASS delayed Vietnamese font, first HUD paint, reduced motion and font failure",
+        flush=True,
+    )
 
 
 def main():
@@ -962,6 +1147,7 @@ def main():
             ).split(),
         )
         try:
+            accounts(browser)
             loading_screen(browser)
             for w, h, t in [(1440, 900, False), (390, 844, True), (844, 390, True)]:
                 d = Driver(browser, w, h, t)
@@ -1034,11 +1220,12 @@ def main():
             recover(browser)
             # Simulate offline bootstrap with no save mutation; user must get a reachable recovery path.
             p = browser.new_page()
-            p.route("**/api/world/*", lambda r: r.abort())
+            p.route("**/api/session", lambda r: r.abort())
             p.goto(URL)
             p.get_by_role("button", name="Thử lại").wait_for()
-            p.unroute("**/api/world/*")
+            p.unroute("**/api/session")
             p.get_by_role("button", name="Thử lại").click()
+            enter(p, account())
             p.wait_for_function("document.querySelector('canvas')?.dataset.stats")
             assert p.get_by_role("button", name="Thử lại").count() == 0
             p.close()

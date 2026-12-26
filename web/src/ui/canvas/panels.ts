@@ -162,9 +162,9 @@ function settings({ sound, volume }: HudState): Page {
         icon: 'settings',
       },
 
+      { title: 'Về màn hình đầu', key: 'home', icon: 'back', breakBefore: true },
       {
         title: 'Water Splashes',
-        breakBefore: true,
         detail: 'Kenney & Michel Baradari · Đã cắt lọc',
         key: 'license:https://opengameart.org/content/water-splashes',
         value: 'Nguồn',

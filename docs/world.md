@@ -159,7 +159,7 @@ Chi tiết thứ tự kiểm chứng từng mốc xem tại [lộ trình phát t
 
 ## 6. Nguyên tắc kiến trúc và quy trình tài nguyên
 
-- **Nền tảng kỹ thuật**: Luật mô phỏng và máy chủ viết bằng **Rust**, dựng cảnh bằng **Three.js + WebGL2**, lưu trữ bằng **SQLite (WAL)** ở bản chơi đơn `0.1.0`. Hiện chưa có quyết định chuyển cơ sở dữ liệu hay mở hỗ trợ nhiều người chơi (xem [các quyết định còn mở](roadmap.md#các-quyết-định-còn-mở)).
+- **Nền tảng kỹ thuật** · Rust phụ trách mô phỏng và máy chủ. Three.js + WebGL2 dựng cảnh. DEV dùng PostgreSQL và [tài khoản riêng](accounts.md) cho mỗi người chơi.
 - **Tách lớp tài nguyên rõ ràng**: Địa hình biển (`terrain/`), từng nhóm model 3D (`models/` gồm bè, công trình, nhân vật, đồ vật, dụng cụ, sinh vật), hiệu ứng (`vfx/`), âm thanh (`audio/`) và giao diện (`ui/`) nằm tách biệt để dễ thiết kế, thay thế và nâng cấp dần (xem [bản đồ tài nguyên](assets.md)).
 - **Tích hợp model `.glb` chủ động**: Các model `.glb` đặt vào `assets/inbox/` chỉ liên kết thủ công vào game khi có yêu cầu cụ thể, không tự động ghi đè theo tên file.
 - **Quy trình tạo ảnh ngoài**: Khi cần ảnh mới, soạn prompt chi tiết (ưu tiên gom lưới sprite sheet) để chủ dự án tự sinh bằng model mong muốn rồi gửi lại kiểm tra và tích hợp theo [AGENTS.md](../AGENTS.md).

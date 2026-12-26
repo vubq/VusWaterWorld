@@ -32,11 +32,10 @@ export async function loadLettering() {
 export function embark(canvas: HTMLCanvasElement) {
   const cover = document.getElementById('embark')!
   let completed = 0
-  const advance = () => cover.style.setProperty('--loaded', String(++completed / 5))
+  const advance = () => cover.style.setProperty('--loaded', String(++completed / 4))
   return {
     advance,
     reveal() {
-      advance()
       canvas.inert = false
       cover.classList.add('departing')
       cover.setAttribute('aria-hidden', 'true')

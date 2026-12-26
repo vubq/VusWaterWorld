@@ -1,9 +1,8 @@
 //! Operator CLI. No HTTP route and no user-supplied database path.
 use simulation::Game;
-use sqlx::{SqlitePool, sqlite::SqliteConnectOptions};
+use sqlx::PgPool;
 use storage::Error;
 
-const DB: &str = "/var/lib/vuswaterworld-dev/dev.sqlite";
 const RESOURCES: [&str; 12] = [
     "plank",
     "cord",
@@ -80,7 +79,7 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
     Ok(())
 }
 
-async fn run(db: &SqlitePool, id: &str, args: &[&str]) -> Result<(), Error> {
+async fn run(db: &PgPool, id: i64, args: &[&str]) -> Result<(), Error> {
     storage::verify_environment(db, "dev").await?;
     let mut state = storage::load(db, id).await?;
     if state.revision == 0 {
@@ -97,16 +96,9 @@ async fn run(db: &SqlitePool, id: &str, args: &[&str]) -> Result<(), Error> {
             {
                 return Err("Invalid snapshot name".into());
             }
-            sqlx::query(
-                "CREATE TABLE IF NOT EXISTS dev_snapshots(
-                save_id TEXT NOT NULL, name TEXT NOT NULL, format_version INTEGER NOT NULL,
-                data TEXT NOT NULL, PRIMARY KEY(save_id,name))",
-            )
-            .execute(db)
-            .await?;
             match *op {
                 "create" => {
-                    sqlx::query("INSERT INTO dev_snapshots VALUES (?,?,?,?)")
+                    sqlx::query("INSERT INTO dev_snapshots VALUES ($1,$2,$3,$4::jsonb)")
                         .bind(id)
                         .bind(name)
                         .bind(storage::FORMAT)
@@ -116,7 +108,7 @@ async fn run(db: &SqlitePool, id: &str, args: &[&str]) -> Result<(), Error> {
                 }
                 "restore" => {
                     let (format, data): (i64, String) = sqlx::query_as(
-                        "SELECT format_version,data FROM dev_snapshots WHERE save_id=? AND name=?",
+                        "SELECT format_version,data::text FROM dev_snapshots WHERE account_id=$1 AND name=$2",
                     )
                     .bind(id)
                     .bind(name)
@@ -147,16 +139,8 @@ async fn main() -> Result<(), Error> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut input = String::new();
     std::io::stdin().read_line(&mut input)?;
-    let id = input.trim();
-    if id.len() != 32 || !id.bytes().all(|c| c.is_ascii_hexdigit()) {
-        return Err("Expected a DEV save ID on stdin".into());
-    }
-    let db = SqlitePool::connect_with(
-        SqliteConnectOptions::new()
-            .filename(DB)
-            .create_if_missing(false),
-    )
-    .await?;
+    let id = input.trim().parse::<i64>()?;
+    let db = storage::open("dev", None).await?;
     run(
         &db,
         id,
@@ -170,69 +154,76 @@ async fn main() -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use storage::Snapshot;
-    #[tokio::test]
-    async fn admin_is_scoped_to_one_existing_dev_save() {
-        let db = sqlx::sqlite::SqlitePoolOptions::new()
-            .max_connections(1)
-            .connect("sqlite::memory:")
-            .await
-            .unwrap();
-        storage::initialize(&db, "production").await.unwrap();
-        for id in ["a", "b"] {
-            storage::save(
-                &db,
-                id,
-                &Snapshot {
-                    revision: 1,
-                    game: Game::default(),
-                },
-            )
-            .await
-            .unwrap();
-        }
-        assert!(run(&db, "a", &["give", "plank", "90"]).await.is_err());
-        sqlx::query("UPDATE environment SET name='dev'")
-            .execute(&db)
-            .await
-            .unwrap();
-        assert!(run(&db, "unknown", &["give", "plank", "90"]).await.is_err());
-        run(&db, "a", &["snapshot", "create", "base"])
-            .await
-            .unwrap();
-        run(&db, "a", &["give", "plank", "90"]).await.unwrap();
+    #[test]
+    fn edits_inventory_unlocks_health_and_time() {
         let mut sample = Game::default();
+        edit(&mut sample, &["give", "plank", "90"]).unwrap();
+        assert_eq!(sample.stock[0], 98);
+        assert!(edit(&mut sample, &["set", "plank", "5000"]).is_err());
+        edit(&mut sample, &["unlock", "signal"]).unwrap();
+        edit(&mut sample, &["time", "set-day", "100"]).unwrap();
+        edit(&mut sample, &["person", "minh", "health", "15"]).unwrap();
+        assert_eq!(
+            (sample.tech[2], sample.ticks, sample.people[0].health),
+            (true, 47520, 15)
+        );
         edit(&mut sample, &["give", "pumice", "105"]).unwrap();
         assert_eq!(sample.extra[5], 105);
         edit(&mut sample, &["take", "pumice", "6"]).unwrap();
         assert_eq!(sample.extra[5], 99);
-        run(&db, "a", &["unlock", "signal"]).await.unwrap();
-        run(&db, "a", &["time", "set-day", "100"]).await.unwrap();
-        run(&db, "a", &["person", "minh", "health", "15"])
+    }
+    #[tokio::test]
+    #[ignore = "run by tests/smoke_local.py against an isolated PostgreSQL cluster"]
+    async fn postgres_account_isolation() {
+        use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+        let socket = std::env::var("GAME_PG_SOCKET").unwrap();
+        assert!(
+            std::path::Path::new(&socket)
+                .canonicalize()
+                .unwrap()
+                .starts_with("/tmp")
+        );
+        let options = PgConnectOptions::new()
+            .socket(socket)
+            .port(5432)
+            .database("vuswaterworld-local");
+        let db = PgPoolOptions::new()
+            .max_connections(1)
+            .connect_with(options)
             .await
             .unwrap();
-        let state = storage::load(&db, "a").await.unwrap();
-        assert_eq!(
-            (
-                state.game.stock[0],
-                state.game.tech[2],
-                state.game.ticks,
-                state.game.people[0].health
-            ),
-            (98, true, 47520, 15)
-        );
+        storage::verify_environment(&db, "local").await.unwrap();
+        assert!(run(&db, 1, &["show"]).await.is_err());
+        // Only this connection sees the DEV fixtures. Never update the real environment.
+        sqlx::raw_sql("CREATE TEMP TABLE environment AS SELECT true singleton, 'dev'::text name, 1::integer schema_version;
+            CREATE TEMP TABLE saves (LIKE public.saves INCLUDING ALL);
+            CREATE TEMP TABLE dev_snapshots(account_id bigint, name text, format_version bigint, data jsonb, PRIMARY KEY(account_id,name));")
+           .execute(&db).await.unwrap();
+        assert!(run(&db, 1, &["show"]).await.is_err());
+        for id in [1, 2] {
+            let state = storage::Snapshot {
+                revision: 1,
+                game: Game::default(),
+            };
+            assert!(storage::save(&db, id, &state).await.unwrap());
+            assert!(!storage::save(&db, id, &state).await.unwrap());
+        }
+        run(&db, 1, &["snapshot", "create", "start"]).await.unwrap();
+        run(&db, 1, &["give", "plank", "90"]).await.unwrap();
+        assert_eq!(storage::load(&db, 1).await.unwrap().game.stock[0], 98);
         assert!(
-            run(&db, "b", &["snapshot", "restore", "base"])
+            run(&db, 2, &["snapshot", "restore", "start"])
                 .await
                 .is_err()
         );
-        assert!(run(&db, "a", &["set", "plank", "5000"]).await.is_err());
-        run(&db, "a", &["snapshot", "restore", "base"])
+        run(&db, 1, &["snapshot", "restore", "start"])
             .await
             .unwrap();
-        let restored = storage::load(&db, "a").await.unwrap();
+        let restored = storage::load(&db, 1).await.unwrap();
         assert_eq!(restored.game, Game::default());
-        assert_eq!(restored.revision, 6);
-        assert_eq!(storage::load(&db, "b").await.unwrap().revision, 1);
+        assert_eq!(restored.revision, 3);
+        assert_eq!(storage::load(&db, 2).await.unwrap().revision, 1);
+        assert!(!storage::save(&db, 1, &restored).await.unwrap());
+        assert!(!storage::save(&db, 3, &restored).await.unwrap());
     }
 }

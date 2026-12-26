@@ -666,8 +666,9 @@ def check(browser, url):
         collected=0,
         log=[],
     )
+    page.route("**/api/session",lambda r:r.fulfill(json={"account":1,"binding":"fixture"}))
     page.route(
-        "**/api/world/*",
+        "**/api/world",
         lambda route: route.fulfill(
             json={
                 "revision": 0,
@@ -682,6 +683,7 @@ def check(browser, url):
     )
     page.add_init_script("window.setInterval=()=>0; window.__VUS_HUD_PROBE__=true")
     page.goto(url, wait_until="networkidle")
+    page.click("#play")
     page.wait_for_function("window.__vusHud?.().regions.some(r=>r.id==='cargo')")
     page.wait_for_function("document.querySelector('canvas').dataset.stats")
     assert page.evaluate("""async () => {

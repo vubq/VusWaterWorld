@@ -18,11 +18,12 @@
 
 - Chỉ phát triển trên `dev`. Mặc định commit, push và deploy đều là DEV. Giữ `main` làm mốc cũ. Không sửa trực tiếp trên `production`.
 - Chỉ chuyển phiên bản cụ thể từ dev sang production khi chủ dự án yêu cầu rõ. Deploy production cũng cần yêu cầu rõ. Không tự động merge hoặc deploy theo push. Sau thao tác trở về dev. Xem [quy trình](docs/release.md).
-- Hai bản cùng chức năng và giao diện. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng ván. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
-- Giữ [DB và backup](docs/environments.md) độc lập. Không sao chép dữ liệu DEV sang production. Trước khi thay schema/JSON phải kiểm tra migration và ván cũ trên bản sao. Không ghi mã ván hoặc khóa đăng nhập vào log.
+- Hai bản cùng chức năng và giao diện. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng tài khoản. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
+- Giữ [DB và backup](docs/environments.md) độc lập. Không sao chép dữ liệu DEV sang production. Trước khi thay schema/JSON phải kiểm tra migration và dữ liệu cũ trên bản sao. Không ghi mã đăng nhập hoặc token phiên vào log.
 
 ## Quy ước dự án
 
+- Game là thế giới vô tận. Dùng “tài khoản”, “hành trình” hoặc “dữ liệu” trong game, thông báo và tài liệu. Chỉ dùng “ván” khi nói về vật liệu. Mỗi tài khoản có dữ liệu riêng. Chỉ chủ game [cấp mã](docs/accounts.md) qua CLI.
 - Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.
 - Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** cho bè, công trình trên bè và nhân vật. Bản đồ và môi trường theo chuẩn bán hiện thực bên dưới. HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
 - Trước khi tạo hoặc sửa HUD, đọc [quy chuẩn HUD và thao tác](docs/hud.md). Áp dụng cùng quy tắc cho các tính năng về sau, kể cả khi thêm model, vật tư, nghề hay công trình.

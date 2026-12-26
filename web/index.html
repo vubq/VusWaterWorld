@@ -16,15 +16,68 @@
       aria-label="Thế giới nước vô tận của Vũ. Dùng Tab để chọn điều khiển, Enter để kích hoạt, Escape để đóng."
       >Trình duyệt cần hỗ trợ canvas.</canvas
     >
-    <div id="embark" role="status">
+    <div id="embark">
       <div class="skyline" aria-hidden="true"></div>
       <div class="sea" aria-hidden="true"></div>
       <div class="skiff" aria-hidden="true"></div>
       <strong>Thế giới nước <span>vô tận của Vũ</span></strong>
-      <div class="passage">
+      <div class="passage" role="status">
         <div class="channel" aria-hidden="true"><i></i></div>
         <span>Đang mở hải trình…</span>
       </div>
+      <form id="boarding" hidden autocomplete="off">
+        <div class="keyhole">
+          <svg class="code-key" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M16 19a8 8 0 1 0-4-4L2 25v5h6v-4h4v-4h2z"
+              fill="#d58032"
+              stroke="#092a38"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M16 17a8 8 0 1 0-4-4L2 23v5h5v-4h4v-4h2z"
+              fill="#ffd279"
+              stroke="#99602e"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M4 24 15 13m-1-6q3-6 10-3"
+              fill="none"
+              stroke="#fff5bf"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <circle cx="21" cy="8" r="3" fill="#12374a" stroke="#d08036" stroke-width="1.5" />
+          </svg>
+          <div class="code-field">
+            <div class="code-line">
+              <input
+                id="access"
+                type="password"
+                placeholder="Mã đăng nhập"
+                aria-label="Mã đăng nhập"
+                maxlength="64"
+                spellcheck="false"
+                autocapitalize="none"
+                autocomplete="off"
+              />
+              <span class="code-ink" aria-hidden="true"></span>
+              <span class="code-caret" aria-hidden="true"></span>
+            </div>
+          </div>
+          <button id="show-code" type="button" aria-label="Hiện mã" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
+              <circle cx="12" cy="12" r="3.5" />
+              <path class="slash" d="M4 3L20 21" />
+            </svg>
+          </button>
+        </div>
+        <button id="play" type="submit">Đăng nhập</button>
+        <button id="leave" type="button" hidden>Đăng xuất</button>
+        <div id="response" role="status"></div>
+      </form>
     </div>
     <span id="hud-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
     <noscript>Thế giới nước vô tận của Vũ cần JavaScript để mở hải trình.</noscript>

@@ -10,7 +10,7 @@ flowchart LR
   Clock["Đồng hồ"] --> Session["app/session.ts"]
   Main --> Session
   Session -->|POST| Server["Axum"]
-  Server -->|Đọc và ghi theo revision| DB[("SQLite")]
+  Server -->|Đọc và ghi theo revision| DB[("PostgreSQL")]
   Server -->|Game.apply| Sim["simulation"]
   Sim -->|Kết quả| Server
   Server -->|Snapshot| Session
@@ -28,15 +28,15 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) hiển thị ô hợ
 
 - `web/src/main.ts` kết nối phiên chơi, cảnh 3D, HUD và sự kiện âm thanh. `game/` chỉ có dữ liệu, mô tả và logic hiển thị. `scene/` ghép địa hình, model và hiệu ứng. `ui/` và `models/` hoạt động độc lập. `scripts/check-architecture.mjs` kiểm tra chiều phụ thuộc khi chạy `npm run check`.
 - `crates/simulation/src/` tách nghề trong `catalog.rs`, hồ sơ và sức chứa hành trang trong `crew.rs`, nhu cầu và nhịp mô phỏng trong `lifecycle.rs`, chọn việc và giao hàng trong `tasks.rs`, kho trong `economy.rs`. `salvage.rs` điều khiển vật trôi và bơi, `construction.rs` điều khiển công trường. `orders.rs` tính nguyên liệu, công và đóng góp. Giá và thời gian được đọc từ [default.toml](../config/balance/default.toml).
-- `crates/server/src/main.rs` khởi động dịch vụ, `api.rs` xử lý HTTP và [crates/storage](../crates/storage/) phụ trách SQLite, bao gồm kiểm tra phiên bản khi ghi.
+- `crates/server/src/main.rs` khởi động dịch vụ, `api.rs` xử lý HTTP và [crates/storage](../crates/storage/) phụ trách PostgreSQL, bao gồm kiểm tra phiên bản khi ghi.
 
 ## Phạm vi 0.1
 
-- `crates/simulation` chứa trạng thái, chi phí và luật mô phỏng thuần Rust. Một bước là 3 phút trong thế giới. Một ngày đủ 480 bước kéo dài 8 phút ở tốc độ 1×. Ván bắt đầu lúc 08 giờ. Thanh tiến độ nghề được đặt lại khi đổi việc, kinh nghiệm từng nghề được giữ.
-- `crates/server` dùng Axum, Tokio và SQLx với SQLite ở chế độ WAL. GET `/api/world/{id}` trả trạng thái và bảng chi phí. POST nhận `{revision, action}`. Máy chủ chạy luật rồi cập nhật khi phiên bản lưu trùng khớp. HTTP 409 báo xung đột, HTTP 422 báo lệnh không hợp lệ. Một ván mới được ghi ở lệnh thành công đầu tiên.
+- `crates/simulation` chứa trạng thái, chi phí và luật mô phỏng thuần Rust. Một bước là 3 phút trong thế giới. Một ngày đủ 480 bước kéo dài 8 phút ở tốc độ 1×. Hành trình bắt đầu lúc 08 giờ. Thanh tiến độ nghề được đặt lại khi đổi việc, kinh nghiệm từng nghề được giữ.
+- `crates/server` dùng Axum, Tokio và SQLx với PostgreSQL qua Unix socket. [Đăng nhập bằng mã](accounts.md). GET `/api/world` trả trạng thái và bảng chi phí. POST nhận `{revision, action}`. Máy chủ chạy luật rồi cập nhật khi phiên bản lưu trùng khớp. HTTP 409 báo xung đột, HTTP 422 báo lệnh không hợp lệ. Dữ liệu mới được ghi ở lệnh thành công đầu tiên.
 - `web/src/app/` tách kết nối API, hàng đợi lệnh và đồng hồ. Trình duyệt chủ động yêu cầu bước mới khi tab đang hoạt động. Không dùng cơ chế này làm đồng hồ chung cho nhiều người chơi.
-- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự [12 vật tư](materials.md) phải khớp giữa `stock`, `extra`, `cargo` và `goods`. Mỗi ô kho tối đa 99 món cùng loại. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần tăng phiên bản định dạng và chuyển đổi ván cũ.
-- `web/src/scene` dựng hình bằng Three.js WebGL2. Các ô sàn dùng chung hình học và vật liệu. Ba nhóm khung, ván có vân và dây buộc được cập nhật khi thay đổi bố cục. Bè lấy mẫu sóng tại các ô sàn để tính độ nhô và nghiêng. Nhân vật, công trình, bóng tiếp xúc và ô xem trước đi cùng bè. Camera trực giao giữ hướng nhìn ổn định. Ma trận bóng đổ được lưu theo hệ tọa độ của bè.
+- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự [12 vật tư](materials.md) phải khớp giữa `stock`, `extra`, `cargo` và `goods`. Mỗi ô kho tối đa 99 món cùng loại. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần tăng phiên bản định dạng và chuyển đổi dữ liệu cũ.
+- `web/src/scene` dựng hình bằng Three.js WebGL2. Các ô sàn dùng chung hình học và vật liệu. Ba nhóm khung, tấm gỗ có vân và dây buộc được cập nhật khi thay đổi bố cục. Bè lấy mẫu sóng tại các ô sàn để tính độ nhô và nghiêng. Nhân vật, công trình, bóng tiếp xúc và ô xem trước đi cùng bè. Camera trực giao giữ hướng nhìn ổn định. Ma trận bóng đổ được lưu theo hệ tọa độ của bè.
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.
 - [Hải lưu Rust](../crates/simulation/src/voyage.rs) lưu thời gian trong vùng với luồng xorshift32 riêng. Chọn đều một vùng khác và thời lượng 960–2400 bước. Không có bộ đếm chặng. Mỗi bước cập nhật vùng trước khi sinh vật tư mới. `Balance::drift_items` lọc những ID có trọng số dương cho GET. Bảng Vùng biển chỉ nhận ID. Không lưu lịch sử dài dần. [Cảnh biển](../web/src/scene/voyage.ts) giữ hệ tọa độ gắn với bè để đường đi, thao tác chọn và sóng cùng gốc. Dải màu và [cụm cảnh hai lớp](assets.md#cảnh-quan-vùng-biển) trôi cùng chiều +X, 0,39 ô mỗi bước. Dự đoán tối đa 1,5 bước để tránh khựng giữa các phản hồi. [Bọt và sóng](assets.md#chuyển-động-của-bè) đi theo 90% hành trình cộng gió nhẹ. Đây là tốc độ hiển thị, thời gian qua vùng và vật trôi vẫn do Rust quyết định. Mỗi bên có dải gần và xa, mỗi dải dùng lại 10 vị trí. Shader đỉnh tính khoảng cách đến dải gần. Độ sâu khúc xạ bổ sung bọt tại giao tuyến cây, đá và phế tích với nước. Lọc cụm chìm ngoài camera bằng hộp giới hạn cục bộ. Vật tư có tọa độ tương đối riêng trên máy chủ. Shader trộn màu, độ trong và độ gợn theo khoảng cách đến ranh giới. Đổi cặp màu khi cả hai ranh giới ở ngoài tầm nhìn. `passage` lặp theo chu kỳ texture để giữ độ chính xác.
@@ -45,9 +45,9 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) hiển thị ô hợ
 
 ## Phản hồi trong game
 
-HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Trên DEV, thẻ Thành viên dùng chân dung, cấp nghề, thanh sức khỏe và trạng thái. Tiến độ thi công gắn với ô sàn. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
+HUD lấy giá, số lượng và công nghệ từ dữ liệu do máy chủ trả về. Trên DEV, thẻ Thành viên dùng chân dung, cấp nghề, thanh sức khỏe và trạng thái. Tiến độ thi công gắn với ô sàn. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
 
-Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ngoài canvas có [màn mở hải trình](hud.md#màn-mở-hải-trình), thông báo cho công cụ đọc màn hình và nút tải lại khi không thể khởi động. JSON ván giữ nguyên. Phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
+Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ngoài canvas có [màn mở hải trình](hud.md#màn-mở-hải-trình), thông báo cho công cụ đọc màn hình và nút tải lại khi không thể khởi động. JSON dữ liệu giữ nguyên. Phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
 
 Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở bảng khỏi đồng hồ và vòng vẽ. Bảng chặn tương tác với vật thể bên dưới, giữ cụm điều khiển thời gian. [motion.ts](../web/src/ui/canvas/motion.ts) dùng thời gian thực, cập nhật tọa độ và độ mờ của các vùng đã vẽ. [canvasUi.ts](../web/src/render/canvasUi.ts) ghép từng lớp trong một lượt vẽ, chỉ gửi lại ảnh khi nội dung, kích thước, bố cục atlas hoặc tài nguyên thay đổi. Khi tạm dừng, HUD yêu cầu vẽ thêm đến hết hiệu ứng. Thiết lập giảm chuyển động của hệ điều hành bỏ qua các hiệu ứng này.
 
@@ -58,7 +58,7 @@ Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở
 - [deck.ts](../web/src/ui/canvas/deck.ts) xếp nhãn công trường sau khi biết vị trí các nút. Nhãn ưu tiên ô đang chọn, bỏ nhãn va chạm, vẫn giữ điểm chọn 3D và lưới công trường. [viewport.ts](../web/src/render/viewport.ts) nội suy lệnh camera rời trong 225 ms bằng thời gian thực của vòng vẽ. Kéo hoặc chụm sẽ kết thúc nội suy ngay.
 - Tuân theo [quy chuẩn HUD và thao tác](hud.md). Dùng [inventorySlots.ts](../web/src/ui/canvas/inventorySlots.ts) cho ô đồ. Dùng `detailWindow.ts` cho chi tiết có lớp che. Tách khóa chọn đối tượng khỏi khóa thực hiện lệnh, giữ ID đối tượng và nguồn để kiểm tra lại khi xác nhận. Ô trống và nút khóa không được vào thứ tự Tab hay gửi lệnh.
 - [itemWindow.ts](../web/src/ui/canvas/itemWindow.ts) đọc lớp trên cùng của `layers` theo nguồn, ID vật tư và số thứ tự chồng cùng loại. Khung cha vẫn cập nhật. `world.ts` vẽ lớp chi tiết trên nhân vật 3D bằng atlas riêng khởi tạo khi cần. Lớp này nhận chạm, phím và Tab, giữ đồng hồ hoạt động. Đóng một lớp phải giữ người, tab, trang và trả tiêu điểm nếu ô vẫn còn.
-- Khi thêm vật tư, khai báo khóa, tên và mô tả ở [materials.ts](../web/src/game/materials.ts), thêm icon `salvage-<mã>.svg` và model cùng mã. Giữ sức chứa chồng và tải trọng đồng bộ với `crew.rs` trong [inventory.ts](../web/src/game/inventory.ts) để kho, kiện trôi và túi cá nhân nhận cùng hình. Giá xây, giải mã, di chuyển luôn lấy từ cấu hình ván. Chỉ gửi lệnh qua luồng phiên chơi hiện có.
+- Khi thêm vật tư, khai báo khóa, tên và mô tả ở [materials.ts](../web/src/game/materials.ts), thêm icon `salvage-<mã>.svg` và model cùng mã. Giữ sức chứa chồng và tải trọng đồng bộ với `crew.rs` trong [inventory.ts](../web/src/game/inventory.ts) để kho, kiện trôi và túi cá nhân nhận cùng hình. Giá xây, giải mã, di chuyển luôn lấy từ cấu hình dữ liệu. Chỉ gửi lệnh qua luồng phiên chơi hiện có.
 
 ## Hiệu năng và giới hạn
 
@@ -94,7 +94,7 @@ DEV có 25 ô gốc và lưới 11×11. Ba người di chuyển theo trạng th�
 | --- | --- |
 | Công trình | Thêm ID mới ở cuối bảng `build` và `build_ticks`. Đăng ký hình thái và vật cản theo [quy chuẩn model](assets.md), tên và icon, rồi đưa ID vào `BUILDABLE` sau khi duyệt. ID 1–3 dành cho dữ liệu cũ. |
 | Nghề hoặc nhu cầu | Thêm ID mới và mô tả nghề trong `PROFESSIONS`, khai báo năng khiếu, công cụ, nhánh và tác dụng thật. Hồ sơ tự nới mảng XP và kỹ thuật. HUD đọc tên, icon, kỹ thuật từ GET. Bổ sung cách đánh giá và thực hiện việc ở `tasks.rs`. |
-| Vùng biển | Giữ ID cũ. Mở rộng `voyage.rs` và trọng số trong `salvage.rs`, tên trong `catalog.ts`, mô tả trong `panels.ts`, minh họa `regionBanner.ts`, màu nước trong `scene/voyage.ts`, đăng ký biến thể trong `models/props/seascape.ts` và tách model vào `models/props/seascape/`. Kiểm tra chuyển tiếp, tải lại và ván cũ. |
+| Vùng biển | Giữ ID cũ. Mở rộng `voyage.rs` và trọng số trong `salvage.rs`, tên trong `catalog.ts`, mô tả trong `panels.ts`, minh họa `regionBanner.ts`, màu nước trong `scene/voyage.ts`, đăng ký biến thể trong `models/props/seascape.ts` và tách model vào `models/props/seascape/`. Kiểm tra chuyển tiếp, tải lại và dữ liệu cũ. |
 | Loại lệnh | Cập nhật `Action` ở Rust và TypeScript, `Game::apply`, nơi gửi, phản hồi sau xác nhận, `audio/cues.ts`, tài liệu API và bài thử từ chối lệnh |
 | Chỉ thay hình hoặc âm thanh | Theo [quy trình asset](assets.md), giữ nguyên ID và kiểm tra ở kích thước thật. Nếu thay mô hình bè, kiểm tra điểm tiếp xúc với nước và khung chọn |
 
@@ -105,4 +105,4 @@ Giữ các ID đã lưu ổn định. Đồng bộ [luật chơi](gameplay.md) v
 1. Tách việc **dựng công trình** khỏi việc **vận hành**. Mọi công trình dùng nghề xây dựng lúc thi công. Chỉ thêm nghề khác nếu thao tác vận hành thực sự cần chuyên môn khác.
 2. Cho mô-đun của công trình sở hữu lệnh, đầu ra và điều kiện hoạt động. Có thể dùng một [WorkOrder](../crates/simulation/src/orders.rs) cho mỗi đơn vị thành phẩm. `remaining` là số còn cần vận chuyển, `missing` kiểm tra mốc kế, `advance` chỉ được gọi khi có người tại chỗ. Giữ đơn vị công đã hoàn thành khi đổi thợ. Chưa có hàng đợi sản xuất đang chạy.
 3. Dùng cơ chế chọn việc để giữ chỗ, giao hàng và trả lại hàng chưa dùng khi hủy. Chỉ cấp đầu ra và XP một lần khi hoàn thành. Không tạo sản lượng theo thời gian chỉ vì đã có model.
-4. Kiểm tra ván dở, thiếu đầu vào, mất người giữa chuyến, đổi ca, kho đầy, lệnh trùng, tốc độ 1×/3× và tải lại. Kiểm tra [API](api.md), [thử trên trình duyệt](testing.md) và bản sao DB trước khi phát hành.
+4. Kiểm tra công trình dở dang, thiếu đầu vào, mất người giữa chuyến, đổi ca, kho đầy, lệnh trùng, tốc độ 1×/3× và tải lại. Kiểm tra [API](api.md), [thử trên trình duyệt](testing.md) và bản sao DB trước khi phát hành.

@@ -293,7 +293,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       if (credits.includes(url)) window.open(url, '_blank', 'noopener,noreferrer')
       return
     }
-    if (key === 'retry') {
+    if (key === 'retry' || key === 'home') {
       window.location.reload()
       return
     }

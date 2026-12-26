@@ -22,7 +22,7 @@ export function session(api: WorldApi, initial: Snapshot, events: Events) {
         if ('rejected' in result) return events.toast(result.rejected)
         if ('conflict' in result) {
           events.stop()
-          events.toast('Ván chơi đã thay đổi hoặc bị gián đoạn. Đã tạm dừng.')
+          events.toast('Dữ liệu đã thay đổi hoặc bị gián đoạn. Đã tạm dừng.')
           sync(await api.load())
           return
         }

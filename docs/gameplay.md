@@ -2,9 +2,11 @@
 
 [Trang chính](../README.md) · [Bản dev](https://vuswaterworld-dev.tail52a635.ts.net/) · [Bối cảnh thế giới](world.md) · [Lộ trình](roadmap.md)
 
-Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và xây dựng bè khi trôi qua nhiều vùng biển. Ván chơi tiếp tục sau khi khám phá. Khi cả ba người qua đời, hành trình kết thúc.
+Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và xây dựng bè khi trôi qua nhiều vùng biển. Thế giới không có màn hay chặng cuối. Khi cả ba người qua đời, hành trình kết thúc.
 
 ## Chơi trên DEV
+
+[Đăng nhập bằng mã](accounts.md) rồi điều hành cộng đồng của bạn. Mỗi tài khoản có một thế giới riêng.
 
 1. Chạm một món đang trôi để ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Một NPC vớt bằng tay ở mạn hoặc xuống nước giăng lưới. Luôn giữ ít nhất một người sống trên bè.
 2. Chạm NPC → **ⓘ → Túi** để xem hàng đang mang. Mỗi lần vơ được **1 món**, tối đa **3 món mỗi chuyến**. Bốn ô hành trang dùng chung cho hàng và khẩu phần. **Gọi về** ngắt chuyến, mang đồ đang có về và giữ người ở bè 30 bước. Kho chỉ tăng sau khi giao.
@@ -13,10 +15,10 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 ### Trôi theo hải lưu
 
-Bè tự trôi từ đầu ván. Màu nước chuyển dần qua hai mạn, cảnh vật lướt qua, vật tư tiếp tục trôi theo tốc độ riêng. Khi tâm bè qua ranh giới, cửa sổ Vùng biển cập nhật ngay cả khi đang mở. Không thu phí, không yêu cầu gọi người bơi về hoặc dừng xây dựng.
+Bè tự trôi từ đầu hành trình. Màu nước chuyển dần qua hai mạn, cảnh vật lướt qua, vật tư tiếp tục trôi theo tốc độ riêng. Khi tâm bè qua ranh giới, cửa sổ Vùng biển cập nhật ngay cả khi đang mở. Không thu phí, không yêu cầu gọi người bơi về hoặc dừng xây dựng.
 
 - Mỗi vùng, kể cả vùng đầu tiên, kéo dài ngẫu nhiên **2–5 ngày trong game**. Một ngày có 480 bước, mỗi bước 3 phút trong game. Ở 1×, bè ở trong một vùng khoảng 16–40 phút chơi. Tăng tốc và tạm dừng áp dụng cho cả hải lưu. Tải lại giữ vùng hiện tại và thời gian đã trôi.
-- Ván mới khởi hành ở **Biển Lặng**. Khi ra khỏi một vùng, bè có thể trôi đến bất kỳ vùng nào khác, kể cả nơi vừa rời. Hành trình vô tận, không đánh số hay báo trước điểm đến.
+- Hành trình mới khởi hành ở **Biển Lặng**. Khi ra khỏi một vùng, bè có thể trôi đến bất kỳ vùng nào khác, kể cả nơi vừa rời. Hành trình vô tận, không đánh số hay báo trước điểm đến.
 - Mỗi vùng có cảnh quan riêng. Các ô chỉ cho biết loại vật tư có thể xuất hiện trong vùng. Món đang trôi vẫn giữ loại, số lượng và ưu tiên. Cảnh quan ở xa như rong và san hô chỉ để nhận biết vùng.
 
 ### Điều khiển nhanh trên DEV
@@ -58,12 +60,12 @@ Ngưỡng từ 1 đến 999. Ví dụ kho có 98 ván, một người mang về 
 - Mỗi ngày 480 bước, một bước tương ứng 3 phút trong game và 1 giây ở tốc độ 1×. Bảng quản lý vẫn cho mô phỏng chạy. Nút dừng cạnh đồng hồ dừng thời gian. Tab ẩn không yêu cầu chạy bù.
 - **Kho đồ**, **Túi** và **Vật trôi** dùng ô biểu tượng có số lượng ở góc. Chạm món đồ để đọc thông tin ngay trên cửa sổ hiện tại. Nhấn ×, chạm bên ngoài hoặc nhấn Esc để đóng riêng lớp chi tiết. Số lượng cập nhật theo thời gian trong game.
 - Túi trống có 4 ô. Một suất ăn chiếm 1 ô, ăn hết sẽ trả ô đó. Lấy thêm nước dùng thêm một ô. Khi uống, nước chuyển thành bình rỗng và bình cũng dùng chỗ đến khi được trả về kho. Một ô chứa tối đa 3 suất ăn, 2 bình nước hoặc 4 bình rỗng. Hàng cùng loại xếp chung đến giới hạn từng ô. Khi về kho, NPC giao phần hàng cần chuyển và giữ phần cá nhân.
-- Bè khởi đầu 5×5 đặt sẵn **1 Kho đồ Cấp 1** chiếm **4 ô bè (`2×2`)** ở khu trung tâm `(-1, -1)` (không còn lều, luống rau hay bếp lửa cũ). Mỗi Kho đồ cấp 1 mở thêm **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô xếp tối đa `99` đơn vị** của một loại vật phẩm; khi đầy 99, số dư tự động tràn sang ô trống kế tiếp. Ván mới có sẵn 8 ván tàu, 3 dây dù, 1 can nhôm, 8 lương khô và 10 bình nước trong kho. Hàng dư ở bãi tạm tự chuyển vào chỗ trống khi mở thêm ô. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
+- Bè khởi đầu 5×5 đặt sẵn **1 Kho đồ Cấp 1** chiếm **4 ô bè (`2×2`)** ở khu trung tâm `(-1, -1)` (không còn lều, luống rau hay bếp lửa cũ). Mỗi Kho đồ cấp 1 mở thêm **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô xếp tối đa `99` đơn vị** của một loại vật phẩm; khi đầy 99, số dư tự động tràn sang ô trống kế tiếp. Hành trình mới có sẵn 8 ván tàu, 3 dây dù, 1 can nhôm, 8 lương khô và 10 bình nước trong kho. Hàng dư ở bãi tạm tự chuyển vào chỗ trống khi mở thêm ô. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
 - **Sàn bè** mặc định tốn `4 ván tàu, 1 dây dù` (`20` công); **Kho đồ cấp 1** tốn `10 ván tàu, 4 dây dù` (`40` công, đặt trên 4 ô sàn trống `2×2`). Đặt công trình hay phân thợ giữ nguyên số dư. Thợ đến kho lấy hàng, giao tới công trường và lắp theo mốc. Chỉ vật tư lắp xong mới bị tiêu hao. Hủy trả vật tư còn nguyên, giữ phần đã tiêu. Bè khởi đầu 5×5, giới hạn hiện tại 11×11.
 - NPC tự ăn lúc độ no còn 55 hoặc ít hơn và uống khi chỉ số nước còn 68 hoặc ít hơn. Hết khẩu phần thì đi lấy ở kho. Khi đói hoặc khát đến 0, sức khỏe giảm dần. Ca ngày làm từ 06:00 tới 22:00. Ca đêm làm từ 16:00 tới 08:00 hôm sau. Người hết ca lên bè, trả hàng rồi nghỉ. Ca linh hoạt tự chọn lúc ngủ theo độ mệt. Người quá mệt có thể ngủ ngay trong ca.
 - **Thể lực** giảm khi bơi và xây, hồi nhanh trên sàn. **Mệt mỏi** tích lũy khi thức và tăng nhanh hơn lúc lao động. Nghỉ ngắn để hồi sức và ngủ để giảm mệt là hai trạng thái riêng. NPC ngủ cạnh kho, vẫn ăn uống khi cần.
 - **Thân nhiệt** là thang giữ ấm 0–100 trong game. Ở dưới nước và gặp mưa lớn dễ lạnh. NPC lên bè hong khô khi lạnh nhiều. **Thương tích** tăng khi bơi quá sức, quá lạnh hoặc kiệt quệ vì thiếu ăn uống. Nghỉ và ăn uống đủ giúp hồi phục. Thiếu ăn, thiếu nước, mệt, lạnh, bị thương và tinh thần thấp làm chậm công việc. Người qua đời để lại đồ.
-- Từ ván cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì ván cũ không lưu giá riêng. Xem [API](api.md).
+- Từ bản lưu cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì bản lưu cũ không lưu giá riêng. Xem [API](api.md).
 
 ### Xem nhân vật
 
@@ -77,10 +79,10 @@ Ngưỡng từ 1 đến 999. Ví dụ kho có 98 ván, một người mang về 
 
 ### Hai nghề và trang bị
 
-- Minh ưu tiên xây, An và Hải ưu tiên thu gom ở ván mới. Chọn nghề chính đặt ưu tiên nghề đó lên Cao và hạ nghề chính cũ từ Cao xuống Vừa. Có thể điều chỉnh từng mức riêng trong Phân việc. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
+- Minh ưu tiên xây, An và Hải ưu tiên thu gom ở hành trình mới. Chọn nghề chính đặt ưu tiên nghề đó lên Cao và hạ nghề chính cũ từ Cao xuống Vừa. Có thể điều chỉnh từng mức riêng trong Phân việc. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
 - XP đến khi giao hàng hoặc hoàn thành công trình, chia theo đóng góp. Cấp nghề L cần tổng cộng `10 × L × (L + 1)` XP. Lợi thế tốc độ theo cấp là `80 × L / (10 + L)` phần trăm, còn chịu ảnh hưởng của năng khiếu và tình trạng. Chọn kỹ thuật cơ bản ở cấp 5, chọn một nhánh ở 10, nâng nhánh ở 15. Cấp nghề độc lập với LV nhân vật dự kiến sau này.
 - Trong **Sinh hoạt**, chọn người hướng dẫn có cấp cao hơn ở nghề đang làm để nhận thêm XP và tăng tin cậy. Hồ sơ lưu kỷ niệm học việc gần nhất.
-- **Trang bị** đang khóa. Lưới chỉ xuất hiện trong hoạt ảnh vớt đồ dưới nước. Khi trở lên bè, NPC đi tay không và hàng vẫn nằm trong túi. Các món đã thu được ở ván cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.
+- **Trang bị** đang khóa. Lưới chỉ xuất hiện trong hoạt ảnh vớt đồ dưới nước. Khi trở lên bè, NPC đi tay không và hàng vẫn nằm trong túi. Các món đã thu được ở bản lưu cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.
 
 ## Bản production 0.1.0
 
@@ -99,7 +101,7 @@ Bảng Nhiệm vụ gợi ý việc tiếp theo dựa trên trạng thái hiện
 
 ## Đồng hồ và kho chung
 
-Ván bắt đầu lúc 08:00 ngày 1. Mỗi bước mô phỏng tương ứng 3 phút trong game và khoảng 1 giây thực ở tốc độ 1×. Đến nửa đêm đầu tiên sau 320 bước. Một ngày trọn vẹn dài 480 bước, khoảng 8 phút ở 1×. Trên DEV, mở bảng giữ nguyên tốc độ đang chọn. Khi bạn đọc Nhật ký hoặc chọn nghề, nhân vật vẫn làm việc và dùng khẩu phần. Dùng nút tạm dừng cạnh đồng hồ để dừng cả thế giới. Bấm lại để trở về tốc độ trước đó. Các phím 1–3 vẫn dùng được trong bảng. Tab trình duyệt bị ẩn sẽ ngừng gửi bước mới. Đóng trang không tạo sản lượng ngoại tuyến.
+Hành trình bắt đầu lúc 08:00 ngày 1. Mỗi bước mô phỏng tương ứng 3 phút trong game và khoảng 1 giây thực ở tốc độ 1×. Đến nửa đêm đầu tiên sau 320 bước. Một ngày trọn vẹn dài 480 bước, khoảng 8 phút ở 1×. Trên DEV, mở bảng giữ nguyên tốc độ đang chọn. Khi bạn đọc Nhật ký hoặc chọn nghề, nhân vật vẫn làm việc và dùng khẩu phần. Dùng nút tạm dừng cạnh đồng hồ để dừng cả thế giới. Bấm lại để trở về tốc độ trước đó. Các phím 1–3 vẫn dùng được trong bảng. Tab trình duyệt bị ẩn sẽ ngừng gửi bước mới. Đóng trang không tạo sản lượng ngoại tuyến.
 
 | Tài nguyên | Gỗ | Dây thừng | Kim loại | Thức ăn | Nước ngọt | Tri thức |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -161,7 +163,7 @@ Có thể đặt khi chưa đủ vật tư. Trỏ chuột hoặc chạm giữ ô
 - Thẻ hiện lượng đã dùng trên tổng cần. Kho trừ từng đợt, lần lượt gỗ, dây rồi kim loại. Sàn dùng một gỗ ở mỗi mốc 10%, 30%, 50%, 70% và một dây ở 90%. Thiếu vật tư thì dừng trước đợt đó, tự làm tiếp khi kho đủ nếu người xây vẫn được phân công. Công trường đặt trước được ưu tiên khi tranh cùng vật tư.
 - Dừng hoặc đổi người giữ nguyên phần đã xây. **Hủy** cần xác nhận, giải phóng ô và không hoàn lại vật tư đã dùng.
 
-Máy và lưới cùng sản xuất ở các mốc 60 bước tính từ đầu ván, tức mỗi 3 giờ trong game. Bàn nghiên cứu cần có người làm nghề nghiên cứu mới phát huy tác dụng.
+Máy và lưới cùng sản xuất ở các mốc 60 bước tính từ đầu hành trình, tức mỗi 3 giờ trong game. Bàn nghiên cứu cần có người làm nghề nghiên cứu mới phát huy tác dụng.
 
 ## Công nghệ và hải trình
 
@@ -175,9 +177,9 @@ Ba công nghệ độc lập, mỗi công nghệ chỉ học một lần.
 
 Mỗi chuyến đến vùng khác tiêu hao 2 thức ăn và 2 nước, kể cả chuyến về. **Biển Lặng** là điểm khởi đầu. **Rừng Chìm** thưởng thêm 2 gỗ và **Eo Thép** thưởng thêm 2 kim loại mỗi lần vớt thủ công. Mưa, sóng và ánh sáng hiện chỉ ảnh hưởng cảnh quan.
 
-## Lưu ván
+## Lưu hành trình
 
-Game tự lưu mỗi lệnh thành công. Mở lại đúng trình duyệt, giao thức, tên miền và cổng để tiếp tục. **Cài đặt → Chơi lại** yêu cầu xác nhận và thay thế trạng thái ván hiện tại. Khi hai tab cùng thay đổi một ván, hãy giữ một tab và tải lại để xem bản đã lưu.
+Máy chủ tự lưu mỗi lệnh thành công theo tài khoản. **Cài đặt → Về màn hình đầu** giữ phiên. **Cài đặt → Chơi lại** yêu cầu xác nhận và thay thế dữ liệu hiện tại. Khi hai tab cùng điều khiển một tài khoản, hãy giữ một tab và tải lại để xem bản đã lưu.
 
 Các con số trên bám theo [luật Rust](../crates/simulation/src/), [bảng giá](../config/balance/default.toml) và [nhiệm vụ phía trình duyệt](../web/src/game/quests.ts).
 

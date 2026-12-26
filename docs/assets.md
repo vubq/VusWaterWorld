@@ -117,7 +117,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 
 ### Thay hình HUD
 
-Chọn cách tương tác theo [quy chuẩn HUD](hud.md) trước khi vẽ. Dùng cùng hình cho cùng một vật ở kho, túi, kiện và chi phí. Tách số lượng, khóa, dấu chọn và cảnh báo khỏi hình gốc để đổi theo ván. Ảnh trong `docs/` là ảnh minh họa tài liệu, không nhập vào atlas game.
+Chọn cách tương tác theo [quy chuẩn HUD](hud.md) trước khi vẽ. Dùng cùng hình cho cùng một vật ở kho, túi, kiện và chi phí. Tách số lượng, khóa, dấu chọn và cảnh báo khỏi hình gốc để đổi theo tài khoản. Ảnh trong `docs/` là ảnh minh họa tài liệu, không nhập vào atlas game.
 
 | Phần giao diện | Nơi dùng và cách thay |
 | --- | --- |

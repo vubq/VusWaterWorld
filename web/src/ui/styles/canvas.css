@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import './embark.css';
+@import './boarding.css';
 :root {
   color-scheme: dark;
   background: #112f3c;

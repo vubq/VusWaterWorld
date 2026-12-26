@@ -22,7 +22,7 @@ Trận đại hồng thủy tràn đến từ một chiều không gian khác v�
 
 ## Mốc đang chơi được
 
-Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, tiếp tế và thi công. Bản hiện tại có hai nghề là **thu gom** và **xây dựng**. Chỉ sàn bè được đặt mới. Máy lọc, lưới và bàn nghiên cứu đã được gỡ khỏi ván chơi.
+Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, tiếp tế và thi công. Bản hiện tại có hai nghề là **thu gom** và **xây dựng**. Chỉ sàn bè được đặt mới. Máy lọc, lưới và bàn nghiên cứu đã được gỡ khỏi hành trình chơi.
 
 ## Các mốc đề xuất
 
@@ -42,7 +42,7 @@ Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, ti�
 
 | Giai đoạn | Kết quả có thể kiểm tra | Cần có trước |
 | --- | --- | --- |
-| 1. Dữ liệu và ván lưu | Mở lại ván cũ, xem hồ sơ nghề và số vật tư đúng | Bản DEV hiện tại |
+| 1. Dữ liệu và bản lưu | Mở lại dữ liệu cũ, xem hồ sơ nghề và số vật tư đúng | Bản DEV hiện tại |
 | 2. Vật trôi và bơi | Theo dõi một chuyến thu hồi gỗ từ biển về kho | 1 |
 | 3. Điều phối và thi công | Đặt công trường thiếu gỗ, NPC tự giao và tiếp tục xây | 2 |
 | 4. Lệnh sản xuất | Đặt lọc 10 chai, thay thợ khi đang làm | 3 |
@@ -53,12 +53,12 @@ Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, ti�
 
 **Bốn lần nên chơi thử kỹ** sau giai đoạn 2 để duyệt chuyển động, sau 4 để duyệt quyền điều phối, sau 5 để cân bằng sinh tồn và sau 8 để đánh giá phát triển lâu dài. Mỗi giai đoạn có thể kiểm tra riêng. Chỉ chuyển production khi chủ dự án yêu cầu.
 
-### Giai đoạn 1 · Dữ liệu và ván lưu
+### Giai đoạn 1 · Dữ liệu và bản lưu
 
-- **1.1. Ghi nhận hiện trạng.** Chuẩn bị ván thử từ bản sao DEV, gồm ván mới, ván cũ JSON 1 và 2, ván có thợ đang đi, công trường đang làm và kho gần đầy. Ghi số dư, XP, công đã làm, vật tư đã lắp, công nghệ và manh mối để so sánh.
-- **1.2. Nhân vật và vật tư.** Dùng ID ổn định cho người, vật, công trình và nghề. Tách vị trí, việc tức thời và hồ sơ từng nghề. Thay mảng cố định ba người bằng danh sách. Khai báo năm nghề đầu gồm trục vớt, mộc, ngư dân, vận hành và nghiên cứu. Lập danh mục vật tư, quyền sở hữu lô hàng và phép chuyển kho → túi hoặc tay → nơi nhận. Mở hồ sơ xem từng ô hàng, khẩu phần và tải mang. Khởi tạo túi trống khi chuyển ván cũ.
-- **1.3. Chuyển ván.** Giữ ID cũ, ánh xạ XP theo nghề, bảo toàn hàng tồn và công trường. Đồng bộ Rust, API, kiểu dữ liệu client, HUD hồ sơ và CLI DEV. Kiểm tra tải lại sau lần ghi đầu, lỗi phiên bản và quy trình khôi phục từ bản sao.
-- **Xong khi** cả ván cũ và mới vẫn chơi được. Đổi thứ tự người trong dữ liệu thử vẫn giao đúng thợ. Hai lần tải liên tiếp không tăng tài nguyên, XP hoặc tiêu thêm vật liệu. Giữ nguồn sản xuất cũ tới khi có nguồn thay thế ở các giai đoạn sau.
+- **1.1. Ghi nhận hiện trạng.** Chuẩn bị tài khoản thử từ bản sao DEV, gồm hành trình mới, dữ liệu cũ JSON 1 và 2, hành trình có thợ đang đi, công trường đang làm và kho gần đầy. Ghi số dư, XP, công đã làm, vật tư đã lắp, công nghệ và manh mối để so sánh.
+- **1.2. Nhân vật và vật tư.** Dùng ID ổn định cho người, vật, công trình và nghề. Tách vị trí, việc tức thời và hồ sơ từng nghề. Thay mảng cố định ba người bằng danh sách. Khai báo năm nghề đầu gồm trục vớt, mộc, ngư dân, vận hành và nghiên cứu. Lập danh mục vật tư, quyền sở hữu lô hàng và phép chuyển kho → túi hoặc tay → nơi nhận. Mở hồ sơ xem từng ô hàng, khẩu phần và tải mang. Khởi tạo túi trống khi chuyển dữ liệu cũ.
+- **1.3. Chuyển hành trình.** Giữ ID cũ, ánh xạ XP theo nghề, bảo toàn hàng tồn và công trường. Đồng bộ Rust, API, kiểu dữ liệu client, HUD hồ sơ và CLI DEV. Kiểm tra tải lại sau lần ghi đầu, lỗi phiên bản và quy trình khôi phục từ bản sao.
+- **Xong khi** cả dữ liệu cũ và mới vẫn chơi được. Đổi thứ tự người trong dữ liệu thử vẫn giao đúng thợ. Hai lần tải liên tiếp không tăng tài nguyên, XP hoặc tiêu thêm vật liệu. Giữ nguồn sản xuất cũ tới khi có nguồn thay thế ở các giai đoạn sau.
 
 ### Giai đoạn 2 · Một chuyến vớt thật
 
@@ -109,10 +109,10 @@ Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, ti�
 | --- | --- | --- |
 | 2 | Nhấn nhận thẳng, 12 điểm hồi cố định và nghề vớt tự cộng kho | Đủ nguồn vật trôi thay thế, có thể thu hồi an toàn, máy chủ từ chối lệnh nhận thẳng cũ |
 | 3 | Thợ xuất phát từ vị trí mặc định, cấp đồ xuyên khoảng cách | Tuyến giao nhận và nơi đứng thao tác hoạt động cả trên bè cũ |
-| 4 | Máy và nghề lọc tự cộng nước | Có công thức, đầu vào, thao tác thủ công và lệnh khả dụng trên ván cũ |
-| 5 | Lưới tự cộng thức ăn, các nghề tự sinh sản phẩm còn lại, ăn uống từ xa và nút gán việc demo | Câu, thu lưới, nghiên cứu và sinh hoạt có đường thực hiện, giữ kết quả và phần công dở của ván cũ |
+| 4 | Máy và nghề lọc tự cộng nước | Có công thức, đầu vào, thao tác thủ công và lệnh khả dụng trên dữ liệu cũ |
+| 5 | Lưới tự cộng thức ăn, các nghề tự sinh sản phẩm còn lại, ăn uống từ xa và nút gán việc demo | Câu, thu lưới, nghiên cứu và sinh hoạt có đường thực hiện, giữ kết quả và phần công dở của dữ liệu cũ |
 
-Khi chuyển từng nguồn, thay cả mô phỏng, HUD, hướng dẫn và kiểm thử trong cùng đợt để tránh cộng đôi. Trước mỗi lần đổi định dạng lưu, kiểm tra bản sao và đường phục hồi theo [quy trình phát hành](release.md). Mỗi đợt thay mã chạy `npm run check`, build và kiểm tra tình huống ở trên. Kiểm tra HUD trên PC và điện thoại dọc, ngang khi có thay đổi hiển thị. Theo dõi chi phí mô phỏng, khung hình, dung lượng ván và thời gian lưu khi tăng dân. Các kịch bản dài 30, 300 và 3.000 ngày trong [mục 12](crew-design.md) dùng để tìm lỗi tích lũy.
+Khi chuyển từng nguồn, thay cả mô phỏng, HUD, hướng dẫn và kiểm thử trong cùng đợt để tránh cộng đôi. Trước mỗi lần đổi định dạng lưu, kiểm tra bản sao và đường phục hồi theo [quy trình phát hành](release.md). Mỗi đợt thay mã chạy `npm run check`, build và kiểm tra tình huống ở trên. Kiểm tra HUD trên PC và điện thoại dọc, ngang khi có thay đổi hiển thị. Theo dõi chi phí mô phỏng, khung hình, kích thước bản lưu và thời gian lưu khi tăng dân. Các kịch bản dài 30, 300 và 3.000 ngày trong [mục 12](crew-design.md) dùng để tìm lỗi tích lũy.
 
 ### Hướng mở rộng dài hạn
 
@@ -120,21 +120,21 @@ Khi vòng sinh tồn đã ổn định, có thể phát triển các hướng sa
 
 | Hướng | Phần cần xây | Tình huống kiểm chứng |
 | --- | --- | --- |
-| Mở rộng nơi ở | Di dời, tháo dỡ, bỏ trần lưới 11×11 bằng cụm ô, định tuyến theo khu, bè phụ và hạm đội | Mở qua biên cũ, đổi lối đi khi có người đang giao hàng và tải lại ván vẫn đúng vị trí |
-| Nâng cấp cấp độ bè | (Định hướng, chưa triển khai) Bè Cấp 1 (gỗ vớt lệch buộc dây, không đinh) → Cấp 2 (trồng cây lấy gỗ đẹp, xưởng gỗ xẻ ván chuẩn, chế tạo đinh) → Cấp 3+ (gia cố/bọc kim loại chịu bão và chiến đấu) | Nâng cấp sàn đổi hình thái, độ bền và giữ nguyên công trình đặt trên ô sau khi tải lại ván |
-| Dân cư qua nhiều thế hệ | Mở rộng từ cứu hộ ở giai đoạn 6 sang sinh sản có kế thừa, **hệ thống sinh tên đa văn hóa (Việt, Anh, Hàn, Trung...) bằng phiên âm chữ cái chuẩn**, vòng đời tuổi tác nén theo "năm biển" (trẻ em → trưởng thành → cao tuổi truyền nghề → mất), kế thừa thuộc tính và tính cách | Nhịp sinh bị giới hạn bởi chỗ ở và dự trữ, chống xoáy chết già đồng loạt; tên không trùng lặp, hiển thị chuẩn font Latinh/tiếng Việt; tải lại ván giữ nguyên tuổi, gia phả, thuộc tính và tính cách |
+| Mở rộng nơi ở | Di dời, tháo dỡ, bỏ trần lưới 11×11 bằng cụm ô, định tuyến theo khu, bè phụ và hạm đội | Mở qua biên cũ, đổi lối đi khi có người đang giao hàng và tải lại hành trình vẫn đúng vị trí |
+| Nâng cấp cấp độ bè | (Định hướng, chưa triển khai) Bè Cấp 1 (gỗ vớt lệch buộc dây, không đinh) → Cấp 2 (trồng cây lấy gỗ đẹp, xưởng gỗ xẻ ván chuẩn, chế tạo đinh) → Cấp 3+ (gia cố/bọc kim loại chịu bão và chiến đấu) | Nâng cấp sàn đổi hình thái, độ bền và giữ nguyên công trình đặt trên ô sau khi tải lại hành trình |
+| Dân cư qua nhiều thế hệ | Mở rộng từ cứu hộ ở giai đoạn 6 sang sinh sản có kế thừa, **hệ thống sinh tên đa văn hóa (Việt, Anh, Hàn, Trung...) bằng phiên âm chữ cái chuẩn**, vòng đời tuổi tác nén theo "năm biển" (trẻ em → trưởng thành → cao tuổi truyền nghề → mất), kế thừa thuộc tính và tính cách | Nhịp sinh bị giới hạn bởi chỗ ở và dự trữ, chống xoáy chết già đồng loạt; tên không trùng lặp, hiển thị chuẩn font Latinh/tiếng Việt; tải lại hành trình giữ nguyên tuổi, gia phả, thuộc tính và tính cách |
 | Mùa và thân nhiệt | Mở rộng trang bị ở giai đoạn 7 với quần áo theo mùa, ảnh hưởng của lạnh, nóng và ẩm lên độ bền, sức khỏe và năng suất | Khi chuyển mùa hoặc đồ cũ vỡ, NPC đặt chỗ nguyên tử đúng `1` món đồ thường phù hợp trong kho; không tranh đồ đặc biệt và cảnh báo sớm khi thiếu áo ấm |
-| Thế giới sau mưa | Khu biển sinh từ hạt giống, lưu vùng đã mở, sương mù, thời tiết ảnh hưởng sản xuất, đảo nổi và tuyến vận chuyển | Rời đảo rồi quay lại sau khi tải ván vẫn thấy đúng địa hình, quyền kiểm soát và hàng hóa |
+| Thế giới sau mưa | Khu biển sinh từ hạt giống, lưu vùng đã mở, sương mù, thời tiết ảnh hưởng sản xuất, đảo nổi và tuyến vận chuyển | Rời đảo rồi quay lại sau khi tải hành trình vẫn thấy đúng địa hình, quyền kiểm soát và hàng hóa |
 | Điểm khai thác | Nguồn tài nguyên tái tạo vô hạn theo thời gian, giới hạn tốc độ khai thác và chở hàng, chiếm giữ và bảo vệ điểm | Tuyến tiếp tế bị ngắt thì sản lượng trên đảo không tự xuất hiện trong kho bè |
-| Các phe sống sót | Phe AI tự tiêu thụ, sản xuất, nghiên cứu, giao thương, thương lượng và cạnh tranh với người chơi | Phe ở xa vẫn phát triển theo luật kinh tế chung. Tải lại ván giữ được trạng thái quan hệ và quyền kiểm soát |
+| Các phe sống sót | Phe AI tự tiêu thụ, sản xuất, nghiên cứu, giao thương, thương lượng và cạnh tranh với người chơi | Phe ở xa vẫn phát triển theo luật kinh tế chung. Tải lại hành trình giữ được trạng thái quan hệ và quyền kiểm soát |
 | Hiểm họa ngoài khơi | Sát thương, sửa chữa, cứu hộ, công sự rồi đến sinh vật biến dị, thủy quái và trùm | Người chơi đọc được dấu hiệu nguy hiểm, có cách ứng phó và có thể tiếp tục sau trận chiến |
 
-Có thể bổ sung đoạn mở đầu tự ghép chiếc bè đầu tiên khi vòng lặp xây dựng đã ổn định. Giữ cách bắt đầu hiện tại cho ván cũ cho đến khi xác định quy tắc chuyển đổi.
+Có thể bổ sung đoạn mở đầu tự ghép chiếc bè đầu tiên khi vòng lặp xây dựng đã ổn định. Giữ cách bắt đầu hiện tại cho dữ liệu cũ cho đến khi xác định quy tắc chuyển đổi.
 
 ## Các quyết định còn mở
 
 - Hình dạng bè nào được phép sau khi tháo sàn, đặc biệt với các phần bị tách rời?
 - Thời gian của các phe và đảo có tiếp tục khi người chơi đóng trang không? Hiện đồng hồ do tab đang hoạt động yêu cầu.
-- Khi mở rộng từ ván đơn sang thế giới chung, cần xác định quyền sở hữu ván, định danh người chơi, mô phỏng vùng xa và giới hạn tải ghi. Hiện chưa có quyết định chuyển cơ sở dữ liệu hoặc hỗ trợ nhiều người chơi.
+- Khi mở rộng từ chế độ chơi đơn sang thế giới chung, cần xác định quyền sở hữu hành trình, định danh người chơi, mô phỏng vùng xa và giới hạn tải ghi. Hiện chưa có quyết định chuyển cơ sở dữ liệu hoặc hỗ trợ nhiều người chơi.
 - Tỷ lệ nén cụ thể của một "năm biển" so với `480` bước/ngày (sao cho trẻ em lớn kịp trong vài phiên chơi mà không gây chết già dồn dập).
 - Ngưỡng dân số tối đa hiển thị mượt trên điện thoại WebGL2 (kèm cơ chế phân trang thẻ Thành viên và gộp/instance nhân vật khi bè đông).

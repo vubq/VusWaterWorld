@@ -2,12 +2,12 @@
 
 CLI chạy trên máy chủ qua [admin.sh](../deploy/dev/admin.sh), dùng đúng tài khoản và thư mục dữ liệu của dịch vụ DEV. Không có API quản trị hay nút đặc biệt trong game. PRODUCTION không cài binary này.
 
-## Chọn ván
+## Chọn tài khoản
 
 1. Mở đúng [DEV](https://vuswaterworld-dev.tail52a635.ts.net/), chơi ít nhất một bước để tạo bản lưu rồi tạm dừng. Đóng các tab DEV khác.
-2. Trong DevTools của đúng trang DEV, xem **Application → Local Storage → ocean.save**. Mã này cho phép truy cập ván. Chỉ nhập tại lời nhắc ẩn trong terminal trên máy chủ. Không gửi qua chat, thêm vào lệnh, Git hay log.
-3. Chạy `npm run dev:admin -- show` tại gốc repo. Kiểm tra kho và số bước trước khi chỉnh. CLI từ chối mã lạ. Mỗi lần chạy chọn đúng một ván, có thể truyền mã qua stdin từ công cụ cục bộ.
-4. Sau khi chỉnh, tải lại tab DEV. Nếu ván vừa bị ghi đồng thời, tạm dừng và xem lại trước khi thử lại. Lệnh thành công tăng `revision` nên tab cũ không thể ghi đè.
+2. Xem số tài khoản cạnh Đăng xuất trên màn hình đầu. Dùng số này tại lời nhắc trong terminal. Xem [quản lý mã](accounts.md).
+3. Chạy `npm run dev:admin -- show` tại gốc repo. Kiểm tra kho và số bước trước khi chỉnh. CLI từ chối số lạ. Mỗi lần chạy chọn đúng một tài khoản, có thể truyền số qua stdin từ công cụ cục bộ.
+4. Sau khi chỉnh, tải lại tab DEV. Nếu tài khoản vừa bị ghi đồng thời, tạm dừng và xem lại trước khi thử lại. Lệnh thành công tăng `revision` nên tab cũ không thể ghi đè.
 
 ## Ví dụ
 
@@ -27,11 +27,11 @@ npm run dev:admin -- snapshot restore before-build
 - `unlock signal` giải mã tín hiệu. Hai nâng cấp máy cũ đã gỡ.
 - `person` nhận `minh an hai`, chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
-- Snapshot lưu trong bảng `dev_snapshots` riêng từng ván. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung ván hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
+- Snapshot lưu trong bảng `dev_snapshots` riêng từng tài khoản. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung tài khoản hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
 
 ## Tăng tốc tạm thời
 
-Thay đổi này ảnh hưởng **tất cả ván DEV** và khởi động lại dịch vụ DEV. Tải lại trang để nhận giá mới. Kiểm tra file đang áp dụng ở `/etc/vuswaterworld-dev/balance.toml` trước khi thay. Dữ liệu kiếm được trong lúc thử vẫn ở trong ván sau khi reset cấu hình.
+Thay đổi này ảnh hưởng **tất cả tài khoản DEV** và khởi động lại dịch vụ DEV. Tải lại trang để nhận giá mới. Kiểm tra file đang áp dụng ở `/etc/vuswaterworld-dev/balance.toml` trước khi thay. Dữ liệu kiếm được trong lúc thử vẫn ở trong tài khoản sau khi reset cấu hình.
 
 ```sh
 npm run dev:balance -- config/examples/dev-overrides.toml
