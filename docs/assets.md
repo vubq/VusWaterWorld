@@ -9,7 +9,7 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 | [Bè](../web/src/models/raft/) | [Bố trí ban đầu](../web/src/models/raft/starter.ts) · [Thân bè](../web/src/models/raft/hull.ts) · [Ghép sàn](../web/src/models/raft/floor.ts) · [Gỗ nổi ngoài mép](../web/src/models/raft/floats.ts) · [Model một ô](../web/src/models/raft/plankTile.ts) |
 | [Công trình](../web/src/models/buildings/) | [Kho đồ cấp 1 (2×2)](../web/src/models/buildings/storage.ts) · [Lều](../web/src/models/buildings/tent.ts) · [Luống rau](../web/src/models/buildings/farm.ts) · [Bếp lửa](../web/src/models/buildings/fireRing.ts) · [Máy lọc nước](../web/src/models/buildings/purifier.ts) · [Lưới cá](../web/src/models/buildings/net.ts) · [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) · [Danh sách công trình xây thêm](../web/src/models/buildings/registry.ts) |
 | [Nhân vật](../web/src/models/characters/) | [Minh](../web/src/models/characters/minh.ts) · [An](../web/src/models/characters/an.ts) · [Hải](../web/src/models/characters/hai.ts) · [Thân người dùng chung](../web/src/models/characters/body.ts) · [Cử động và trang phục](../web/src/models/characters/survivor.ts) |
-| [Đồ vật](../web/src/models/props/) | [Thùng tròn](../web/src/models/props/barrel.ts) · [Thùng gỗ](../web/src/models/props/crate.ts) · [Ván ghép cũ](../web/src/models/props/planks.ts) · [Từng vật trôi và món trong lưới](../web/src/models/props/drift.ts) |
+| [Đồ vật](../web/src/models/props/) | [Thùng tròn](../web/src/models/props/barrel.ts) · [Thùng gỗ](../web/src/models/props/crate.ts) · [Ván ghép cũ](../web/src/models/props/planks.ts) · [12 hình vật tư](materials.md) · [Từng model](../web/src/models/props/salvage/) · [Vật trôi và món trong lưới](../web/src/models/props/drift.ts) |
 | [Trang phục](../web/src/models/characters/wardrobe/) | [Danh mục món và hai bộ vải khởi đầu](../web/src/models/characters/wardrobe/catalog.ts) · [Bộ mẫu và cảnh Blender cục bộ](avatars.md#trang-phục-cơ-bản) |
 | [Dụng cụ cầm tay](../web/src/models/tools/) | [Búa](../web/src/models/tools/hammer.ts) · [Móc vớt](../web/src/models/tools/hook.ts) · [Cần câu](../web/src/models/tools/pole.ts) · [Bình nước](../web/src/models/tools/flask.ts) · [Sách](../web/src/models/tools/book.ts) |
 | [Sinh vật](../web/src/models/wildlife/) | [Đàn cá](../web/src/models/wildlife/shoal.ts) |
@@ -73,7 +73,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
 | Giao diện | [HUD trong cùng canvas](../web/src/ui/canvas/deck.ts) · [Nét vẽ, màu, icon](../web/src/ui/canvas/paint.ts) · [Bảng](../web/src/ui/canvas/panels.ts) · [Ghép lên WebGL](../web/src/render/canvasUi.ts) |
-| Minh họa HUD | [28 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Minh họa vùng biển](../web/src/ui/assets/regionBanner.ts) · [Nút sóng](../web/src/ui/assets/icons/region.svg) |
+| Minh họa HUD | [40 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Minh họa vùng biển](../web/src/ui/assets/regionBanner.ts) · [Nút sóng](../web/src/ui/assets/icons/region.svg) |
 | Chỉ báo và tương tác | [Tình trạng thành viên](../web/src/game/condition.ts) · [Công trường](../web/src/ui/canvas/workCard.ts) · [Vùng nhận phím/chạm](../web/src/ui/canvas/input.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
 
@@ -114,7 +114,7 @@ Các bản dùng trong game đã được cắt ngắn, lọc tần số, cân �
 
 ### Liên kết GLB khi đã có yêu cầu
 
-1. Xác định đối tượng đích trong [danh sách ID](../web/src/models/library/catalog.ts). Chẳng hạn `props/rope` là cuộn dây trên biển và trong lưới. `salvageIds` ánh xạ theo ID vật tư. `props/barrel` là khóa cũ. Thùng trang trí trên bè có thể thuộc model thân bè. Xác nhận phạm vi thay qua nơi gọi `customModel` hoặc `ModelBatch.add`.
+1. Xác định đối tượng đích trong [danh sách ID](../web/src/models/library/catalog.ts). Chẳng hạn `props/cord` là cuộn dây trên biển và trong lưới. `salvageIds` ánh xạ theo ID vật tư. `props/barrel` là khóa cũ. Thùng trang trí trên bè có thể thuộc model thân bè. Xác nhận phạm vi thay qua nơi gọi `customModel` hoặc `ModelBatch.add`.
 2. Chuẩn bị bản GLB tự chứa mesh và texture. [Bộ tải](../web/src/models/library/glb.ts) hỗ trợ Meshopt, từ chối tài nguyên ngoài và kiểm tra hình học. Chưa có bộ giải mã Draco hoặc KTX2 trong cấu hình hiện tại.
 3. Đặt bản đã chọn vào `web/assets/models/` và chỉnh [bindings.ts](../web/src/models/library/bindings.ts). Ví dụ sau giả định đã có `web/assets/models/props/barrel.glb`. Thêm dòng import và ghép phần tử vào đối tượng `bindings` hiện hữu, giữ các liên kết khác.
 

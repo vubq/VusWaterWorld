@@ -9,7 +9,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 1. Chạm một món đang trôi để ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Một NPC vớt bằng tay ở mạn hoặc xuống nước giăng lưới. Luôn giữ ít nhất một người sống trên bè.
 2. Chạm NPC → **ⓘ → Túi** để xem hàng đang mang. Mỗi lần vơ được **1 món**, tối đa **3 món mỗi chuyến**. Bốn ô hành trang dùng chung cho hàng và khẩu phần. **Gọi về** ngắt chuyến, mang đồ đang có về và giữ người ở bè 30 bước. Kho chỉ tăng sau khi giao.
 3. Mở **Xây dựng**, chạm hình **Sàn bè** hoặc **Kho đồ** để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh (cho sàn) hoặc 4 ô sàn trống `2×2` (cho Kho đồ). Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Chạm trực tiếp vào **Kho đồ** trên bè để xem thông tin kho, sức chứa, nhấn **Mở kho** (mở bảng kho hiện tại) hoặc xem nút **Nâng cấp** (đang tạm khóa). Công việc vận hành khác sẽ được thiết kế cùng từng công trình mới.
-4. Mở **Vùng biển** bằng biểu tượng sóng để xem tên, cảnh quan và các loại vật tư có thể trôi đến. Chạm từng ô để xem tên và công dụng. Mọi thông tin này có sẵn từ đầu. **Giải mã tín hiệu** vẫn dùng 8 tri thức, 6 gỗ và 4 kim loại để khám phá nguồn gốc trận mưa.
+4. Mở **Vùng biển** bằng biểu tượng sóng để xem tên, cảnh quan và các loại vật tư có thể trôi đến. Chạm từng ô để xem tên và công dụng. Mọi thông tin này có sẵn từ đầu. **Giải mã tín hiệu** dùng 3 hộp dữ liệu, 2 ván tàu và 1 can nhôm để khám phá nguồn gốc trận mưa.
 
 ### Trôi theo hải lưu
 
@@ -29,7 +29,7 @@ Bè tự trôi từ đầu ván. Màu nước chuyển dần qua hai mạn, cả
 
 ### Chuyến thu gom
 
-Mỗi vật trôi cho đúng một đơn vị. Ván gỗ, cuộn dây, tấm kim loại, hộp thức ăn, chai nước, cuộn giấy, vỏ chai, bó xơ và vải có hình riêng. Vật đã được nhận sẽ biến mất khỏi biển. Vị trí đó có thể xuất hiện vật mới sau 35 bước theo cấu hình mặc định. Vùng biển thay đổi tần suất xuất hiện từng loại.
+Mỗi vật trôi cho đúng một đơn vị. Có [11 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Vật đã được nhận sẽ biến mất khỏi biển. Vị trí đó có thể xuất hiện vật mới sau 48 bước theo cấu hình mặc định. Vùng biển thay đổi tần suất xuất hiện từng loại.
 
 Người bơi chỉ nối chuyến với món còn trống cùng phía bè, cách tối đa 1,85 ô và đủ sức để bơi về. Họ về sớm nếu thiếu sức, không còn mục tiêu phù hợp, đã đạt ngưỡng tải hoặc vừa vớt đúng vật tư công trường đang thiếu. Đồ trong lưới đã nằm trong hành trang. Đến kho mới giao và nhận XP.
 
@@ -37,9 +37,9 @@ Người bơi chỉ nối chuyến với món còn trống cùng phía bè, các
 
 - Mỗi ngày 480 bước, một bước tương ứng 3 phút trong game và 1 giây ở tốc độ 1×. Bảng quản lý vẫn cho mô phỏng chạy. Nút dừng cạnh đồng hồ dừng thời gian. Tab ẩn không yêu cầu chạy bù.
 - **Kho đồ**, **Túi** và **Vật trôi** dùng ô biểu tượng có số lượng ở góc. Chạm món đồ để đọc thông tin ngay trên cửa sổ hiện tại. Nhấn ×, chạm bên ngoài hoặc nhấn Esc để đóng riêng lớp chi tiết. Số lượng cập nhật theo thời gian trong game.
-- Túi trống có 4 ô. Một suất ăn chiếm 1 ô, ăn hết sẽ trả ô đó. Lấy thêm nước dùng thêm một ô. Khi uống, nước chuyển thành chai rỗng và chai cũng dùng chỗ đến khi được trả về kho. Một ô chứa tối đa 3 suất ăn, 2 nước hoặc 4 chai rỗng. Hàng cùng loại xếp chung đến giới hạn từng ô. Khi về kho, NPC giao phần hàng cần chuyển và giữ phần cá nhân.
-- Bè khởi đầu 5×5 đặt sẵn **1 Kho đồ Cấp 1** chiếm **4 ô bè (`2×2`)** ở khu trung tâm `(-1, -1)` (không còn lều, luống rau hay bếp lửa cũ). Mỗi Kho đồ cấp 1 mở thêm **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô xếp tối đa `99` đơn vị** của một loại vật phẩm; khi đầy 99, số dư tự động tràn sang ô trống kế tiếp. Gỗ, dây, kim loại, thức ăn, nước, tri thức, vỏ chai, xơ và vải đến từ các vật trôi. Xơ, vải và vỏ chai đang được dự trữ. Hàng dư ở bãi tạm tự chuyển vào chỗ trống khi mở thêm ô. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
-- **Sàn bè** mặc định tốn `4 gỗ, 1 dây` (`20` công); **Kho đồ cấp 1** tốn `10 gỗ, 4 dây` (`40` công, đặt trên 4 ô sàn trống `2×2`). Đặt công trình hay phân thợ giữ nguyên số dư. Thợ đến kho lấy hàng, giao tới công trường và lắp theo mốc. Chỉ vật tư lắp xong mới bị tiêu hao. Hủy trả vật tư còn nguyên, giữ phần đã tiêu. Bè khởi đầu 5×5, giới hạn hiện tại 11×11.
+- Túi trống có 4 ô. Một suất ăn chiếm 1 ô, ăn hết sẽ trả ô đó. Lấy thêm nước dùng thêm một ô. Khi uống, nước chuyển thành bình rỗng và bình cũng dùng chỗ đến khi được trả về kho. Một ô chứa tối đa 3 suất ăn, 2 bình nước hoặc 4 bình rỗng. Hàng cùng loại xếp chung đến giới hạn từng ô. Khi về kho, NPC giao phần hàng cần chuyển và giữ phần cá nhân.
+- Bè khởi đầu 5×5 đặt sẵn **1 Kho đồ Cấp 1** chiếm **4 ô bè (`2×2`)** ở khu trung tâm `(-1, -1)` (không còn lều, luống rau hay bếp lửa cũ). Mỗi Kho đồ cấp 1 mở thêm **`50 ô` chứa** (`2 kho = 100 ô`), **mỗi ô xếp tối đa `99` đơn vị** của một loại vật phẩm; khi đầy 99, số dư tự động tràn sang ô trống kế tiếp. Ván mới có sẵn 8 ván tàu, 3 dây dù, 1 can nhôm, 8 lương khô và 10 bình nước trong kho. Hàng dư ở bãi tạm tự chuyển vào chỗ trống khi mở thêm ô. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
+- **Sàn bè** mặc định tốn `4 ván tàu, 1 dây dù` (`20` công); **Kho đồ cấp 1** tốn `10 ván tàu, 4 dây dù` (`40` công, đặt trên 4 ô sàn trống `2×2`). Đặt công trình hay phân thợ giữ nguyên số dư. Thợ đến kho lấy hàng, giao tới công trường và lắp theo mốc. Chỉ vật tư lắp xong mới bị tiêu hao. Hủy trả vật tư còn nguyên, giữ phần đã tiêu. Bè khởi đầu 5×5, giới hạn hiện tại 11×11.
 - NPC tự ăn lúc độ no còn 55 hoặc ít hơn và uống khi chỉ số nước còn 68 hoặc ít hơn. Hết khẩu phần thì đi lấy ở kho. Khi đói hoặc khát đến 0, sức khỏe giảm dần. Ca ngày và ca đêm ưu tiên nghỉ sớm hơn ngoài ca khi mệt. Người quá mệt tự nghỉ bên cạnh kho. Người qua đời để lại đồ.
 - Từ ván cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì ván cũ không lưu giá riêng. Xem [API](api.md).
 

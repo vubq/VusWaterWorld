@@ -16,7 +16,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/001_saves.sql"),
     include_str!("../../../migrations/002_environment.sql"),
 ];
-pub const FORMAT: i64 = 5;
+pub const FORMAT: i64 = 6;
 
 pub async fn open(path: &str, role: &str) -> Result<SqlitePool, Error> {
     let db = SqlitePool::connect_with(
@@ -229,6 +229,7 @@ mod tests {
     #[test]
     fn format_two_partial_site_preserves_payment_and_worker() {
         let mut v = serde_json::to_value(Game::default()).unwrap();
+        v["stock"] = serde_json::json!([18, 8, 5, 24, 30, 0]);
         for key in ["objects", "serial", "gear", "extra", "drops"] {
             v.as_object_mut().unwrap().remove(key);
         }

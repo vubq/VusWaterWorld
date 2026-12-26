@@ -254,8 +254,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     const gap = slider ? 14 : 0
     f.hit(
       r.key,
-      r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'science' && q.danger)
-        ? 'Tìm tri thức từ cuộn giấy'
+      r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'salvage-recorder' && q.danger)
+        ? 'Tìm hộp dữ liệu trôi trên biển'
         : r.title + (r.value ? ' · ' + r.value : ''),
       x + inset + (e.x + gap) * scale,
       y + top + (e.y - off) * scale,

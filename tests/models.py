@@ -65,8 +65,51 @@ def check_deck(browser, url):
         const {floatReach}=await import('/src/models/raft/floats.ts')
         const {driftModel}=await import('/src/models/props/drift.ts')
         const {board}=await import('/src/scene/boarding.ts')
-        const models=[0,1,2,3,4,5,7,9,10].map(driftModel)
-        if(new Set(models.map(m=>m.name)).size!==9)throw Error('resource silhouettes')
+        const models=Array.from({length:12},(_,i)=>driftModel(i))
+        if(new Set(models.map(m=>m.name)).size!==12)throw Error('resource silhouettes')
+        for (const [i,mesh] of models.entries()) {
+          const geo=mesh.geometry
+          geo.computeBoundingBox()
+          const {min,max}=geo.boundingBox
+          const vertices=geo.attributes.position
+          for(let j=0;j<vertices.count;j++)
+            if(Math.hypot(vertices.getX(j),vertices.getY(j),vertices.getZ(j))>.45)
+              throw Error('exceeds rotating drift clearance '+mesh.name)
+          if(!geo.attributes.position.array.every(Number.isFinite)||min.y>=0||max.y<=.04
+            ||max.z-min.z>.92||max.x-min.x>.92||geo.attributes.position.count>4800
+            ||driftModel(i).geometry!==geo) throw Error('bad drift geometry '+mesh.name)
+        }
+        // Six rotating planks on each side, at the smallest server spacing,
+        // including the displacement between ticks under the strongest waves.
+        const {createDrifts}=await import('/src/scene/drift.ts')
+        const {wavePhases,waves}=await import('/src/terrain/ocean/waves.ts')
+        const fleet=createDrifts(new Group()),phases=new Float32Array(waves.length)
+        const floats={ticks:0,drift:Array(12).fill(0),objects:models.map((_,i)=>({
+          id:i+13,x:-275+110*(i>>1),z:i%2?-296:296,goods:[1]
+        }))}
+        fleet.sync(floats,0,true,1)
+        for(let frame=0;frame<720;frame++){
+          const t=frame/30
+          if(frame%30===0){
+            for(const f of floats.objects)f.x+=7
+            fleet.sync(floats,t,false,1)
+          }
+          wavePhases(t,phases)
+          fleet.animate(t,phases,1.21)
+          for(const [i,obj] of fleet.targets.entries()){
+            const p=obj.position
+            for(let j=0;j<i;j++){
+              const q=fleet.targets[j].position
+              if(!(Math.hypot(p.x-q.x,p.z-q.z)>.96)) throw Error('swell compressed drift at '+frame)
+            }
+          }
+        }
+        floats.objects[0].id+=100
+        floats.objects[0].x-=145
+        fleet.sync(floats,24,false,3)
+        fleet.animate(24,phases,0)
+        if(Math.abs(fleet.targets[0].position.x-floats.objects[0].x/100)>.001)
+          throw Error('replacement interpolated from old object')
         for (const side of [-1,1]) for(const edge of [2,4]) {
             const actor=survivor(1),root=actor.root, deck=new Group()
             deck.add(root)
@@ -418,6 +461,7 @@ def check(browser, url):
         tech=[False] * 3,
         zone=0,
         voyage=dict(previous=0, next=0, elapsed=0, duration=0, state=0),
+        drift_seed=1,
         drift=[0] * 12,
         objects=[dict(x=i * 40, z=300, goods=[1] + [0] * 11) for i in range(12)],
         collected=0,
@@ -433,7 +477,7 @@ def check(browser, url):
                 "buildable": [0, 4],
                 "build": [[0] * 6 for _ in range(5)],
                 "research": [[0] * 6 for _ in range(3)],
-                "drift_items": [[0, 1, 2, 3, 4, 5, 7, 9, 10] for _ in range(5)],
+                "drift_items": [[0, 1, 2, 3, 4, 5, 6, 8, 10] for _ in range(5)],
             }
         ),
     )
@@ -448,14 +492,14 @@ def check(browser, url):
         return a!==b && mesh(a)!==mesh(b) && mesh(a).geometry===mesh(b).geometry
           && modelSource('props/barrel')==='glb'
           && modelSource('props/crate')==='fallback'
-          && modelSource('props/planks')==='builtin'
+          && modelSource('props/plank')==='builtin'
     }""")
     for name in ["barrel", "floor", "minh", "crate"]:
         assert (
             len([u for u in requests if u.split("?")[0].endswith("/" + name + ".glb")])
             == 1
         ), requests
-    assert not any("planks.glb" in u for u in requests)
+    assert not any("plank.glb" in u for u in requests)
     assert not errors, errors
     page.close()
 
@@ -472,13 +516,13 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     )
     inbox = web.parent / "assets/inbox/props"
     inbox.mkdir(parents=True)
-    (inbox / "planks.glb").write_bytes(triangle())
+    (inbox / "plank.glb").write_bytes(triangle())
     for key in [
         "props/barrel",
         "props/crate",
         "raft/floor",
         "characters/minh",
-        "props/planks",
+        "props/plank",
     ]:
         path = web / "assets/models" / (key + ".glb")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -525,7 +569,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         check=True,
     )
     published = list((web / "dist").rglob("*.glb"))
-    assert published and not any("planks" in p.name for p in published)
+    assert published and not any("plank" in p.name for p in published)
     code = """
         import {createServer} from 'vite'
         const vite=await createServer({root:process.argv[1],configFile:false,logLevel:'error',

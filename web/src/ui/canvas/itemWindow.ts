@@ -31,7 +31,7 @@ function details(s: HudState, layer: ItemWindow) {
           ? k === 3
             ? 'Hồi 50 độ no'
             : k === 4
-              ? 'Hồi 34 nước, giữ lại vỏ chai'
+              ? 'Hồi 34 nước, giữ lại bình rỗng'
               : ''
           : '',
     }

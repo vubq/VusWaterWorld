@@ -55,7 +55,7 @@ pub struct Person {
 }
 pub(crate) fn unit_weight(item: usize) -> u16 {
     match item {
-        0 | 4 => 2,
+        0 | 4 | 6 => 2,
         2 => 3,
         _ => 1,
     }

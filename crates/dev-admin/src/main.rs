@@ -4,7 +4,20 @@ use sqlx::{SqlitePool, sqlite::SqliteConnectOptions};
 use storage::Error;
 
 const DB: &str = "/var/lib/vuswaterworld-dev/dev.sqlite";
-const RESOURCES: [&str; 6] = ["wood", "rope", "metal", "food", "water", "science"];
+const RESOURCES: [&str; 12] = [
+    "plank",
+    "cord",
+    "can",
+    "ration",
+    "canteen",
+    "recorder",
+    "bamboo",
+    "empty",
+    "foam",
+    "kelp",
+    "sailcloth",
+    "pumice",
+];
 
 fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
     match args {
@@ -15,7 +28,11 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
                 .ok_or("Unknown resource")?;
             let n = amount.parse::<u16>()?;
             let limit = game.qty(i).saturating_add(game.room_for(i));
-            let value = &mut game.stock[i];
+            let value = if i < 6 {
+                &mut game.stock[i]
+            } else {
+                &mut game.extra[i - 6]
+            };
             *value = match *op {
                 "give" => value.saturating_add(n).min(limit),
                 "take" => value.saturating_sub(n),
@@ -119,8 +136,8 @@ async fn run(db: &SqlitePool, id: &str, args: &[&str]) -> Result<(), Error> {
         }
     }
     println!(
-        "DEV revision={} ticks={} stock={:?} tech={:?}",
-        state.revision, state.game.ticks, state.game.stock, state.game.tech
+        "DEV revision={} ticks={} stock={:?} extra={:?} tech={:?}",
+        state.revision, state.game.ticks, state.game.stock, state.game.extra, state.game.tech
     );
     Ok(())
 }
@@ -174,16 +191,21 @@ mod tests {
             .await
             .unwrap();
         }
-        assert!(run(&db, "a", &["give", "wood", "90"]).await.is_err());
+        assert!(run(&db, "a", &["give", "plank", "90"]).await.is_err());
         sqlx::query("UPDATE environment SET name='dev'")
             .execute(&db)
             .await
             .unwrap();
-        assert!(run(&db, "unknown", &["give", "wood", "90"]).await.is_err());
+        assert!(run(&db, "unknown", &["give", "plank", "90"]).await.is_err());
         run(&db, "a", &["snapshot", "create", "base"])
             .await
             .unwrap();
-        run(&db, "a", &["give", "wood", "90"]).await.unwrap();
+        run(&db, "a", &["give", "plank", "90"]).await.unwrap();
+        let mut sample = Game::default();
+        edit(&mut sample, &["give", "pumice", "105"]).unwrap();
+        assert_eq!(sample.extra[5], 105);
+        edit(&mut sample, &["take", "pumice", "6"]).unwrap();
+        assert_eq!(sample.extra[5], 99);
         run(&db, "a", &["unlock", "signal"]).await.unwrap();
         run(&db, "a", &["time", "set-day", "100"]).await.unwrap();
         run(&db, "a", &["person", "minh", "health", "15"])
@@ -197,14 +219,14 @@ mod tests {
                 state.game.ticks,
                 state.game.people[0].health
             ),
-            (108, true, 47520, 15)
+            (98, true, 47520, 15)
         );
         assert!(
             run(&db, "b", &["snapshot", "restore", "base"])
                 .await
                 .is_err()
         );
-        assert!(run(&db, "a", &["set", "wood", "5000"]).await.is_err());
+        assert!(run(&db, "a", &["set", "plank", "5000"]).await.is_err());
         run(&db, "a", &["snapshot", "restore", "base"])
             .await
             .unwrap();

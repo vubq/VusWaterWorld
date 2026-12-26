@@ -41,6 +41,7 @@ fn start(g: &mut Game, x: i16, z: i16, person: usize) -> u32 {
 fn asleep_sea() -> Game {
     Game {
         drift: [100000; 12],
+        stock: [18, 8, 5, 24, 30, 0],
         ..Game::default()
     }
 }
@@ -219,17 +220,15 @@ fn short_v4_drift_is_extended_once_without_moving_the_raft() {
 
 #[test]
 fn regional_guide_only_lists_spawnable_item_ids() {
-    let guide = vec![0, 1, 2, 3, 4, 5, 7, 9, 10];
+    let starter = RULES.drift_items(0);
+    assert_eq!(starter, [0, 1, 2, 3, 4, 5, 6, 8, 10]);
     for zone in 0..simulation::ZONES {
-        assert_eq!(RULES.drift_items(zone), guide);
+        let items = RULES.drift_items(zone);
+        assert!(!items.contains(&7));
+        assert!((0..6).all(|id| items.contains(&id)));
     }
-    let custom = Balance::load(
-        "loot=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]",
-    )
-    .unwrap();
-    assert_eq!(custom.drift_items(0), [7, 9, 10]);
-    assert_eq!(custom.drift_items(1), [0, 7, 9, 10]);
-    assert_eq!(custom.drift_items(4), [3, 5, 7, 9, 10]);
+    assert!(RULES.drift_items(4).contains(&11));
+    assert!(!RULES.drift_items(2).contains(&6));
 }
 
 #[test]
@@ -251,7 +250,46 @@ fn existing_saves_start_in_their_own_zone() {
 }
 
 #[test]
+fn loose_legacy_bottles_leave_the_sea_without_losing_a_claim() {
+    let mut g = Game::default();
+    g.prepare(&RULES);
+    g.extra[1] = 9;
+    g.people[0].empty = 1;
+    g.people[0].target = Some(0);
+    let id = g.objects[0].id;
+    g.objects[0].goods = [0; 12];
+    g.objects[0].goods[7] = 1;
+    g.objects[0].priority = 1;
+    let mut json = serde_json::to_value(&g).unwrap();
+    json.as_object_mut().unwrap().remove("drift_seed");
+    let mut old: Game = serde_json::from_value(json).unwrap();
+    old.upgrade(5).unwrap();
+    old.prepare(&RULES);
+    assert_eq!(old.extra, g.extra);
+    assert_eq!(old.people, g.people);
+    assert_eq!((old.objects[0].id, old.objects[0].priority), (id, 1));
+    assert_eq!(old.objects[0].goods[7], 0);
+    assert_eq!(old.objects[0].goods[2], 1);
+    old.seed_currents(|| 123);
+    let mut saved: Game = serde_json::from_value(serde_json::to_value(&old).unwrap()).unwrap();
+    saved.upgrade(6).unwrap();
+    saved.seed_currents(|| 987);
+    assert_eq!(saved, old);
+    advance(&mut old, 120);
+    advance(&mut saved, 120);
+    assert_eq!(saved, old);
+}
+
+#[test]
 fn overrides_are_local_and_validated() {
+    for row in [
+        [31, 15, 7, 8, 10, 3, 8, 0, 7, 0, 10, 0], // incomplete shuffle
+        [31, 15, 7, 8, 10, 3, 8, 1, 7, 0, 10, 0], // empty bottle
+        [35, 15, 7, 8, 10, 0, 8, 0, 7, 0, 10, 0], // missing recorder
+    ] {
+        let tables = [row; simulation::ZONES];
+        assert!(Balance::load(&format!("drift_tables={tables:?}")).is_err());
+    }
     let _fast = Balance::load(include_str!("../../../config/examples/dev-overrides.toml")).unwrap();
     for text in [
         "work_speed = [1,2,3,0]",
@@ -307,7 +345,10 @@ fn routes_avoid_facilities_sites_and_props() {
     let nroute = &north.sites[0].route;
     assert_eq!(nroute.last(), Some(&(0, -2)));
     for cell in [(-1, -1), (0, -1), (-1, 0), (0, 0)] {
-        assert!(!nroute.contains(&cell), "crossed starter depot {cell:?}: {nroute:?}");
+        assert!(
+            !nroute.contains(&cell),
+            "crossed starter depot {cell:?}: {nroute:?}"
+        );
     }
 
     // Single-tile bottleneck with a facility remains serviceable without soft-lock.
@@ -545,10 +586,12 @@ fn cancellation_midhaul_returns_each_unit_once() {
 
 #[test]
 fn legacy_station_refund_is_once_only_even_with_full_depot() {
-    let mut g = Game::default();
+    let mut g = Game {
+        stock: [46 * 99 - 1, 8, 5, 24, 30, 0],
+        ..Game::default()
+    };
     // Starter depot has 50 slots (99/slot). Other 4 starter items occupy 4 slots,
     // so 46 * 99 - 1 = 4553 wood fills all 50 slots with exactly 1 wood of space left.
-    g.stock[0] = 46 * 99 - 1;
     g.buildings = vec![
         (0, 3, 0),
         (1, 3, 0),
@@ -596,12 +639,33 @@ fn storage_depot_occupies_four_tiles_and_expands_capacity() {
     g.stock[0] = 18;
     // Reject any 2x2 placement overlapping the starter depot (-1..=0, -1..=0) or overhanging water.
     for (x, z) in [(-2, -2), (-1, -1), (0, 0), (2, 0), (0, 2), (3, 0)] {
-        assert!(g.apply(Build { kind: 4, x, z }, &RULES).is_err(), "({x},{z})");
+        assert!(
+            g.apply(Build { kind: 4, x, z }, &RULES).is_err(),
+            "({x},{z})"
+        );
     }
     // Valid 2x2 placement on open starter deck tiles (1..=2, 0..=1).
-    g.apply(Build { kind: 4, x: 1, z: 0 }, &RULES).unwrap();
+    g.apply(
+        Build {
+            kind: 4,
+            x: 1,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
     // Overlapping second site rejected.
-    assert!(g.apply(Build { kind: 4, x: 1, z: 1 }, &RULES).is_err());
+    assert!(
+        g.apply(
+            Build {
+                kind: 4,
+                x: 1,
+                z: 1
+            },
+            &RULES
+        )
+        .is_err()
+    );
     start(&mut g, 1, 0, 0);
     advance(&mut g, 120);
     assert!(g.sites.is_empty());
@@ -613,7 +677,8 @@ fn storage_depot_occupies_four_tiles_and_expands_capacity() {
     full.stock[0] = 46 * 99;
     assert_eq!(full.used_slots(), 50);
     assert_eq!(full.room_for(0), 0);
-    full.drops.push((0, 0, [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    full.drops
+        .push((0, 0, [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
     full.buildings.push((4, 1, 0));
     assert_eq!(full.storage_slots(), 100);
     advance(&mut full, 1);
@@ -732,5 +797,83 @@ fn full_pocket_without_a_matching_stack_and_stale_claim() {
             &RULES
         )
         .is_err()
+    );
+}
+
+#[test]
+#[ignore = "multi-season balance sweep, run explicitly in release mode"]
+fn salvage_balance_sweep() {
+    let mut failed = 0;
+    let mut low = [u16::MAX; 2];
+    let mut total = [0u32; 3];
+    let mut first = Vec::new();
+    for i in 1u32..=64 {
+        let mut g = Game::default();
+        g.seed_currents(|| i.wrapping_mul(0x9e3779b9));
+        let mut unlocked = false;
+        for _ in 0..30 * 40 {
+            if g.ended() {
+                break;
+            }
+            g.apply(Tick { steps: 12 }, &RULES).unwrap();
+            for (k, current) in low.iter_mut().enumerate() {
+                *current = (*current).min(g.stock[k + 3]);
+            }
+            if !unlocked && g.stock[5] >= RULES.research[2][5] {
+                first.push(g.ticks);
+                unlocked = true;
+            }
+        }
+        failed += usize::from(g.people.iter().any(|p| p.health == 0));
+        total[0] += g.collected;
+        total[1] += u32::from(g.stock[3]);
+        total[2] += u32::from(g.stock[4]);
+    }
+    first.sort_unstable();
+    println!(
+        "64 x 30 days: failed={failed}, min food/water={low:?}, mean retrieved/food/water={:?}, recorder goal (ticks)={:?}",
+        total.map(|n| n / 64),
+        [first.first(), first.get(32), first.last()]
+    );
+    assert_eq!(first.len(), 64);
+    assert_eq!(failed, 0);
+}
+
+#[test]
+fn drift_spacing_survives_respawns_currents_and_reload() {
+    let mut game = Game::default();
+    game.seed_currents(|| 91);
+    game.prepare(&RULES);
+    let mut closest = i32::MAX;
+    for tick in 0..4800 {
+        if tick == 1000 {
+            game.buildings.push((0, 0, 3));
+        }
+        if tick == 2000 {
+            game.buildings.push((0, 0, -3));
+        }
+        if tick % 60 == 0 {
+            let mut loaded = copy(&game);
+            loaded.prepare(&RULES);
+            assert_eq!(loaded, game);
+        }
+        for (i, a) in game.objects.iter().enumerate() {
+            if game.drift[i] > game.ticks {
+                continue;
+            }
+            for (j, b) in game.objects[..i].iter().enumerate() {
+                if game.drift[j] <= game.ticks {
+                    let dx = i32::from(a.x) - i32::from(b.x);
+                    let dz = i32::from(a.z) - i32::from(b.z);
+                    closest = closest.min(dx * dx + dz * dz);
+                }
+            }
+        }
+        advance(&mut game, 1);
+    }
+    assert!(
+        closest >= 110 * 110,
+        "closest centres: {} cm",
+        (closest as f64).sqrt()
     );
 }

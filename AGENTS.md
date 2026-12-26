@@ -50,6 +50,12 @@
 - Chỉ Rust được tăng tiến độ và trừ dần vật tư khi người được phân công đã đến nơi. Đặt, phân người và đổi người đều giữ nguyên kho. Chỉ khi hoàn thành mới ghép sàn, mở ô mới hoặc tính hiệu lực công trình.
 - Chạy `npm run check` và `tests/models.py`, kiểm tra chuyển mốc trong game, lưu và tải lại khi xây dở. Không gộp các mốc thành một model chỉ thay độ mờ.
 
+## Khi đề xuất công trình, dụng cụ, trang bị, công nghệ hoặc vật tư
+
+- Đọc [vật tư và chuỗi chế tạo](docs/materials.md). Mỗi ý tưởng phải kèm công thức định lượng, công dụng, cách kiếm từng đầu vào và tổng số nguyên liệu gốc. Phân biệt rõ luật đã có với phương án đề xuất.
+- Chỉ cho vớt trực tiếp món có lý do nổi hợp lý, nêu vùng xuất hiện. Mỗi vật trôi đúng một đơn vị. Vật nặng, linh kiện và thành phẩm có thể thu qua tháo dỡ, tái sử dụng, ghép hoặc chế tạo nhiều bước. Nêu đầu vào, đầu ra, phụ phẩm, trạm, dụng cụ, nghề, thời gian và điều kiện mở từng bước. Kiểm tra người chơi có đường kiếm dụng cụ đầu tiên, tránh vòng phụ thuộc và kẹt vì trôi ngẫu nhiên.
+- Người chơi đặt số lượng, NPC thực hiện, trừ dần theo tiến độ. Giữ tỉ lệ và trọng số ở máy chủ. Giao diện vùng biển chỉ có thông tin vùng và ô hình vật tư mở chi tiết. Chưa duyệt cơ chế thì không thêm lệnh hay công dụng giả vào HUD.
+
 ## Khi cần tạo ảnh mới cho game
 
 - Theo yêu cầu của chủ dự án, hãy đưa prompt chi tiết để người dùng tự tạo ảnh bằng model họ chọn và gửi lại. Chỉ tự gọi công cụ tạo ảnh khi người dùng yêu cầu rõ.

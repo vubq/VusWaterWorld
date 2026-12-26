@@ -397,7 +397,7 @@ def menus(d):
             rows = d.hud()["page"]["rows"]
             assert rows[0]["title"] == "Biển Lặng"
             assert [r["key"] for r in rows if r.get("key")] == [
-                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 7, 9, 10]
+                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 6, 8, 10]
             ]
             assert not any(r.get("value") or r.get("active") for r in rows)
             assert "leg" not in initial["voyage"]
@@ -405,8 +405,8 @@ def menus(d):
             check_layout(d)
             p.wait_for_timeout(250)
             d.screen("region")
-            d.key("regionItem9")
-            d.wait("s.layers[0]?.source==='region' && s.layers[0].item===9")
+            d.key("regionItem6")
+            d.wait("s.layers[0]?.source==='region' && s.layers[0].item===6")
             d.screen("region-item")
             d.key("dismiss")
             d.wait("s.panel==='region' && !s.layers.length")
@@ -728,7 +728,7 @@ def advanced(d):
     )
     # Advance controlled time using the *same* public local simulation API, not game-state injection.
     for _ in range(75):
-        if state["game"]["stock"][5] >= 8:
+        if state["game"]["stock"][5] >= 3:
             break
         res = d.p.request.post(
             d.endpoint,

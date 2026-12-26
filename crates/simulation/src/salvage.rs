@@ -11,62 +11,64 @@ pub struct Float {
     pub goods: [u16; 12],
 }
 const NET_LIMIT: u16 = 3;
+// Centimetres between centres. The longest rotating plank sweeps ~88 cm.
+// Leave room for swell and a visible strip of water between neighbours.
+const DRIFT_GAP: i32 = 110;
 const LANDING: i16 = 105; // centimetres from tile centre, beyond the lashed floats
 const BANK_REACH: i16 = 110;
-const FIRST: [usize; 12] = [0, 1, 4, 3, 2, 5, 9, 10, 0, 4, 1, 3];
+// A few supplies drift off the wreck at the start. Only use ordinary materials.
+const FIRST: [usize; 12] = [0, 1, 4, 3, 2, 6, 8, 10, 0, 4, 1, 3];
+
+impl Game {
+    pub fn seed_currents(&mut self, seed: impl Fn() -> u32) {
+        self.voyage.seed_once(&seed);
+        if self.drift_seed == 0 {
+            self.drift_seed = seed().max(1);
+        }
+    }
+}
 
 impl Balance {
-    /// Use the same weights in the regional field guide and the spawn roll.
     pub fn drift_items(&self, zone: usize) -> Vec<usize> {
-        self.drift_weights(zone)
-            .into_iter()
+        self.drift_tables[zone]
+            .iter()
             .enumerate()
-            .filter_map(|(item, weight)| (weight > 0).then_some(item))
+            .filter_map(|(item, &weight)| (weight > 0).then_some(item))
             .collect()
     }
 
-    fn drift_weights(&self, zone: usize) -> [u32; 12] {
-        let mut weights = [0u32; 12];
-        for row in self.loot {
-            for (w, n) in weights.iter_mut().zip(row) {
-                *w += u32::from(n);
-            }
+    fn material(&self, zone: usize, slot: usize, id: u32, seed: u32) -> usize {
+        let row = &self.drift_tables[zone];
+        if id <= 24 && zone == 0 && row[FIRST[slot]] != 0 {
+            return FIRST[slot];
         }
-        weights[7] = 1;
-        weights[9] = 2;
-        weights[10] = 2;
-        match zone {
-            1 => weights[0] += 5,
-            2 => weights[2] += 5,
-            3 => {
-                weights[9] += 3;
-                weights[1] += 2;
+        let mut ticket = shuffled_ticket(id.saturating_sub(25), seed);
+        for (item, &weight) in row.iter().enumerate() {
+            if ticket < weight {
+                return item;
             }
-            4 => {
-                weights[3] += 3;
-                weights[5] += 2;
-            }
-            _ => {}
+            ticket -= weight;
         }
-        weights
+        unreachable!("validated material table")
     }
 }
 
-// Resolve a single visible object, including the regional bias, before anyone claims it.
-fn material(rules: &Balance, zone: usize, slot: usize, id: u32) -> usize {
-    if id <= 24 && zone == 0 {
-        return FIRST[slot];
+// Shuffle each group of 100 consecutive spawns. Rebuild the requested prefix
+// from the saved salt and ID, so reloads and batch sizes cannot reroll an item.
+fn shuffled_ticket(index: u32, seed: u32) -> u16 {
+    let mut state = (seed ^ (index / 100).wrapping_mul(0x9e3779b9)).max(1);
+    let mut tickets: [u16; 100] = std::array::from_fn(|i| i as u16);
+    let end = (index % 100) as usize;
+    for i in 0..=end {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        let offset = (u64::from(state) * (100 - i) as u64) >> 32;
+        tickets.swap(i, i + offset as usize);
     }
-    let weights = rules.drift_weights(zone);
-    let mut r = id.wrapping_mul(2654435761).rotate_left(13) % weights.iter().sum::<u32>();
-    for (i, w) in weights.into_iter().enumerate() {
-        if r < w {
-            return i;
-        }
-        r -= w;
-    }
-    unreachable!()
+    tickets[end]
 }
+
 pub fn initial() -> Vec<Float> {
     (0..12)
         .map(|i| Float {
@@ -128,6 +130,10 @@ impl Game {
                 edge[side] = edge[side].max(z.abs())
             }
         }
+        // Move downstream objects first. New arrivals queue behind existing
+        // drift, never displacing an NPC's target when a slot is recycled.
+        let mut order = [(false, std::cmp::Reverse(0i16), 0usize); 12];
+        let mut count = 0;
         for (slot, f) in self.objects.iter_mut().enumerate() {
             if self.drift[slot] > self.ticks {
                 continue;
@@ -141,7 +147,8 @@ impl Game {
                 f.goods = [0; 12];
                 f.goods[k] = 1;
             }
-            if (moving && f.x > 800) || f.goods == [0; 12] {
+            let spawn = (moving && f.x > 800) || f.goods == [0; 12];
+            if spawn {
                 let first = f.id <= 12;
                 if f.x > 800 {
                     for p in &mut self.people {
@@ -157,7 +164,7 @@ impl Game {
                 let seed = f.id.wrapping_mul(2654435761).rotate_left(13);
                 f.equipment = None;
                 f.goods = [0; 12];
-                f.goods[material(rules, self.zone, slot, f.id)] = 1;
+                f.goods[rules.material(self.zone, slot, f.id, self.drift_seed)] = 1;
                 if !first {
                     f.x = -440 - (seed % 155) as i16;
                 }
@@ -172,10 +179,27 @@ impl Game {
                         });
                 f.speed = 5 + (f.id % 5) as i16;
             }
-            if moving {
-                f.x += f.speed;
-            }
             f.z = sign * f.z.abs().max(min);
+            order[count] = (spawn, std::cmp::Reverse(f.x), slot);
+            count += 1;
+        }
+        let active = &mut order[..count];
+        active.sort_unstable();
+        for (index, &(_, _, slot)) in active.iter().enumerate() {
+            let f = &self.objects[slot];
+            let mut x = f.x + if moving { f.speed } else { 0 };
+            for &(_, _, ahead) in &active[..index] {
+                let other = &self.objects[ahead];
+                let dz = (i32::from(f.z) - i32::from(other.z)).abs();
+                if dz >= DRIFT_GAP || i32::from(other.x) - i32::from(x) >= DRIFT_GAP {
+                    continue;
+                }
+                // Maintain the cross-current offset. A faster item follows
+                // the slower one until the way clears. Round the gap up.
+                let gap = (DRIFT_GAP * DRIFT_GAP - dz * dz - 1).isqrt() + 1;
+                x = x.min(other.x.saturating_sub(gap as i16));
+            }
+            self.objects[slot].x = x;
         }
     }
     // The outer water lane is clear even when the deck has fingers or bays.
@@ -417,5 +441,55 @@ impl Game {
         };
         self.people[i].target = next;
         self.people[i].returning = next.is_none();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn old_overlap_and_new_arrivals_keep_the_claimed_slot() {
+        let rules = Balance::load("").unwrap();
+        let mut game = Game::default();
+        game.drift.fill(500);
+        game.drift[8] = 0;
+        game.drift[10] = 0;
+        game.prepare(&rules);
+        let id = game.objects[8].id;
+        game.target(8, id, 1).unwrap();
+        game.people[0].target = Some(8);
+        game.objects[8].x = -600;
+        game.objects[10].x = -600;
+        game.objects[8].speed = 5;
+        game.objects[10].speed = 9;
+        game.prepare(&rules);
+        assert_eq!(game.objects[10].x, -710);
+        game.tide(&rules);
+        assert_eq!(game.objects[10].x, -705);
+        game.objects[10].goods = [0; 12];
+        game.tide(&rules);
+        assert_eq!(game.objects[8].x, -590);
+        assert!(game.objects[10].x <= -700);
+        assert_eq!(game.objects[8].id, id);
+        assert_eq!(game.objects[8].priority, 1);
+        assert_eq!(game.people[0].target, Some(8));
+    }
+
+    #[test]
+    fn fixed_region_batches_match_the_guide() {
+        let rules = Balance::load("").unwrap();
+        for zone in 0..crate::ZONES {
+            for seed in [0, 1, 0x4813a38f, u32::MAX] {
+                for batch in 0..10 {
+                    let mut counts = [0u16; 12];
+                    for i in 0..100 {
+                        let id = 25 + 100 * batch + i;
+                        counts[rules.material(zone, 0, id, seed)] += 1;
+                    }
+                    assert_eq!(counts, rules.drift_tables[zone]);
+                }
+            }
+        }
+        assert_ne!(shuffled_ticket(34, 28912), shuffled_ticket(34, 73981));
     }
 }

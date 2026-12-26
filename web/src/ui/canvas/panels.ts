@@ -8,7 +8,6 @@ import { colonyPage } from './colony'
 import { depotInventory, items, icons } from '../../game/inventory'
 import { workStatus, cellName } from './worksite'
 
-const resourceIcons = ['wood', 'rope', 'metal', 'food', 'water', 'science']
 const buildingIcons = ['floor', '', '', '', 'storage']
 const technologyIcons = ['', '', 'science']
 const titles: Record<string, [string, string]> = {
@@ -36,7 +35,7 @@ function costChips(g: Game, cost: number[]): Chip[] {
     n
       ? [
           {
-            icon: resourceIcons[i],
+            icon: icons[i],
             text: g.stock[i] + '/' + n,
             danger: g.stock[i] < n,
           },
@@ -104,7 +103,7 @@ function science({ g, setup }: HudState): Page {
     value: learned ? 'Đã giải mã' : affordable ? 'Giải mã' : 'Thiếu vật tư',
     disabled: learned || !affordable,
   })
-  return card('science', rows, { icon: 'science', text: String(g.stock[5]) })
+  return card('science', rows, { icon: icons[5], text: String(g.stock[5]) })
 }
 
 const waters = [

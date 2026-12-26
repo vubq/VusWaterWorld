@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-26 · Vật tư sau lũ, 12 model/icon trôi và chống chồng lấn trên DEV
+
+- Chuyển vật trôi sang 11 món đặc thù hậu Đại Hồng Thủy phân bổ theo 5 vùng biển (cộng bình rỗng trả lại sau khi uống), kèm 12 model 3D (`web/src/models/props/salvage/`), 12 icon SVG `salvage-*` và bảng sinh theo hạt giống (`drift_seed`, JSON 6).
+- Cập nhật công thức cân bằng mới (`4 ván + 1 dây` cho sàn bè, `2 ván + 1 can + 3 hộp dữ liệu` cho giải mã tín hiệu), hỗ trợ CLI DEV quản lý đủ 12 mã vật tư và ghi quy tắc thiết kế chuỗi nguyên liệu trong [docs/materials.md](docs/materials.md) và [AGENTS.md](AGENTS.md).
+- Ngăn vật trôi xuyên qua nhau ở cả máy chủ và hiển thị: giữ khoảng cách tâm tối thiểu `110 cm` theo dòng trong Rust (`salvage.rs`), tách vật sau sóng trong `scene/drift.ts` và bỏ nội suy khi đổi ID vật mới.
+
 ## 2026-12-26 · Vật trôi đơn và hoạt ảnh theo hành động trên DEV
 
 - Mỗi vật trôi cho một món. NPC nhặt sát mạn hoặc bơi vớt, gom tối đa ba món mỗi chuyến rồi giao về kho.

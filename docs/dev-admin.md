@@ -13,17 +13,18 @@ CLI chạy trên máy chủ qua [admin.sh](../deploy/dev/admin.sh), dùng đúng
 
 ```sh
 npm run dev:admin -- snapshot create before-build
-npm run dev:admin -- give wood 90
-npm run dev:admin -- set metal 50
-npm run dev:admin -- take food 3
+npm run dev:admin -- give plank 90
+npm run dev:admin -- set can 50
+npm run dev:admin -- take ration 3
+npm run dev:admin -- give bamboo 12
 npm run dev:admin -- unlock signal
 npm run dev:admin -- person minh thirst 15
 npm run dev:admin -- time set-day 100
 npm run dev:admin -- snapshot restore before-build
 ```
 
-- Kho có `wood rope metal food water science`. `give` cộng tới 99, `take` trừ tới 0, `set` đặt chính xác 0–99.
-- `unlock signal` mở hải trình thử nghiệm. Hai nâng cấp máy cũ đã gỡ.
+- Kho có [12 mã vật tư](materials.md) theo thứ tự `plank cord can ration canteen recorder bamboo empty foam kelp sailcloth pumice`. `give` cộng tới sức chứa còn lại, `take` trừ tới 0, `set` đặt chính xác trong giới hạn kho. Mỗi ô tối đa 99 món.
+- `unlock signal` giải mã tín hiệu. Hai nâng cấp máy cũ đã gỡ.
 - `person` nhận `minh an hai`, chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
 - Snapshot lưu trong bảng `dev_snapshots` riêng từng ván. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung ván hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
@@ -37,6 +38,6 @@ npm run dev:balance -- config/examples/dev-overrides.toml
 npm run dev:balance -- reset
 ```
 
-Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
+Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu giảm hồi vật trôi từ 48 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
 
-`build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Sàn ID 0 và Kho ID 4 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `loot` có bốn hàng giữ tương thích. Cộng theo cột cho trọng số gỗ, dây, kim loại, thức ăn, nước và tri thức. Ngoài ra vỏ chai, xơ và vải có trọng số 1, 2 và 2. Vùng 1 cộng 5 cho gỗ, vùng 2 cộng 5 cho kim loại. Lượt đầu vùng xuất phát có sẵn các món mẫu. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.
+`build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Sàn ID 0 và Kho ID 4 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `drift_tables` có 5 hàng theo vùng và 12 cột theo ID món. Mỗi hàng tổng 100, các ID 0–5 phải dương, ID 7 bằng 0. Bỏ khóa `loot` cũ nếu từng cấu hình riêng. Lượt đầu ở Biển Lặng dùng các món khởi đầu. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.

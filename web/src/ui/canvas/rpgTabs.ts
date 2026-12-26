@@ -183,7 +183,7 @@ export function skills(a: Panel) {
           sz = Math.min(39, talentH - 48)
         tileFace(c, 2, 3, cw - 4, talentH - 6, { active: chosen, warm: !locked })
         if (big)
-          a.icon(c, [spec.icon, 'star', k === 0 ? 'heart' : 'wood'][j - 1], cw / 2, sz / 2 + 7, sz)
+          a.icon(c, [spec.icon, 'star', k === 0 ? 'heart' : icons[0]][j - 1], cw / 2, sz / 2 + 7, sz)
         text(
           c,
           spec.talents[j - 1],

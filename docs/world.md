@@ -119,10 +119,10 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
 | Vùng biển | Đặc trưng | Giá trị chiến lược |
 | --- | --- | --- |
 | **Biển Lặng** | Mặt nước êm, sắc biển trong xanh | Vùng khởi đầu an toàn để ổn định nước, thức ăn và sàn bè |
-| **Rừng Chìm** | Sắc ngọc, thân cây ngập nước | Dễ gặp gỗ để mở rộng sàn và công trình |
-| **Eo Thép** | Nước xanh thẫm, dầm thép gỉ | Dễ gặp kim loại phục vụ nghiên cứu |
-| **Vườn Rong** | Nước xanh lục, cụm rong lá vàng xanh | Dễ gặp xơ và dây thừng |
-| **Rạn Hồng** | Nước ngọc lam sáng, nhánh san hô hồng | Dễ gặp thức ăn và cuộn giấy tri thức |
+| **Rừng Chìm** | Sắc ngọc, thân cây ngập nước | Ván tàu, ống tre và rong bẹ |
+| **Eo Thép** | Nước xanh thẫm, dầm thép gỉ | Can nhôm, phao xốp và hộp dữ liệu |
+| **Vườn Rong** | Nước xanh lục, cụm rong lá vàng xanh | Rong bẹ, dây dù và ống tre |
+| **Rạn Hồng** | Nước ngọc lam sáng, nhánh san hô hồng | Đá bọt, vải buồm và lương khô |
 
 ### Các tầng nội dung trong tầm nhìn dài hạn
 

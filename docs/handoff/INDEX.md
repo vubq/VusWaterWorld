@@ -4,6 +4,9 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-66` | `done` | `4970878` → commit trên `dev` | Chốt mốc Git, cập nhật `CHANGELOG.md`, commit & push bộ vật tư sau lũ và chống chồng lấn vật trôi (phiên 64–65) lên `origin/dev` | [2026-12-26-66-salvage-spacing-git.md](sessions/2026-12-26-66-salvage-spacing-git.md) |
+| `2026-12-26-65` | `done` | `4970878` + thay đổi DEV | Tách vật trôi theo dòng trong Rust, bù ép do sóng ở Three.js, kiểm thử xoay và zoom, triển khai DEV | [2026-12-26-65-drift-spacing.md](sessions/2026-12-26-65-drift-spacing.md) |
+| `2026-12-26-64` | `done` | `cf93e4c` → `4970878` + thay đổi DEV | Chốt hải lưu, 11 vật trôi và bình rỗng, 12 model + icon, cân bằng 64 ván, JSON 6, quy tắc nguyên liệu, triển khai DEV | [2026-12-26-64-salvage.md](sessions/2026-12-26-64-salvage.md) |
 | `2026-12-26-63` | `done` | `cf93e4c` + thay đổi DEV | Bỏ Hải đồ và bộ đếm, xem ô vật tư vùng không tỉ lệ, hải lưu 2–5 ngày game, JSON 5, triển khai DEV | [2026-12-26-63-regions.md](sessions/2026-12-26-63-regions.md) |
 | `2026-12-26-62` | `done` | `cf93e4c` + thay đổi DEV | Tự trôi qua hải lưu, Vườn Rong và Rạn Hồng, Hải đồ theo dõi, bản lưu JSON 4, triển khai DEV | [2026-12-26-62-ocean.md](sessions/2026-12-26-62-ocean.md) |
 | `2026-12-26-61` | `done` | `f4cca5f` → `feat(salvage)` | Chốt mốc DEV các phiên 57–60, giữ danh mục mở rộng ở mức đề xuất | [2026-12-26-61-salvage-milestone.md](sessions/2026-12-26-61-salvage-milestone.md) |

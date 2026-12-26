@@ -1,4 +1,4 @@
-import { storageSlotsPerDepot, storageStackLimit, units } from './catalog'
+import { storageSlotsPerDepot, storageStackLimit } from './catalog'
 import type { Game, Person } from './types'
 
 export function depotCount(g: Game) {
@@ -38,21 +38,7 @@ export function depotInventory(g: Game) {
     total: storageSlots(g),
   }
 }
-export const items = [...units, 'Nước thô', 'Chai rỗng', 'Lõi lọc', 'Xơ', 'Vải', 'Cá tươi']
-export const icons = [
-  'wood',
-  'rope',
-  'metal',
-  'food',
-  'water',
-  'science',
-  'water',
-  'bottle',
-  'bench',
-  'fiber',
-  'cloth',
-  'fish',
-]
+export { items, icons, descriptions } from './materials'
 export const equipment = [
   'Móc kéo',
   'Búa mộc',
@@ -71,21 +57,6 @@ export function committed(g: Game, k: number) {
   )
 }
 
-export const descriptions = [
-  'Ghép ván thành sàn bè.',
-  'Buộc các tấm ván trên bè.',
-  'Dùng để giải mã tín hiệu.',
-  'Tự ăn khi độ no còn 55 hoặc thấp hơn.',
-  'Tự uống khi mức nước còn 68 hoặc thấp hơn.',
-  'Dùng để mở khóa công nghệ.',
-  'Nước chưa qua xử lý.',
-  'Được mang về kho sau khi uống.',
-  'Vật tư lọc nước dự trữ.',
-  'Sợi thu được từ vật trôi.',
-  'Vải thu hồi trên biển.',
-  'Nguyên liệu thực phẩm.',
-]
-
 export const pocketSize = 4
 
 // Match Person::quantity, stack and weight. Personal supplies stay with the
@@ -99,7 +70,7 @@ export function inventory(p: Person) {
   const stacks: { item: number; n: number; index: number }[] = []
   let weight = 0
   counts.forEach((n, item) => {
-    weight += n * (item === 0 || item === 4 ? 2 : item === 2 ? 3 : 1)
+    weight += n * (item === 0 || item === 4 || item === 6 ? 2 : item === 2 ? 3 : 1)
     for (let index = 0; index * caps[item] < n; index++) {
       stacks.push({ item, index, n: Math.min(caps[item], n - index * caps[item]) })
     }

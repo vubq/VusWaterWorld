@@ -479,7 +479,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       Math.floor(next.ticks / 20) !== Math.floor(prior.ticks / 20) &&
       next.people.some((p) => p.health && (p.thirst < 30 || p.hunger < 30))
     )
-      toast('Thiếu khẩu phần · Ưu tiên đồ ăn và chai nước')
+      toast('Thiếu khẩu phần · Ưu tiên lương khô và bình nước')
     if (!next.people.some((p) => p.health)) {
       speed(0)
       show('end')

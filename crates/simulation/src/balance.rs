@@ -7,7 +7,7 @@ pub struct Balance {
     pub build: Vec<Stock>,
     pub(crate) build_ticks: Vec<u16>,
     pub research: [Stock; 3],
-    pub(crate) loot: [Stock; 4],
+    pub(crate) drift_tables: [[u16; 12]; crate::ZONES],
     pub(crate) respawn_ticks: u32,
     pub(crate) needs_interval: u32,
     pub(crate) work_speed: [u16; 4],
@@ -22,7 +22,11 @@ impl Balance {
         local.remove("travel");
         config.extend(local);
         let result: Self = config.try_into()?;
-        if !(1..=4800).contains(&result.respawn_ticks)
+        if result.drift_tables.iter().any(|row| {
+            row.iter().map(|&v| u32::from(v)).sum::<u32>() != 100
+                || row[7] != 0
+                || row[..6].contains(&0)
+        }) || !(1..=4800).contains(&result.respawn_ticks)
             || !(1..=4800).contains(&result.needs_interval)
             || result.build_ticks.len() != result.build.len()
             || crate::BUILDABLE
@@ -34,7 +38,6 @@ impl Balance {
                 .build
                 .iter()
                 .chain(&result.research)
-                .chain(&result.loot)
                 .flatten()
                 .any(|&n| n > 99)
         {

@@ -3,12 +3,45 @@ import * as T from 'three'
 import { driftModel } from '../models/props/drift'
 import { floatOnWaves } from '../terrain/ocean/waves'
 import type { Game } from '../game/types'
+
+// Rust keeps centres 1.10 tiles apart. The horizontal wave displacement
+// can still compress that gap between ticks. Project only close pairs apart,
+// sharing the correction so the pair keeps flowing with the swell.
+const clearance = 1.04
+function separateOnWaves(targets: T.Group[]) {
+  for (let pass = 0; pass < 5; pass++) {
+    let changed = false
+    for (let i = 1; i < targets.length; i++) {
+      if (!targets[i].visible) continue
+      const a = targets[i].position
+      for (let j = 0; j < i; j++) {
+        if (!targets[j].visible) continue
+        const b = targets[j].position
+        const dx = a.x - b.x,
+          dz = a.z - b.z
+        const squared = dx * dx + dz * dz
+        if (squared >= clearance * clearance) continue
+        const distance = Math.sqrt(squared)
+        const shift = (clearance - distance) * 0.5
+        const x = distance ? (dx * shift) / distance : shift
+        const z = distance ? (dz * shift) / distance : 0
+        a.x += x
+        a.z += z
+        b.x -= x
+        b.z -= z
+        changed = true
+      }
+    }
+    if (!changed) break
+  }
+}
+
 export function createDrifts(scene: T.Scene) {
   const drifts = Array.from({ length: 12 }, () => {
     const obj = new T.Group()
     obj.rotation.order = 'XZY'
     scene.add(obj)
-    return { obj, item: -1 }
+    return { obj, item: -1, id: -1 }
   })
   const targets = drifts.map((d) => d.obj)
   const last = targets.map(() => new T.Vector2())
@@ -33,8 +66,10 @@ export function createDrifts(scene: T.Scene) {
       }
       const nx = f.x / 100,
         nz = f.z / 100
-      if (reset || !obj.visible || Math.hypot(dest[i].x - nx, dest[i].y - nz) > 2.5) last[i].set(nx, nz)
+      if (reset || entry.id !== f.id || !obj.visible || Math.hypot(dest[i].x - nx, dest[i].y - nz) > 2.5)
+        last[i].set(nx, nz)
       else last[i].copy(dest[i])
+      entry.id = f.id
       dest[i].set(nx, nz)
       obj.visible = g.drift[i] <= g.ticks
     })
@@ -57,6 +92,7 @@ export function createDrifts(scene: T.Scene) {
       obj.rotation.y = i * 1.422 + 0.12 * Math.sin(t + i)
       piece.rotation.z = 0.035 * Math.sin(t * 1.55 + i)
     })
+    separateOnWaves(targets)
   }
   return { animate, sync, targets }
 }

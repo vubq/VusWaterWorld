@@ -25,13 +25,7 @@ impl Game {
     pub(crate) fn walk(&mut self, i: usize, to: Cell, reason: &str) -> bool {
         self.walk_area(i, to, (1, 1), reason)
     }
-    pub(crate) fn walk_area(
-        &mut self,
-        i: usize,
-        to: Cell,
-        area: (i16, i16),
-        reason: &str,
-    ) -> bool {
+    pub(crate) fn walk_area(&mut self, i: usize, to: Cell, area: (i16, i16), reason: &str) -> bool {
         let start = self.people[i].pos;
         let Some(route) = self.route_area(start, to, area) else {
             self.people[i].reason = "Bị chặn đường".into();

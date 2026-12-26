@@ -30,7 +30,7 @@
 
 **Xây dựng.** Chạm hình sàn → xem công dụng, cách đặt, nguyên liệu **Có / Cần** → **Đặt xây** → ngắm và chọn ô hợp lệ. Mở hình, đọc, đóng hoặc hủy ngắm đều giữ nguyên kho. Thiếu nguyên liệu vẫn được lập kế hoạch theo luật hiện tại. Hết vị trí thì khóa nút và ghi lý do. Tách công trường đã đặt khỏi lưới mẫu. Dùng sơ đồ ô, tiến độ và chân dung thợ để điều phối. Chi phí dự toán và vật tư đã lắp phải phân biệt rõ.
 
-**Kho tổng, túi, kiện trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống nước có thể để lại vỏ chai. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
+**Kho tổng, túi, vật trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống một bình nước trả lại một bình rỗng. Dùng cùng [biểu tượng vật tư](materials.md) khi hiển thị món trong chi phí, trên thanh tài nguyên và ở Vùng biển. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
 
 **Vùng biển.** Nút hình sóng và phím M mở minh họa, tên, mô tả ngắn của vùng hiện tại và các ô vật tư có thể trôi đến. Chạm ô để xem tên, công dụng và vùng. Đóng chi tiết trở lại đúng lưới. Không hiển thị tỉ lệ, độ hiếm, mũi tên, số lượng, lộ trình, số chặng, thời gian còn lại hoặc vùng sắp tới. Không xếp thứ tự theo tần suất. Khi đổi vùng, cập nhật tại chỗ. Nghiên cứu không làm thay đổi thông tin trên bảng này.
 

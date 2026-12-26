@@ -56,8 +56,14 @@ export function animateCargo({ root, slots }: Rig) {
         basket.worldToLocal(origin.copy(n.contact))
         item.position.lerp(origin, 1 - take)
       }
-      item.scale.setScalar(mix(1 / root.scale.x, carrying ? 0.75 : k === 0 ? 0.46 : 0.53, take) * scale)
-      item.rotation.set(-0.2 * j, !carrying && k === 0 ? Math.PI / 2 : 0.98 + j * 0.74, 0.04 * j)
+      item.scale.setScalar(
+        mix(1 / root.scale.x, carrying ? 0.75 : k === 0 || k === 6 ? 0.46 : 0.53, take) * scale,
+      )
+      item.rotation.set(
+        -0.2 * j,
+        !carrying && (k === 0 || k === 6) ? Math.PI / 2 : 0.98 + j * 0.74,
+        0.04 * j,
+      )
       if (take < 1) {
         basket.getWorldQuaternion(wrist)
         orientation.setFromAxisAngle(T.Object3D.DEFAULT_UP, n.catchYaw ?? 0)

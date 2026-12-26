@@ -20,6 +20,7 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 | Thiết kế HUD, ô chọn, cửa sổ chi tiết, trang bị và cây kỹ năng RPG | [Quy chuẩn HUD và thao tác](docs/hud.md) |
 | Tìm chỗ sửa luật Rust, TypeScript, WebGL2 hay HUD | [Kiến trúc và phát triển](docs/development.md) |
 | Đọc hợp đồng HTTP, cấu trúc ván và cách xử lý xung đột | [API và SQLite](docs/api.md) |
+| Xem từng vật tư, nguồn thu và cách đề xuất công thức | [Model, icon và chuỗi chế tạo](docs/materials.md) |
 | Thay model GLB, icon, chân dung, khung, VFX hoặc âm thanh | [Thư mục tài nguyên và quy trình tích hợp](docs/assets.md) |
 | Kiểm tra mã, chạy Playwright và thử đọc bản sao DB | [Kiểm thử và chẩn đoán](docs/testing.md) |
 | Cài dịch vụ và kiểm tra domain | [Vận hành máy chủ](deploy/README.md) |

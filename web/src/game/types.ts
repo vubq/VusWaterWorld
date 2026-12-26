@@ -79,6 +79,7 @@ export interface Game {
     duration: number
     state: number
   }
+  drift_seed: number
   drift: number[]
   extra: number[]
   gear: Gear[]

@@ -63,7 +63,7 @@ pub(crate) async fn update(
     state.game.prepare(&app.rules);
     let restart = matches!(req.action, Action::Restart);
     if !restart {
-        state.game.voyage.seed_once(route_seed);
+        state.game.seed_currents(route_seed);
     }
     state
         .game
@@ -71,7 +71,7 @@ pub(crate) async fn update(
         .map_err(|msg| (StatusCode::UNPROCESSABLE_ENTITY, msg))?;
     state.game.prepare(&app.rules);
     if restart {
-        state.game.voyage.seed_once(route_seed);
+        state.game.seed_currents(route_seed);
     }
     state.revision += 1;
 

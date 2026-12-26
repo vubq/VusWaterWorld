@@ -42,10 +42,7 @@ impl Game {
         self.buildings
             .iter()
             .any(|&(k, a, b)| k != 0 && covers((a, b), k, cell))
-            || self
-                .sites
-                .iter()
-                .any(|s| covers((s.x, s.z), s.kind, cell))
+            || self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell))
     }
     pub(crate) fn build(
         &mut self,
@@ -178,7 +175,12 @@ impl Game {
     }
 
     // Stand on an existing tile adjacent to any cell of the target footprint.
-    pub(crate) fn route_area(&self, start: Cell, goal: Cell, area: (i16, i16)) -> Option<Vec<Cell>> {
+    pub(crate) fn route_area(
+        &self,
+        start: Cell,
+        goal: Cell,
+        area: (i16, i16),
+    ) -> Option<Vec<Cell>> {
         let in_goal = |(cx, cz): Cell| {
             cx >= goal.0 && cx < goal.0 + area.0 && cz >= goal.1 && cz < goal.1 + area.1
         };

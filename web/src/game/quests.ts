@@ -16,9 +16,9 @@ export function quest(g: Game): [string, number, number, string, string] {
   if (!g.tech[2])
     return [
       milestones[2],
-      Math.min(8, g.stock[5]),
-      8,
-      'Thu hồi tri thức từ vật trôi để tìm manh mối về trận mưa.',
+      Math.min(3, g.stock[5]),
+      3,
+      'Vớt hộp dữ liệu từ vật trôi để tìm manh mối về trận mưa.',
       'science',
     ]
   return [

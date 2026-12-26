@@ -96,6 +96,8 @@ pub struct Game {
     #[serde(default)]
     pub serial: u32,
     #[serde(default)]
+    pub drift_seed: u32,
+    #[serde(default)]
     pub drops: Vec<(i16, i16, [u16; 12])>,
     /// Extra floors and production facilities as (type, x, z).
     pub buildings: Vec<(usize, i16, i16)>,
@@ -114,12 +116,13 @@ impl Default for Game {
         let intro = "Mưa cuối cùng đã tạnh. Ba người sống sót ghép những mảnh gỗ của căn nhà cuối cùng thành một chiếc bè. Không còn đất liền trong tầm mắt.";
         Self {
             ticks: 0,
-            stock: [18, 8, 5, 24, 30, 0],
+            stock: [8, 3, 1, 8, 10, 0],
             people: (0..3).map(Person::new).collect(),
             extra: [0; 6],
             gear: vec![],
             objects: salvage::initial(),
             serial: 12,
+            drift_seed: 0,
             drops: vec![],
             buildings: vec![(
                 catalog::STORAGE,
@@ -214,6 +217,16 @@ impl Game {
                 }
             }
         }
+        // Stock, personal cargo and orders keep their counts by slot. Old loose
+        // bottles still at sea become sealed cans without invalidating a claim.
+        if format < 6 {
+            for object in &mut self.objects {
+                if object.goods[7] != 0 {
+                    object.goods[7] = 0;
+                    object.goods[2] = 1;
+                }
+            }
+        }
         // New professions only append IDs. Grow existing profiles in memory.
         for person in &mut self.people {
             if person.xp.len() < 5 || person.branches.len() < 5 {
@@ -239,7 +252,11 @@ impl Game {
         }
         // Ensure migrated saves include the starter 2x2 Tier-1 depot in the center
         // without stranding any survivor inside its 4 tiles.
-        if !self.buildings.iter().any(|&(k, _, _)| k == catalog::STORAGE) {
+        if !self
+            .buildings
+            .iter()
+            .any(|&(k, _, _)| k == catalog::STORAGE)
+        {
             let (sx, sz) = catalog::STARTER_STORAGE;
             self.buildings.insert(0, (catalog::STORAGE, sx, sz));
             for p in &mut self.people {
@@ -310,7 +327,9 @@ impl Game {
             Action::Research { tech } if tech == 2 && !self.tech[tech] => {
                 pay(&mut self.stock, &rules.research[tech])?;
                 self.tech[tech] = true;
-                self.record("Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này.");
+                self.record(
+                    "Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này.",
+                );
             }
             _ => return Err("Thao tác không hợp lệ"),
         }
