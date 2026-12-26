@@ -3,7 +3,7 @@ import { driftScale, entityScale } from '../render/scale'
 import type { Viewport } from '../render/viewport'
 export type Pick =
   | { type: 'site'; key: number }
-  | { type: 'collect'; slot: number }
+  | { type: 'float'; slot: number }
   | { type: 'person'; person: number }
   | { type: 'build'; kind: number; x: number; z: number }
 
@@ -46,7 +46,7 @@ export function createPicker(
       check(o, o.userData.height * 0.4, { type: 'site', key: o.userData.id }),
     )
     people.forEach((p, i) => check(p, 0.5 * entityScale, { type: 'person', person: i }))
-    drifts.forEach((p, i) => check(p, 0.119 * driftScale, { type: 'collect', slot: i }))
+    drifts.forEach((p, i) => check(p, 0.119 * driftScale, { type: 'float', slot: i }))
     return result
   }
 

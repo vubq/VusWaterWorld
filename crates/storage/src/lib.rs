@@ -16,7 +16,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/001_saves.sql"),
     include_str!("../../../migrations/002_environment.sql"),
 ];
-pub const FORMAT: i64 = 2;
+pub const FORMAT: i64 = 3;
 
 pub async fn open(path: &str, role: &str) -> Result<SqlitePool, Error> {
     let db = SqlitePool::connect_with(
@@ -85,7 +85,11 @@ pub async fn initialize(db: &SqlitePool, role: &str) -> Result<(), Error> {
 
 pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
     match format {
-        1 | FORMAT => Ok(serde_json::from_str(data)?),
+        1..=FORMAT => {
+            let mut game: Game = serde_json::from_str(data)?;
+            game.upgrade(format)?;
+            Ok(game)
+        }
         _ => Err("Unsupported game save format".into()),
     }
 }
@@ -96,7 +100,11 @@ pub async fn check_all(db: &SqlitePool) -> Result<usize, Error> {
         .fetch_all(db)
         .await?;
     for id in &ids {
-        load(db, id).await?;
+        let game = load(db, id).await?.game;
+        let encoded = serde_json::to_string(&game)?;
+        if decode(FORMAT, &encoded)? != game {
+            return Err("Save round trip failed".into());
+        }
     }
     Ok(ids.len())
 }
@@ -216,5 +224,33 @@ mod tests {
             .await
             .unwrap();
         assert!(initialize(&db, "dev").await.is_err());
+    }
+
+    #[test]
+    fn format_two_partial_site_preserves_payment_and_worker() {
+        let mut v = serde_json::to_value(Game::default()).unwrap();
+        for key in ["objects", "serial", "gear", "extra", "drops"] {
+            v.as_object_mut().unwrap().remove(key);
+        }
+        v["people"] = serde_json::json!([{"job":2,"health":91,"hunger":77,"thirst":62,"progress":3,"xp":[11,0,5,0]},{"job":0,"health":100,"hunger":95,"thirst":95,"progress":0,"xp":[6,0,0,0]},{"job":3,"health":100,"hunger":95,"thirst":95,"progress":0,"xp":[0,0,0,5]}]);
+        v["sites"] = serde_json::json!([{"kind":0,"x":3,"z":0,"worker":0,"work":8,"total":20,"cost":[4,1,0,0,0,0],"spent":[2,0,0,0,0,0],"route":[[1,0],[2,0]],"arrival":0}]);
+        let mut g = decode(2, &v.to_string()).unwrap();
+        assert_eq!(g.people[0].pos, (2, 0));
+        assert_eq!(g.people[0].legacy_progress, 3);
+        assert_eq!(g.people[0].level(0), 2);
+        assert_eq!(g.people[0].level(2), 1);
+        assert_eq!(g.sites[0].assigned, Some(0));
+        g.drift = [500; 12];
+        assert_eq!(
+            g,
+            decode(FORMAT, &serde_json::to_string(&g).unwrap()).unwrap()
+        );
+        let rules = simulation::Balance::load("").unwrap();
+        for _ in 0..4 {
+            g.apply(simulation::Action::Tick { steps: 12 }, &rules)
+                .unwrap();
+        }
+        assert_eq!(g.buildings, [(0, 3, 0)]);
+        assert_eq!(g.stock[..2], [16, 7]);
     }
 }

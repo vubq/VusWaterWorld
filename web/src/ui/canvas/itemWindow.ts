@@ -1,0 +1,72 @@
+import { crew } from '../../game/catalog'
+import { committed, descriptions, icons, inventory, items } from '../../game/inventory'
+import { ink, sea, text, rule } from './paint'
+import { itemSlot } from './inventorySlots'
+import { detailWindow } from './detailWindow'
+import type { PaperFrame } from './paperFrame'
+import type { HudState, ItemWindow, Rect } from './types'
+
+function details(s: HudState, layer: ItemWindow) {
+  const { g } = s,
+    { source, item: k, index } = layer
+  if (source === 'pocket') {
+    const p = g.people[s.person]
+    const { counts, caps, stacks } = inventory(p)
+    const n = stacks.find((a) => a.item === k && a.index === index)?.n ?? 0
+    return {
+      title: 'Túi của ' + crew[p.id],
+      n,
+      summary: n ? 'Trong ô  ' + n + ' / ' + caps[k] : 'Đã rời ô này',
+      note: p.cargo[k]
+        ? 'Cả túi  ×' + counts[k] + '   ·   Đang chuyển  ×' + p.cargo[k]
+        : n
+          ? k === 3
+            ? 'Hồi 50 độ no'
+            : k === 4
+              ? 'Hồi 34 nước, giữ lại vỏ chai'
+              : ''
+          : '',
+    }
+  }
+  if (source === 'float') {
+    const slot = g.objects.findIndex((o) => o.id === s.floatId)
+    const n = slot >= 0 && g.drift[slot] <= g.ticks ? g.objects[slot].goods[k] : 0
+    return { title: 'Vật trôi', n, summary: n ? 'Trong kiện  ×' + n : 'Đã rời kiện', note: '' }
+  }
+  const n = [...g.stock, ...g.extra][k]
+  const extra = g.drops.reduce((v, [, , goods]) => v + goods[k], 0)
+  const used = committed(g, k)
+  return {
+    title: 'Kho đồ',
+    n,
+    summary: 'Trong kho  ' + n + ' / 99',
+    note: [extra ? 'Bãi tạm  ×' + extra : '', used ? 'Đã chuyển đi xây  ×' + used : '']
+      .filter(Boolean)
+      .join('   ·   '),
+  }
+}
+
+export function itemWindow(base: PaperFrame, safe: Rect, layer: ItemWindow) {
+  const { s, redraw } = base
+  const { title, n, summary, note } = details(s, layer)
+  const item = layer.item
+  detailWindow(base, safe, {
+    id: 'window-item',
+    title: items[item],
+    icon: layer.source === 'float' ? 'hook' : 'bag',
+    stamp: [item, title, n, summary, note],
+    width: 320,
+    height: note ? 201 : 172,
+    draw(c, w) {
+      c.save()
+      c.translate(16, 59)
+      itemSlot(c, 70, redraw, icons[item])
+      c.restore()
+      text(c, title, 100, 78, 16, sea, true, 'left', w - 116)
+      text(c, summary, 100, 105, 18, ink, true, 'left', w - 116)
+      rule(c, 16, 134, w - 32)
+      text(c, descriptions[item], w / 2, 150, 14, ink, false, 'center', w - 28)
+      if (note) text(c, note, w / 2, 177, 14, sea, true, 'center', w - 26)
+    },
+  })
+}

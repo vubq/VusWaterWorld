@@ -7,7 +7,7 @@ import { campfire } from '../vfx/fire'
 import type { Patch } from '../render/contactShadows'
 import { entityScale } from '../render/scale'
 import type { Game } from '../game/types'
-import { builder } from './builder'
+import { crewMotion } from './crewMotion'
 import { buoyancy, freeboard } from '../terrain/ocean/waves'
 import type { Weather } from './weather'
 const stations = [
@@ -28,7 +28,7 @@ export function createRaft(scene: T.Scene) {
     deck.add(root)
     return root
   })
-  const builders = people.map((root, i) => builder(i, stations[i], root))
+  const builders = people.map((root, i) => crewMotion(i, root))
   const animateFire = campfire(deck)
   let shadowChanged = false
   function sync(game: Game, reset: boolean) {
@@ -39,8 +39,6 @@ export function createRaft(scene: T.Scene) {
       if (actor.root.visible !== alive) changed = true
       actor.root.visible = alive
       if (builders[i].sync(game, reset)) changed = true
-      const active = game.sites.some((site) => site.worker === i)
-      actor.assign(active ? 5 : crew[i].job)
     })
     return changed
   }
@@ -60,11 +58,13 @@ export function createRaft(scene: T.Scene) {
     animateFire(t, day, windX, windZ)
     shadowChanged = false
     actors.forEach((actor, i) => {
-      const movement = builders[i].animate(t, speed)
-      if (actor.moving(!!movement)) shadowChanged = true
-      actor.animate(t, movement)
+      const movement = builders[i].animate(t, speed, phases, weather.gain)
+      actor.assign(movement.job)
+      if (actor.moving(movement.moving)) shadowChanged = true
+      actor.animate(t, movement.motion, movement.water)
     })
-    for (const p of people) if (p.visible) patch(p.position.x, 0.006, p.position.z, 0.77 * entityScale)
+    for (const p of people)
+      if (p.visible && !p.userData.wet) patch(p.position.x, 0.006, p.position.z, 0.77 * entityScale)
     for (const [x, y, z, size] of starterShadows) patch(x, y, z, size)
     return pose
   }

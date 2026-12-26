@@ -2,9 +2,16 @@ import type { Action } from '../game/types'
 
 // Only committed, player-driven actions produce a cue.
 const cues = {
-  collect: 'salvage',
+  target: 'salvage',
   build: 'construction',
-  assign: 'assignment',
+  recall: 'assignment',
+  preference: 'assignment',
+  shift: 'assignment',
+  teach: 'assignment',
+  learn: 'assignment',
+  equip: 'assignment',
+  priority: 'assignment',
+
   staff: 'assignment',
   cancel_build: 'assignment',
   travel: 'departure',

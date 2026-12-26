@@ -154,9 +154,12 @@ class Driver:
                 for h in reversed(s["hits"]):
                     if h["key"] == k and h.get("kind") != "shield":
                         x, y = h["x"] + h["w"] / 2, h["y"] + h["h"] / 2
-                        top = next(r for r in reversed(s["hits"])
-                                   if r["x"] <= x < r["x"] + r["w"]
-                                   and r["y"] <= y < r["y"] + r["h"])
+                        top = next(
+                            r
+                            for r in reversed(s["hits"])
+                            if r["x"] <= x < r["x"] + r["w"]
+                            and r["y"] <= y < r["y"] + r["h"]
+                        )
                         assert top["key"] == k and 0 <= x < self.w and 0 <= y < self.h
                         return h, x, y
                 if not any(r["key"] == button and not r["disabled"] for r in s["hits"]):
@@ -172,10 +175,14 @@ class Driver:
         if self.t:
             c = self.ctx.new_cdp_session(self.p)
             for i in range(6):
-                x = a["x"] + a["w"] * (0.75 - 0.1*i)
-                c.send("Input.dispatchTouchEvent", {
-                    "type": "touchMove" if i else "touchStart",
-                    "touchPoints": [dict(x=x, y=y, id=1)]})
+                x = a["x"] + a["w"] * (0.75 - 0.1 * i)
+                c.send(
+                    "Input.dispatchTouchEvent",
+                    {
+                        "type": "touchMove" if i else "touchStart",
+                        "touchPoints": [dict(x=x, y=y, id=1)],
+                    },
+                )
             c.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             c.detach()
         else:
@@ -211,6 +218,50 @@ class Driver:
         c.detach()
         self.wait("s.panel===''")
 
+    def drag_turn(self):
+        y = self.h * 0.52
+        x0, x1 = self.w * 0.62, self.w * 0.34
+        if self.t:
+            c = self.ctx.new_cdp_session(self.p)
+            for i in range(6):
+                x = x0 + (x1 - x0) * (i / 5)
+                c.send(
+                    "Input.dispatchTouchEvent",
+                    {
+                        "type": "touchMove" if i else "touchStart",
+                        "touchPoints": [dict(x=x, y=y, id=1)],
+                    },
+                )
+            c.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            c.detach()
+        else:
+            self.p.mouse.move(x0, y)
+            self.p.mouse.down()
+            self.p.mouse.move(x1, y, steps=6)
+            self.p.mouse.up()
+
+    def zoom_out(self):
+        cx, cy = self.w * 0.5, self.h * 0.5
+        if self.t:
+            c = self.ctx.new_cdp_session(self.p)
+            for i in range(6):
+                dx = 110 - 15 * i
+                c.send(
+                    "Input.dispatchTouchEvent",
+                    {
+                        "type": "touchMove" if i else "touchStart",
+                        "touchPoints": [
+                            dict(x=cx - dx, y=cy, id=1),
+                            dict(x=cx + dx, y=cy, id=2),
+                        ],
+                    },
+                )
+            c.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            c.detach()
+        else:
+            self.p.mouse.move(cx, cy)
+            self.p.mouse.wheel(0, 420)
+
     def wait_audio(self, name):
         self.p.wait_for_function(
             "n=>window.__played.includes(n)", arg=name, timeout=6000
@@ -243,11 +294,20 @@ def live_panel(d):
     # A real panel covers the right edge (or bottom on a phone). Check the
     # authoritative simulation and a patch of ocean away from all HUD surfaces.
     p = d.p
+    d.pause()
+    if not d.t:
+        # Pick a character directly in the initial scene before the crew moves.
+        x, y = projected_cell(d, -1, 1)
+        d.viewport_tap(x, y - 34)
+        d.wait("s.selectedNpc===0 && !s.panel")
+        d.key("info")
+        d.wait("s.panel==='character' && s.person===0")
+        d.close()
     d.key("speed3")
     d.key("team")
     d.wait("s.panel==='team' && s.speed===3")
     d.key("person1")
-    d.wait("s.person===1")
+    d.wait("s.person===1 && s.panel==='character'")
     p.wait_for_timeout(260)
     check_layout(d)
     first = d.snapshot()["game"]["ticks"]
@@ -256,15 +316,17 @@ def live_panel(d):
     d.wait("s.g.ticks>=arg+2", first)
     assert d.snapshot()["game"]["ticks"] > first
     assert p.screenshot(clip=ocean) != before, "frozen ocean behind panel"
-    assert d.hud()["person"] == 1 and d.hud()["panel"] == "team"
+    assert d.hud()["person"] == 1 and d.hud()["panel"] == "character"
     d.pause()
     p.wait_for_timeout(320)
     stopped = d.snapshot()
     p.wait_for_timeout(1100)
-    assert d.snapshot() == stopped and d.hud()["panel"] == "team"
+    assert d.snapshot() == stopped and d.hud()["panel"] == "character"
     d.close()
     assert d.hud()["speed"] == 0 and not d.hud()["focus"]
-    assert p.locator("canvas").evaluate("c => getComputedStyle(c).outlineStyle === 'none'")
+    assert p.locator("canvas").evaluate(
+        "c => getComputedStyle(c).outlineStyle === 'none'"
+    )
     if not d.t:
         p.keyboard.press("Tab")
         assert d.hud()["focus"] == "speed0"
@@ -272,7 +334,13 @@ def live_panel(d):
         assert not d.hud()["focus"]
         p.keyboard.press("Tab")
         assert d.hud()["focus"] == "close"
+        p.keyboard.press("Tab")
+        d.wait("s.focus==='inspect0'")
         p.keyboard.press("Enter")
+        d.wait("s.focus==='dismiss' && s.layers.length===1")
+        p.keyboard.press("Escape")
+        d.wait("s.focus==='inspect0' && s.panel==='bag'")
+        p.keyboard.press("Escape")
         d.wait("!s.panel")
 
 
@@ -283,84 +351,122 @@ def menus(d):
     for region in ("cargo", "belt"):
         v = color_bins(p, next(r for r in regions if r["id"] == region))
         assert v[0] >= 12 and v[1] >= 5 and v[2] >= 5, (region, v)
+    removed_hits = {"goals", "log", "rotate", "plus", "minus", "person0", "person1", "person2"}
+    assert not any(h["key"] in removed_hits for h in d.hud()["hits"])
+    assert not any(r["id"] in {"objective", "camera-bar", "crew0"} for r in regions)
     check_layout(d)
     d.screen("opening")
     initial = d.snapshot()["game"]
     assert len(initial["people"]) == 3
     for key, label in [
         ("build", "Xây dựng"),
-        ("goals", "Nhiệm vụ"),
         ("map", "Hải đồ"),
         ("item4", "Kho đồ"),
         ("team", "Thành viên"),
         ("settings", "Cài đặt"),
-        ("log", "Nhật ký"),
     ]:
         d.key(key)
         d.wait("s.page?.title===arg", label)
         assert d.hud()["focus"] == "" and d.hud()["speed"] == 0
         if key == "build":
-            plans = [
-                r
-                for r in d.hud()["page"]["rows"]
-                if r.get("key", "").startswith("place")
-            ]
-            assert (
-                len(plans) == 4
-                and not plans[0].get("disabled")
-                and all(r.get("disabled") for r in plans[1:])
-            )
-            h, x, y = d.hit("place1")
-            d.viewport_tap(x, y)
-            assert d.hud()["panel"] == "build" and d.snapshot()["game"]["sites"] == []
+            plans = [r for r in d.hud()["page"]["rows"] if r.get("key","").startswith("plan")]
+            assert len(plans) == 1 and plans[0]["icon"] == "floor"
+            assert plans[0]["layout"] == "build-grid" and "chips" not in plans[0]
+            assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
+            p.wait_for_timeout(230)
             d.screen("build")
-        elif key == "goals":
-            assert any(
-                r["title"] == "Vớt vật trôi nổi" and r.get("active")
-                for r in d.hud()["page"]["rows"]
-            )
+            d.key("plan0")
+            d.wait("s.layers[0]?.kind==='build' && s.placing===-1")
+            assert not any(h["key"] == "plan0" for h in d.hud()["hits"])
+            d.wait("s.hits.some(h=>h.key==='place0' && !h.disabled)")
+            check_layout(d)
+            p.wait_for_timeout(150)
+            d.screen("plan")
+            p.keyboard.press("Escape")
+            d.wait("s.panel==='build' && !s.layers.length && s.placing===-1")
+            assert d.snapshot()["game"] == initial
         elif key == "map":
+            current = next(r for r in d.hud()["page"]["rows"] if r.get("kind") == "inspector")
+            assert current["value"] == "Ở đây"
             assert d.row("zone2")["disabled"]
             d.key("spot2")
             assert d.row("spot2")["active"] and d.row("spot2")["title"] == "Eo Thép"
         elif key == "item4":
-            assert (
-                d.row("inspect4")["active"]
-                and len(
-                    [
-                        r
-                        for r in d.hud()["page"]["rows"]
-                        if r.get("key", "").startswith("inspect")
-                    ]
-                )
-                == 6
+            d.wait("s.layers[0]?.item===4 && s.layers[0].source==='stock'")
+            assert not any(h["key"].startswith("inspect") for h in d.hud()["hits"])
+            check_layout(d)
+            d.key("dismiss")
+            d.wait("!s.layers.length && s.panel==='bag'")
+            cells = d.hud()["page"]["rows"]
+            assert len(cells) == 12 and all(r["layout"] == "bag-grid" for r in cells)
+            assert sum(bool(r.get("key")) for r in cells) == sum(
+                n > 0 for n in initial["stock"] + initial["extra"]
             )
+            assert all(not r.get("key") or int(r["value"]) > 0 for r in cells)
+            d.screen("bag")
             d.key("inspect0")
-            assert d.row("inspect0")["active"]
+            d.wait("s.layers[0]?.item===0")
+            d.screen("item")
+            p.keyboard.press("Escape")
+            d.wait("!s.layers.length && s.panel==='bag'")
         elif key == "team":
             d.key("person0")
-            d.key("job4")
-            d.wait("s.g.people[0].job===4")
-            d.key("job2")
-            d.wait("s.g.people[0].job===2")
-            assert d.snapshot()["game"]["people"][0]["job"] == 2
+            d.wait("s.panel==='character' && s.characterTab==='stats'")
+            d.p.wait_for_timeout(260)
+            check_layout(d)
+            d.screen("character")
+            assert len([h for h in d.hud()["hits"] if h["key"].startswith("slot")]) == 5
+            d.key("spin")
+            assert all(h["disabled"] for h in d.hud()["hits"] if h["key"].startswith("slot"))
+            _, sx, sy = d.hit("slot4")
+            d.viewport_tap(sx, sy)
+            assert d.hud()["characterTab"] == "stats" and not d.hud()["layers"]
+            for tab in ("pocket", "social", "skills"):
+                d.key(tab)
+                d.wait("s.characterTab===arg", tab)
+                check_layout(d)
+            assert [
+                h["key"]
+                for h in d.hud()["hits"]
+                if h["key"].startswith("skill") and h["key"] != "skills"
+            ] == ["skill0", "skill4"]
+            d.key("skill0")
+            d.key("job0")
+            d.wait("s.g.people[0].job===0")
+            d.key("back")
+            d.wait("s.panel==='team'")
         elif key == "settings":
             assert d.row("volume")["value"] == "60%"
             assert d.hud()["sheet"] == 0 and d.hud()["sheetCount"] >= 2
             assert not any(r["key"] == "restart" for r in d.hud()["hits"])
             p.wait_for_timeout(240)
+
             def header():
                 return next(r for r in d.hud()["regions"] if r["id"] == "chart-sheet")
 
+            def footer_y():
+                return next(r["y"] for r in d.hud()["regions"] if r["id"] == "chart-footer")
+
             anchored = header()
+            bottom = footer_y()
+
+            def stable_edge():
+                assert header()["stamp"] == anchored["stamp"]
+                if d.h > d.w or d.h < 480:
+                    assert footer_y() == bottom
+                else:
+                    assert header() == anchored
+
             first_height = d.hud()["sheetBody"]["h"]
             d.swipe_page()
             d.wait("s.sheet===1")
-            assert header() == anchored
-            assert d.hud()["sound"] and not any(r["key"]=="sound" for r in d.hud()["hits"])
+            stable_edge()
+            assert d.hud()["sound"] and not any(
+                r["key"] == "sound" for r in d.hud()["hits"]
+            )
             p.wait_for_timeout(230)
             check_layout(d)
-            assert header() == anchored
+            stable_edge()
             assert d.hud()["sheetBody"]["h"] != first_height
             d.key("prev-page")
             d.wait("s.sheet===0")
@@ -389,16 +495,19 @@ def menus(d):
             d.key("restart")
             d.wait("s.panel==='restart'")
             assert d.snapshot() == state
-            d.key("settings")
-            d.wait("s.panel==='settings'")
-        elif key == "log":
-            assert any("Mưa" in r["title"] for r in d.hud()["page"]["rows"])
+            d.key("back")
+            d.wait("s.panel==='settings' && s.hits.some(h=>h.key==='restart')")
         d.close()
-    d.key("plus")
-    d.key("minus")
+    if not d.t:
+        for key, panel in [("b", "build"), ("i", "bag"), ("t", "team"), ("r", "science"), ("m", "map"), ("Escape", "settings")]:
+            p.keyboard.press(key)
+            d.wait("s.panel===arg", panel)
+            p.keyboard.press("Escape")
+            d.wait("!s.panel")
     before = d.hud()["angle"]
-    d.key("rotate")
+    d.drag_turn()
     d.wait("Math.abs(s.angle-arg)>0.1", before)
+    d.zoom_out()
     d.key("reset")
     d.wait("Math.abs(s.angle)<.001")
     if d.t:
@@ -429,6 +538,8 @@ def projected_cell(d, x, z):
 def construction(d, kind):
     prev = d.snapshot()["game"]
     d.key("build")
+    d.key("plan" + str(kind))
+    d.wait("s.layers[0]?.building===arg && s.placing===-1",kind)
     d.key("place" + str(kind))
     d.wait("s.placing===arg", kind)
     d.p.wait_for_timeout(200)
@@ -438,8 +549,8 @@ def construction(d, kind):
     site = placed["sites"][0]
     assert (site["kind"], site["x"], site["z"], site["worker"]) == (kind, 3, 0, None)
     assert prev["stock"] == placed["stock"] and prev["buildings"] == placed["buildings"]
-    d.key("staff0")
-    d.wait("s.g.sites[0]?.worker===0")
+    d.key("priority-work")
+    d.wait("s.g.sites[0]?.priority===2")
     assert d.snapshot()["game"]["stock"] == prev["stock"]
     d.key("speed3")
     d.wait(
@@ -451,11 +562,8 @@ def construction(d, kind):
     assert 0 < site["work"] < site["total"] and 0 < sum(site["spent"]) < sum(
         site["cost"]
     )
-    assert (
-        partial["stock"][:3]
-        == [a - b for a, b in zip(prev["stock"][:3], site["spent"])]
-        and partial["buildings"] == prev["buildings"]
-    )
+    assert partial["buildings"] == prev["buildings"]
+    assert [a + b for a, b in zip(site["spent"], site["supplied"])] == site["cost"]
     if kind == 0:
         d.wait_audio("hammer")
         d.key("pause-work")
@@ -473,33 +581,87 @@ def construction(d, kind):
         d.wait("s.confirmSite")
         d.key("keep-work")
         d.wait("!s.confirmSite")
-        d.key("staff0")
-        d.wait("s.g.sites[0].worker===0")
+        worker = next(
+            i for i, p in enumerate(d.snapshot()["game"]["people"]) if not p["swimming"]
+        )
+        d.key("staff" + str(worker))
+        d.wait("s.g.sites[0].worker===arg", worker)
     d.key("speed3")
     d.wait("s.g.sites.length===0", timeout=20000)
     d.pause()
     done = d.snapshot()["game"]
-    assert done["stock"][:3] == [
-        a - b for a, b in zip(prev["stock"][:3], site["cost"])
-    ] and done["buildings"][-1] == [kind, 3, 0]
+    assert done["buildings"][-1] == [kind, 3, 0]
 
 
 def advanced(d):
-    # Start with actual world picks; no direct calls into the game controller.
-    for i, (x, y) in enumerate([(570, 420), (699, 547), (864, 480)]):
-        d.viewport_tap(x, y)
-        d.wait("s.panel==='team' && s.person===arg", i)
-        d.close()
-    for i, xy in enumerate([(1227, 487), (158, 704), (1245, 292)]):
-        d.viewport_tap(*xy)
-        d.wait("s.g.collected===arg", i + 1)
+    # Aim near a visible drifting object in the paused scene.
+    before = d.snapshot()["game"]
+    for slot, f in enumerate(before["objects"]):
+        x, y = projected_cell(d, f["x"] / 100, f["z"] / 100)
+        if (
+            before["drift"][slot] <= before["ticks"]
+            and 95 < x < d.w - 120
+            and 140 < y < d.h - 145
+        ):
+            d.viewport_tap(x, y)
+            if d.hud()["panel"] == "float":
+                break
+            if d.hud()["panel"]:
+                d.close()
+    d.wait("s.panel==='float'")
+    assert d.row("neutral")["active"]
+    goods = next(r for r in d.hud()["page"]["rows"] if r.get("layout") == "haul-grid")
+    d.key(goods["key"])
+    d.wait("s.layers[0]?.source==='float'")
+    d.key("dismiss")
+    d.wait("s.panel==='float' && !s.layers.length")
+    d.p.wait_for_timeout(230)
+    check_layout(d)
+    d.screen("float")
+    d.key("mark")
+    d.wait("s.g.objects.some(o=>o.priority===1)")
+    marked = d.snapshot()["game"]
+    assert (
+        marked["stock"] == before["stock"]
+        and marked["collected"] == before["collected"]
+    )
+    d.wait("!s.panel")
+    d.key("speed3")
+    d.wait("s.g.collected>arg", before["collected"], timeout=18000)
+    d.pause()
     d.wait_audio("water")
     initial = d.snapshot()["game"]
+    carrier = next(p for p in initial["people"] if p["meals"] and p["bottles"])
+    d.key("team")
+    d.key("person" + str(carrier["id"]))
+    d.key("pocket")
+    d.wait("s.characterTab==='pocket'")
+    d.p.wait_for_timeout(250)
+    d.screen("pocket")
+    d.key("cargo3-0")
+    d.wait("s.layers[0]?.source==='pocket' && s.layers[0].item===3")
+    check_layout(d)
+    d.p.wait_for_timeout(150)
+    d.screen("food")
+    d.viewport_tap(2, 100)
+    d.wait("!s.layers.length && s.characterTab==='pocket' && s.panel==='character'")
+    d.key("cargo4-0")
+    d.wait("s.layers[0]?.item===4")
+    d.key("dismiss")
+    d.wait("!s.layers.length && s.person===arg", carrier["id"])
+    d.key("back")
+    d.wait("s.panel==='team'")
+    d.close()
+    assert initial == d.snapshot()["game"]
     d.key("build")
+    d.key("plan0")
     d.key("place0")
     d.p.wait_for_timeout(140)
     d.viewport_tap(*projected_cell(d, 3, 0))
     d.wait("s.g.sites.length===1 && s.site!==null")
+    d.p.wait_for_timeout(230)
+    check_layout(d)
+    d.screen("site")
     d.key("trash-work")
     d.wait("s.confirmSite")
     d.key("keep-work")
@@ -515,9 +677,8 @@ def advanced(d):
         and d.posts.count("cancel_build") == 1
     )
     construction(d, 0)
-    construction(d, 1)
     state = d.snapshot()
-    assert len(state["game"]["buildings"]) == 2
+    assert len(state["game"]["buildings"]) == 1
     assert (
         d.p.request.post(
             d.endpoint, data={"revision": 0, "action": {"type": "restart"}}
@@ -525,7 +686,9 @@ def advanced(d):
         == 409
     )
     # Advance controlled time using the *same* public local simulation API, not game-state injection.
-    for _ in range(17):
+    for _ in range(75):
+        if state["game"]["stock"][5] >= 8:
+            break
         res = d.p.request.post(
             d.endpoint,
             data=dict(revision=state["revision"], action=dict(type="tick", steps=12)),
@@ -536,11 +699,19 @@ def advanced(d):
     d.pause()
     assert d.hud()["volume"] == 55
     d.key("science")
-    d.key("inspect2")
     d.key("tech2")
     d.wait("s.g.tech[2]")
     d.close()
     d.wait_audio("discover")
+    for i in range(3):
+        d.key("team")
+        d.key("person" + str(i))
+        if not d.snapshot()["game"]["people"][i]["returning"]:
+            d.key("recall")
+        d.close()
+    d.key("speed3")
+    d.wait("s.g.people.every(p=>!p.swimming && p.target===null)", timeout=18000)
+    d.pause()
     d.key("map")
     d.key("zone1")
     d.wait("s.g.zone===1 && s.panel===''")
@@ -552,6 +723,36 @@ def advanced(d):
     assert d.snapshot()["game"]["buildings"] == [] and d.posts.count("restart") == 1
 
 
+def crowded_sites(d):
+    """Multiple identical plans must stay distinguishable and reachable at min zoom."""
+    state = d.snapshot()
+    for x in (-3, 3):
+        for z in range(-2, 3):
+            r = d.p.request.post(
+                d.endpoint, data=dict(
+                    revision=state["revision"], action=dict(type="build", kind=0, x=x, z=z)
+                )
+            )
+            assert r.ok
+            state = r.json()
+    d.reload()
+    d.pause()
+    d.zoom_out()
+    d.zoom_out()
+    d.p.wait_for_timeout(300)
+    check_layout(d)
+    d.key("build")
+    rows = [r for r in d.hud()["page"]["rows"] if r.get("layout") == "site-grid"]
+    assert len(rows) == len({r["title"] for r in rows}) == 10
+    assert d.row("site25")["cell"] == [-3, -2]
+    d.key("site25")
+    d.wait("s.site===25")
+    d.key("trash-work")
+    d.p.keyboard.press("Escape")
+    d.wait("s.site===25 && !s.confirmSite")
+    assert len(d.snapshot()["game"]["sites"]) == 10
+
+
 def recover(browser):
     # Conflict is generated by a legitimate second write to the same synthetic world.
     # Offline POST is intentionally blocked at the browser; neither case should lose the save.
@@ -560,11 +761,13 @@ def recover(browser):
         d.pause()
         s0 = d.snapshot()
         d.key("team")
+        d.key("person0")
         if kind == "conflict":
             winner = d.p.request.post(
                 d.endpoint,
                 data=dict(
-                    revision=s0["revision"], action=dict(type="assign", person=0, job=3)
+                    revision=s0["revision"],
+                    action=dict(type="preference", person=0, skill=4),
                 ),
             )
             assert winner.ok
@@ -574,12 +777,14 @@ def recover(browser):
                 lambda r: r.abort() if r.request.method == "POST" else r.continue_(),
             )
         # A stale/conflicted or undelivered job assignment cannot replace authoritative state.
-        d.key("job4")
+        d.key("skills")
+        d.key("skill0")
+        d.key("job0")
         d.wait("s.speed===0 && s.hits.some(h=>h.key==='retry')")
         text = d.hud()["notice"]
         assert ("gián đoạn" if kind == "conflict" else "Mất kết nối") in text
         before = d.snapshot()
-        assert before["game"]["people"][0]["job"] != 4
+        assert before["game"]["people"][0]["job"] == 4
         if kind == "offline":
             d.p.unroute("**/api/world/*")
         _, x, y = d.hit("retry")
@@ -632,12 +837,10 @@ def main():
                         advanced(d)
                     else:
                         if h > w:
-                            d.viewport_tap(298, 533)
-                            d.wait("s.g.collected===1")
                             construction(d, 0)
                         d.reload()
                         d.pause()
-                        assert d.snapshot()["game"]["people"][0]["job"] == 2
+                        assert d.snapshot()["game"]["people"][0]["job"] == 0
                     d.finish()
                     print(
                         f"PASS canvas pointer, state and visual gates {w}x{h}",
@@ -667,21 +870,24 @@ def main():
                         if h0["key"]:
                             assert h0["w"] >= 44 and h0["h"] >= 44, (w, h0)
                     d.key("team")
-                    d.key("job4")
-                    d.wait("s.g.people[0].job===4")
-                    d.key("job1")
-                    d.wait("s.g.people[0].job===1")
+                    d.key("person0")
+                    d.key("skills")
+                    d.key("skill0")
+                    d.key("job0")
+                    d.wait("s.g.people[0].job===0")
                     check_layout(d)
                     d.screen("compact-team")
                     d.close()
                     d.key("settings")
                     d.key("restart")
-                    d.key("settings")
+                    d.key("back")
                     d.close()
                     assert (
                         d.snapshot()["game"]["collected"] == 0
                         and not d.snapshot()["game"]["sites"]
                     )
+                    if w == 320:
+                        crowded_sites(d)
                     d.finish()
                     print(
                         f"PASS narrow/touch page turns and 44px primary targets {w}x{h}",

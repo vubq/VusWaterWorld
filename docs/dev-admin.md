@@ -23,7 +23,7 @@ npm run dev:admin -- snapshot restore before-build
 ```
 
 - Kho có `wood rope metal food water science`. `give` cộng tới 99, `take` trừ tới 0, `set` đặt chính xác 0–99.
-- `unlock` bật `filter`, `net` hoặc `signal` miễn phí. Để kiểm thử đúng chi phí và nhật ký, cấp vật tư rồi tự học trong game. Chưa có hệ thống bản vẽ ngẫu nhiên.
+- `unlock signal` mở hải trình thử nghiệm. Hai nâng cấp máy cũ đã gỡ.
 - `person` nhận `minh an hai`, chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
 - Snapshot lưu trong bảng `dev_snapshots` riêng từng ván. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung ván hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
@@ -37,6 +37,6 @@ npm run dev:balance -- config/examples/dev-overrides.toml
 npm run dev:balance -- reset
 ```
 
-Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). Có thể dùng file TOML ngoài repo chỉ chứa một vài trường. File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước, tăng tốc ba nghề đầu 5 lần và nghiên cứu 10 lần. Mỗi người hoàn tất tối đa một lượt trong một bước.
+Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu giảm hồi vật trôi từ 35 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
 
-`build_ticks` nhận bốn số 10–4800 theo thứ tự sàn, máy lọc, lưới và bàn. Giá và thời lượng mới chỉ áp dụng cho công trường đặt sau khi nạp cấu hình. `respawn_ticks` và `needs_interval` nhận 1–4800, `work_speed` nhận bốn số 1–20. Bảng `loot` gồm bốn nhóm vật trôi cố định. Các bảng giá và sản lượng trong file dùng sáu cột theo thứ tự kho, mỗi số 0–99. Thay cả mảng khi chỉnh. PRODUCTION và local luôn dùng cấu hình biên dịch trong server.
+`build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Chỉ sàn ID 0 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `loot` có bốn nhóm vật trôi. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.

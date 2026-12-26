@@ -2,11 +2,18 @@
 use serde::{Deserialize, Serialize};
 
 mod balance;
+mod catalog;
 mod construction;
 mod crew;
 mod economy;
-mod production;
+mod orders;
+pub use orders::WorkOrder;
+mod lifecycle;
 mod salvage;
+mod tasks;
+pub use catalog::{BUILDABLE, PROFESSIONS, Profession};
+pub use crew::Gear;
+pub use salvage::Float;
 
 pub use balance::Balance;
 pub use construction::Site;
@@ -20,12 +27,39 @@ pub enum Action {
     Tick {
         steps: u8,
     },
-    Collect {
+    Target {
         slot: usize,
+        id: u32,
+        mode: i8,
     },
-    Assign {
+    Recall {
         person: usize,
-        job: usize,
+    },
+    Preference {
+        person: usize,
+        skill: usize,
+    },
+    Shift {
+        person: usize,
+        shift: u8,
+    },
+    Teach {
+        person: usize,
+        mentor: Option<usize>,
+    },
+    Learn {
+        person: usize,
+        skill: usize,
+        branch: u8,
+    },
+    Equip {
+        person: usize,
+        gear: u32,
+    },
+    Priority {
+        x: i16,
+        z: i16,
+        priority: u8,
     },
     Build {
         kind: usize,
@@ -53,7 +87,17 @@ pub enum Action {
 pub struct Game {
     pub ticks: u32,
     pub stock: Stock,
-    pub people: [Person; 3],
+    pub people: Vec<Person>,
+    #[serde(default)]
+    pub extra: [u16; 6],
+    #[serde(default)]
+    pub gear: Vec<Gear>,
+    #[serde(default)]
+    pub objects: Vec<Float>,
+    #[serde(default)]
+    pub serial: u32,
+    #[serde(default)]
+    pub drops: Vec<(i16, i16, [u16; 12])>,
     /// Extra floors and production facilities as (type, x, z).
     pub buildings: Vec<(usize, i16, i16)>,
     #[serde(default)]
@@ -70,7 +114,12 @@ impl Default for Game {
         Self {
             ticks: 0,
             stock: [18, 8, 5, 24, 30, 0],
-            people: [Person::new(0), Person::new(1), Person::new(3)],
+            people: (0..3).map(Person::new).collect(),
+            extra: [0; 6],
+            gear: vec![],
+            objects: salvage::initial(),
+            serial: 12,
+            drops: vec![],
             buildings: vec![],
             sites: vec![],
             tech: [false; 3],
@@ -82,6 +131,104 @@ impl Default for Game {
     }
 }
 impl Game {
+    // Frozen pre-v3 prices: completed legacy stations had no recipe snapshot.
+    // Keep their floor. Unfinished stations return only what was actually paid.
+    fn retire_stations(&mut self) {
+        const PRICES: [Stock; 3] = [[6, 2, 3, 0, 0, 0], [5, 3, 1, 0, 0, 0], [8, 2, 4, 0, 0, 0]];
+        let mut refund = [0u16; 12];
+        let mut add = |items: Stock| {
+            for (n, v) in refund.iter_mut().zip(items) {
+                *n += v
+            }
+        };
+        self.buildings.retain(|&(kind, _, _)| {
+            if (1..=3).contains(&kind) {
+                add(PRICES[kind - 1]);
+                false
+            } else {
+                true
+            }
+        });
+        self.sites.retain(|site| {
+            if (1..=3).contains(&site.kind) {
+                add(site.order.spent);
+                false
+            } else {
+                true
+            }
+        });
+        if refund.iter().any(|n| *n > 0) {
+            self.drops.push((crew::STORE.0, crew::STORE.1, refund));
+            self.restock();
+            self.record("Đã tháo công trình thử nghiệm và thu hồi vật tư.");
+        }
+    }
+    pub fn upgrade(&mut self, format: i64) -> Result<(), &'static str> {
+        if self.people.len() != 3 {
+            return Err("Invalid crew");
+        }
+        if format < 3 {
+            self.retire_stations()
+        }
+        if format < 3 && self.objects.is_empty() {
+            self.objects = salvage::initial();
+            self.serial = 12;
+            self.extra = [0; 6];
+            for (id, p) in self.people.iter_mut().enumerate() {
+                let mut next = Person::new(id);
+                next.health = p.health;
+                next.hunger = p.hunger;
+                next.thirst = p.thirst;
+                next.job = if p.job == catalog::SALVAGE {
+                    p.job
+                } else {
+                    next.job
+                };
+                next.legacy_progress = p.progress;
+                if p.xp.len() < 4 {
+                    return Err("Missing legacy skill data");
+                }
+                for k in 0..4 {
+                    let l = (p.xp[k] / 5).min(5);
+                    next.xp[k] = 10 * l * (l + 1)
+                        + (p.xp[k] - l * 5).saturating_mul(4 * (l + 1)).min(1_000_000);
+                }
+                *p = next;
+            }
+            for s in &mut self.sites {
+                s.assigned = s.worker;
+                if let Some(i) = s.worker
+                    && let Some(cell) = s.route.last()
+                    && s.arrival <= self.ticks
+                {
+                    self.people.get_mut(i).ok_or("Invalid worker")?.pos = *cell;
+                }
+            }
+        }
+        // New professions only append IDs. Grow existing profiles in memory.
+        for person in &mut self.people {
+            if person.xp.len() < 5 || person.branches.len() < 5 {
+                return Err("Missing skill data");
+            }
+            if person.xp.len() < catalog::SKILLS {
+                person.xp.resize(catalog::SKILLS, 0)
+            }
+            if person.branches.len() < catalog::SKILLS {
+                person.branches.resize(catalog::SKILLS, 0)
+            }
+        }
+        self.people.sort_by_key(|p| p.id);
+        if self
+            .people
+            .iter()
+            .enumerate()
+            .any(|(i, p)| p.id != i || !catalog::active(p.job))
+            || self.objects.len() != 12
+        {
+            return Err("Invalid world");
+        }
+        Ok(())
+    }
     fn record(&mut self, message: &str) {
         self.log.insert(
             0,
@@ -106,32 +253,48 @@ impl Game {
                     self.tick(rules)
                 }
             }
-            Action::Collect { slot } => self.collect(slot, rules)?,
-            Action::Assign { person, job } if job <= 4 => {
-                let p = self
-                    .people
-                    .get_mut(person)
-                    .filter(|p| p.health > 0)
-                    .ok_or("Không thể phân công")?;
-                for site in &mut self.sites {
-                    if site.worker == Some(person) {
-                        site.release();
+            Action::Target { slot, id, mode } => self.target(slot, id, mode)?,
+            Action::Recall { person } => self.recall(person)?,
+            Action::Preference { person, skill } if catalog::active(skill) => {
+                self.living(person)?.job = skill
+            }
+            Action::Shift { person, shift } if shift <= 2 => self.living(person)?.shift = shift,
+            Action::Teach { person, mentor } => {
+                if let Some(other) = mentor {
+                    self.living(other)?;
+                    if other == person || self.people[other].mentor == Some(person) {
+                        return Err("Chọn người hướng dẫn khác");
                     }
                 }
-                if p.job != job {
-                    p.job = job;
-                    p.progress = 0
+                self.living(person)?.mentor = mentor;
+            }
+            Action::Learn {
+                person,
+                skill,
+                branch,
+            } => self.living(person)?.learn(skill, branch)?,
+            Action::Equip { .. } => return Err("Trang bị đang khóa"),
+            Action::Priority { x, z, priority } if priority <= 2 => {
+                let i = self.site_index(x, z)?;
+                self.sites[i].priority = priority;
+                if priority == 0
+                    && let Some(old) = self.sites[i].worker
+                {
+                    self.release(old);
                 }
             }
             Action::Build { kind, x, z } => self.build(kind, x, z, rules)?,
             Action::Staff { x, z, person } => self.staff(x, z, person)?,
             Action::CancelBuild { x, z } => self.cancel_build(x, z)?,
-            Action::Research { tech } if tech < 3 && !self.tech[tech] => {
+            Action::Research { tech } if tech == 2 && !self.tech[tech] => {
                 pay(&mut self.stock, &rules.research[tech])?;
                 self.tech[tech] = true;
-                self.record(["Đã cải tiến hệ thống lọc nước.","Đã học kỹ thuật đan lưới đôi.","Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này. Đã mở hải trình mới."][tech]);
+                self.record("Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này. Đã mở hải trình mới.");
             }
             Action::Travel { zone } if zone < 3 && self.zone != zone && self.tech[2] => {
+                if self.people.iter().any(|p| p.swimming || p.target.is_some()) {
+                    return Err("Gọi người dưới nước về trước");
+                }
                 pay(&mut self.stock, &rules.travel)?;
                 self.zone = zone;
                 self.record(["Trở lại Biển Lặng.", "Đã đến Rừng Chìm.", "Đã đến Eo Thép."][zone]);

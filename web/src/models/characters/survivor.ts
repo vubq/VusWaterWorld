@@ -1,3 +1,4 @@
+import { swim } from './animation/swim'
 import * as T from 'three'
 import { entityScale } from '../../render/scale'
 import { starterOutfits } from './wardrobe/catalog'
@@ -32,7 +33,7 @@ export function survivor(id: number) {
   function assign(next: number) {
     job = next
   }
-  function animate(t: number, construction?: ConstructionMotion) {
+  function animate(t: number, construction?: ConstructionMotion, water = 0) {
     const first = last === undefined
     const dt = first ? 0 : Math.max(0, t - last!)
     last = t
@@ -86,6 +87,28 @@ export function survivor(id: number) {
       },
       blend,
     )
+    swim(avatar, t, water, !!root.userData.carry)
+  }
+  let outfit = ''
+  function equip(gear: (number | null)[]) {
+    const [hat, coat, boots, , bag] = gear
+    const tag = [hat, coat, boots, bag].join(',')
+    if (tag === outfit || !avatar) return
+    if (outfit || hat !== null || coat !== null || boots !== null || bag !== null) {
+      avatar.setOutfit({
+        ...starterOutfits[look.sex],
+        ...(hat === 5 ? { head: 'cap' as const } : {}),
+        ...(coat === 6 ? { top: 'jacket' as const } : {}),
+        ...(boots === 7 ? { boots: 'deck' as const } : {}),
+        ...(bag === 2 ? { waist: 'pouch' as const } : bag !== null ? { back: 'pack' as const } : {}),
+      })
+      casters.length = 0
+      for (const m of avatar.meshes) {
+        casters.push(m)
+        m.castShadow = !walking
+      }
+    }
+    outfit = tag
   }
   // While moving, use the dynamic contact shadow and avoid leaving the old
   // silhouette baked onto the deck. Restore only the original shadow casters.
@@ -100,5 +123,5 @@ export function survivor(id: number) {
     for (const node of casters) node.castShadow = !value
     return true
   }
-  return { root, assign, animate, moving }
+  return { root, assign, animate, moving, equip }
 }

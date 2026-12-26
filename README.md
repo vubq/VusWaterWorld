@@ -25,11 +25,11 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 | Xem các mốc đã đưa lên Git | [Lịch sử thay đổi](CHANGELOG.md) |
 | Tiếp quản ngữ cảnh nhanh và xem nhật ký chi tiết từng phiên | [Trạng thái hiện tại](docs/handoff/STATE.md) · [Mục lục phiên](docs/handoff/INDEX.md) |
 
-## Chơi lần đầu
+## Chơi lần đầu trên DEV
 
-1. Chạm ba vật trôi. Vào **Xây dựng**, ghép sàn ở ô xanh sát mép bè và đặt máy lọc nước trên sàn mới.
-2. Chọn nhân vật hoặc chân dung để đổi việc. Vòng quanh chân dung cho biết tiến độ, thanh bên dưới là sức khỏe. Chạm tài nguyên để mở đúng mục trong kho.
-3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**. Đọc **Nhật ký** để tìm manh mối.
+1. Chạm một vật trôi để xem và đánh dấu ưu tiên. NPC tự lấy sát mạn hoặc bơi ra, mang về và nhập kho.
+2. Mở **Xây dựng → Sàn bè → Đặt xây**, chọn ô xanh. Có thể chọn thợ hoặc để nhóm tự phân công. Chạm NPC rồi chọn **ⓘ**, hoặc mở **Thành viên** và chọn một thẻ. Chọn **Túi** để xem bốn ô hành trang. Chạm món đồ để mở chi tiết. Năm ô trang bị quanh nhân vật đang khóa.
+3. Tích lũy tri thức để **Giải mã tín hiệu**. Dự trữ ít nhất hai thức ăn và hai nước rồi mở **Hải đồ**.
 
 Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Trên DEV, đồng hồ tiếp tục chạy khi mở bảng quản lý. Dùng nút tạm dừng cạnh đồng hồ nếu cần thời gian suy nghĩ. Bảng dài có nút lật trang ở chân bảng. Bạn cũng có thể vuốt ngang hoặc nhấn ← và →. Chỉnh âm lượng trong **Cài đặt**.
 

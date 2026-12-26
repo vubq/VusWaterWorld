@@ -72,7 +72,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 | Gió, mưa và lửa | [Thời tiết](../web/src/scene/weather.ts) · [Mưa và gợn nước](../web/src/terrain/ocean/rain.ts) · [Lửa và khói](../web/src/vfx/fire.ts) |
 | Chuyển động | [Bè](../web/src/scene/raft.ts) · [Đàn cá](../web/src/scene/wildlife.ts) · [Vật trôi](../web/src/scene/drift.ts) |
 | Giao diện | [Hải đồ trong cùng canvas](../web/src/ui/canvas/deck.ts) · [Nét vẽ, màu, icon](../web/src/ui/canvas/paint.ts) · [Bảng](../web/src/ui/canvas/panels.ts) · [Ghép lên WebGL](../web/src/render/canvasUi.ts) |
-| Minh họa HUD | [23 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Nền hải đồ tham khảo](../web/src/ui/assets/chart.svg) |
+| Minh họa HUD | [27 biểu tượng SVG](../web/src/ui/assets/icons/) · [Chân dung](../web/src/ui/assets/portrait.ts) · [Nền hải đồ tham khảo](../web/src/ui/assets/chart.svg) |
 | Chỉ báo và tương tác | [Tình trạng thành viên](../web/src/game/condition.ts) · [Công trường](../web/src/ui/canvas/workCard.ts) · [Vùng nhận phím/chạm](../web/src/ui/canvas/input.ts) · [Viền chọn 3D](../web/src/scene/selection.ts) |
 | Âm thanh | [File MP3](../web/src/audio/sounds/) · [Tên sự kiện](../web/src/audio/cues.ts) · [Phát âm và chỉnh âm lượng](../web/src/audio/player.ts) |
 
@@ -86,7 +86,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 
 | Phần giao diện | Nơi dùng và cách thay |
 | --- | --- |
-| [Biểu tượng](../web/src/ui/assets/icons/) | Bộ 23 SVG dùng viewBox 64×64, nét chính màu `#402732` rộng 3,6 đơn vị, mảng sáng lớn và bóng đậm. Ưu tiên hình dáng rõ khi thu nhỏ. Xem thử ở 18, 24 và 38 px. [paint.ts](../web/src/ui/canvas/paint.ts) sử dụng iconUrl và lưu ảnh sau lần đầu vẽ. |
+| [Biểu tượng](../web/src/ui/assets/icons/) | Bộ 27 SVG dùng viewBox 64×64, nét chính màu `#402732` rộng khoảng 3,6 đơn vị, mảng sáng lớn và bóng đậm. Ưu tiên hình dáng rõ khi thu nhỏ. Xem thử ở 18, 24 và 38 px. [paint.ts](../web/src/ui/canvas/paint.ts) sử dụng iconUrl và lưu ảnh sau lần đầu vẽ. |
 | [Chân dung](../web/src/ui/assets/portraits/) | Biểu cảm dùng tình trạng thật của thành viên; huy hiệu công việc, tiến độ và cảnh báo vẽ tách. |
 | [Khung, nút](../web/src/ui/canvas/paint.ts) | Dùng cùng bảng màu gỗ, đồng và xanh biển đậm. Chuột và chạm đổi ánh sáng trên hình. Chỉ điều hướng bằng Tab mới có hai dấu chỉ màu vàng. Không thêm button HTML hoặc chụp ảnh HTML. |
 | [Bảng hải đồ](../web/src/ui/canvas/chartPage.ts) | Nội dung lấy từ panels.ts. [Phân trang](../web/src/ui/canvas/pagination.ts) giữ nguyên từng hàng và cụm ghim bản đồ. Vùng bấm khớp với trang đang mở. |

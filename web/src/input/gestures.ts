@@ -5,7 +5,7 @@ export function bindGestures(
   view: Viewport,
   pick: (x: number, y: number) => Pick | undefined,
   hover: (hit?: Pick) => void,
-  onPick: (hit: Pick, x: number, y: number) => void,
+  onPick: (hit: Pick | undefined, x: number, y: number) => void,
 ) {
   const { changeZoom } = view
   const pointers = new Map<number, [number, number]>()
@@ -48,7 +48,7 @@ export function bindGestures(
     hover()
     pointers.delete(e.pointerId)
     const hit = pick(e.clientX, e.clientY)
-    if (!drag && hit) onPick(hit, e.clientX, e.clientY)
+    if (!drag) onPick(hit, e.clientX, e.clientY)
   }
   canvas.onpointercancel = (e) => {
     hover()

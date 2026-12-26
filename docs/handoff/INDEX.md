@@ -4,6 +4,18 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-26-53` | `done` | `632930e` + thay đổi DEV | Lưới hình công trình mở chi tiết, nguyên liệu và nút Đặt xây, đã kiểm tra trên DEV | [2026-12-26-53-blueprints.md](sessions/2026-12-26-53-blueprints.md) |
+| `2026-12-26-52` | `done` | `632930e` + thay đổi DEV | Minh họa sàn bè và bố cục chọn vị trí, phân thợ, tiến độ trên PC và mobile, triển khai DEV | [2026-12-26-52-build-hud.md](sessions/2026-12-26-52-build-hud.md) |
+| `2026-12-26-51` | `done` | `632930e` + thay đổi DEV | Bỏ khung da quanh hành trang NPC, dùng ô lõm như kho tổng, triển khai DEV | [2026-12-26-51-pocket.md](sessions/2026-12-26-51-pocket.md) |
+| `2026-12-26-50` | `done` | `632930e` + thay đổi DEV | Kho và túi 4 ô tính khẩu phần, chi tiết nổi, khóa trang bị, neo đáy mobile, triển khai DEV | [2026-12-26-50-inventory.md](sessions/2026-12-26-50-inventory.md) |
+| `2026-12-26-49` | `done` | `632930e` + thay đổi DEV | Tinh giản HUD chính (bỏ Nhiệm vụ, Nhật ký, nút xoay/`+`/`-`, dãy NPC bên trái & chữ thanh đáy), sửa trễ vật trôi 3×, deploy DEV | [2026-12-26-49-trim-hud-chrome.md](sessions/2026-12-26-49-trim-hud-chrome.md) |
+| `2026-12-26-48` | `done` | `632930e` + thay đổi DEV | HUD, lệnh nhanh, lưới hàng, sơ đồ công trường, camera và điều hướng PC/mobile | [2026-12-26-48-hud-flow.md](sessions/2026-12-26-48-hud-flow.md) |
+| `2026-12-26-47` | `done` | `632930e` + thay đổi DEV | Nút thông tin bám NPC, thẻ Thành viên, nhân vật RPG 3D, tab và ô trang bị, khôi phục ô xây | [2026-12-26-47-rpg-hud.md](sessions/2026-12-26-47-rpg-hud.md) |
+| `2026-12-26-46` | `done` | `632930e` + thay đổi DEV | Hai nghề, NPC bơi gom, túi và trang bị, điều phối sàn, JSON 3, gỡ công trình mẫu | [2026-12-26-46-colony.md](sessions/2026-12-26-46-colony.md) |
+| `2026-12-26-45` | `done` | `632930e` + tài liệu | Túi cá nhân, tự giao hàng theo chuyến, tiếp tế và ba lô | [2026-12-26-45-personal-inventory.md](sessions/2026-12-26-45-personal-inventory.md) |
+| `2026-12-26-44` | `done` | `632930e` + tài liệu | Lộ trình tám giai đoạn, tiêu chí chơi thử và thứ tự thay cơ chế demo | [2026-12-26-44-gameplay-phases.md](sessions/2026-12-26-44-gameplay-phases.md) |
+| `2026-12-26-43` | `done` | `632930e` + tài liệu | Hạng, LV và cây nghề, đặt lệnh sản xuất và tiêu nguyên liệu theo tiến độ | [2026-12-26-43-ranks-orders.md](sessions/2026-12-26-43-ranks-orders.md) |
+| `2026-12-26-42` | `done` | `632930e` + tài liệu | Đề xuất sinh tồn vô hạn, AI tự vớt vật tư, nghề và trình độ, chỉ số và trang bị | [2026-12-26-42-crew-design.md](sessions/2026-12-26-42-crew-design.md) |
 | `2026-12-26-41` | `done` | `6aa8aab` → commit trên `dev` | Mở rộng tỷ lệ 1 ô bè (`entityScale = 0.7`, diện tích ~2×), căn giữa mọi vật thể/công trình đúng tâm cụm ô (`1×1`, `2×1`, `2×2`), dẫn đường tránh vật cản 2 lớp, deploy DEV & push `origin/dev` | [2026-12-26-41-larger-tile-scale-and-obstacle-routing.md](sessions/2026-12-26-41-larger-tile-scale-and-obstacle-routing.md) |
 | `2026-12-26-40` | `done` | `31289a8` → `6aa8aab` | Bổ sung hoạt ảnh thi công tay không `Build` (căn đặt, kéo dây trái/phải, ép chặt, cúi thấp cho sàn bè, tự nghỉ khi thiếu vật tư, clip GLB), deploy & push `origin/dev` | [2026-12-26-40-bare-handed-build-animation.md](sessions/2026-12-26-40-bare-handed-build-animation.md) |
 | `2026-12-26-39` | `done` | `a88ce33` → commit trên `dev` | Chốt, cập nhật CHANGELOG, commit & push cụm HUD Canvas Hải đồ (phiên 34–38) lên `origin/dev` | [2026-12-26-39-canvas-hud-git.md](sessions/2026-12-26-39-canvas-hud-git.md) |

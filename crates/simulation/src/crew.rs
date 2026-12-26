@@ -1,89 +1,216 @@
-use crate::{Balance, Stock, economy::give};
+use crate::Game;
 use serde::{Deserialize, Serialize};
-#[derive(Serialize, Deserialize, Debug, PartialEq)]
+
+pub type Cell = (i16, i16);
+pub const STORE: Cell = (-2, 1);
+pub const HOME: [Cell; 3] = [(-1, 1), (1, 2), (1, 0)];
+pub const GEAR_SLOT: [usize; 8] = [3, 3, 4, 4, 4, 0, 1, 2]; // hook, hammer, packs, hat, coat, boots
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+pub struct Gear {
+    pub id: u32,
+    pub kind: usize,
+    pub owner: Option<usize>,
+    pub durability: u16,
+    pub pinned: bool,
+}
+
+#[derive(Default, Serialize, Deserialize, Debug, PartialEq)]
+#[serde(default)]
 pub struct Person {
+    pub id: usize,
     pub job: usize,
     pub health: u16,
     pub hunger: u16,
     pub thirst: u16,
-    pub xp: [u32; 4],
+    pub xp: Vec<u32>,
     pub progress: u16,
+    pub legacy_progress: u16,
+    pub pos: Cell,
+    pub water: Cell,
+    pub swimming: bool,
+    pub target: Option<usize>,
+    pub returning: bool,
+    pub cargo: [u16; 12],
+    pub bottles: u16,
+    pub meals: u16,
+    pub empty: u16,
+    pub found: Option<usize>,
+    pub packages: u16,
+    pub haul: Option<usize>,
+    pub reason: String,
+    pub fatigue: u16,
+    pub stamina: u16,
+    pub mood: u16,
+    pub shift: u8,
+    pub resting: bool,
+    pub mentor: Option<usize>,
+    pub trust: [u16; 3],
+    pub memory: String,
+    pub branches: Vec<u8>,
+    pub traits: [u16; 9],
+    pub working: bool,
+    pub gear: [Option<usize>; 5],
+    pub recall_until: u32,
+    pub idle: u16,
+}
+pub(crate) fn unit_weight(item: usize) -> u16 {
+    match item {
+        0 | 4 => 2,
+        2 => 3,
+        _ => 1,
+    }
 }
 impl Person {
-    pub(crate) fn new(job: usize) -> Self {
-        let mut xp = [0; 4];
-        xp[job] = 5;
+    pub(crate) fn new(id: usize) -> Self {
+        let job = [4, 0, 0][id];
+        let mut xp = vec![0; crate::catalog::SKILLS];
+        xp[job] = 120;
+        xp[if job == 0 { 4 } else { 0 }] = 60;
         Self {
+            id,
             job,
             xp,
+            branches: vec![0; crate::catalog::SKILLS],
+            pos: HOME[id],
             health: 100,
             hunger: 90,
             thirst: 95,
-            progress: 0,
+            stamina: 100,
+            mood: 85,
+            reason: "Sẵn sàng".into(),
+            traits: [
+                [6, 5, 7, 5, 5, 5, 5, 5, 5],
+                [5, 8, 5, 6, 5, 5, 5, 5, 5],
+                [5, 5, 5, 5, 7, 8, 5, 5, 5],
+            ][id],
+            ..Self::default()
         }
     }
-    pub(crate) fn update(
-        &mut self,
-        stock: &mut Stock,
-        t: u32,
-        id: usize,
-        interval: u32,
-        building: bool,
-    ) {
-        if self.health == 0 {
-            return;
+    pub fn level(&self, k: usize) -> u32 {
+        (((1. + 0.4 * f64::from(self.xp[k])).sqrt() - 1.) / 2.).floor() as u32
+    }
+    pub(crate) fn learn(&mut self, k: usize, b: u8) -> Result<(), &'static str> {
+        if !crate::catalog::active(k) || !(1..=3).contains(&b) {
+            return Err("Kỹ năng không hợp lệ");
         }
-        if (t + id as u32 * 5).is_multiple_of(interval) {
-            self.hunger = self.hunger.saturating_sub(8);
-            self.thirst = self.thirst.saturating_sub(if id == 1 { 9 } else { 10 });
-            for (need, amount) in [&mut self.hunger, &mut self.thirst]
-                .into_iter()
-                .zip(&mut stock[3..5])
-            {
-                if *need <= 60 && *amount > 0 {
-                    *need += 40;
-                    *amount -= 1
+        let next = self.branches[k];
+        if !matches!((next, b), (0, 1) | (1, 2 | 3) | (2, 2) | (3, 3))
+            || self.level(k)
+                < if next == 0 {
+                    5
+                } else if next == 1 {
+                    10
+                } else {
+                    15
                 }
+        {
+            return Err("Chưa đủ cấp hoặc đã học");
+        }
+        self.branches[k] = if next < 2 { b } else { b + 2 };
+        Ok(())
+    }
+    pub fn rate(&self, k: usize) -> u16 {
+        let l = self.level(k);
+        let prof = crate::catalog::profession(k);
+        let talent = self.traits[prof.aptitude] as i32 - 5;
+        let branch = self.branches[k];
+        ((100 + 80 * l / (10 + l)) as i32
+            * (100
+                + 3 * talent
+                + match branch {
+                    1 | 3 | 5 => 5,
+                    2 => 15,
+                    4 => 25,
+                    _ => 0,
+                }
+                + 5 * i32::from(self.id == 0 && k == 4)
+                - 20 * i32::from(self.mood < 40 || self.fatigue > 85))
+            / 100) as u16
+    }
+    pub fn slots(&self) -> u16 {
+        4
+    }
+    // Cargo has a destination. Personal supplies share the same stacks but stay on delivery.
+    pub fn has_cargo(&self) -> bool {
+        self.found.is_some() || self.cargo.iter().any(|&n| n != 0)
+    }
+    pub fn quantity(&self, i: usize) -> u16 {
+        self.cargo[i]
+            + match i {
+                3 => self.meals,
+                4 => self.bottles,
+                7 => self.empty,
+                _ => 0,
             }
-            if self.hunger == 0 || self.thirst == 0 {
-                self.health = self.health.saturating_sub(10);
-            } else if self.hunger > 35 && self.thirst > 35 {
-                self.health =
-                    (self.health + if self.job == 4 && !building { 12 } else { 3 }).min(100);
+    }
+    pub(crate) fn can_add(&self, i: usize) -> bool {
+        self.weight() + unit_weight(i) <= self.capacity()
+            && (self.load() < self.slots() || !self.quantity(i).is_multiple_of(self.stack(i)))
+    }
+    pub fn stack(&self, i: usize) -> u16 {
+        if i == 0 {
+            match self.branches[4] {
+                3 => 6,
+                5 => 8,
+                _ => 4,
             }
+        } else {
+            [4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3][i]
         }
     }
-
-    pub(crate) fn work(
-        &mut self,
-        stock: &mut Stock,
-        i: usize,
-        tech: &[bool; 3],
-        benches: u16,
-        rules: &Balance,
-    ) {
-        if self.health == 0 || self.job == 4 {
-            return;
-        }
-        let j = self.job;
-        let level = (self.xp[j] / 5).min(5) as u16;
-        let rate = 10
-            + level
-            + if j == 3 { (benches * 4).min(10) } else { 0 }
-            + if i == 2 && j == 3 { 2 } else { 0 };
-        let duration = [360, 400, 350, 320][j];
-        self.progress = (self.progress + rate * rules.work_speed[j]).min(duration);
-        if self.progress == duration {
-            let (resource, n) = match j {
-                0 => ((self.xp[0] % 3) as usize, if i == 0 { 2 } else { 1 }),
-                1 => (3, 1 + u16::from(tech[1])),
-                2 => (4, 1 + u16::from(tech[0])),
-                _ => (5, 1),
-            };
-            if give(stock, resource, n) || (j == 0 && (0..3).any(|r| give(stock, r, n))) {
-                self.progress = 0;
-                self.xp[j] += 1;
+    pub fn load(&self) -> u16 {
+        u16::from(self.found.is_some())
+            + (0..self.cargo.len())
+                .map(|i| self.quantity(i).div_ceil(self.stack(i)))
+                .sum::<u16>()
+    }
+    pub fn weight(&self) -> u16 {
+        (0..self.cargo.len())
+            .map(|i| self.quantity(i) * unit_weight(i))
+            .sum::<u16>()
+            + u16::from(self.found.is_some()) * 2
+    }
+    pub fn capacity(&self) -> u16 {
+        self.traits[0] * 2 + 6 + self.slots() * 2
+    }
+    pub fn full(&self) -> bool {
+        self.weight() * 4 >= self.capacity() * 3
+            || (0..self.cargo.len())
+                .map(|i| 100 * self.quantity(i) / self.stack(i))
+                .sum::<u16>()
+                + 100 * u16::from(self.found.is_some())
+                >= 75 * self.slots()
+    }
+}
+impl Game {
+    pub(crate) fn living(&mut self, i: usize) -> Result<&mut Person, &'static str> {
+        self.people
+            .get_mut(i)
+            .filter(|p| p.health > 0)
+            .ok_or("Người không sẵn sàng")
+    }
+    pub(crate) fn credit(&mut self, i: usize, k: usize, amount: u32) {
+        let tutor = self.people[i].mentor.filter(|&j| {
+            self.people[j].health > 0 && self.people[j].level(k) > self.people[i].level(k)
+        });
+        let p = &mut self.people[i];
+        let bonus = if let Some(j) = tutor {
+            p.trust[j] = (p.trust[j] + 1).min(100);
+            p.memory = format!("Học việc cùng {}", ["Minh", "An", "Hải"][j]);
+            amount.div_ceil(if p.trust[j] >= 25 { 2 } else { 3 })
+        } else {
+            0
+        };
+        p.xp[k] =
+            p.xp[k].saturating_add(amount + bonus + if i == 2 { amount.div_ceil(10) } else { 0 });
+    }
+    pub(crate) fn unwear(&mut self, i: usize, slot: usize) {
+        for g in &mut self.gear {
+            if g.owner == Some(i) && GEAR_SLOT[g.kind] == slot {
+                g.owner = None;
+                g.pinned = false
             }
         }
+        self.people[i].gear[slot] = None;
     }
 }

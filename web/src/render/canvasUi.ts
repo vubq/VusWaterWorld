@@ -12,7 +12,14 @@ interface Region {
   h: number
   paint(ctx: CanvasRenderingContext2D): void
 }
-export type HudFrame = (width: number, height: number) => { regions: readonly Region[] }
+export type HudFrame = (
+  width: number,
+  height: number,
+) => {
+  regions: readonly Region[]
+  overlay?: readonly Region[]
+  preview?: { person: number; angle: number; inset: number }
+}
 
 interface Tile {
   source: T.CanvasTexture

@@ -162,21 +162,17 @@ function skirtSegment(
   return undefined
 }
 
-function avoidObstacles(
+export function avoidObstacles(
   raw: T.Vector3[],
   game: Game,
-  target: Site,
+  target: Pick<Site, 'x' | 'z'>,
 ): T.Vector3[] {
   if (!Array.isArray(game.buildings)) return raw
   const onDeck = deckChecker(game)
   const boxes = activeObstacles(game)
   const pts = raw.map((p) => p.clone())
   // Remove redundant step back to the center of the worker's own starting tile.
-  if (
-    pts.length >= 3 &&
-    Math.abs(pts[0].x - pts[1].x) < 0.5 &&
-    Math.abs(pts[0].z - pts[1].z) < 0.5
-  ) {
+  if (pts.length >= 3 && Math.abs(pts[0].x - pts[1].x) < 0.5 && Math.abs(pts[0].z - pts[1].z) < 0.5) {
     const midX = (pts[0].x + pts[2].x) / 2,
       midZ = (pts[0].z + pts[2].z) / 2
     if (
@@ -225,7 +221,7 @@ function avoidObstacles(
 
 // Round corners locally within the server's tiles. Sample in units of deck
 // length so the short first segment doesn't take as long as an entire tile.
-function route(points: T.Vector3[]) {
+export function route(points: T.Vector3[]) {
   const curve = new T.CurvePath<T.Vector3>()
   let start = points[0]
   for (let i = 1; i < points.length - 1; i++) {

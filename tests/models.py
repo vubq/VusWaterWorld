@@ -1,4 +1,5 @@
 """Exercise real GLB loading in an isolated copy without touching any artist files or saves."""
+
 import json
 from os import environ
 from pathlib import Path
@@ -13,15 +14,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def triangle(groups=0):
-    vertices = struct.pack("<9f", -.25, 0, 0, .25, 0, 0, 0, .75, 0)
+    vertices = struct.pack("<9f", -0.25, 0, 0, 0.25, 0, 0, 0, 0.75, 0)
     descriptor = {
         "asset": {"version": "2.0"},
-        "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0}],
         "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
         "buffers": [{"byteLength": len(vertices)}],
         "bufferViews": [{"buffer": 0, "byteLength": len(vertices)}],
-        "accessors": [{"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3",
-                       "min": [-.25, 0, 0], "max": [.25, .75, 0]}],
+        "accessors": [
+            {
+                "bufferView": 0,
+                "componentType": 5126,
+                "count": 3,
+                "type": "VEC3",
+                "min": [-0.25, 0, 0],
+                "max": [0.25, 0.75, 0],
+            }
+        ],
     }
     if groups:
         descriptor["scenes"][0]["nodes"] = list(range(groups))
@@ -36,7 +47,10 @@ def triangle(groups=0):
 def check_deck(browser, url):
     # Exercise built-in geometry before loading any custom GLB in the game.
     page = browser.new_page()
-    page.route("**/deck-test", lambda route: route.fulfill(content_type="text/html", body="<html></html>"))
+    page.route(
+        "**/deck-test",
+        lambda route: route.fulfill(content_type="text/html", body="<html></html>"),
+    )
     page.goto(url + "/deck-test")
     page.evaluate("""async () => {
         const {deckModels} = await import('/src/models/buildings/registry.ts')
@@ -234,15 +248,56 @@ def check(browser, url):
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.on("request", lambda r: requests.append(r.url) if r.resource_type == "fetch" else None)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.resource_type == "fetch" else None,
+    )
     # Run the actual world with repeated objects and an already placed floor.
-    people = [dict(health=100, hunger=100, thirst=100, job=i, progress=0, xp=[0]*4) for i in range(3)]
-    game = dict(sites=[], ticks=0, stock=[1]*6, people=people, buildings=[[0, 3, 0], [0, 4, 0]],
-                tech=[False]*3, zone=0, drift=[0]*12, collected=0, log=[])
-    page.route("**/api/world/*", lambda route: route.fulfill(json={"revision": 0, "game": game, "build": [[0]*6 for _ in range(4)], "research": [[0]*6 for _ in range(3)], "travel": [0]*6}))
+    people = [
+        dict(
+            health=100,
+            hunger=100,
+            thirst=100,
+            job=0,
+            progress=0,
+            xp=[0] * 5,
+            stamina=100,
+            pos=[i - 1, 1],
+            cargo=[0] * 12,
+            gear=[None] * 5,
+        )
+        for i in range(3)
+    ]
+    game = dict(
+        sites=[],
+        ticks=0,
+        stock=[1] * 6,
+        people=people,
+        buildings=[[0, 3, 0], [0, 4, 0]],
+        tech=[False] * 3,
+        zone=0,
+        drift=[0] * 12,
+        objects=[dict(x=i * 40, z=300) for i in range(12)],
+        collected=0,
+        log=[],
+    )
+    page.route(
+        "**/api/world/*",
+        lambda route: route.fulfill(
+            json={
+                "revision": 0,
+                "game": game,
+                "professions": [dict(id=0, name="Thu gom", icon="hook")],
+                "buildable": [0],
+                "build": [[0] * 6 for _ in range(4)],
+                "research": [[0] * 6 for _ in range(3)],
+                "travel": [0] * 6,
+            }
+        ),
+    )
     page.add_init_script("window.setInterval=()=>0; window.__VUS_HUD_PROBE__=true")
     page.goto(url, wait_until="networkidle")
-    page.wait_for_function("window.__vusHud?.().regions.some(r=>r.id==='objective')")
+    page.wait_for_function("window.__vusHud?.().regions.some(r=>r.id==='cargo')")
     page.wait_for_function("document.querySelector('canvas').dataset.stats")
     assert page.evaluate("""async () => {
         const {customModel,modelSource}=await import('/src/models/library/index.ts')
@@ -254,7 +309,10 @@ def check(browser, url):
           && modelSource('props/planks')==='builtin'
     }""")
     for name in ["barrel", "floor", "minh", "crate"]:
-        assert len([u for u in requests if u.split("?")[0].endswith("/" + name + ".glb")]) == 1, requests
+        assert (
+            len([u for u in requests if u.split("?")[0].endswith("/" + name + ".glb")])
+            == 1
+        ), requests
     assert not any("planks.glb" in u for u in requests)
     assert not errors, errors
     page.close()
@@ -262,33 +320,68 @@ def check(browser, url):
 
 with TemporaryDirectory() as tmp, sync_playwright() as pw:
     web = Path(tmp) / "web"
-    copytree(ROOT / "web", web, ignore=ignore_patterns("dist", "node_modules", "assets"))
+    copytree(
+        ROOT / "web", web, ignore=ignore_patterns("dist", "node_modules", "assets")
+    )
     # The UI has its own source artwork separate from the file models.
     copytree(ROOT / "web/src/ui/assets", web / "src/ui/assets")
-    (web.parent / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
+    (web.parent / "node_modules").symlink_to(
+        ROOT / "node_modules", target_is_directory=True
+    )
     inbox = web.parent / "assets/inbox/props"
     inbox.mkdir(parents=True)
     (inbox / "planks.glb").write_bytes(triangle())
-    for key in ["props/barrel", "props/crate", "raft/floor", "characters/minh", "props/planks"]:
+    for key in [
+        "props/barrel",
+        "props/crate",
+        "raft/floor",
+        "characters/minh",
+        "props/planks",
+    ]:
         path = web / "assets/models" / (key + ".glb")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"broken" if key == "props/crate" else triangle(8 if key == "raft/floor" else 0))
+        path.write_bytes(
+            b"broken"
+            if key == "props/crate"
+            else triangle(8 if key == "raft/floor" else 0)
+        )
     # Neither a matching inbox filename nor an unbound runtime file may enter production.
-    run([ROOT / "node_modules/.bin/vite", "build", web, "--logLevel", "error"], cwd=ROOT, check=True)
+    run(
+        [ROOT / "node_modules/.bin/vite", "build", web, "--logLevel", "error"],
+        cwd=ROOT,
+        check=True,
+    )
     assert not list((web / "dist").rglob("*.glb"))
     # Simulate a developer explicitly integrating four models in the copy.
     registry = web / "src/models/library/bindings.ts"
     names = ["props/barrel", "props/crate", "raft/floor", "characters/minh"]
-    imports = "".join(f"import asset{i} from '../../../assets/models/{name}.glb?url&no-inline'\n"
-                      for i, name in enumerate(names))
+    imports = "".join(
+        f"import asset{i} from '../../../assets/models/{name}.glb?url&no-inline'\n"
+        for i, name in enumerate(names)
+    )
     entries = ",".join(f"'{name}':glb(asset{i})" for i, name in enumerate(names))
-    parts = ["PortLog", "StarboardLog", "Joists", "PlanksA", "PlanksB", "PlanksC", "PlanksD", "Fasteners"]
+    parts = [
+        "PortLog",
+        "StarboardLog",
+        "Joists",
+        "PlanksA",
+        "PlanksB",
+        "PlanksC",
+        "PlanksD",
+        "Fasteners",
+    ]
     options = json.dumps({"parts": {name: f"Part{i}" for i, name in enumerate(parts)}})
     entries = entries.replace("glb(asset2)", "glb(asset2," + options + ")")
-    registry.write_text(imports + registry.read_text().replace('>>> = {}', '>>> = {' + entries + '}'))
+    registry.write_text(
+        imports + registry.read_text().replace(">>> = {}", ">>> = {" + entries + "}")
+    )
     run(["node", "scripts/check-architecture.mjs", web / "src"], cwd=ROOT, check=True)
     run([ROOT / "node_modules/.bin/tsc", "-p", web], cwd=ROOT, check=True)
-    run([ROOT / "node_modules/.bin/vite", "build", web, "--logLevel", "error"], cwd=ROOT, check=True)
+    run(
+        [ROOT / "node_modules/.bin/vite", "build", web, "--logLevel", "error"],
+        cwd=ROOT,
+        check=True,
+    )
     published = list((web / "dist").rglob("*.glb"))
     assert published and not any("planks" in p.name for p in published)
     code = """
@@ -298,15 +391,25 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         await vite.listen()
         console.log('http://127.0.0.1:'+vite.httpServer.address().port)
     """
-    with Popen(["node", "--input-type=module", "-e", code, str(web)], cwd=ROOT,
-               stdout=PIPE, text=True) as vite:
+    with Popen(
+        ["node", "--input-type=module", "-e", code, str(web)],
+        cwd=ROOT,
+        stdout=PIPE,
+        text=True,
+    ) as vite:
         try:
-            flags = environ.get("CHROME_FLAGS", "--enable-unsafe-swiftshader --use-angle=swiftshader")
-            browser = pw.chromium.launch(executable_path=environ.get("CHROME_PATH"), args=flags.split())
+            flags = environ.get(
+                "CHROME_FLAGS", "--enable-unsafe-swiftshader --use-angle=swiftshader"
+            )
+            browser = pw.chromium.launch(
+                executable_path=environ.get("CHROME_PATH"), args=flags.split()
+            )
             url = vite.stdout.readline().strip()
             check_deck(browser, url)
             check(browser, url)
             browser.close()
-            print("Construction stages, deck layouts, GLB replacement, fallback, shared geometry and request counts passed")
+            print(
+                "Construction stages, deck layouts, GLB replacement, fallback, shared geometry and request counts passed"
+            )
         finally:
             vite.terminate()

@@ -4,6 +4,51 @@
 
 Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu tiên. Bạn quản lý cả nhóm. Mục tiêu hiện tại là duy trì nguồn nước, thức ăn và mở đường đến hai vùng biển mới. Ván chơi tiếp tục sau khi khám phá. Khi cả ba người qua đời, hành trình kết thúc.
 
+## Chơi trên DEV
+
+1. Chọn một vật trôi để xem hàng, ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Vật hiển thị di chuyển tương đối với bè. Khi vật đủ gần, một người giữ mục tiêu, tìm đường ra mạn rồi vớt hoặc bơi ra đón. Người cuối cùng chỉ vớt sát mạn. Chạm vật không tăng kho.
+2. Chạm NPC trên bè, chọn **ⓘ → Túi**. Bốn ô chứa chung hàng và khẩu phần. NPC có thể gom tiếp nếu còn chỗ. Họ về kho khi đạt khoảng 75% sức chứa hoặc tải trọng, khi bơi về, có công trường cần giao hàng hoặc hết mục tiêu phù hợp. **Gọi về** ngắt chuyến và giữ người ở bè 30 bước. Kho chỉ nhận hàng khi người đó giao.
+3. Mở **Xây dựng**, chạm hình **Sàn bè** để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh. Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Bản này chỉ xây thêm sàn. Công việc vận hành sẽ được thiết kế cùng từng công trình mới.
+4. Tìm tri thức trong kiện gỗ. Dùng 8 tri thức, 6 gỗ và 4 kim loại ở **Giải mã tín hiệu**. Gọi người đang bơi về trước khi đổi vùng trên Hải đồ. Mỗi chuyến dùng 2 thức ăn và 2 nước. Đây là lựa chọn tự do. Không có màn hay giới hạn ngày.
+
+### Điều khiển nhanh trên DEV
+
+- Trên máy tính, nhấn **B** để xây, **I** để xem kho, **T** để xem đội, **R** để nghiên cứu, **M** để xem Hải đồ. Các phím này dùng khi đang nhìn bè, chưa mở bảng hay đặt sàn.
+- **Esc** lùi một bước khi xem mẫu xây, xem vật phẩm, xem thành viên từ danh sách hoặc xác nhận hủy. Từ màn hình chơi trống, **Esc** mở Cài đặt. **Tab** chọn nút, **Enter** kích hoạt. **Space** dừng hoặc chạy lại khi chưa chọn nút. **1–3** chọn tốc độ. Lật trang bằng mũi tên, phím trái phải hoặc vuốt ngang.
+- Trên điện thoại, chạm để chọn và nhấn giữ để xem gợi ý ở các nút biểu tượng hoặc kỹ năng. Kéo trên biển để xoay, chụm để thu nhỏ, chạm la bàn để về góc ban đầu. Chọn tốc độ bất cứ lúc nào trong khi chơi.
+- Chạm hình công trình chỉ mở chi tiết. Chạm ngoài cửa sổ hoặc nhấn **×** để về lưới mẫu. Nút **Đặt xây** bị khóa khi hết vị trí.
+- Trong cửa sổ chi tiết, mỗi nguyên liệu ghi số đang có trong kho trên số cần dùng. Dấu kiểm báo đủ, số đỏ báo thiếu. Vẫn có thể đặt kế hoạch xây thiếu vật tư. Khi nhiều ô đang thi công, sơ đồ thu nhỏ đánh dấu vị trí từng ô bằng chấm đỏ. Ký hiệu cột A–K, hàng 1–11 giữ nguyên khi xoay camera. Nếu các nhãn phần trăm quá sát nhau, xem đủ các ô trong **Xây dựng**.
+
+### Kho, xây dựng và sinh hoạt
+
+- Mỗi ngày 480 bước, một bước tương ứng 3 phút trong game và 1 giây ở tốc độ 1×. Bảng quản lý vẫn cho mô phỏng chạy. Nút dừng cạnh đồng hồ dừng thời gian. Tab ẩn không yêu cầu chạy bù.
+- **Kho đồ**, **Túi** và **Vật trôi** dùng ô biểu tượng có số lượng ở góc. Chạm món đồ để đọc thông tin ngay trên cửa sổ hiện tại. Nhấn ×, chạm bên ngoài hoặc nhấn Esc để đóng riêng lớp chi tiết. Số lượng cập nhật theo thời gian trong game.
+- Túi trống có 4 ô. Một suất ăn chiếm 1 ô, ăn hết sẽ trả ô đó. Lấy thêm nước dùng thêm một ô. Khi uống, nước chuyển thành chai rỗng và chai cũng dùng chỗ đến khi được trả về kho. Một ô chứa tối đa 3 suất ăn, 2 nước hoặc 4 chai rỗng. Hàng cùng loại xếp chung đến giới hạn từng ô. Khi về kho, NPC giao phần hàng cần chuyển và giữ phần cá nhân.
+- Kho giữ tới 99 mỗi loại. Gỗ, dây, kim loại, thức ăn, nước, tri thức, vỏ chai, xơ và vải đến từ các vật trôi. Xơ, vải và vỏ chai đang được dự trữ. Hàng dư ở bãi tạm tự chuyển vào chỗ trống. Kho chung hiển thị lượng rảnh, thanh trên cùng tính cả vật tư chưa dùng đang chuyển đi xây và đã tập kết.
+- Sàn mặc định tốn 4 gỗ, 1 dây và 20 đơn vị công. Đặt sàn hay phân thợ giữ nguyên số dư. Thợ đến kho lấy hàng, giao tới công trường và lắp theo mốc. Chỉ vật tư lắp xong mới bị tiêu hao. Hủy trả vật tư còn nguyên, giữ phần đã tiêu. Bè khởi đầu 5×5, giới hạn hiện tại 11×11.
+- NPC tự ăn lúc độ no còn 55 hoặc ít hơn và uống khi chỉ số nước còn 68 hoặc ít hơn. Hết khẩu phần thì đi lấy ở kho. Khi đói hoặc khát đến 0, sức khỏe giảm dần. Ca ngày và ca đêm ưu tiên nghỉ sớm hơn ngoài ca khi mệt. Người quá mệt tự về lều. Người qua đời để lại đồ.
+- Từ ván cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì ván cũ không lưu giá riêng. Xem [API](api.md).
+
+### Xem nhân vật
+
+- Chạm một người trong cảnh để hiện tên và nút **ⓘ** bám theo người đó. Chạm biển trống hoặc chính người đó lần nữa để bỏ chọn.
+- **Thành viên** mở danh sách thẻ có chân dung, nghề, cấp nghề, sức khỏe và hoạt động. Chạm một thẻ để mở khung nhân vật. Mũi tên góc trái quay lại danh sách nếu đi từ đây. Dấu × đóng cả khung và trở về bè.
+- Trên khung 3D, nút xoay đổi góc nhìn theo từng phần tư vòng. Năm ô bên cạnh có biểu tượng khóa.
+- **Chỉ số** có sức khỏe, nhu cầu, thuộc tính và nút gọi về. **Túi** hiển thị số ô đã dùng, tải trọng và từng chồng vật phẩm. **Kỹ năng** cho chọn nghề chính và học kỹ thuật. **Sinh hoạt** cho đổi ca và chọn người hướng dẫn. Chuyển tab giữ nguyên người và góc nhìn.
+- Thanh HUD chính giữ đồng hồ, 5 tài nguyên, nút Cài đặt, la bàn đặt lại góc nhìn và 5 biểu tượng chức năng dưới đáy (Xây dựng, Kho đồ, Thành viên, Nghiên cứu, Hải đồ). Xoay và thu phóng trực tiếp bằng chuột/cảm ứng.
+
+### Hai nghề và trang bị
+
+- Minh ưu tiên xây, An và Hải ưu tiên thu gom ở ván mới. Nghề chính tăng độ ưu tiên. Cả ba đều làm được cả hai nghề. Minh thao tác xây nhanh hơn, An lâu khát hơn, Hải học nhanh hơn.
+- XP đến khi giao hàng hoặc hoàn thành công trình, chia theo đóng góp. Cấp nghề L cần tổng cộng `10 × L × (L + 1)` XP. Lợi thế tốc độ theo cấp là `80 × L / (10 + L)` phần trăm, còn chịu ảnh hưởng của năng khiếu và tình trạng. Chọn kỹ thuật cơ bản ở cấp 5, chọn một nhánh ở 10, nâng nhánh ở 15. Cấp nghề độc lập với LV nhân vật dự kiến sau này.
+- Trong **Sinh hoạt**, chọn người hướng dẫn có cấp cao hơn ở nghề đang làm để nhận thêm XP và tăng tin cậy. Hồ sơ lưu kỷ niệm học việc gần nhất.
+- **Trang bị** đang khóa. Kiện trôi mới chỉ chứa vật tư. Các món đã thu được ở ván cũ vẫn lưu trong dữ liệu, không cộng chỉ số hay sức chứa. Người vượt giới hạn mang hàng về kho trước khi tiếp tục công việc.
+
+## Bản production 0.1.0
+
+<details>
+<summary>Hướng dẫn cho bản chính thức trước khi chuyển sang hai nghề</summary>
+
 ## Một cách khởi đầu
 
 1. **Tạm dừng để quan sát.** Chọn một người trên bè hoặc chân dung để xem nhu cầu và công việc. Minh đang vớt đồ, An câu cá, Hải nghiên cứu.
@@ -97,3 +142,5 @@ Mỗi chuyến đến vùng khác tiêu hao 2 thức ăn và 2 nước, kể c�
 Game tự lưu mỗi lệnh thành công. Mở lại đúng trình duyệt, giao thức, tên miền và cổng để tiếp tục. **Cài đặt → Chơi lại** yêu cầu xác nhận và thay thế trạng thái ván hiện tại. Khi hai tab cùng thay đổi một ván, hãy giữ một tab và tải lại để xem bản đã lưu.
 
 Các con số trên bám theo [luật Rust](../crates/simulation/src/), [bảng giá](../config/balance/default.toml) và [nhiệm vụ phía trình duyệt](../web/src/game/quests.ts).
+
+</details>

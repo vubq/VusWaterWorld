@@ -9,19 +9,6 @@ fn advance(game: &mut Game, ticks: u32) {
 }
 
 #[test]
-fn drift_cannot_be_collected_twice_or_overflow() {
-    let mut g = Game::default();
-    g.stock[0] = 98;
-    g.apply(Collect { slot: 0 }, &RULES).unwrap();
-    assert_eq!(g.stock[0], 99);
-    g.stock[0] = 0;
-    assert!(g.apply(Collect { slot: 0 }, &RULES).is_err());
-    advance(&mut g, 35);
-    g.apply(Collect { slot: 0 }, &RULES).unwrap();
-    assert_eq!(g.stock[0], 3);
-}
-
-#[test]
 fn invalid_builds_do_not_charge_or_change_the_map() {
     let mut g = Game::default();
     for (kind, x, z) in [
@@ -48,13 +35,43 @@ fn start(g: &mut Game, x: i16, z: i16, person: usize) -> u32 {
     )
     .unwrap();
     let site = g.sites.iter().find(|s| (s.x, s.z) == (x, z)).unwrap();
-    site.arrival - g.ticks
+    site.arrival.saturating_sub(g.ticks)
 }
 
+fn asleep_sea() -> Game {
+    Game {
+        drift: [100000; 12],
+        ..Game::default()
+    }
+}
+fn copy(g: &Game) -> Game {
+    serde_json::from_str(&serde_json::to_string(g).unwrap()).unwrap()
+}
+#[test]
+fn delivery_restarts_and_claims() {
+    let mut g = Game::default();
+    let initial = g.stock;
+    assert!(serde_json::from_str::<simulation::Action>(r#"{"type":"collect","slot":0}"#).is_err());
+    let mut wet = false;
+    for _ in 0..200 {
+        advance(&mut g, 1);
+        let mut claims = std::collections::HashSet::new();
+        for p in &g.people {
+            if let Some(t) = p.target {
+                assert!(claims.insert(t))
+            }
+            assert!(p.load() <= p.slots())
+        }
+        if g.people.iter().any(|p| p.swimming) && !wet {
+            wet = true;
+            g = copy(&g)
+        }
+    }
+    assert!(wet && g.collected > 0 && g.stock[0] > initial[0], "{g:?}");
+}
 #[test]
 fn builder_controls_progress_and_pays_once_across_reloads() {
-    let mut g = Game::default();
-    let stock = g.stock;
+    let mut g = asleep_sea();
     g.apply(
         Build {
             kind: 0,
@@ -64,22 +81,16 @@ fn builder_controls_progress_and_pays_once_across_reloads() {
         &RULES,
     )
     .unwrap();
-    advance(&mut g, 5);
-    assert_eq!(g.stock, stock);
-    assert!(g.buildings.is_empty());
-    assert_eq!(g.sites[0].work, 0);
-    for (kind, x) in [(0, 3), (0, 4), (1, 3)] {
-        assert!(g.apply(Build { kind, x, z: 0 }, &RULES).is_err());
+    start(&mut g, 3, 0, 0);
+    assert_eq!(g.stock[0], 18);
+    for _ in 0..40 {
+        advance(&mut g, 1);
+        if g.sites[0].order.work > 4 {
+            break;
+        }
     }
-    let old_progress = g.people[0].progress;
-    let walk = start(&mut g, 3, 0, 0);
-    advance(&mut g, walk);
-    assert_eq!(g.stock, stock);
-    assert_eq!(g.sites[0].work, 0);
-    advance(&mut g, 10);
-    assert_eq!(g.people[0].progress, old_progress);
-    assert_eq!(g.stock[0], stock[0] - 3);
-    assert_eq!(g.stock[1], stock[1]);
+    let work = g.sites[0].order.work;
+    assert!(work > 0);
     g.apply(
         Staff {
             x: 3,
@@ -89,92 +100,18 @@ fn builder_controls_progress_and_pays_once_across_reloads() {
         &RULES,
     )
     .unwrap();
-    let mut restored: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
-    advance(&mut restored, 4);
-    assert_eq!(restored.sites[0].work, 10);
-    let walk = start(&mut restored, 3, 0, 1);
-    advance(&mut restored, walk + 10);
-    assert!(restored.sites.is_empty());
-    assert_eq!(restored.buildings, vec![(0, 3, 0)]);
-    assert_eq!(&restored.stock[..2], &[14, 7]);
-}
-
-#[test]
-fn scarcity_reserves_only_cells_and_blocks_at_the_next_payment() {
-    let mut g = Game::default();
-    g.stock[0] = 1;
-    for z in 0..=1 {
-        g.apply(Build { kind: 0, x: 3, z }, &RULES).unwrap();
-    }
-    start(&mut g, 3, 0, 0);
-    assert!(
-        g.apply(
-            Staff {
-                x: 3,
-                z: 1,
-                person: Some(0)
-            },
-            &RULES
-        )
-        .is_err()
-    );
-    start(&mut g, 3, 1, 1);
-    advance(&mut g, 12);
-    assert_eq!(g.stock[0], 0);
-    assert_eq!(g.sites.iter().map(|s| s.spent[0]).sum::<u16>(), 1);
-    assert_eq!(g.sites.iter().map(|s| s.work).sum::<u16>(), 6);
-    g.stock[0] = 7;
-    advance(&mut g, 21);
-    assert_eq!(g.buildings.len(), 2);
-    assert_eq!(g.stock[0], 0);
-    assert_eq!(g.stock[1], 6);
-}
-
-#[test]
-fn reassignment_death_and_cancellation_release_workers() {
-    let mut g = Game::default();
-    g.apply(
-        Build {
-            kind: 0,
-            x: 3,
-            z: 0,
-        },
-        &RULES,
-    )
-    .unwrap();
-    assert!(
-        g.apply(
-            Staff {
-                x: 3,
-                z: 0,
-                person: Some(3)
-            },
-            &RULES
-        )
-        .is_err()
-    );
-    start(&mut g, 3, 0, 0);
-    advance(&mut g, 8);
-    g.apply(Assign { person: 0, job: 2 }, &RULES).unwrap();
-    assert_eq!(g.sites[0].worker, None);
+    advance(&mut g, 5);
+    assert_eq!(g.sites[0].order.work, work);
+    let mut g = copy(&g);
     start(&mut g, 3, 0, 1);
-    g.people[1].health = 0;
-    advance(&mut g, 1);
-    assert_eq!(g.sites[0].worker, None);
-    assert!(
-        g.apply(
-            Staff {
-                x: 3,
-                z: 0,
-                person: Some(1)
-            },
-            &RULES
-        )
-        .is_err()
-    );
-    let remaining = g.stock;
-    g.apply(CancelBuild { x: 3, z: 0 }, &RULES).unwrap();
-    assert_eq!(g.stock, remaining);
+    advance(&mut g, 60);
+    assert_eq!(g.buildings, [(0, 3, 0)]);
+    assert_eq!(&g.stock[..2], &[14, 7]);
+}
+#[test]
+fn scarcity_waits_and_returns_material() {
+    let mut g = asleep_sea();
+    g.stock[0] = 1;
     g.apply(
         Build {
             kind: 0,
@@ -184,91 +121,26 @@ fn reassignment_death_and_cancellation_release_workers() {
         &RULES,
     )
     .unwrap();
-    assert_eq!(g.sites[0].work, 0);
-}
-
-#[test]
-fn all_facilities_charge_exact_cost_and_complete_on_the_last_tick() {
-    for kind in 1..=3 {
-        let mut g = Game::default();
-        g.buildings.push((0, 3, 0));
-        let stock = g.stock;
-        g.apply(Build { kind, x: 3, z: 0 }, &RULES).unwrap();
-        let walk = start(&mut g, 3, 0, 0);
-        let total = u32::from(g.sites[0].total);
-        advance(&mut g, walk + total - 1);
-        assert_eq!(g.buildings.len(), 1);
-        advance(&mut g, 1);
-        assert_eq!(g.buildings[1], (kind, 3, 0));
-        for (i, &n) in stock[..3].iter().enumerate() {
-            assert_eq!(g.stock[i], n - RULES.build[kind][i]);
-        }
-    }
-}
-
-#[test]
-fn one_facility_per_tile_and_passive_water_production() {
-    let mut g = Game::default();
-    g.apply(
-        Build {
-            kind: 0,
-            x: 3,
-            z: 1,
-        },
-        &RULES,
-    )
-    .unwrap();
-    let walk = start(&mut g, 3, 1, 0);
-    advance(&mut g, walk + 20);
-    g.apply(
-        Build {
-            kind: 1,
-            x: 3,
-            z: 1,
-        },
-        &RULES,
-    )
-    .unwrap();
-    start(&mut g, 3, 1, 0);
-    assert!(
-        g.apply(
-            Build {
-                kind: 2,
-                x: 3,
-                z: 1
-            },
-            &RULES
-        )
-        .is_err()
-    );
-    let remaining = 60 - g.ticks;
-    advance(&mut g, remaining);
-    assert_eq!(g.stock[4], 32);
-}
-#[test]
-fn stable_crew_can_survive_a_month() {
-    let mut g = Game::default();
-    g.apply(Assign { person: 0, job: 2 }, &RULES).unwrap();
-    for _ in 0..30 {
-        advance(&mut g, 480);
-        assert!(g.people.iter().all(|p| p.health == 100));
-        assert!(g.stock.iter().all(|&s| s <= 99));
-    }
+    advance(&mut g, 40);
+    assert_eq!(g.sites[0].order.spent[0], 1);
+    let old = g.sites[0].order.work;
+    advance(&mut g, 10);
+    assert_eq!(g.sites[0].order.work, old);
+    g.apply(CancelBuild { x: 3, z: 0 }, &RULES).unwrap();
+    advance(&mut g, 10);
+    assert_eq!(g.stock[0], 0);
+    assert_eq!(g.stock[1], 8)
 }
 #[test]
 fn no_production_causes_loss_then_restart() {
-    let mut g = Game::default();
-    for person in 0..3 {
-        g.apply(Assign { person, job: 4 }, &RULES).unwrap()
-    }
-    for _ in 0..200 {
+    let mut g = asleep_sea();
+    for _ in 0..3000 {
         if g.ended() {
             break;
         }
-        g.apply(Tick { steps: 12 }, &RULES).unwrap()
+        advance(&mut g, 1)
     }
     assert!(g.ended());
-    assert!(g.apply(Collect { slot: 0 }, &RULES).is_err());
     g.apply(Restart, &RULES).unwrap();
     assert_eq!(g, Game::default());
 }
@@ -287,20 +159,20 @@ fn restored_game_progresses_identically_at_all_speeds() {
 fn research_opens_travel_and_zone_bonus() {
     let mut g = Game::default();
     assert!(g.apply(Travel { zone: 1 }, &RULES).is_err());
-    advance(&mut g, 202);
+    g.stock[5] = 8;
     g.apply(Research { tech: 2 }, &RULES).unwrap();
     assert!(g.apply(Research { tech: 2 }, &RULES).is_err());
     let previous = g.stock;
     g.apply(Travel { zone: 1 }, &RULES).unwrap();
     assert_eq!(g.stock[3], previous[3] - 2);
     assert_eq!(g.stock[4], previous[4] - 2);
-    g.apply(Collect { slot: 0 }, &RULES).unwrap();
-    assert_eq!(g.stock[0], previous[0] + 5);
+    advance(&mut g, 1);
+    assert_eq!(g.objects[0].goods[0], 5);
 }
 
 #[test]
 fn overrides_are_local_and_validated() {
-    let fast = Balance::load(include_str!("../../../config/examples/dev-overrides.toml")).unwrap();
+    let _fast = Balance::load(include_str!("../../../config/examples/dev-overrides.toml")).unwrap();
     for text in [
         "work_speed = [1,2,3,0]",
         "needs_interval=0",
@@ -310,12 +182,6 @@ fn overrides_are_local_and_validated() {
     ] {
         assert!(Balance::load(text).is_err());
     }
-    for (rules, cooldown, research) in [(&fast, 5, 1), (&*RULES, 35, 0)] {
-        let mut game = Game::default();
-        game.apply(Collect { slot: 0 }, rules).unwrap();
-        game.apply(Tick { steps: 3 }, rules).unwrap();
-        assert_eq!((game.drift[0], game.stock[5]), (cooldown, research));
-    }
 }
 
 #[test]
@@ -324,13 +190,22 @@ fn routes_avoid_facilities_sites_and_props() {
     for (x, z) in [(3, 0), (3, -1), (4, -1), (4, 0)] {
         g.buildings.push((0, x, z));
     }
-    // Place a facility at (3, 0) and another active site at (3, -1).
+    // Place a facility at (3, 0) and another legacy facility at (3, -1).
     // Building at (5, 0) should detour cleanly via open deck rather than cutting through obstacles.
     g.buildings.push((1, 3, 0));
     g.buildings.push((0, 3, 1));
     g.buildings.push((0, 4, 1));
-    g.apply(Build { kind: 2, x: 3, z: -1 }, &RULES).unwrap();
-    g.apply(Build { kind: 0, x: 5, z: 0 }, &RULES).unwrap();
+    // Persisted facilities still occupy a physical tile when their profession is dormant.
+    g.buildings.push((2, 3, -1));
+    g.apply(
+        Build {
+            kind: 0,
+            x: 5,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
     start(&mut g, 5, 0, 2);
     let route = &g.sites.iter().find(|s| (s.x, s.z) == (5, 0)).unwrap().route;
     assert!(!route.contains(&(3, 0)), "crossed facility: {route:?}");
@@ -339,7 +214,16 @@ fn routes_avoid_facilities_sites_and_props() {
 
     // Central north corridor (0, -1) -> (0, -2) is clear to reach (0, -3).
     let mut north = Game::default();
-    north.apply(Build { kind: 0, x: 0, z: -3 }, &RULES).unwrap();
+    north
+        .apply(
+            Build {
+                kind: 0,
+                x: 0,
+                z: -3,
+            },
+            &RULES,
+        )
+        .unwrap();
     start(&mut north, 0, -3, 0);
     let nroute = &north.sites[0].route;
     assert!(nroute.contains(&(0, -1)) && nroute.contains(&(0, -2)));
@@ -349,7 +233,268 @@ fn routes_avoid_facilities_sites_and_props() {
     let mut bridge = Game::default();
     bridge.buildings.push((0, 3, 0));
     bridge.buildings.push((1, 3, 0));
-    bridge.apply(Build { kind: 0, x: 4, z: 0 }, &RULES).unwrap();
+    bridge
+        .apply(
+            Build {
+                kind: 0,
+                x: 4,
+                z: 0,
+            },
+            &RULES,
+        )
+        .unwrap();
     start(&mut bridge, 4, 0, 2);
     assert_eq!(bridge.sites[0].route.last(), Some(&(3, 0)));
+}
+#[test]
+fn survival_from_drift() {
+    let mut g = Game::default();
+    for day in 1..=30 {
+        for _ in 0..40 {
+            if g.ended() {
+                break;
+            }
+            g.apply(Tick { steps: 12 }, &RULES).unwrap();
+        }
+        assert!(
+            g.people.iter().all(|p| p.health > 0 && p.empty <= 1),
+            "day {day}"
+        );
+        assert!(g.gear.is_empty());
+        assert!(g.objects.iter().all(|f| f.equipment.is_none()));
+        assert!(
+            g.people
+                .iter()
+                .all(|p| p.load() <= 4 && p.weight() <= p.capacity())
+        );
+    }
+}
+
+#[test]
+fn only_two_professions_and_no_legacy_output() {
+    let mut g = asleep_sea();
+    g.buildings
+        .extend([(0, 3, 0), (1, 3, 0), (0, -3, 0), (2, -3, 0)]);
+    assert_eq!(
+        simulation::PROFESSIONS
+            .iter()
+            .map(|j| j.id)
+            .collect::<Vec<_>>(),
+        [0, 4]
+    );
+    for skill in [1, 2, 3, usize::MAX] {
+        assert!(g.apply(Preference { person: 0, skill }, &RULES).is_err());
+        assert!(
+            g.apply(
+                Learn {
+                    person: 0,
+                    skill,
+                    branch: 1
+                },
+                &RULES
+            )
+            .is_err()
+        );
+    }
+    for tech in 0..2 {
+        assert!(g.apply(Research { tech }, &RULES).is_err());
+    }
+    let stock = g.stock;
+    advance(&mut g, 80);
+    assert_eq!(stock, g.stock);
+}
+#[test]
+fn construction_recovers_shortages_using_drift() {
+    let mut g = Game::default();
+    g.stock[0] = 0;
+    g.stock[1] = 0;
+    g.apply(
+        Build {
+            kind: 0,
+            x: 3,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    advance(&mut g, 480);
+    assert_eq!(g.buildings, [(0, 3, 0)]);
+    assert!(g.collected > 0);
+}
+#[test]
+fn recall_cancels_the_claim_without_credit_and_returns_to_shore() {
+    let mut g = Game::default();
+    for _ in 0..50 {
+        advance(&mut g, 1);
+        if let Some(person) = g
+            .people
+            .iter()
+            .position(|p| p.swimming && p.target.is_some())
+        {
+            let xp = g.people[person].xp[0];
+            g.apply(Recall { person }, &RULES).unwrap();
+            assert!(g.people[person].target.is_none());
+            advance(&mut g, 20);
+            assert!(!g.people[person].swimming);
+            assert_eq!(g.people[person].xp[0], xp);
+            return;
+        }
+    }
+    panic!("no swimming trip");
+}
+#[test]
+fn legacy_pack_is_inert_and_overflow_is_delivered_intact() {
+    let mut g = asleep_sea();
+    g.gear.push(simulation::Gear {
+        id: 77,
+        kind: 4,
+        owner: Some(1),
+        durability: 80,
+        pinned: true,
+    });
+    let p = &mut g.people[1];
+    p.gear[4] = Some(4);
+    p.cargo[0] = 9;
+    p.meals = 1;
+    p.bottles = 1;
+    assert_eq!((p.load(), p.slots()), (5, 4));
+    assert_eq!(
+        g.apply(
+            Equip {
+                person: 1,
+                gear: 77
+            },
+            &RULES
+        )
+        .unwrap_err(),
+        "Trang bị đang khóa"
+    );
+    let mut g = copy(&g);
+    g.upgrade(3).unwrap();
+    let before = g.stock[0];
+    advance(&mut g, 12);
+    assert_eq!(g.stock[0], before + 9);
+    assert_eq!(g.people[1].load(), 2);
+    assert_eq!(g.gear[0].durability, 80);
+    assert!(
+        Game::default()
+            .objects
+            .iter()
+            .all(|f| f.equipment.is_none())
+    );
+}
+#[test]
+fn specialization_and_tutoring_award_only_completed_work() {
+    let mut g = asleep_sea();
+    g.people[0].xp[4] = 2400;
+    g.apply(
+        Teach {
+            person: 2,
+            mentor: Some(0),
+        },
+        &RULES,
+    )
+    .unwrap();
+    let rate = g.people[0].rate(4);
+    for branch in [1, 2, 2] {
+        g.apply(
+            Learn {
+                person: 0,
+                skill: 4,
+                branch,
+            },
+            &RULES,
+        )
+        .unwrap();
+    }
+    assert!(g.people[0].rate(4) > rate);
+    assert!(
+        g.apply(
+            Learn {
+                person: 0,
+                skill: 4,
+                branch: 3
+            },
+            &RULES
+        )
+        .is_err()
+    );
+    let start_xp = g.people[2].xp[4];
+    g.apply(
+        Build {
+            kind: 0,
+            x: 3,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    start(&mut g, 3, 0, 2);
+    advance(&mut g, 9);
+    assert_eq!(g.people[2].xp[4], start_xp);
+    advance(&mut g, 50);
+    assert!(g.people[2].xp[4] > start_xp + 20);
+    assert_eq!(g.people[2].trust[0], 1);
+}
+#[test]
+fn cancellation_midhaul_returns_each_unit_once() {
+    let mut g = asleep_sea();
+    let stock = g.stock;
+    g.apply(
+        Build {
+            kind: 0,
+            x: 3,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    start(&mut g, 3, 0, 0);
+    advance(&mut g, 2);
+    assert!(g.people[0].haul.is_some());
+    g.apply(CancelBuild { x: 3, z: 0 }, &RULES).unwrap();
+    advance(&mut g, 10);
+    let mut recovered = g.stock;
+    recovered[3] += g.people[0].meals;
+    recovered[4] += g.people[0].bottles;
+    assert_eq!(recovered, stock);
+    assert!(!g.people[0].has_cargo());
+    assert_eq!(g.people[0].load(), 2);
+}
+
+#[test]
+fn legacy_station_refund_is_once_only_even_with_full_depot() {
+    let mut g = Game::default();
+    g.stock[0] = 98;
+    g.buildings = vec![
+        (0, 3, 0),
+        (1, 3, 0),
+        (0, 3, 1),
+        (2, 3, 1),
+        (0, 3, 2),
+        (3, 3, 2),
+    ];
+    g.apply(
+        Build {
+            kind: 0,
+            x: -3,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    g.sites[0].kind = 1;
+    g.sites[0].order.spent[0] = 2;
+    g.upgrade(2).unwrap();
+    assert_eq!(g.buildings, [(0, 3, 0), (0, 3, 1), (0, 3, 2)]);
+    assert!(g.sites.is_empty());
+    assert_eq!(g.stock[..3], [99, 15, 13]);
+    assert_eq!(g.drops[0].2[0], 20);
+    let mut migrated = copy(&g);
+    migrated.upgrade(3).unwrap();
+    assert_eq!(g, migrated);
+    migrated.stock[0] = 79;
+    advance(&mut migrated, 1);
+    assert_eq!(migrated.stock[0], 99);
+    assert!(migrated.drops.is_empty());
 }

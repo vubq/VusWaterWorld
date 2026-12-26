@@ -1,0 +1,72 @@
+//! One unit of work. The owning task decides who may work, where to deliver
+//! inputs and how to publish the finished output. This ledger has no map logic.
+use crate::economy::pay;
+use serde::{Deserialize, Serialize};
+#[derive(Serialize, Deserialize, Debug, PartialEq)]
+pub struct WorkOrder {
+    pub work: u16,
+    pub total: u16,
+    pub cost: crate::Stock,
+    pub spent: crate::Stock,
+    #[serde(default)]
+    pub supplied: crate::Stock,
+    #[serde(default)]
+    pub fraction: u16,
+    #[serde(default)]
+    pub credit: [u16; 3],
+}
+
+impl WorkOrder {
+    pub fn new(total: u16, cost: crate::Stock) -> Self {
+        assert!(total > 0);
+        Self {
+            total,
+            cost,
+            work: 0,
+            spent: [0; 6],
+            supplied: [0; 6],
+            fraction: 0,
+            credit: [0; 3],
+        }
+    }
+    pub fn missing(&self, stock: &crate::Stock) -> Option<usize> {
+        self.due()
+            .iter()
+            .enumerate()
+            .position(|(k, v)| *v > self.supplied[k] + stock[k])
+    }
+    pub fn remaining(&self) -> crate::Stock {
+        std::array::from_fn(|k| self.cost[k] - self.spent[k] - self.supplied[k])
+    }
+    pub fn complete(&self) -> bool {
+        self.work == self.total
+    }
+    // Cumulative targets distribute integer inputs in recipe order without rounding drift.
+    pub(crate) fn due(&self) -> crate::Stock {
+        let units = self.cost.iter().map(|&v| u32::from(v)).sum::<u32>();
+        let total = u32::from(self.total);
+        let mut due = ((units * u32::from(self.work + 1) + total / 2) / total) as u16;
+        let mut target = self.cost;
+        for amount in &mut target {
+            *amount = (*amount).min(due);
+            due -= *amount;
+        }
+        std::array::from_fn(|i| target[i] - self.spent[i])
+    }
+    pub(crate) fn advance(&mut self, rate: u16, i: usize) {
+        self.fraction = self.fraction.saturating_add(rate);
+        while self.fraction >= 100 && self.work < self.total {
+            let cost = self.due();
+            if pay(&mut self.supplied, &cost).is_err() {
+                self.fraction = 99;
+                break;
+            }
+            for (n, paid) in self.spent.iter_mut().zip(cost) {
+                *n += paid
+            }
+            self.fraction -= 100;
+            self.work += 1;
+            self.credit[i] += 1;
+        }
+    }
+}

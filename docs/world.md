@@ -8,7 +8,9 @@ Tài liệu này tổng hợp khái niệm trò chơi, bối cảnh, bí mật c
 
 **Biển Vô Tận** là game web (chơi trên cả PC và điện thoại) thuộc thể loại **sinh tồn – quản lý cộng đồng trên biển**, lấy cảm hứng từ vòng lặp sinh tồn trên bè (*Raft*) kết hợp chiều sâu quản lý con người (*RimWorld*), và mở rộng dần sang khám phá lãnh thổ, ngoại giao/đụng độ phe phái và chiến đấu trên đại dương.
 
-Trò chơi phát triển theo từng mốc nhỏ có thể chơi và kiểm chứng độc lập, thay vì nhồi toàn bộ hệ thống ngay từ đầu.
+**Định hướng cốt lõi** là sinh tồn tự do theo thời gian thực, phát triển vô hạn trong cùng một thế giới. Người chơi tự chọn mục tiêu, khu vực và tốc độ mở rộng. Không chia màn, lượt hoặc bắt buộc theo một tuyến nhiệm vụ. Các mốc trong lộ trình dùng để triển khai và kiểm thử.
+
+Dân cư có nghề riêng, cấp và kinh nghiệm riêng cho từng nghề. Trình độ ảnh hưởng trực tiếp đến tốc độ và hiệu quả lao động. Công việc tức thời có thể thay đổi theo chỉ định hoặc nhu cầu sinh tồn. Xem [đề xuất AI, nghề, vật tư và trang bị](crew-design.md) để phân biệt định hướng này với cơ chế demo đang chạy.
 
 ## 2. Bối cảnh và cốt truyện
 
@@ -28,10 +30,12 @@ Sự thật này **không được kể thẳng ở màn mở đầu**. Người
 | --- | --- | --- |
 | Bắt đầu ván (`lib.rs`) | *"Mưa cuối cùng đã tạnh. Ba người sống sót ghép những mảnh gỗ của căn nhà cuối cùng thành một chiếc bè. Không còn đất liền trong tầm mắt."* | Thiết lập hoàn cảnh sinh tồn tức thời |
 | Lần vớt thủ công thứ 3 (`salvage.rs`) | *"Dưới đáy thùng có dòng chữ khắc ngược. Có lẽ còn những người khác ngoài kia."* | Dấu vết từ các nhóm sống sót khác hoặc vật thể bị bẻ ngược khi giao thoa chiều không gian |
-| Nửa đêm ngày 1, bước 320 (`production.rs`) | *"Nửa đêm. La bàn quay không ngừng. Dưới đáy biển có ánh đèn của một thành phố lạ."* | Từ trường dị thường và tàn tích/công trình ngoại lai nằm sâu dưới mặt nước |
+| Nửa đêm ngày 1, bước 320 (`lifecycle.rs`) | *"Nửa đêm. La bàn quay không ngừng. Dưới đáy biển có ánh đèn của một thành phố lạ."* | Từ trường dị thường và tàn tích/công trình ngoại lai nằm sâu dưới mặt nước |
 | Học **Giải mã tín hiệu** (`lib.rs`) | *"Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này. Đã mở hải trình mới."* | Xác nhận nguồn gốc liên chiều của Đại Hồng Thủy và mở đường ra vùng biển xa |
 
 ## 3. Cộng đồng sống sót và nhân vật
+
+Trên DEV, manh mối thứ hai xuất hiện khi giao đủ ba lượt hàng. Minh ưu tiên xây, An và Hải ưu tiên thu gom. Cả nhóm có thể chuyển nghề. Bảng dưới mô tả production.
 
 ### Ba thành viên khởi đầu (đã có ở `0.1.0`)
 
@@ -67,15 +71,16 @@ Cái chết vì tuổi già giữ vai trò cân bằng dài hạn (ngăn siêu n
 
 #### 3. Gacha chỉ số RPG, cấp độ (LV) và tính cách
 
-Tham khảo sự kết hợp giữa ***Evil Hunter Tycoon*** (phẩm chất chỉ số + cấp độ chiến đấu) và ***RimWorld*** (tính cách hai mặt + đời sống cộng đồng). Áp dụng từ **thành viên thứ 4 trở đi** (Minh, An, Hải giữ nền chỉ số khởi đầu cân bằng cố định):
+Tham khảo sự kết hợp giữa ***Evil Hunter Tycoon*** (phẩm chất chỉ số và kỹ năng theo class) và ***RimWorld*** (tính cách hai mặt + đời sống cộng đồng). Áp dụng từ **thành viên thứ 4 trở đi** (Minh, An, Hải giữ nền chỉ số khởi đầu cân bằng cố định):
 
-- **Người cứu vớt**: roll biên độ rộng toàn bộ chỉ số, cấp bậc tiềm năng và tính cách để săn các mảnh gen hiếm.
+- **Người cứu vớt** có hạng và từng chỉ số ngẫu nhiên. Hạng S luôn có chỉ số gốc và hệ số nhận XP cao hơn A. Tính cách và sở trường tạo khác biệt trong cùng hạng.
+- **LV nhân vật** tăng cả khi lao động dân sự. Người chơi chọn phân bổ điểm thuộc tính và kỹ năng. Mỗi nghề có cấp riêng, nhánh chuyên môn và cây kỹ năng. Xem [đề xuất ở mục 8](crew-design.md) để đối chiếu thông số thử.
 - **Thế hệ sinh sản**: roll có kế thừa từ nền bố–mẹ kèm xác suất đột phá lên bậc cao hơn hoặc xuất hiện đột biến hiếm.
 
 | Tầng hiển thị | Chỉ số | Vai trò & Ghi chú |
 | --- | --- | --- |
 | **Tầng sinh tồn** *(hiện gọn trên HUD)* | HP, Độ no, Mức nước, Giấc ngủ, Tinh thần, Thân nhiệt, Tuổi, Nghề & Cấp nghề | Cấp nghề tăng nhờ lao động trên bè; mở dần cảnh báo theo nấc khi thiếu thốn. |
-| **Tầng RPG / chiến đấu** *(mở ở bảng chi tiết / khi ra khơi)* | **LV**, **HP**, **Mana** *(Năng lượng dị thường)*, **ATK**, **DEF**, **Tốc độ**, **May mắn (LUCK)** | Gắn bối cảnh Đại Hồng Thủy liên chiều; mỗi chỉ số có bậc phẩm chất/tiềm năng (kiểu `C → B → A → S`). **LUCK** có ích ngay từ sinh tồn (tăng tỉ lệ vớt đồ hiếm, chế tạo tốt, né đòn và rơi vật phẩm hiếm khi đánh trùm). |
+| **Tầng RPG / chiến đấu** *(mở ở bảng chi tiết / khi ra khơi)* | **LV**, **HP**, **Mana** *(Năng lượng dị thường)*, **ATK**, **DEF**, **Tốc độ**, **May mắn (LUCK)** | Gắn bối cảnh Đại Hồng Thủy liên chiều; mỗi NPC mới có hạng bẩm sinh `C → B → A → S` với khoảng chỉ số gốc và hệ số XP riêng. **LUCK** có ích ngay từ sinh tồn (tăng tỉ lệ vớt đồ hiếm, chế tạo tốt, né đòn và rơi vật phẩm hiếm khi đánh trùm). |
 
 - **Tính cách (*Traits*)**: mỗi NPC roll `1–3` tính cách, gồm cả nhóm **ưu thế mạnh** (*Cơ bắp*, *Cảm ứng dị thường*, *Bàn tay vàng*, *Bản lĩnh biển*...) và nhóm **hai mặt / tật** (*Háu ăn*, *Nóng tính*, *Cầu toàn*, *Sợ bão*...) ảnh hưởng năng suất, mức tiêu hao, hòa khí trên bè và hiệu quả chiến đấu.
 
@@ -91,9 +96,10 @@ Mỗi NPC có **5 ô trang bị riêng**: **Mũ / Đầu**, **Áo & Quần (Thâ
 
 #### 5. AI tự chủ sinh hoạt & lấy trang bị (tham khảo *Evil Hunter Tycoon*)
 
-NPC tự vận hành theo nhu cầu gắn với **công trình thực trên bè** để người chơi tập trung quy hoạch không gian và chuỗi cung ứng:
+NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của người chơi. **Đặt xây và đặt sản xuất là hai quyết định riêng.** Người chơi chọn công thức và số lượng tại công trình. Chỉ khi có lệnh và người thao tác thì máy lọc mới tăng tiến độ theo tay nghề, tiêu nguyên liệu theo mốc và trả từng chai hoàn thành. Xem [ví dụ 10 chai ở mục 3](crew-design.md).
 
-- **Vòng sinh hoạt tự động**: đói → tự đi tới bếp/hàng ăn; khát → máy lọc/thùng nước; mệt/tụt tinh thần → lều ngủ hoặc khu giải trí/lửa trại; hỏng đồ thường hoặc chuyển mùa → kho trang bị tự lấy đồ phù hợp.
+- **Túi cá nhân** xem trong hồ sơ từng người. Gom đồ nhỏ theo chuyến, mang về kho chung khi gần đầy hoặc tải nặng. Giữ phần ăn và nước uống riêng, dùng hết tự quay lại lấy thêm. Túi đai và ba lô chế được tăng sức chứa khi đeo. Xem [quy tắc và ví dụ ở mục 6](crew-design.md).
+- **Vòng sinh hoạt tự động**: đói hoặc khát → dùng dự trữ cá nhân, ghé kho hoặc điểm cấp phát khi hết; mệt/tụt tinh thần → lều ngủ hoặc khu giải trí/lửa trại; hỏng đồ thường hoặc chuyển mùa → kho trang bị tự lấy đồ phù hợp.
 - **Ràng buộc kỹ thuật bắt buộc cho AI**:
   - **Đặt chỗ nguyên tử (*Atomic Reservation*)**: khóa ngay suất ăn, chỗ nghỉ, vị trí làm việc hoặc món đồ trong kho ngay khi NPC bắt đầu di chuyển; giải phóng sạch khi hoàn tất, bị ngắt, hủy công trình hoặc NPC qua đời để tránh tranh trùng / âm kho.
   - **Ngưỡng hồi đầy (*Hysteresis*)**: chỉ ngắt việc khi nhu cầu xuống dưới ngưỡng cảnh báo (ví dụ `< ~40%`), và đã vào công trình thì hồi đầy lên `~90–100%` mới quay lại làm việc để tránh chạy đi chạy lại liên tục.

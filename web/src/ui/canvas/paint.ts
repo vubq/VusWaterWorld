@@ -424,6 +424,15 @@ export function glyph(
         [12, 19],
       ])
       break
+    case 'play':
+      c.fillStyle = color
+      c.beginPath()
+      c.moveTo(6, 4)
+      c.lineTo(20, 12)
+      c.lineTo(6, 20)
+      c.closePath()
+      c.fill()
+      break
     case 'pause':
       c.fillStyle = color
       c.beginPath()
@@ -453,6 +462,17 @@ export function glyph(
       p([
         [17.5, 6.5],
         [6.5, 17.5],
+      ])
+      break
+    case 'back':
+      p([
+        [16, 5],
+        [8, 12],
+        [16, 19],
+      ])
+      p([
+        [8, 12],
+        [21, 12],
       ])
       break
     case 'arrow':

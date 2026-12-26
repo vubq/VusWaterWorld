@@ -47,7 +47,7 @@ test('queued actions advance revisions and only successful actions trigger cues'
   const api = {
     submit: async (revision, action) => {
       seen.push(revision)
-      if (action.type === 'assign') return { rejected: 'no' }
+      if (action.type === 'preference') return { rejected: 'no' }
       return { snapshot: { revision: revision + 1 } }
     },
   }
@@ -56,7 +56,7 @@ test('queued actions advance revisions and only successful actions trigger cues'
     { revision: 8 },
     { sync: (_, action) => audio(action), toast: () => {}, stop: assert.fail },
   )
-  await Promise.all(['collect', 'assign', 'tick', 'travel'].map((type) => send({ type })))
+  await Promise.all(['target', 'preference', 'tick', 'travel'].map((type) => send({ type })))
   assert.deepEqual(seen, [8, 9, 9, 10])
   assert.deepEqual(cues, ['salvage', 'departure'])
 })
@@ -213,16 +213,16 @@ test('camera keeps all four sea corners visible across zoom, rotation and raft s
   }
 })
 
-test('crew portraits use live needs, activity and job duration', async () => {
+test('crew portraits use live needs, rest and stamina', async () => {
   const { condition, progress, urgent } = await import('../web/src/game/condition.ts')
-  const p = { health: 100, hunger: 100, thirst: 95, job: 1, progress: 200 }
+  const p = { health: 100, hunger: 100, thirst: 95, job: 0, stamina: 50 }
   assert.equal(progress(p), 50)
   assert.equal(condition(p), 'Khỏe mạnh')
   assert.equal(urgent(p), false)
   assert.equal(condition({ ...p, thirst: 20 }), 'Khát nước')
   assert.equal(condition({ ...p, hunger: 15 }), 'Đói')
-  assert.equal(condition({ ...p, job: 4 }), 'Nghỉ ngơi')
-  assert.equal(progress({ ...p, job: 4 }), 0)
+  assert.equal(condition({ ...p, resting: true, stamina: 0 }), 'Nghỉ ngơi')
+  assert.equal(progress({ ...p, resting: true, stamina: 0 }), 0)
   assert.ok(urgent({ ...p, health: 20 }))
   assert.equal(urgent({ ...p, health: 0 }), false)
   assert.equal(progress({ ...p, health: 0 }), 0)
@@ -376,6 +376,35 @@ test('turning a sheet keeps the window opaque and resizes only the body, includi
   assert.equal(draw(b, 510), 130)
   reduce.matches = true
   assert.equal(draw(a, 520), 270)
+  const anchored = (height) => {
+    const f = sheet(height)
+    f.bottomAnchored = true
+    for (const rect of [f.sheetBody, ...f.regions, ...f.hits]) rect.y += 270 - height
+    return f
+  }
+  const tall = anchored(270),
+    short = anchored(130)
+  const mobile = (frame, time) => {
+    now = time
+    const f = animate(frame, { panel: 'settings' }, 400, 700)
+    const [header, body, footer] = f.regions
+    assert.equal(footer.y, 390)
+    assert.equal(body.y + body.h, footer.y)
+    assert.equal(header.y + header.h, body.y)
+    assert.equal(f.sheetBody.y, body.y)
+    assert.equal(f.hits[0].y, footer.y + 4)
+    assert.equal(f.hits[1].y, header.y + 5)
+    return body.h
+  }
+  assert.equal(mobile(tall, 530), 270)
+  reduce.matches = false
+  assert.equal(mobile(short, 540), 270)
+  const mid = mobile(short, 620)
+  assert.ok(mid > 130 && mid < 270)
+  assert.equal(mobile(tall, 620), mid)
+  assert.equal(mobile(tall, 820), 270)
+  reduce.matches = true
+  assert.equal(mobile(short, 830), 130)
 })
 
 test('bare-handed build pose loops seamlessly, stays asymmetric, crouches lower for floors, and keeps elbows bent', () => {
@@ -401,4 +430,55 @@ test('bare-handed build pose loops seamlessly, stays asymmetric, crouches lower 
     maxAsym = Math.max(maxAsym, Math.abs(stand.left.upperX - stand.right.upperX))
   }
   assert.ok(maxAsym > 0.35)
+})
+
+test('HUD camera buttons ease, accept direct input and respect reduced motion', async () => {
+  const { createViewport } = await import('../web/src/render/viewport.ts')
+  const old = globalThis.window,
+    ratio = globalThis.devicePixelRatio
+  const media = { matches: false }
+  try {
+    globalThis.window = {
+      addEventListener() {},
+      matchMedia() {
+        return media
+      },
+    }
+    globalThis.devicePixelRatio = 1
+    const renderer = {
+      domElement: { clientWidth: 800, clientHeight: 600 },
+      setPixelRatio() {},
+      setSize() {},
+    }
+    let angle = 0
+    const view = createViewport(
+      renderer,
+      (a) => (angle = a),
+      () => {},
+    )
+    const start = view.camera.right
+    view.rotate()
+    view.zoomStep(1.16)
+    view.advance(performance.now() + 80)
+    assert.ok(angle > 0 && angle < Math.PI / 2)
+    assert.ok(view.camera.right < start && view.camera.right > start / 1.16)
+    view.turn(0.1)
+    const stopped = angle
+    view.advance(performance.now() + 400)
+    assert.equal(angle, stopped)
+    view.reset()
+    view.advance(performance.now() + 300)
+    assert.ok(Math.abs(angle) < 1e-9)
+    assert.equal(view.camera.right, start)
+    media.matches = true
+    view.rotate()
+    assert.ok(Math.abs(angle - Math.PI / 2) < 1e-9)
+    view.reset()
+    assert.ok(Math.abs(angle) < 1e-9)
+  } finally {
+    if (old === undefined) delete globalThis.window
+    else globalThis.window = old
+    if (ratio === undefined) delete globalThis.devicePixelRatio
+    else globalThis.devicePixelRatio = ratio
+  }
 })

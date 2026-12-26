@@ -1,8 +1,27 @@
 import type { Game, Setup } from '../../game/types'
+export interface ItemWindow {
+  kind: 'item'
+  source: 'stock' | 'pocket' | 'float'
+  item: number
+  index: number
+  returnFocus: string
+}
+export interface BuildWindow {
+  kind: 'build'
+  building: number
+  returnFocus: string
+}
 export interface HudState {
   g: Game
   setup: Setup
   panel: string
+  selectedNpc: number | null
+  fromTeam: boolean
+  characterTab: 'stats' | 'pocket' | 'skills' | 'social'
+  layers: (ItemWindow | BuildWindow)[]
+  facing: number
+  chosenSkill: number
+  floatId: number
   person: number
   selection: number
   sound: boolean
@@ -13,6 +32,7 @@ export interface HudState {
   placing: number
   site: number | null
   confirmSite: boolean
+  gains?: [number, number][]
   notice: string
   focus: string
   hover: string
@@ -42,8 +62,11 @@ export interface Region extends Rect {
 export interface Frame {
   regions: Region[]
   hits: Hit[]
+  preview?: { person: number; angle: number; inset: number }
   page?: Page
   sheetCount: number
+  bottomAnchored?: boolean
+  overlay?: Region[]
   sheetBody?: Rect
   detailSheet?: number
   tabKeys?: string[]
@@ -53,11 +76,6 @@ export interface Chip {
   text: string
   danger?: boolean
   accent?: boolean
-}
-export interface Vital {
-  icon: string
-  value: number
-  danger?: boolean
 }
 export interface Row {
   breakBefore?: boolean
@@ -71,12 +89,19 @@ export interface Row {
   disabled?: boolean
   active?: boolean
   danger?: boolean
-  kind?: 'slider' | 'section' | 'vitals' | 'inspector'
-  layout?: 'build-grid' | 'bag-grid' | 'crew-tab' | 'job-grid' | 'tech-grid' | 'map-pin' | 'zone-grid'
+  kind?: 'slider' | 'section' | 'inspector'
+  cell?: [x: number, z: number]
+  layout?:
+    | 'site-grid'
+    | 'build-grid'
+    | 'bag-grid'
+    | 'haul-grid'
+    | 'order-grid'
+    | 'research'
+    | 'map-pin'
+    | 'zone-grid'
   chips?: Chip[]
   badge?: Chip
-  vitals?: Vital[]
-  pips?: [filled: number, total: number]
   pin?: [nx: number, ny: number]
 }
 export interface Page {

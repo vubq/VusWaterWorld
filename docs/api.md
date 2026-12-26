@@ -7,15 +7,15 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ cả web và API cù
 ## Vòng đời một ván
 
 1. [Trình duyệt](../web/src/app/api.ts) tạo mã từ 16 byte ngẫu nhiên, biểu diễn bằng 32 ký tự hex và lưu ở `localStorage["ocean.save"]`. Máy chủ chấp nhận cả chữ hoa và chữ thường, dùng nguyên chuỗi làm khóa.
-2. `GET /api/world/{id}` trả JSON `Setup` gồm `revision`, `game`, `build`, `research` và `travel`. Mã hợp lệ chưa tồn tại nhận ván mặc định ở phiên bản 0. GET không ghi hàng mới.
-3. `POST /api/world/{id}` nhận JSON `{"revision":0,"action":{"type":"collect","slot":0}}` với `Content-Type: application/json`. Dùng phiên bản lấy từ phản hồi gần nhất.
+2. `GET /api/world/{id}` trả JSON `Setup` gồm `revision`, `game`, `professions`, `buildable`, `build`, `research` và `travel`. Mã hợp lệ chưa tồn tại nhận ván mặc định ở phiên bản 0. GET không ghi hàng mới.
+3. `POST /api/world/{id}` nhận JSON `{"revision":0,"action":{"type":"tick","steps":1}}` với `Content-Type: application/json`. Dùng phiên bản lấy từ phản hồi gần nhất.
 4. Mỗi POST thành công trả HTTP 200 với `Snapshot` gồm `revision` tăng 1 và toàn bộ `game`. Bảng giá chỉ đi kèm GET. Một lệnh tiến 12 bước cũng chỉ tăng một phiên bản.
 
 Mã ván cho phép đọc và thay đổi ván. Không đưa đường dẫn API thật, bản lưu hoặc log chứa mã vào báo lỗi. Hai khóa `ocean.volume` và `ocean.muted` chỉ lưu tùy chọn âm thanh ở trình duyệt. Đổi địa chỉ web có thể tạo mã khác dù hai địa chỉ dùng chung một máy chủ.
 
 ### Ví dụ có thể chạy
 
-Khởi động [máy chủ thử cổng 3111](testing.md#kiểm-thử-trình-duyệt). Chạy trong Bash với `curl` và Python 3. Ví dụ tạo mã mới, vớt ván, sau đó xác nhận phiên bản và số gỗ.
+Khởi động [máy chủ thử cổng 3111](testing.md#kiểm-thử-trình-duyệt). Chạy trong Bash với `curl` và Python 3. Ví dụ tạo mã mới, chạy một bước, sau đó xác nhận phiên bản và số gỗ.
 
 ```sh
 base=http://127.0.0.1:3111
@@ -23,26 +23,30 @@ id=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
 url="$base/api/world/$id"
 curl -fsS "$url" | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["revision"],s["game"]["stock"])'
 curl -fsS "$url" -H 'Content-Type: application/json' \
-  -d '{"revision":0,"action":{"type":"collect","slot":0}}' |
+  -d '{"revision":0,"action":{"type":"tick","steps":1}}' |
   python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["revision"],s["game"]["stock"])'
 ```
 
-Kết quả lần lượt là `0 [18, 8, 5, 24, 30, 0]` và `1 [21, 8, 5, 24, 30, 0]`. Gửi lại POST với phiên bản 0 sẽ nhận 409. Dùng phiên bản 1 để vớt lại cùng vị trí ngay lập tức sẽ nhận 422 vì chưa đủ 35 bước.
+Kết quả lần lượt là `0 [18, 8, 5, 24, 30, 0]` và `1 [18, 8, 5, 24, 30, 0]` với cấu hình mặc định. Gửi lại POST với phiên bản 0 sẽ nhận 409.
 
-## Chín loại lệnh
-
-Mỗi ví dụ trong bảng là giá trị của trường `action`. Tất cả chỉ số bắt đầu từ 0.
+## Lệnh trên DEV
 
 | JSON | Điều kiện và kết quả |
 | --- | --- |
 | `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game |
-| `{"type":"collect","slot":0}` | Vị trí 0–11 đã sẵn sàng và còn chỗ nhận ít nhất một tài nguyên |
-| `{"type":"assign","person":0,"job":2}` | Người 0–2 còn sống, việc 0–4. Rút khỏi công trường nếu đang xây. Chỉ đổi nghề mới xóa tiến độ nghề cũ |
-| `{"type":"build","kind":0,"x":3,"z":0}` | Loại 0–3, tọa độ nguyên từ −5 đến 5, đúng quy tắc đặt ô. Tạo công trường 0%, chưa trừ kho |
-| `{"type":"staff","x":3,"z":0,"person":1}` | Phân hoặc thay bằng người còn sống và chưa xây ở nơi khác. Gửi `person: null` để dừng |
-| `{"type":"cancel_build","x":3,"z":0}` | Hủy công trường đang có, giữ nguyên lượng đã trừ khỏi kho |
-| `{"type":"research","tech":2}` | Công nghệ 0–2 chưa học và đủ chi phí |
-| `{"type":"travel","zone":1}` | Vùng 0–2 khác nơi hiện tại, đã học công nghệ 2 và đủ khẩu phần |
+| `{"type":"target","slot":0,"id":13,"mode":1}` | Đọc ID thực từ objects[slot]. 1 ưu tiên, 0 tự chọn, −1 bỏ qua. ID đã trôi qua bị từ chối |
+| `{"type":"preference","person":0,"skill":4}` | Ưu tiên nghề có trong professions. 0 thu gom, 4 xây dựng |
+| `{"type":"recall","person":0}` | Gọi về giao hàng và nghỉ nhận việc 30 bước |
+| `{"type":"shift","person":0,"shift":1}` | 0 linh hoạt, 1 ngày, 2 đêm |
+| `{"type":"teach","person":0,"mentor":1}` | Chọn người hướng dẫn hoặc null để ngừng |
+| `{"type":"learn","person":0,"skill":4,"branch":1}` | 1 cơ bản, 2 hoặc 3 chuyên sâu. Nâng tiếp cùng nhánh |
+| `{"type":"equip","person":0,"gear":75}` | Lệnh tương thích đang khóa. Máy chủ từ chối và giữ nguyên ván |
+| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Chỉ sàn, tọa độ −5 đến 5, ô nước kề bè. Tự chọn thợ |
+| `{"type":"staff","x":3,"z":0,"person":1}` | Chỉ định thợ. null để bỏ chỉ định và tạm dừng |
+| `{"type":"priority","x":3,"z":0,"priority":2}` | 0 dừng, 1 thường, 2 ưu tiên |
+| `{"type":"cancel_build","x":3,"z":0}` | Hủy công trường. Hàng chưa lắp về kho |
+| `{"type":"research","tech":2}` | Chỉ mở tín hiệu hải trình |
+| `{"type":"travel","zone":1}` | Vùng 0–2 khác hiện tại, đủ phí, đã giải mã và không còn người bơi hoặc đang theo vật |
 | `{"type":"restart"}` | Đặt lại toàn bộ `game` trên cùng mã ván, tăng `revision`. Đây là lệnh duy nhất hợp lệ khi cả nhóm đã mất |
 
 Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [kiểu và luật Rust](../crates/simulation/src/lib.rs) và [bộ xử lý HTTP](../crates/server/src/api.rs).
@@ -59,17 +63,15 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.sites` | Công trường theo thứ tự đặt, tối đa một công trường mỗi tọa độ |
 | `game.tech` | 3 cờ boolean cho Lọc nhiều tầng, Lưới đôi, Giải mã tín hiệu |
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép |
-| `game.drift` | 12 mốc bước tuyệt đối. Vị trí i có thể vớt khi `drift[i] <= ticks`. Loại vật theo `i % 4` là ván, thùng gỗ, bó ván, thùng tròn |
-| `game.collected` | Tổng lần vớt thủ công thành công |
+| `game.objects`, `game.drift` | 12 vật có ID theo vòng trôi, vị trí tương đối ×100, tốc độ, ưu tiên và hàng. Trường `equipment` giữ cho ván cũ. Vật xuất hiện khi drift[i] ≤ ticks |
+| `game.extra` | Hàng ID 6–11. Đang dùng 7 vỏ chai, 9 xơ, 10 vải |
+| `game.gear`, `game.drops` | Dữ liệu trang bị cũ, đã tắt hiệu ứng và mượn đồ. Hàng chờ nhập kho dạng [x,z,hàng] |
+| `game.collected` | Số lượt thu hồi đã giao thành công, một kiện có thể được chia thành nhiều chuyến |
 | `game.log` | Tối đa 20 chuỗi, mới nhất trước |
 
-Mỗi công trường có `kind,x,z`, chỉ số `worker` hoặc `null`, số bước đã làm `work` trên `total`, hai mảng vật tư `spent` và `cost` cùng thứ tự kho. Giá và số bước được chốt khi đặt. `route` là các điểm `[x,z]` đến ô đứng cạnh công trường, `arrival` là bước đến nơi. Chỉ tiến hành ở bước sau khi đến. Dừng sẽ xóa đường đi, giữ nguyên tiến độ và vật tư đã dùng.
+`Site` có tọa độ, loại, `worker` thực hiện, `assigned` chỉ định, `priority`, đường và mốc tới nơi. `WorkOrder` trải phẳng trong JSON gồm `work,total,cost,supplied,spent,fraction,credit`. Ở đơn vị công n, số vật tư lắp lũy kế bằng `round(sum(cost) × n / total)`. Hàng ở kho, đang mang, đã tập kết và đã dùng được hạch toán riêng.
 
-Máy chủ đặt mục tiêu tổng số vật tư đã trừ ở bước làm việc thứ `n` bằng `round(sum(cost) × n / total)`, làm tròn nửa lên. Phân bổ theo thứ tự kho cho đến hết giá từng loại, chỉ trừ phần tăng kể từ bước trước. Thiếu bất kỳ phần nào thì giữ nguyên toàn bộ bước đó và thử lại vào bước sau. Khi `work == total`, công trường chuyển sang `buildings` trong cùng lệnh.
-
-Mỗi `Person` có `health`, `hunger` và `thirst` trên thang 0–100. `job` lần lượt là 0 vớt, 1 câu, 2 lọc, 3 nghiên cứu, 4 nghỉ. `xp` có bốn phần tử cho bốn nghề sản xuất. `progress` là điểm công việc đang làm, được đổi thành phần trăm ở [condition.ts](../web/src/game/condition.ts).
-
-Mỗi giá là một mảng sáu số theo thứ tự kho. `build` chứa bốn giá cho sàn, máy lọc, lưới cá, bàn nghiên cứu. `research` chứa ba giá theo thứ tự công nghệ. `travel` là một giá dùng chung. [default.toml](../config/balance/default.toml) định nghĩa các giá.
+`Person` có ID ổn định, `job` ưu tiên, `xp` và `branches` theo ID nghề. Các ô 1–3 giữ lịch sử. `pos` là ô sàn, `water` dùng đơn vị như vật trôi. `target` giữ chỗ theo slot, `haul` xác định công trường của vật tư trong túi. `cargo` lưu lượng hàng cần giao. Để tính bốn ô và tải trọng, cộng `meals`, `bottles` và `empty` lần lượt vào các ID 3, 4 và 7 trước khi chia chồng. Phần cá nhân không được tính là hàng cần giao. `found` của ván cũ chiếm một ô đến khi giao. Xem [kiểu dữ liệu](../web/src/game/types.ts). Hai lệnh cũ `collect` và `assign` đã gỡ.
 
 ## Ghi đồng thời và lỗi
 
@@ -87,6 +89,6 @@ Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đ
 
 ## SQLite và thay đổi định dạng
 
-[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` riêng cho định dạng JSON (hiện 2). Khi đọc ván phiên bản 1, Rust khởi tạo `sites` rỗng và giữ nguyên toàn bộ công trình hoàn thành. GET không sửa dữ liệu. Lần ghi thành công tiếp theo lưu phiên bản 2. Máy chủ cũ không đọc được ván đã ghi phiên bản 2, cần kiểm tra bản sao trước khi quay lui. [storage](../crates/storage/src/lib.rs) từ chối schema mới hơn hoặc định dạng không hỗ trợ.
+[Migration](../migrations/) chạy trong giao dịch SQLite. `PRAGMA user_version` theo dõi schema (hiện 2). Bảng `environment` đánh dấu dev, production hoặc local. Bảng `saves` giữ `id`, `revision`, JSON `data` và `format_version` JSON (DEV hiện 3). Khi đọc 1 hoặc 2, Rust chuyển hồ sơ, XP, giữ sàn và tiến độ sàn, loại công trình mẫu ID 1–3 và hoàn vật tư. GET không ghi. POST hợp lệ tiếp theo lưu định dạng 3. Máy chủ cũ cần bản sao trước nâng cấp để quay lui. Lệnh kiểm tra DB đọc từng ván, mã hóa rồi giải mã lại và so sánh trong bộ nhớ.
 
 `revision` chỉ theo dõi thứ tự ghi. Ngoại trừ giá và thời lượng đã chốt của công trường, bảng giá, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV có thể tạo thêm bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#kiểm-tra-bản-sao-sqlite).

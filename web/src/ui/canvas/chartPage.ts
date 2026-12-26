@@ -1,9 +1,10 @@
+import { planSlot } from './buildPlan'
+import { goodsTile, planTile, siteTile } from './cargoTiles'
 import { paginate, type Band } from './pagination'
 import { notice } from './notice'
 import type { Chip, Rect, Row } from './types'
 import { PaperFrame } from './paperFrame'
 import { page } from './panels'
-import { condition } from '../../game/condition'
 import {
   art,
   woodFrame,
@@ -20,7 +21,6 @@ import {
   heading,
   socket,
   measureText,
-  medallion,
   paper,
   ink,
   pale,
@@ -77,7 +77,18 @@ interface Entry {
 
 export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const { s, redraw } = f
-  const w = Math.floor(Math.min(safe.w, side ? 462 : 442)),
+  const w = Math.floor(
+      Math.min(
+        safe.w,
+        (s.panel === 'build' && s.setup.buildable.length === 1) ||
+          s.panel === 'float' ||
+          s.panel === 'bag'
+          ? 370
+          : side
+            ? 462
+            : 442,
+      ),
+    ),
     pad = w < 360 ? 12 : 16,
     compact = safe.h < 390,
     head = compact ? 50 : 54,
@@ -132,26 +143,38 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       const layout = row.layout
       const group: Row[] = []
       while (i < rows.length && rows[i].layout === layout) group.push(rows[i++])
-      const gap = layout === 'job-grid' && w < 400 ? 4 : compact ? 5 : 8
-      const cols = layout === 'job-grid' ? 5 : layout === 'build-grid' ? 2 : 3
-      const cw = (rowW - gap * (cols - 1)) / cols
+      const gap = compact ? 5 : 8
+      const cols =
+        layout === 'bag-grid' || layout === 'build-grid'
+          ? 4
+          : layout === 'site-grid'
+            ? Math.min(2, group.length)
+            : layout === 'research'
+              ? 1
+              : layout === 'haul-grid'
+                ? Math.min(3, group.length)
+                : 3
+      const gridW = (rowW - gap * (cols - 1)) / cols
+      const cw =
+        layout === 'bag-grid'
+          ? Math.min(gridW, Math.max(44, Math.floor((safe.h - top - 12 - 2 * gap) / 3)))
+          : gridW
       for (let start = 0; start < group.length; start += cols) {
         const slice = group.slice(start, start + cols)
-        const costs = slice.map((r) => prices(r.chips, cw - 18))
-        const cellH =
-          layout === 'build-grid'
-            ? 69 + Math.max(...costs.map((v) => v.height))
-            : {
-                'crew-tab': compact ? 72 : 76,
-                'job-grid': compact ? 82 : 84,
-                'tech-grid': 82,
-                'bag-grid': 76,
-                'zone-grid': 74,
-              }[layout]
+        const costH = Math.max(...slice.map((r) => Math.ceil((r.chips?.length ?? 0) / 3))) * 36
+        const cellH = {
+          'build-grid': cw,
+          'site-grid': 62,
+          research: 128 + costH,
+          'bag-grid': cw,
+          'order-grid': 60,
+          'haul-grid': compact ? 55 : 68,
+          'zone-grid': 74,
+        }[layout]
         slice.forEach((r, idx) =>
           entries.push({
             row: r,
-            x: pad + idx * (cw + gap),
+            x: pad + ((gridW - cw) * cols) / 2 + idx * (cw + gap),
             y: total,
             w: cw,
             h: cellH,
@@ -159,37 +182,15 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
             title: [r.title],
             detail: [],
             valueW: 0,
-            cost: costs[idx],
           }),
         )
         bands.push({
           y: total,
           h: cellH,
-          keepNext:
-            layout === 'job-grid' ||
-            layout === 'zone-grid' ||
-            layout === 'tech-grid' ||
-            layout === 'crew-tab',
+          keepNext: layout === 'zone-grid' || (layout === 'haul-grid' && start + cols >= group.length),
         })
         total += cellH + gap
       }
-      continue
-    }
-    if (row.kind === 'vitals') {
-      entries.push({
-        row,
-        x: pad,
-        y: total,
-        w: rowW,
-        h: compact ? 49 : 59,
-        lead: 0,
-        title: [row.title],
-        detail: [],
-        valueW: 0,
-      })
-      bands.push({ y: total, h: compact ? 49 : 59 })
-      total += compact ? 54 : 67
-      i++
       continue
     }
     if (row.kind === 'inspector') {
@@ -245,14 +246,14 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const index = Math.min(s.sheet, count - 1)
   const { start: off, end } = sheets[index]
   const nav = count > 1 ? footer : 0
-  // Anchor the header for the entire chapter. Reserve enough texture space for
+  // Mobile sheets grow upward from the safe bottom edge. Reserve enough texture space for
   // the largest page, but lay out the footer immediately below the current rows.
   const heightFor = (rows: number) => Math.min(maxH, Math.max(146, top + rows + nav + 10))
   const capacity = heightFor(Math.max(...sheets.map((v) => v.end - v.start)))
   const h = heightFor(end - off)
   const x = side ? safe.x + safe.w - w : Math.round(safe.x + (safe.w - w) / 2)
-  const y =
-    !side && f.h > f.w ? safe.y + safe.h - capacity : Math.round(safe.y + (safe.h - capacity) / 2)
+  f.frame.bottomAnchored = f.h > f.w || f.h < 480
+  const y = f.frame.bottomAnchored ? safe.y + safe.h - h : Math.round(safe.y + (safe.h - capacity) / 2)
   const view = h - top - nav - 8
   const scale = Math.min(1, view / Math.max(1, end - off))
   const inset = (w * (1 - scale)) / 2
@@ -261,15 +262,16 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
   const detail = entries.find((e) => e.row.kind === 'inspector')
   if (detail) f.frame.detailSheet = sheets.findIndex((v) => detail.y >= v.start && detail.y < v.end)
 
-  if (count > 1 && s.panel === 'team') {
-    const member = p.rows.find((r) => r.layout === 'crew-tab' && r.active)
-    if (member) p.headerChip = { icon: member.key!, text: member.title }
-  }
   const closable = s.panel !== 'end'
   f.hit(closable ? 'close' : '', 'Trở về bè', 0, 0, f.w, f.h, false, 'shield')
-  f.hit('', 'Hải đồ', x, y, w, h, false, 'shield')
+  f.hit('', p.title, x, y, w, h, false, 'shield')
   if (closable) f.hit('close', 'Đóng', x + w - 53, y + 5, 48, 48)
   const tabs: string[] = closable ? ['close'] : []
+  if (s.panel === 'restart') {
+    f.hit('back', 'Quay lại', x + 8, y + 5, 48, 48)
+    tabs.push('back')
+    p.icon = 'back'
+  }
   for (const e of visible) {
     const r = e.row
     if (!r.key) continue
@@ -278,7 +280,11 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     const gap = slider ? 14 : 0
     f.hit(
       r.key,
-      r.title + (r.value ? ' · ' + r.value : ''),
+      r.layout === 'zone-grid' && r.value === 'Khóa'
+        ? r.title + ' · Cần Giải mã tín hiệu'
+        : r.layout === 'research' && r.disabled && r.chips?.some((q) => q.icon === 'science' && q.danger)
+          ? 'Tìm tri thức trong kiện trôi'
+          : r.title + (r.value ? ' · ' + r.value : ''),
       x + inset + (e.x + gap) * scale,
       y + top + (e.y - off) * scale,
       (e.w - gap * 2) * scale,
@@ -299,16 +305,16 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     }
   f.frame.tabKeys = tabs
 
-  const moods = s.panel === 'team' ? s.g.people.map(condition) : []
   f.region(
     'chart-sheet',
     { x, y, w, h: top - 2 },
-    [p.title, p.icon, p.headerChip, closable, f.state('close'), capacity],
+    [p.title, p.icon, p.headerChip, closable, f.state('close'), f.state('back'), capacity],
     (c) => {
       woodFrame(c, 1, 1, w - 2, capacity - 2, 14, paper)
       const chipW = p.headerChip ? chipWidth(p.headerChip, 24, 12) : 0
       const chipX = w - (closable ? 57 : 15) - chipW
       heading(c, w, head, p.icon ?? 'map', p.title, chipX - 69, redraw)
+      if (s.panel === 'restart') focus(c, 11, 7, 42, 42, f.state('back'))
       if (p.headerChip) drawChip(c, chipX, head / 2 - 10, 24, p.headerChip, redraw, 12)
       if (closable) {
         const cx = w - 29,
@@ -330,13 +336,13 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     { x, y: y + bodyY, w, h: h - bodyY - footerH },
     [
       s.panel,
+      s.panel === 'build' ? [s.g.buildings, s.g.sites.map((site) => [site.x, site.z])] : null,
       visible,
       compact,
       off,
       end,
       scale,
       visible.map((e) => e.row.key && f.state(e.row.key)),
-      moods,
     ],
     (c) => {
       c.translate(0, -bodyY)
@@ -398,69 +404,14 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
             )
           }
         }
-        if (r.layout === 'build-grid') {
-          tileFace(c, rx, ry, rw, rh, { disabled: r.disabled, danger: r.danger }, 10)
-          glyph(c, r.icon ?? 'build', rx + 8, ry + 5, 36, redraw, ink)
-          if (r.value) text(c, r.value, rx + rw - 10, ry + 23, 12, '#6d553a', true, 'right', rw - 60)
-          else if (r.badge) {
-            const bw = chipWidth(r.badge, 21, 11.5)
-            drawChip(c, rx + rw - bw - 9, ry + 12, 21, r.badge, redraw, 11.5)
-          }
-          text(c, r.title, rx + 10, ry + 51, 15, r.disabled ? '#655239' : ink, true, 'left', rw - 20)
-          cost(rx + 10, ry + 62)
-          if (!r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.layout === 'bag-grid') {
-          tileFace(c, rx, ry, rw, rh, { active: r.active, danger: r.danger && !r.active }, 10)
-          const cx = rx + rw / 2
-          glyph(c, r.icon ?? 'bag', cx - 20, ry + 6, 40, redraw, ink)
-          text(c, r.value ?? '', cx, ry + 59, 17, r.danger ? oxide : ink, true, 'center', rw - 10)
-
-          if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.layout === 'crew-tab') {
-          const id = Number(r.key!.slice(6))
-          tileFace(c, rx, ry, rw, rh, { active: r.active, danger: r.danger && !r.active }, 10)
-          const cx = rx + rw / 2
-          medallion(c, id, moods[id], cx, ry + 28, 21, redraw)
-          dot(c, cx + 17, ry + 41, 10, ink)
-          dot(c, cx + 17, ry + 41, 8.5, paper)
-          glyph(c, r.icon ?? 'hook', cx + 10, ry + 34, 14, redraw, ink)
-          if (r.danger) dot(c, rx + rw - 12, ry + 12, 4.5, oxide)
-          text(c, r.title, cx, ry + rh - 14, 15, ink, true, 'center', rw - 8)
-          if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.layout === 'job-grid') {
-          tileFace(c, rx, ry, rw, rh, { active: r.active }, 9)
-          const cx = rx + rw / 2
-          glyph(c, r.icon ?? 'hook', cx - 14, ry + 5, 28, redraw, ink)
-          text(c, r.title, cx, ry + 43, rw < 70 ? 12 : 13, ink, true, 'center', rw - 6)
-          if (r.value)
-            text(c, r.value, cx, ry + 58, 12, r.active ? sea : '#735435', true, 'center', rw - 8)
-          if (r.pips) {
-            const [filled, count] = r.pips
-            for (let k = 0; k < count; k++)
-              dot(c, cx + (k - (count - 1) / 2) * 7, ry + 70, 2.3, k < filled ? sea : '#c6a873')
-          }
-          if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.layout === 'tech-grid') {
-          tileFace(c, rx, ry, rw, rh, { active: r.active }, 10)
-          const cx = rx + rw / 2
-          glyph(c, r.icon ?? 'science', cx - 21, ry + 7, 42, redraw, ink)
-          text(c, r.title, cx, ry + 62, 14, ink, true, 'center', rw - 8)
-          if (r.value === '✓') {
-            dot(c, rx + rw - 12, ry + 12, 8.5, sea)
-            glyph(c, 'check', rx + rw - 17, ry + 7, 10, redraw, pale)
-          }
+        if (r.layout && r.layout !== 'zone-grid') {
+          c.save()
+          c.translate(rx, ry + (st === 'pressed' ? 1 : 0))
+          if (r.layout === 'build-grid') planSlot(c, r.icon, rw, redraw)
+          else if (r.layout === 'research') planTile(c, r, rw, rh, redraw)
+          else if (r.layout === 'site-grid') siteTile(c, r, rw, rh, s.g)
+          else goodsTile(c, r, rw, rh, redraw)
+          c.restore()
           if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
           continue
         }
@@ -485,29 +436,6 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
             rw - 8,
           )
           if (r.key && !r.disabled) focus(c, rx, ry, rw, rh - 2, st)
-          continue
-        }
-
-        if (r.kind === 'vitals') {
-          const vitals = r.vitals ?? []
-          const vw = rw / vitals.length
-          vitals.forEach((v, idx) => {
-            const vx = rx + vw * idx
-            glyph(c, v.icon, vx + 5, ry + 2, 24, redraw, ink)
-            text(c, String(v.value), vx + vw - 7, ry + 10, 15, v.danger ? oxide : ink, true, 'right')
-            meter(
-              c,
-              vx + 33,
-              ry + 20,
-              vw - 40,
-              v.value,
-              '#ddc499',
-              v.danger ? oxide : [jade, '#df9240', '#4198bb'][idx],
-              5,
-            )
-          })
-          glyph(c, 'star', rx + 7, ry + (compact ? 30 : 35), 17, redraw)
-          text(c, r.title, rx + 30, ry + (compact ? 39 : 44), 13, sea, true, 'left', rw - 34)
           continue
         }
 
@@ -587,13 +515,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
 
         if (r.key) {
           tileFace(c, rx, ry, rw, rh, { active: r.active, disabled: r.disabled, danger: r.danger }, 9)
-        } else {
-          rule(c, rx + 2, ry + rh - 1, rw - 4, '#e0cca1')
-        }
-        if (r.icon === 'milestone') {
-          dot(c, rx + 20, ry + rh / 2, 5, '#c5995b')
-          dot(c, rx + 20, ry + rh / 2, 3, paper)
-        } else if (r.icon) {
+        } else rule(c, rx + 2, ry + rh - 1, rw - 4, '#e0cca1')
+        if (r.icon) {
           glyph(c, r.icon, rx + 9, ry + Math.min(11, (rh - 24) / 2), 23, redraw, ink)
         }
         const tx = rx + e.lead,
@@ -624,7 +547,11 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
             rw - e.lead - 10,
           ),
         )
-        if (r.value)
+        if (r.key === 'sound') {
+          roundBox(c, rx + rw - 60, ry + 10, 50, 24, 12, r.active ? sea : '#735d49', ink)
+          dot(c, rx + rw - (r.active ? 22 : 48), ry + 22, 9, pale)
+          text(c, r.value!, rx + rw - 69, ry + 22, 14, ink, true, 'right')
+        } else if (r.value)
           text(
             c,
             r.value,

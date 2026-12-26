@@ -15,6 +15,7 @@ export function hudMotion(invalidate: () => void) {
     start = 0
   let resize: { from: number; to: number; at: number } | undefined
   const arrivals = new Map<string, number>()
+  let openedAt: number | undefined
   let hover = ''
 
   function bodyHeight(now: number, target: number) {
@@ -28,9 +29,12 @@ export function hudMotion(invalidate: () => void) {
 
   return (frame: Frame, state: HudState, w: number, h: number): Frame => {
     const panel = state.panel
-    if (frame === previous && !outgoing.length && !arrivals.size && !resize) return frame
+    if (openedAt === undefined && frame === previous && !outgoing.length && !arrivals.size && !resize)
+      return frame
     const now = performance.now()
-    if (!previous || width !== w || height !== h || reduce.matches) {
+    if (!frame.overlay || reduce.matches) openedAt = undefined
+    else if (!previous?.overlay) openedAt = now
+    if (frame.overlay || !previous || width !== w || height !== h || reduce.matches) {
       outgoing = []
       resize = undefined
       arrivals.clear()
@@ -45,7 +49,7 @@ export function hudMotion(invalidate: () => void) {
       } else if (
         before &&
         after &&
-        after.y === before.y &&
+        (frame.bottomAnchored ? after.y + after.h === before.y + before.h : after.y === before.y) &&
         frame.sheetCount > 1 &&
         previous.sheetCount > 1
       ) {
@@ -64,7 +68,10 @@ export function hudMotion(invalidate: () => void) {
       for (const id of arrivals.keys())
         if (id !== 'lift' && !frame.regions.some((r) => r.id === id)) arrivals.delete(id)
       for (const r of frame.regions) {
-        if (!['notice', 'hint', 'work-detail', 'placement', 'belt'].includes(r.id)) continue
+        if (
+          !['notice', 'hint', 'work-detail', 'placement', 'belt', 'delivery', 'npc-info'].includes(r.id)
+        )
+          continue
         if (
           !previous.regions.some((old) => old.id === r.id && (r.id !== 'hint' || r.stamp === old.stamp))
         )
@@ -77,6 +84,15 @@ export function hudMotion(invalidate: () => void) {
     height = h
     if (!outgoing.length && !arrivals.size && !resize) {
       displayed = panel ? frame.regions.filter(chart) : []
+      if (frame.overlay && openedAt !== undefined) {
+        const t = Math.min(1, (now - openedAt) / 135)
+        if (t < 1) {
+          invalidate()
+          const opacity = 1 - (1 - t) ** 3
+          return { ...frame, overlay: frame.overlay.map((r) => ({ ...r, opacity })) }
+        }
+        openedAt = undefined
+      }
       return frame
     }
 
@@ -92,13 +108,13 @@ export function hudMotion(invalidate: () => void) {
     const opening = slide('chart-sheet', 205)
     const body = frame.sheetBody
     const side = body && body.x > w * 0.25
-    const dx = side ? 12 * opening : 0,
-      dy = side ? 0 : 16 * opening
     const target = body?.h ?? 0
     const delta = bodyHeight(now, target) - target
+    const dx = side ? 12 * opening : 0,
+      dy = (side ? 0 : 16 * opening) - (frame.bottomAnchored ? delta : 0)
     const regions = frame.regions.map((r) => {
       if (chart(r)) {
-        if (!opening && (!delta || r.id === 'chart-sheet')) return r
+        if (!opening && (!delta || (!frame.bottomAnchored && r.id === 'chart-sheet'))) return r
         return {
           ...r,
           x: r.x + dx,

@@ -1,3 +1,4 @@
+import { characterStage } from './characterStage'
 import * as T from 'three'
 
 import { floatReach } from '../models/raft/floats'
@@ -26,10 +27,11 @@ import { selection } from './selection'
 import { weather } from './weather'
 export function createWorld(
   canvas: HTMLCanvasElement,
-  onPick: (hit: Pick, x: number, y: number) => void,
+  onPick: (hit: Pick | undefined, x: number, y: number) => void,
   onTurn: (angle: number) => void,
   onRain: (wet: boolean) => void,
   project: ProjectSite,
+  trackNpc: (locate: (id: number) => { x: number; y: number }) => void,
   speed: () => number,
   hudFrame?: HudFrame,
 ) {
@@ -77,6 +79,15 @@ export function createWorld(
   )
   const shadows = contactShadows(raft.deck)
   const pick = createPicker(view, building, raft.people, drift.targets)
+  const stage = characterStage(renderer)
+  let overlay: ReturnType<typeof createCanvasUi> | undefined
+  const screen = new T.Vector3()
+  function locate(id: number) {
+    raft.people[id].getWorldPosition(screen)
+    screen.y += entityScale * 1.05
+    screen.project(view.camera)
+    return { x: Math.round(((1 + screen.x) * view.w) / 2), y: Math.round(((1 - screen.y) * view.h) / 2) }
+  }
   const hover = selection(raft.deck, raft.people, () => loop.invalidate())
   bindGestures(canvas, view, pick, hover, onPick)
   let wet = false
@@ -88,7 +99,7 @@ export function createWorld(
     const pose = raft.animate(t, sea.uniforms.day.value, shadows.patch, sea.phases, sky, speed())
     if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
     wildlife(t)
-    drift.animate(t, view.h > view.w, building, sea.phases, sky.gain)
+    drift.animate(t, sea.phases, sky.gain)
     sea.updateWakes(pose)
     if (wet !== sky.rain > 0.08) {
       wet = !wet
@@ -108,7 +119,27 @@ export function createWorld(
     renderer.render(scene, view.camera)
     if (bake) light.trackDeck(raft.deck, true)
     // Never reflect/refract UI, and leave the world depth/color buffers intact.
-    if (uiPass && hudFrame) uiPass.draw(view.w, view.h, hudFrame(view.w, view.h).regions)
+    if (uiPass && hudFrame) {
+      trackNpc(locate)
+      const frame = hudFrame(view.w, view.h)
+      uiPass.draw(view.w, view.h, frame.regions)
+      const preview = frame.preview
+      const rect = preview && frame.regions.find((r) => r.id === 'chart-stage')
+      if (preview && rect) {
+        const inset = preview.inset
+        stage(
+          preview.person,
+          preview.angle,
+          { x: rect.x + inset, y: rect.y + 3, w: rect.w - 2 * inset, h: rect.h * 0.94 },
+          view.h,
+          t,
+        )
+      }
+      if (frame.overlay) {
+        overlay ??= createCanvasUi(renderer)
+        overlay.draw(view.w, view.h, frame.overlay)
+      }
+    }
   })
   invalidate = () => {
     loop.invalidate()
@@ -121,11 +152,16 @@ export function createWorld(
       splashes.clear()
       chips.clear()
     }
-    if (action?.type === 'collect') {
-      const { x, y, z } = drift.targets[action.slot].position
-      sea.splash(x, z, 1)
-      splashes.burst(x, y, z, sea.uniforms.time.value, 1)
-    }
+    if (action?.type === 'tick')
+      next.people.forEach((p, i) => {
+        const actor = raft.people[i]
+        if (!!actor.userData.wet !== p.swimming || (p.swimming && next.ticks % 2 === 0)) {
+          const { x, z } = actor.position
+          sea.splash(x, z, 0.6)
+          splashes.burst(x, 0, z, sea.uniforms.time.value, 0.43)
+        }
+      })
+    if (reset || action?.type === 'tick') drift.sync(next, time, reset, speed())
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
     building.sync(next.buildings, next.sites, action?.type === 'tick' ? time : undefined)
@@ -147,17 +183,19 @@ export function createWorld(
   }
   return {
     sync,
+    locate,
     rotate: view.rotate,
     preview: (kind: number) => {
       hover()
       building.preview(kind)
     },
-    changeZoom: view.changeZoom,
+    changeZoom: view.zoomStep,
     reset: view.reset,
     pause: loop.pause,
     invalidateUi: loop.invalidate,
     refreshUiAssets() {
       uiPass?.invalidatePaint()
+      overlay?.invalidatePaint()
       loop.invalidate()
     },
   }

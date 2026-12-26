@@ -34,6 +34,7 @@ export function renderLoop(renderer: T.WebGLRenderer, view: Viewport, draw: (tim
     last = ms
 
     renderer.info.reset()
+    view.advance(ms)
     draw(t)
     frames++
     if (ms - sample > 2200) {

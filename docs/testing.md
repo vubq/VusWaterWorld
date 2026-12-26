@@ -16,11 +16,13 @@ npm run build
 | --- | --- |
 | `npm run check` | TypeScript, [quy tắc phụ thuộc](../scripts/check-architecture.mjs), [kiểm thử client](../tests/client.test.mjs), kiểm thử Rust và Clippy với cảnh báo là lỗi |
 | `node --experimental-strip-types --test tests/client.test.mjs` | Ô xây, đồng hồ, ID model, hàng đợi, âm thanh, sóng và bọt biển, thời tiết, camera, chỉ số nhân vật |
-| `node scripts/cargo.mjs test -p simulation --locked` | [Luật vớt, xây, sản xuất, sinh tồn, nghiên cứu, đi biển và tính nhất quán theo tốc độ](../crates/simulation/tests/game.rs) |
+| `node scripts/cargo.mjs test -p simulation --locked` | [Thu hồi, điều phối, xây, 30 ngày sinh tồn, học nghề, hoàn vật tư, 4 ô túi, khóa trang bị, đi biển và tính nhất quán theo tốc độ](../crates/simulation/tests/game.rs) |
 | `node scripts/cargo.mjs test -p server --locked` | Đọc lại bản lưu và từ chối ghi phiên bản cũ trên SQLite trong bộ nhớ |
 | `npm run build` | Biên dịch web, tạo bản gzip cho JS/CSS, biên dịch Rust release. Chưa chạy thử trình duyệt ở bước này |
 
-HUD dùng cùng bề mặt WebGL với game. Bài smoke thao tác bằng tọa độ canvas và đối chiếu trạng thái máy chủ, không dùng DOM giả cho nút. Khi sửa HUD, kiểm tra 23 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
+HUD dùng cùng bề mặt WebGL với game. Bài smoke thao tác bằng tọa độ canvas và đối chiếu trạng thái máy chủ, không dùng DOM giả cho nút. Khi sửa HUD, kiểm tra 27 icon SVG ở thanh tài nguyên và trong bảng, biểu cảm của cả ba thành viên, các góc khung, kim la bàn khi xoay, tooltip hover/Tab/nhấn giữ ở menu dưới, và hai font `Baloo 2 Variable` + `Signika Variable` với dấu tiếng Việt. Bản build không cần bước đóng gói PNG và không được kéo WebP HUD cũ vào `web/dist/assets/`.
+
+Luồng HUD trên DEV cần thử cả phím tắt, giữ nút kỹ năng khóa, quay lại đúng trang cài đặt, nhận hàng trong kho, góc quay và tình huống mất kết nối ở màn hình ngang. Bài smoke tạo mười công trường trong ván cục bộ 320 px để kiểm tra nhãn khi thu nhỏ, ký hiệu ô, mở đúng công trường và thoát xác nhận bằng Esc. Khi đổi bố cục, thử cả màn hình có lề an toàn, kiểm tra va chạm vùng chạm và kích thước nút chính tối thiểu 44 px.
 
 ## Kiểm thử môi trường
 
@@ -42,6 +44,10 @@ python3 -m venv "$venv"
 - [smoke.py](../tests/smoke.py) trong [trình chạy cô lập](../tests/smoke_local.py) thao tác bằng tọa độ thật trên 1440×900, 390×844 và 844×390. Kiểm tra thêm kích thước hẹp 320×640, 667×375, lật trang bằng nút, phím và vuốt ngang, vùng chạm chính ≥44 px, ghi/lưu/tải lại và từ chối phiên cũ. QA dùng vùng vẽ chỉ đọc để tìm nút; mỗi lệnh đi qua sự kiện chuột, bàn phím hoặc cảm ứng, không có DOM thay thế. Test lỗi 409/mất kết nối/WebGL và thử lại. Ảnh kiểm tra opening-*, build-*, compact-* hoặc failure-* ở QA_OUT, mặc định thư mục tạm.
 - [models.py](../tests/models.py) tự khởi động Vite trên cổng cục bộ khả dụng, dùng API giả trong bản sao tạm. Test tạo GLB mẫu, kiểm tra model chưa liên kết, model hỏng, dùng chung hình học và số lần tải. Bài thử hiện giả định danh sách liên kết ban đầu rỗng. Khi tích hợp GLB thật lần đầu, cập nhật fixture để tiếp tục kiểm tra độc lập.
 - `GAME_URL` chỉ dùng cho smoke. Cả hai script hỗ trợ `CHROME_PATH` và `CHROME_FLAGS`. Mặc định chạy Chromium với SwiftShader. Nếu đã có Chrome tương thích, có thể đặt `CHROME_PATH` tới tệp thực thi và bỏ bước cài Chromium. Để đo GPU trên máy Linux có màn hình đồ họa, có thể dùng `CHROME_FLAGS='--enable-gpu --use-gl=angle --use-angle=gl'` và xác minh GPU thực tế được dùng.
+
+### Kiểm tra nhân vật
+
+Dùng ván thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hiện nút thông tin. Mở khung và xoay 3D. Thử từ thẻ Thành viên, chuyển đủ bốn tab, chọn ô túi rồi quay lại hai lần. Kiểm tra thời gian vẫn chạy, avatar không cắt tóc, các ô không chồng và HUD giữ tiêu điểm bàn phím. Kiểm tra 5 ô trang bị có khóa, chỉ nút xoay hoạt động. Khi NPC đã giao hàng, mở Túi và chạm thức ăn, nước. Kiểm tra đóng chi tiết bằng chạm ngoài, × và Esc vẫn ở đúng người và tab. Mở Kho, chọn vật phẩm bằng Tab và Enter, nhấn Esc để kiểm tra trả tiêu điểm. Kiểm tra mép dưới Cài đặt đứng yên khi đổi trang trên điện thoại dọc và ngang. Kiểm tra nút xây sàn hiện cả biểu tượng gỗ và dây.
 
 ### Kiểm tra trên thiết bị
 

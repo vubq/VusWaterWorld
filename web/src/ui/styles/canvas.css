@@ -24,28 +24,86 @@ body {
   outline: none;
   cursor: grab;
 }
+/* The compass is available before the renderer or the save is ready. */
+#embark,
 .boot-message {
   position: fixed;
   inset: 0;
   display: grid;
-  align-content: center;
-  text-align: center;
+  place-content: center;
   justify-items: center;
-  gap: 12px;
-  padding: 24px;
-  background: #142f37;
-  color: #fff1ce;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  color: #fff3d4;
+  font:
+    600 16px 'Signika Variable',
+    sans-serif;
+  background:
+    radial-gradient(ellipse at center, transparent 5%, #0c303c 95%),
+    repeating-linear-gradient(90deg, #96f9dd18 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(0deg, #96f9dd18 0 1px, transparent 1px 40px), #24686e;
+}
+#embark::before,
+.boot-message::before {
+  content: '';
+  width: clamp(56px, 13vh, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url('/compass.svg') center/contain no-repeat;
+  box-shadow:
+    0 0 0 2px #fbd98b,
+    0 0 0 7px #153e46,
+    0 0 0 8px #a8d8be77,
+    0 6px 20px #12242a;
+  margin-bottom: 12px;
+}
+#embark strong,
+.boot-message strong {
+  font:
+    800 clamp(26px, 5vh, 40px)/1.1 'Baloo 2 Variable',
+    sans-serif;
+  color: #ffe19b;
+  text-shadow: 0 3px #3d271d;
+}
+.boot-message span {
+  max-width: 32ch;
 }
 .boot-message button {
-  font: inherit;
-  font-weight: 700;
-  background: #f2c974;
-  color: #142f37;
-  border: 0;
-  padding: 12px 20px;
-  border-radius: 4px;
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 6px 28px;
+  color: #3d271d;
+  background: linear-gradient(#fff3bb, #f7bd64);
+  font:
+    800 18px 'Baloo 2 Variable',
+    sans-serif;
+  border: 2px solid #3d271d;
+  border-radius: 12px;
+  box-shadow: 0 3px #9c5b2e;
 }
-
+.boot-message button:focus-visible {
+  outline: 2px solid #ffe19b;
+  outline-offset: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #embark::before {
+    animation: seek-course 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes seek-course {
+  from {
+    transform: rotate(-35deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+@media (scripting: none) {
+  #embark {
+    display: none;
+  }
+}
 :root {
   --hud-safe-left: env(safe-area-inset-left, 0px);
   --hud-safe-right: env(safe-area-inset-right, 0px);

@@ -1,4 +1,5 @@
 # Gỗ, dây, kim loại, thức ăn, nước, tri thức. Giữ nguyên thứ tự ID.
+# Chỉ sàn (0) được mở. Các dòng cũ giữ thứ tự ID.
 build = [
   [4, 1, 0, 0, 0, 0],
   [6, 2, 3, 0, 0, 0],
@@ -17,5 +18,5 @@ loot = [
 ]
 respawn_ticks = 35
 needs_interval = 20
-# Vớt, câu, lọc, nghiên cứu
+# Hệ số bơi ra thu gom. Ba vị trí còn lại dự phòng để đọc cấu hình cũ.
 work_speed = [1, 1, 1, 1]

@@ -1,11 +1,12 @@
-use crate::{Balance, Game, economy::pay};
+use crate::{Balance, Game, catalog::key, crew::Cell};
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
-type Cell = (i16, i16);
 const NEIGHBORS: [Cell; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-const STATIONS: [Cell; 3] = [(-1, 1), (1, 2), (1, 0)];
+fn normal() -> u8 {
+    1
+}
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub struct Site {
@@ -13,44 +14,24 @@ pub struct Site {
     pub x: i16,
     pub z: i16,
     pub worker: Option<usize>,
-    pub work: u16,
-    pub total: u16,
-    pub cost: crate::Stock,
-    pub spent: crate::Stock,
+    #[serde(flatten)]
+    pub order: crate::WorkOrder,
     pub route: Vec<Cell>,
     pub arrival: u32,
+    #[serde(default)]
+    pub assigned: Option<usize>,
+    #[serde(default = "normal")]
+    pub priority: u8,
 }
-
 impl Site {
     pub(crate) fn release(&mut self) {
         self.worker = None;
         self.route.clear();
         self.arrival = 0;
     }
-
-    // Spread whole units across the work interval. Timber goes first, then
-    // lashings and fittings. Use cumulative targets so rounding cannot drift.
-    fn advance(&mut self, stock: &mut crate::Stock) -> bool {
-        let units = self.cost.iter().map(|&v| u32::from(v)).sum::<u32>();
-        let total = u32::from(self.total);
-        let mut due = ((units * u32::from(self.work + 1) + total / 2) / total) as u16;
-        let mut target = self.cost;
-        for amount in &mut target {
-            *amount = (*amount).min(due);
-            due -= *amount;
-        }
-        let payment = std::array::from_fn(|i| target[i] - self.spent[i]);
-        if pay(stock, &payment).is_err() {
-            return false;
-        }
-        self.spent = target;
-        self.work += 1;
-        self.work == self.total
-    }
 }
-
 impl Game {
-    fn floor(&self, x: i16, z: i16) -> bool {
+    pub(crate) fn floor(&self, x: i16, z: i16) -> bool {
         (x.abs() <= 2 && z.abs() <= 2) || self.buildings.contains(&(0, x, z))
     }
     pub(crate) fn build(
@@ -60,6 +41,9 @@ impl Game {
         z: i16,
         rules: &Balance,
     ) -> Result<(), &'static str> {
+        if !crate::BUILDABLE.contains(&kind) {
+            return Err("Chưa mở công trình này");
+        }
         let cost = rules.build.get(kind).ok_or("Công trình không hợp lệ")?;
         if !(-5..=5).contains(&x) || !(-5..=5).contains(&z) {
             return Err("Đã đến giới hạn bè");
@@ -84,18 +68,17 @@ impl Game {
             kind,
             x,
             z,
-            cost: *cost,
-            total: rules.build_ticks[kind],
-            work: 0,
-            spent: [0; 6],
+            order: crate::WorkOrder::new(rules.build_ticks[kind], *cost),
             worker: None,
             route: vec![],
             arrival: 0,
+            assigned: None,
+            priority: 1,
         });
         Ok(())
     }
 
-    fn site_index(&self, x: i16, z: i16) -> Result<usize, &'static str> {
+    pub(crate) fn site_index(&self, x: i16, z: i16) -> Result<usize, &'static str> {
         self.sites
             .iter()
             .position(|s| (s.x, s.z) == (x, z))
@@ -104,7 +87,25 @@ impl Game {
 
     pub(crate) fn cancel_build(&mut self, x: i16, z: i16) -> Result<(), &'static str> {
         let index = self.site_index(x, z)?;
-        self.sites.remove(index);
+        let site = self.sites.remove(index);
+        if let Some(i) = site.worker {
+            self.people[i].working = false;
+        }
+        for p in &mut self.people {
+            if p.haul == Some(key(x, z)) {
+                p.haul = None;
+                p.returning = true;
+            }
+        }
+        for (k, v) in site.order.supplied.into_iter().enumerate() {
+            let count = self.capacity().saturating_sub(self.stock[k]).min(v);
+            self.stock[k] += count;
+            if count < v {
+                let mut overflow = [0; 12];
+                overflow[k] = v - count;
+                self.drops.push((x, z, overflow));
+            }
+        }
         Ok(())
     }
 
@@ -115,26 +116,36 @@ impl Game {
         person: Option<usize>,
     ) -> Result<(), &'static str> {
         let index = self.site_index(x, z)?;
-        let Some(id) = person else {
-            self.sites[index].release();
-            return Ok(());
-        };
-        if !self.people.get(id).is_some_and(|p| p.health > 0) {
-            return Err("Không thể phân công");
+        if let Some(id) = person {
+            if self.living(id)?.swimming {
+                return Err("Chờ người bơi về bè");
+            }
+            let path = self
+                .route(self.people[id].pos, (x, z))
+                .ok_or("Không có lối đến")?;
+            self.release(id);
+            self.people[id].recall_until = 0;
+            for site in &mut self.sites {
+                if site.assigned == Some(id) {
+                    site.assigned = None
+                }
+            }
+            if let Some(old) = self.sites[index].worker {
+                self.release(old)
+            }
+            self.sites[index].route = path;
+            self.sites[index].worker = Some(id);
+            self.sites[index].assigned = Some(id);
+            self.sites[index].priority = 2;
+        } else {
+            if let Some(old) = self.sites[index].worker {
+                self.release(old)
+            }
+            self.sites[index].assigned = None;
+            self.sites[index].priority = 0;
         }
-        if self.sites.iter().any(|s| s.worker == Some(id)) {
-            return Err("Thành viên đang thi công");
-        }
-        let route = self
-            .route(STATIONS[id], (x, z))
-            .ok_or("Không có lối đến công trường")?;
-        let site = &mut self.sites[index];
-        site.worker = Some(id);
-        site.arrival = self.ticks + (route.len() as u32).div_ceil(2);
-        site.route = route;
         Ok(())
     }
-
     // Prefer clear deck over edge cargo tiles, and never cross facilities,
     // other sites, or central starter props unless no open route exists.
     fn step_cost(&self, cell: Cell) -> u16 {
@@ -155,7 +166,7 @@ impl Game {
 
     // Stand on an existing adjacent tile. Weighted search keeps routes around
     // buildings and starter props while keeping every connected tile reachable.
-    fn route(&self, start: Cell, goal: Cell) -> Option<Vec<Cell>> {
+    pub(crate) fn route(&self, start: Cell, goal: Cell) -> Option<Vec<Cell>> {
         let mut queue = BinaryHeap::from([Reverse((0u16, start))]);
         let mut dist = HashMap::from([(start, 0u16)]);
         let mut parent = HashMap::from([(start, start)]);
@@ -197,29 +208,83 @@ impl Game {
         Some(path)
     }
 
-    pub(crate) fn advance_sites(&mut self) {
-        // Stable placement order resolves contention for the last stock item.
-        let mut i = 0;
-        while i < self.sites.len() {
-            let site = &mut self.sites[i];
-            if let Some(worker) = site.worker {
-                if self.people[worker].health == 0 {
-                    site.release();
-                } else if self.ticks > site.arrival && site.advance(&mut self.stock) {
-                    let finished = self.sites.remove(i);
-                    self.buildings.push((finished.kind, finished.x, finished.z));
-                    self.record(
-                        [
-                            "Đã mở rộng sàn bè.",
-                            "Máy lọc nước bắt đầu hoạt động.",
-                            "Đã thả lưới cá.",
-                            "Đã dựng bàn nghiên cứu.",
-                        ][finished.kind],
-                    );
+    pub(crate) fn construct(&mut self, n: usize, i: usize) {
+        let (x, z) = (self.sites[n].x, self.sites[n].z);
+        let dest = key(x, z);
+        let order = &self.sites[n].order;
+        let need = order.remaining();
+        let deliver = self.people[i].haul == Some(dest);
+        if !deliver
+            && need
+                .iter()
+                .enumerate()
+                .any(|(k, &v)| v > 0 && self.stock[k] > 0)
+            && (order.supplied.iter().all(|&v| v == 0) || order.missing(&[0; 6]).is_some())
+        {
+            let store = self.nearest_store(i);
+            if !self.walk(i, store, "Đến kho lấy vật tư") {
+                return;
+            }
+            for (k, &v) in need.iter().enumerate() {
+                let p = &mut self.people[i];
+                let unit_weight = crate::crew::unit_weight(k);
+                let amount = v
+                    .min(self.stock[k])
+                    .min(p.stack(k))
+                    .min((p.capacity().saturating_sub(p.weight())) / unit_weight);
+                if amount == 0 || p.load() >= p.slots() {
                     continue;
                 }
+                p.cargo[k] = amount;
+                self.stock[k] -= amount;
+                p.haul = Some(dest);
             }
-            i += 1;
+            self.sites[n].arrival = self.ticks + 1;
+            return;
+        }
+        if !self.walk(
+            i,
+            (x, z),
+            if deliver {
+                "Giao vật tư"
+            } else {
+                "Đến công trường"
+            },
+        ) {
+            return;
+        }
+        let p = &mut self.people[i];
+        let site = &mut self.sites[n];
+        site.arrival = self.ticks;
+        if deliver {
+            for (k, v) in site.order.supplied.iter_mut().enumerate() {
+                let sent = need[k].min(p.cargo[k]);
+                *v += sent;
+                p.cargo[k] -= sent;
+            }
+            p.haul = None;
+        }
+        if site.order.missing(&[0; 6]).is_some() {
+            site.release();
+            p.reason = "Chờ vật tư".into();
+            return;
+        }
+        p.reason = "Đang xây".into();
+        p.working = true;
+        site.order.advance(p.rate(crate::catalog::CONSTRUCTION), i);
+        if site.order.complete() {
+            let finished = self.sites.remove(n);
+            self.buildings.push((finished.kind, x, z));
+            for (j, v) in finished.order.credit.iter().enumerate() {
+                if *v > 0 {
+                    self.credit(j, crate::catalog::CONSTRUCTION, u32::from(*v))
+                }
+            }
+            self.record(if finished.kind == 0 {
+                "Đã ghép sàn bè."
+            } else {
+                "Đã hoàn thiện công trình."
+            });
         }
     }
 }

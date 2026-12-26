@@ -25,6 +25,7 @@
 
 - Đọc [docs/world.md](docs/world.md) trước khi thiết kế tính năng hoặc nội dung cốt truyện mới để giữ đúng bối cảnh Đại Hồng Thủy và ranh giới mỹ thuật.
 - Giữ phong cách **Stylized 3D Low Poly – Isometric Diorama** kết hợp mặt nước bán hiện thực; giao diện HUD vẽ bằng SVG/code theo nét Hải đồ (giấy kem, gỗ sáng, ít chữ thường trực, ưu tiên icon và chỉ số, font Baloo 2 + Signika).
+- Quy ước HUD cho tính năng mới theo [hướng dẫn giao diện](docs/development.md). Ưu tiên biểu tượng, số lượng và nhãn ngắn. Chạm để mở mô tả và lệnh liên quan trong lớp chi tiết. Khi đóng, giữ nguyên cửa sổ cha, người, tab và trang đang xem.
 - Tách rõ địa hình, từng nhóm model, VFX, âm thanh và giao diện theo [docs/assets.md](docs/assets.md).
 - Các tệp `.glb` đặt trong `assets/inbox/` chỉ tích hợp thủ công vào game khi có yêu cầu cụ thể, không tự động thay thế theo tên tệp.
 

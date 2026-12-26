@@ -116,7 +116,7 @@ export function bindHudInput(canvas: HTMLCanvasElement, api: HudInput) {
         y,
         time: performance.now(),
         dragged: false,
-        canSwipe: f.sheetCount > 1 && inside(f.sheetBody, x, y) && hit?.kind !== 'slider',
+        canSwipe: !f.overlay && f.sheetCount > 1 && inside(f.sheetBody, x, y) && hit?.kind !== 'slider',
       }
       touches.set(e.pointerId, c)
       canvas.focus({ preventScroll: true })
@@ -134,14 +134,14 @@ export function bindHudInput(canvas: HTMLCanvasElement, api: HudInput) {
           /* disjoint synthetic input */
         }
       }
-      if (owner === 'ui' && enabled(hit)) {
-        info('pressed', hit!.key)
-        if (hit!.kind === 'slider') setSlider(hit!, x, false)
-        else if (e.pointerType !== 'mouse' && hit!.kind !== 'shield')
+      if (owner === 'ui' && hit?.key) {
+        if (enabled(hit)) info('pressed', hit.key)
+        if (hit.kind === 'slider' && enabled(hit)) setSlider(hit!, x, false)
+        else if (e.pointerType !== 'mouse' && hit.kind !== 'shield')
           c.timer = window.setTimeout(() => {
             if (c.owner === 'ui' && !c.dragged) {
               c.peek = true
-              info('hover', hit!.key)
+              info('hover', hit.key)
             }
           }, 420)
       }
@@ -163,7 +163,7 @@ export function bindHudInput(canvas: HTMLCanvasElement, api: HudInput) {
         if (ui) {
           take(e)
           canvas.style.cursor = enabled(h) && h?.kind !== 'shield' ? 'pointer' : 'default'
-          info('hover', enabled(h) && h?.kind !== 'shield' ? h!.key : '')
+          info('hover', h && h.kind !== 'shield' ? h.key : '')
         }
         return
       }

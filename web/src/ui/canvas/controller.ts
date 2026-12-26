@@ -1,8 +1,11 @@
+import { items } from '../../game/inventory'
+import { shortcut } from './commandBar'
 import type { Setup, Action, Game } from '../../game/types'
-import { units, structures, places, techs } from '../../game/catalog'
+import { structures, places, techs } from '../../game/catalog'
 import { availableCells } from '../../game/placement'
 import { siteKey } from '../../game/sites'
 import { hudMotion } from './motion'
+import { colonyIntent } from './colony'
 import { deck } from './deck'
 import { page } from './panels'
 import { workIntent } from './worksite'
@@ -24,7 +27,7 @@ interface Hooks {
   invalidate(): void
   sound: Sound
 }
-const pages = ['build', 'bag', 'team', 'science', 'map', 'log', 'goals', 'settings', 'restart', 'end']
+const pages = ['build', 'bag', 'team', 'science', 'map', 'settings', 'restart', 'end']
 const credits = [
   'https://opengameart.org/content/water-splashes',
   'https://creativecommons.org/licenses/by/3.0/',
@@ -34,6 +37,13 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     setup,
     g: setup.game,
     panel: '',
+    selectedNpc: null,
+    fromTeam: false,
+    characterTab: 'stats',
+    layers: [],
+    facing: 0,
+    chosenSkill: 0,
+    floatId: 0,
     person: 0,
     selection: 0,
     speed: 1,
@@ -50,12 +60,15 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     pressed: '',
     sheet: 0,
   }
+  let npcPoint: { x: number; y: number } | undefined
   const tags = new Map<number, { x: number; y: number }>()
   let lastSpeed = 1
   let dirty = true,
     width = 0,
     height = 0,
     expiry = 0,
+    deliveryExpiry = 0,
+    settingsPage = 0,
     pending = false,
     savedFocus = ''
   const animate = hudMotion(h.invalidate)
@@ -75,7 +88,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       width = w
       height = he
       dirty = false
-      cache = deck(s, w, he, tags, redraw)
+      cache = deck(s, w, he, tags, redraw, npcPoint)
       s.sheet = Math.min(s.sheet, cache.sheetCount - 1)
     }
     return animate(cache, s, w, he)
@@ -98,8 +111,16 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     s.confirmSite = false
   }
   function show(next: string, opener = '') {
+    if (next) s.gains = undefined
+    if (next === 'restart') settingsPage = s.sheet
+    if (next && !s.panel && s.speed) {
+      window.clearTimeout(expiry)
+      s.notice = ''
+    }
     if (next && !s.panel) savedFocus = s.focus ? opener || s.focus : ''
+    s.selectedNpc = null
     const switched = s.panel !== next
+    s.layers.length = 0
     s.panel = next
     if (switched) {
       s.sheet = 0
@@ -144,6 +165,53 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   }
   function action(key: string) {
     if (!key) return
+    const active = s.layers.at(-1)
+    if (active && !key.startsWith('speed')) {
+      if (active.kind === 'build' && key === 'place' + active.building && s.panel === 'build') {
+        const kind = active.building
+        if (!s.setup.buildable.includes(kind) || !availableCells(s.g.buildings, kind, s.g.sites).length)
+          return
+        h.sound.play('click')
+        show('')
+        cancelPlacement()
+        s.placing = kind
+        if (s.focus) s.focus = 'close'
+        h.preview(kind)
+        changed()
+        return
+      }
+      if (key === 'back' || key === 'close' || key === 'dismiss') {
+        const layer = s.layers.pop()!
+        s.hover = s.pressed = ''
+        const keyboard = !!s.focus
+        s.focus = ''
+        h.sound.play('close')
+        changed()
+        if (keyboard)
+          focus(
+            frame().tabKeys?.includes(layer.returnFocus)
+              ? layer.returnFocus
+              : s.panel === 'character'
+                ? 'pocket'
+                : 'close',
+          )
+      }
+      return
+    }
+    if (key === 'back') {
+      h.sound.play('page')
+      if (s.panel === 'restart') {
+        show('settings')
+        s.sheet = settingsPage
+        if (s.focus) s.focus = 'restart'
+      } else {
+        show(s.fromTeam ? 'team' : '')
+        if (s.fromTeam && s.focus) s.focus = 'person' + s.person
+      }
+      return
+    }
+    if (key === 'info' && s.selectedNpc !== null) key = 'person' + s.selectedNpc
+    if (!key.startsWith('speed')) s.selectedNpc = null
     if (key === 'next-page' || key === 'prev-page') {
       turnSheet(s.sheet + (key === 'next-page' ? 1 : -1))
       return
@@ -166,7 +234,27 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
+    if (
+      colonyIntent(
+        s,
+        key,
+        (next) => {
+          cancelPlacement()
+          show(next)
+        },
+        h.send,
+      )
+    ) {
+      if (['skills', 'stats', 'social', 'pocket'].includes(key)) h.sound.play('page')
+      else if (/^(spin|skill|float)/.test(key)) h.sound.play('click')
+      changed()
+      return
+    }
     if (workIntent(s, key, h.send)) {
+      if (key === 'trash-work' && s.focus) s.focus = 'keep-work'
+      if (key === 'keep-work' && s.focus) s.focus = 'trash-work'
+      if (key === 'hide-work' && s.focus) s.focus = 'build'
+      h.sound.play(key === 'hide-work' ? 'close' : 'click')
       changed()
       return
     }
@@ -186,35 +274,57 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       window.location.reload()
       return
     }
-    if (key === 'log' || key === 'map') h.sound.play('page')
-    else if (pages.includes(key) || /^item\d+$/.test(key) || (!s.panel && /^person\d+$/.test(key)))
+    if (s.panel === 'build' && /^plan\d+$/.test(key) && s.setup.buildable.includes(i)) {
+      s.layers.push({ kind: 'build', building: i, returnFocus: key })
+      s.pressed = s.hover = ''
+      if (s.focus) s.focus = 'dismiss'
       h.sound.play('open')
+      announce(structures[i])
+      changed()
+      return
+    }
+    const inspect = /^(item|inspect|cargo|driftItem)(\d+)(?:-(\d+))?$/.exec(key)
+    if (inspect) {
+      const [, prefix, id, ordinal] = inspect
+      const item = Number(id)
+      if (!items[item]) return
+      if (prefix === 'item') show('bag', key)
+      const source = prefix === 'cargo' ? 'pocket' : prefix === 'driftItem' ? 'float' : 'stock'
+      s.layers.push({
+        kind: 'item',
+        source,
+        item,
+        index: Number(ordinal ?? 0),
+        returnFocus: prefix === 'item' ? 'inspect' + id : key,
+      })
+      s.pressed = s.hover = ''
+      if (s.focus) s.focus = 'dismiss'
+      h.sound.play('open')
+      announce(items[item])
+      changed()
+      return
+    }
+    if (key === 'map') h.sound.play('page')
+    else if (pages.includes(key) || (!s.panel && /^person\d+$/.test(key))) h.sound.play('open')
     else if (!/^(job|tech|zone|confirm)/.test(key)) h.sound.play('click')
     if (pages.includes(key)) {
       cancelPlacement()
-      s.selection =
-        key === 'science'
-          ? s.panel === 'map' && !s.g.tech[2]
-            ? 2
-            : Math.max(0, s.g.tech.indexOf(false))
-          : 0
-      if (key === 'map') s.selection = s.g.zone
+      s.selection = key === 'map' ? s.g.zone : 0
       show(key, key)
       return
     }
     if (/^person\d+$/.test(key) && s.g.people[i]) {
       s.person = i
-      show('team', key)
+      s.fromTeam = s.panel === 'team'
+      s.characterTab = 'stats'
+      s.facing = 0
+      s.chosenSkill = s.g.people[i].job
+      cancelPlacement()
+      show('character', key)
       changed()
       return
     }
-    if (/^item\d+$/.test(key) && i < units.length) {
-      s.selection = i
-      show('bag', key)
-      changed()
-      return
-    }
-    if (/^(inspect|spot)\d+$/.test(key)) {
+    if (/^spot\d+$/.test(key)) {
       s.selection = i
       changed()
       const detail = frame().detailSheet
@@ -225,31 +335,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       speed(!i && !s.speed ? lastSpeed : i)
       return
     }
-    if (/^place[0-3]$/.test(key)) {
-      if (!availableCells(s.g.buildings, i, s.g.sites).length)
-        return toast(i ? 'Hãy xây thêm sàn bè trước' : 'Đã đạt giới hạn 11 × 11 ô')
-      show('')
-      s.site = null
-      s.placing = i
-      if (s.focus) s.focus = 'close'
-      h.preview(i)
-      changed()
-      return
-    }
-    if (/^job[0-4]$/.test(key)) {
-      h.send({ type: 'assign', person: s.person, job: i })
-      return
-    }
     if (/^tech[0-2]$/.test(key)) {
       h.send({ type: 'research', tech: i })
       return
     }
     if (/^zone[0-2]$/.test(key)) {
-      if (!s.g.tech[2]) {
-        s.selection = 2
-        show('science')
-        return
-      }
+      if (!s.g.tech[2]) return
       h.send({ type: 'travel', zone: i })
       return
     }
@@ -260,7 +351,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       }
       return
     }
-    if (['rotate', 'reset', 'plus', 'minus'].includes(key)) h.camera(key)
+    if (key === 'reset') h.camera(key)
   }
   bindHudInput(canvas, {
     frame,
@@ -284,11 +375,21 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     },
     key: (e) => {
       if (e.key === 'Escape') {
-        action('close')
+        if (e.repeat) return true
+        if (s.confirmSite) {
+          action('keep-work')
+          return true
+        }
+        if (!s.panel && s.placing < 0 && s.site === null && s.selectedNpc === null) {
+          action('settings')
+          return true
+        }
+        action((s.panel === 'character' && s.fromTeam) || s.panel === 'restart' ? 'back' : 'close')
         return true
       }
       if (
         s.panel &&
+        !s.layers.length &&
         ['PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) &&
         frame().sheetCount > 1
       ) {
@@ -296,6 +397,13 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         return true
       }
       if (s.panel === 'end' || e.altKey || e.ctrlKey || e.metaKey) return false
+      if (!s.panel && s.placing < 0 && s.site === null) {
+        const tool = shortcut(e.code)
+        if (tool) {
+          if (!e.repeat) action(tool)
+          return true
+        }
+      }
       if (e.code === 'Space' && !e.repeat) {
         speed(s.speed ? 0 : lastSpeed)
         return true
@@ -310,6 +418,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   function sync(next: Game, a?: Action) {
     const prior = s.g
     s.g = next
+    if (s.selectedNpc !== null && !next.people[s.selectedNpc]?.health) s.selectedNpc = null
     if (a?.type === 'restart') pending = false
     if (s.site !== null && !next.sites.some((t) => siteKey(t) === s.site)) {
       s.site = null
@@ -317,18 +426,30 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     const keys = new Set(next.sites.map(siteKey))
     for (const k of tags.keys()) if (!keys.has(k)) tags.delete(k)
-    if (a?.type === 'collect') {
-      const gains = next.stock
-        .map((n, i) =>
-          n > prior.stock[i] ? '+' + (n - prior.stock[i]) + ' ' + units[i].toLowerCase() : '',
-        )
-        .filter(Boolean)
-      if (gains.length) toast(gains.join(' · '))
+    if (!s.panel && a?.type === 'tick' && next.collected > prior.collected) {
+      // Only show net additions to storage, never projected loot or goods still at sea.
+      const before = [...prior.stock, ...prior.extra]
+      const gains: [number, number][] = []
+      ;[...next.stock, ...next.extra].forEach((n, i) => {
+        if (n > before[i]) gains.push([i, n - before[i]])
+      })
+      if (!gains.length) gains.push([-1, next.collected - prior.collected])
+      s.gains = gains
+      announce('Đã nhập kho · ' + (next.collected - prior.collected) + ' kiện')
+      clearTimeout(deliveryExpiry)
+      deliveryExpiry = window.setTimeout(() => {
+        s.gains = undefined
+        changed()
+      }, 1550)
+    }
+    if (a?.type === 'target') {
+      if (s.panel === 'float' && s.floatId === a.id) show('')
+      toast(a.mode > 0 ? 'Đã ưu tiên kiện hàng' : a.mode < 0 ? 'Đã bỏ qua' : 'Thủy thủ tự chọn')
     }
     if (a?.type === 'build') {
       cancelPlacement()
       s.site = siteKey(a)
-      toast('Đã đặt ' + structures[a.kind].toLowerCase() + ' · Chọn người xây')
+      announce('Đã đặt ' + structures[a.kind].toLowerCase() + ' · Tự phân công')
     }
     if (a?.type === 'research') toast('Đã học ' + techs[a.tech])
     if (a?.type === 'travel') {
@@ -340,6 +461,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       show('')
       speed(1)
       h.camera('reset')
+      s.gains = undefined
       s.person = s.selection = 0
       toast('Bắt đầu hải trình mới')
     }
@@ -356,7 +478,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       Math.floor(next.ticks / 20) !== Math.floor(prior.ticks / 20) &&
       next.people.some((p) => p.health && (p.thirst < 30 || p.hunger < 30))
     )
-      toast('Cạn khẩu phần! Phân công câu cá và lọc nước.')
+      toast('Thiếu khẩu phần · Ưu tiên kiện và thùng nước')
     if (!next.people.some((p) => p.health)) {
       speed(0)
       show('end')
@@ -370,6 +492,9 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       const f = frame()
       return structuredClone({
         person: s.person,
+        selectedNpc: s.selectedNpc,
+        characterTab: s.characterTab,
+        layers: s.layers,
         selection: s.selection,
         angle: s.angle,
         hover: s.hover,
@@ -387,7 +512,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         sheetBody: f.sheetBody,
         hits: f.hits,
         tabKeys: f.tabKeys,
-        regions: f.regions.map(({ id, x, y, w, h, stamp, opacity = 1 }) => ({
+        regions: [...f.regions, ...(f.overlay ?? [])].map(({ id, x, y, w, h, stamp, opacity = 1 }) => ({
           id,
           x,
           y,
@@ -405,6 +530,24 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     frame,
     sync,
     handle: action,
+    selectNpc(id: number | null, point?: { x: number; y: number }) {
+      if (id !== null) {
+        cancelPlacement()
+        h.sound.play('click')
+      }
+      npcPoint = point
+      s.selectedNpc = s.selectedNpc === id ? null : id
+      changed()
+    },
+    trackNpc(locate: (id: number) => { x: number; y: number }) {
+      if (s.selectedNpc === null || s.panel || s.pressed === 'info') return
+      const p = locate(s.selectedNpc),
+        old = npcPoint
+      if (old?.x !== p.x || old.y !== p.y) {
+        npcPoint = p
+        dirty = true
+      }
+    },
     stop: () => speed(0),
     toast: (str: string) => {
       pending = false

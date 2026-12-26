@@ -1,6 +1,6 @@
 import type { Rect } from './types'
 import { PaperFrame } from './paperFrame'
-import { workStatus } from './worksite'
+import { workStatus, cellName } from './worksite'
 import { percent, siteKey } from '../../game/sites'
 import { structures, crew } from '../../game/catalog'
 import { resources } from '../assets/art'
@@ -9,7 +9,9 @@ import {
   woodFrame,
   enamel,
   tileFace,
-  drawChip,
+  socket,
+  dot,
+  pale,
   text,
   glyph,
   ink,
@@ -25,15 +27,18 @@ import {
   sea,
 } from './paint'
 
-const art = ['floor', 'filter', 'net', 'bench']
+const art = ['floor']
 
 export function workCard(f: PaperFrame, safe: Rect) {
   const { s, redraw } = f,
     g = s.g,
     site = g.sites.find((v) => siteKey(v) === s.site)
   if (!site) return
-  const w = Math.min(safe.w, 418),
-    h = 148,
+  // In landscape keep the middle of the raft visible above the orders.
+  const compact = safe.h < 480 && safe.w >= 470
+  const summaryW = compact ? 170 : 0
+  const w = Math.min(safe.w, compact ? 490 : 418),
+    h = compact ? 110 : 148,
     x = Math.round(safe.x + (safe.w - w) / 2),
     y = safe.y + safe.h - h
   f.hit('', 'Công trường', x, y, w, h, false, 'shield')
@@ -53,13 +58,13 @@ export function workCard(f: PaperFrame, safe: Rect) {
   }
   const list: Button[] = []
   if (s.confirmSite) {
-    const bw = (w - 22) / 2
+    const bw = (w - summaryW - 22) / 2
     list.push(
       {
         key: 'keep-work',
         name: 'Giữ lại',
         label: 'Giữ lại công trường',
-        start: 8,
+        start: summaryW + 8,
         width: bw,
         off: false,
       },
@@ -67,39 +72,47 @@ export function workCard(f: PaperFrame, safe: Rect) {
         key: 'remove-work',
         name: 'Hủy xây',
         label: 'Hủy xây · mất vật tư đã dùng',
-        start: 13 + bw,
+        start: summaryW + 13 + bw,
         width: bw,
         off: false,
         danger: true,
       },
     )
   } else {
-    const extra = site.worker === null ? 1 : 2,
-      personW = (w - 14 - 44 * extra) / g.people.length
+    const actionsX = w - 7 - 44 * 3,
+      personW = (actionsX - summaryW - 21) / g.people.length
     g.people.forEach((p, i) => {
-      const busy = !p.health || g.sites.some((other) => other !== site && other.worker === i),
+      const busy =
+          !p.health || p.swimming || g.sites.some((other) => other !== site && other.worker === i),
         selected = site.worker === i
       list.push({
         key: 'staff' + i,
         name: crew[i],
         label: crew[i] + ' · ' + (selected ? 'Đang xây' : busy ? 'Không sẵn sàng' : 'Phân công'),
         person: i,
-        start: 7 + personW * i,
+        start: summaryW + 9 + personW * i,
         width: personW,
         off: busy || selected,
       })
     })
-    const start = 7 + personW * g.people.length
-    if (site.worker !== null)
-      list.push({
-        key: 'pause-work',
-        name: '',
-        label: 'Dừng xây và trở lại nghề cũ',
-        icon: 'pause',
-        start,
-        width: 44,
-        off: false,
-      })
+    list.push({
+      key: 'priority-work',
+      name: '',
+      label: site.priority === 2 ? 'Bỏ ưu tiên' : 'Ưu tiên thi công',
+      icon: 'star',
+      start: actionsX,
+      width: 44,
+      off: false,
+    })
+    list.push({
+      key: 'pause-work',
+      name: '',
+      label: site.priority ? 'Tạm dừng thi công' : 'Tiếp tục thi công',
+      icon: site.priority ? 'pause' : 'play',
+      start: actionsX + 44,
+      width: 44,
+      off: false,
+    })
     list.push({
       key: 'trash-work',
       name: '',
@@ -123,7 +136,10 @@ export function workCard(f: PaperFrame, safe: Rect) {
     { x, y, w, h },
     [
       site.kind,
+      siteKey(site),
+      g.sites.length,
       site.worker,
+      site.priority,
       n,
       status,
       s.confirmSite,
@@ -134,64 +150,95 @@ export function workCard(f: PaperFrame, safe: Rect) {
     ],
     (c) => {
       woodFrame(c, 1, 1, w - 2, h - 2, 12, paper)
-      enamel(c, 5, 5, w - 10, 36, 9)
-      tileFace(c, 10, 8, 28, 28, { warm: true }, 7)
-      glyph(c, art[site.kind], 13, 11, 22, redraw, ink)
-      text(c, structures[site.kind], 45, 21.5, 17.5, '#fff9e8', true, 'left', w - 150)
-      text(c, n + '%', w - 52, 21.5, 14.5, '#ffe59c', true, 'right')
-      tileFace(c, w - 38, 9, 26, 26, {}, 7)
-      glyph(c, 'close', w - 33, 14, 16, redraw, ink)
-      focus(c, w - 42, 6, 34, 32, f.state('hide-work'))
-      meter(c, 12, 48, w - 24, n, '#dfcca2', sea, 5)
-      text(
-        c,
-        s.confirmSite ? 'Vật tư đã dùng sẽ mất.' : status,
-        12,
-        64,
-        13.5,
-        s.confirmSite ? oxide : ink,
-        true,
-        'left',
-        w - 24,
-      )
-      let cx = 12
-      used.forEach((v, j) => {
-        const done = site.spent[v.i] >= v.v
-        cx +=
-          drawChip(c, cx, 73, 20, { icon: resources[v.i], text: spent[j], accent: done }, redraw, 11.5) +
-          5
-      })
-      rule(c, 10, 96, w - 20, '#d5ba8a')
-      for (const b of list) {
-        const by = h - 49,
-          bw = b.width,
-          bx = b.start,
-          chosen = b.person !== undefined && site.worker === b.person
-        c.save()
-        if (b.off && !chosen) c.globalAlpha = 0.56
-        if (chosen) shape(c, bx + 2, by + 1, bw - 4, 39, 8, deep, brass, 1.6)
-        else tileFace(c, bx + 2, by + 1, bw - 4, 40, { danger: b.danger }, 8)
-        if (b.person !== undefined) {
-          const nameW = bw >= 65 ? bw - 31 : bw - 6
-          if (bw >= 65)
-            medallion(c, b.person, condition(g.people[b.person]), bx + 16, by + 20, 11, redraw)
+      enamel(c, 5, 5, w - 10, 44, 9)
+      glyph(c, art[site.kind], 14, 11, 31, redraw, ink)
+      text(c, structures[site.kind], 51, 28, 18, pale, true, 'left', w * 0.24)
+      text(c, cellName(site), w * 0.4, 28, 14, '#ffda85', true, 'center')
+      const track = w * 0.46,
+        trackW = w - track - 96
+      meter(c, track, 22, trackW, n, '#112e31', '#7ce2b4', 10)
+      text(c, n + '%', w - 49, 28, 16, pale, true, 'right', 40)
+      socket(c, w - 26, 26, 16, f.state('hide-work') === 'pressed')
+      glyph(c, 'close', w - 36, 16, 20, redraw, ink)
+      focus(c, w - 44, 8, 36, 36, f.state('hide-work'))
+      if (s.confirmSite) {
+        if (compact) {
+          text(c, 'Hủy xây sẽ mất', summaryW / 2, 70, 14, oxide, true, 'center')
+          text(c, 'vật tư đã dùng.', summaryW / 2, 87, 14, oxide, true, 'center')
+        } else text(c, 'Hủy xây sẽ mất vật tư đã dùng.', w / 2, 70, 15, oxide, true, 'center', w - 26)
+      } else {
+        const step = Math.min(67, (compact ? summaryW - 24 : w * 0.46) / Math.max(1, used.length))
+        const start = compact ? 15 : w - 10 - step * used.length
+        const cy = compact ? 89 : 69
+        text(
+          c,
+          status,
+          15,
+          compact ? 65 : 70,
+          15,
+          site.priority ? ink : oxide,
+          true,
+          'left',
+          compact ? summaryW - 21 : start - 21,
+        )
+        used.forEach(({ i, v }, j) => {
+          const x = start + j * step,
+            size = Math.min(compact ? 22 : 27, step * 0.43)
+          glyph(c, resources[i], x, cy - size / 2, size, redraw, ink)
           text(
             c,
-            b.name,
-            bw >= 65 ? bx + 29 : bx + bw / 2,
-            by + 21,
-            13,
-            chosen ? paper : ink,
+            spent[j],
+            x + size + 3,
+            cy + 1,
+            15,
+            site.spent[i] >= v ? sea : ink,
             true,
-            bw >= 65 ? 'left' : 'center',
-            nameW,
+            'left',
+            step - size - 6,
           )
-        } else if (b.icon)
-          glyph(c, b.icon, bx + (bw - 20) / 2, by + 10, 20, redraw, b.danger ? oxide : ink)
-        else text(c, b.name, bx + bw / 2, by + 21, 14.5, b.danger ? oxide : ink, true, 'center', bw - 10)
-        if (!b.off) focus(c, bx + 1, by, bw - 2, 41, f.state(b.key))
+        })
+      }
+      if (compact) shape(c, summaryW, 61, 1, 35, 0, '#cca36b')
+      else rule(c, 13, 89, w - 26, '#d5ba8a')
+      if (!s.confirmSite) shape(c, w - 146, h - 49, 1, 33, 0, '#cca36b')
+      for (const b of list) {
+        const by = h - 53,
+          bw = b.width,
+          bx = b.start,
+          cx = bx + bw / 2,
+          st = f.state(b.key)
+        const cy = by + 20 + (st === 'pressed' ? 2 : 0)
+        const chosen =
+          (b.person !== undefined && site.worker === b.person) ||
+          (b.key === 'priority-work' && site.priority === 2) ||
+          (b.key === 'pause-work' && !site.priority)
+        c.save()
+        if (b.off && !chosen) c.globalAlpha = 0.5
+        if (b.person !== undefined) {
+          const named = bw >= 76
+          const px = named ? bx + 22 : cx
+          if (chosen) dot(c, px, cy, 22, sea)
+          medallion(c, b.person, condition(g.people[b.person]), px, cy, 19, redraw)
+          if (chosen) {
+            dot(c, px + 14, cy + 12, 8, sea)
+            glyph(c, 'check', px + 7, cy + 5, 14, redraw, pale)
+          }
+          if (named) text(c, b.name, bx + 45, cy + 1, 14, chosen ? sea : ink, true, 'left', bw - 47)
+        } else if (b.icon) {
+          if (chosen) {
+            dot(c, cx, cy, 20, ink)
+            dot(c, cx, cy, 18, brass)
+            dot(c, cx, cy, 16, deep)
+          } else socket(c, cx, cy, 19, st === 'pressed')
+          glyph(c, b.icon, cx - 11, cy - 11, 22, redraw, b.danger ? oxide : chosen ? pale : ink)
+        } else {
+          tileFace(c, bx + 2, by + 1, bw - 4, 40, { danger: b.danger }, 8)
+          text(c, b.name, cx, cy + 1, 15, b.danger ? oxide : ink, true, 'center', bw - 10)
+        }
+        if (!b.off) focus(c, bx + 1, by, bw - 2, 42, st)
         c.restore()
       }
     },
   )
+  return h
 }

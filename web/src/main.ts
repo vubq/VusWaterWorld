@@ -21,17 +21,21 @@ async function start() {
   const sound = createSound(),
     audio = actionAudio(sound.play)
   let ui: ReturnType<typeof gameHud> | undefined
-  let ended = false
+  let ended = false,
+    collected = setup.game.collected
   const world = createWorld(
     canvas,
     (hit) => {
-      if (hit.type === 'site') ui?.handle('site' + hit.key)
-      else if (hit.type === 'person') ui?.handle('person' + hit.person)
+      if (!hit) ui?.selectNpc(null)
+      else if (hit.type === 'site') ui?.handle('site' + hit.key)
+      else if (hit.type === 'person') ui?.selectNpc(hit.person, world.locate(hit.person))
+      else if (hit.type === 'float') ui?.handle('float' + hit.slot)
       else void send(hit)
     },
     (angle) => ui?.turn(angle),
     (wet) => ui?.rain(wet),
     (k, x, y) => ui?.projectSite(k, x, y),
+    (locate) => ui?.trackNpc(locate),
     () => ui?.speed ?? 0,
     (w, h) => ui?.frame(w, h) ?? { regions: [] },
   )
@@ -50,11 +54,14 @@ async function start() {
   })
   function sync(snapshot: Snapshot, action?: Action) {
     ended = !snapshot.game.people.some((p) => p.health)
+    if (action?.type === 'tick' && snapshot.game.collected > collected) sound.play('salvage')
+    collected = snapshot.game.collected
     world.sync(snapshot.game, action)
     ui?.sync(snapshot.game, action)
     if (action) audio(action)
   }
   sync(setup)
+  requestAnimationFrame(() => document.getElementById('embark')?.remove())
   startClock(
     () => (ended ? 0 : (ui?.speed ?? 0)),
     (steps) => send({ type: 'tick', steps }),

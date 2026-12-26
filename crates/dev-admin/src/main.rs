@@ -5,7 +5,6 @@ use storage::Error;
 
 const DB: &str = "/var/lib/vuswaterworld-dev/dev.sqlite";
 const RESOURCES: [&str; 6] = ["wood", "rope", "metal", "food", "water", "science"];
-const TECH: [&str; 3] = ["filter", "net", "signal"];
 
 fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
     match args {
@@ -23,13 +22,7 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
                 _ => return Err("Expected 0..99".into()),
             };
         }
-        ["unlock", tech] => {
-            let i = TECH
-                .iter()
-                .position(|name| name == tech)
-                .ok_or("Unknown technology")?;
-            game.tech[i] = true;
-        }
+        ["unlock", "signal"] => game.tech[2] = true,
         ["time", "set-day", day] => {
             let day = day.parse::<u32>()?;
             if !(1..=100000).contains(&day) {
@@ -38,6 +31,12 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
             let ticks = (day - 1) * 480;
             for ready in &mut game.drift {
                 *ready = ticks + ready.saturating_sub(game.ticks);
+            }
+            for person in &mut game.people {
+                person.recall_until = ticks + person.recall_until.saturating_sub(game.ticks)
+            }
+            for site in &mut game.sites {
+                site.arrival = ticks + site.arrival.saturating_sub(game.ticks)
             }
             game.ticks = ticks;
         }

@@ -49,18 +49,39 @@ export function createViewport(
   }
   window.addEventListener('resize', resize)
   resize()
-  const changeZoom = (v: number) => {
+  // Interpolate only discrete camera commands on the render clock. Pinching
+  // and dragging take control immediately, including mid-turn and while paused.
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: true }
+  let tween: { at: number; from: number; scale: number; to: number; zoom: number } | undefined
+  function advance(ms: number) {
+    if (!tween) return
+    const t = reduce.matches ? 1 : T.MathUtils.clamp((ms - tween.at) / 225, 0, 1)
+    const u = 1 - (1 - t) ** 3
+    rotation = T.MathUtils.lerp(tween.from, tween.to, u)
+    zoom = T.MathUtils.lerp(tween.scale, tween.zoom, u)
+    if (t === 1) tween = undefined
+    frame()
+  }
+  function ease(to: number, scale: number) {
+    tween = { at: performance.now(), from: rotation, scale: zoom, to, zoom: scale }
+    if (reduce.matches) advance(tween.at)
+    else invalidate()
+  }
+  function changeZoom(v: number) {
+    tween = undefined
     zoom = T.MathUtils.clamp(zoom * v, 0.56, 2.35)
     frame()
   }
-  const reset = () => {
-    rotation = angle
-    zoom = 1
-    frame()
+  function zoomStep(v: number) {
+    ease(tween?.to ?? rotation, T.MathUtils.clamp((tween?.zoom ?? zoom) * v, 0.56, 2.35))
   }
-  const rotate = () => {
-    rotation += Math.PI / 2
-    frame()
+  function reset() {
+    // Equivalent angles give the same projection. Rebase to take the short way home.
+    rotation = angle + Math.atan2(Math.sin(rotation - angle), Math.cos(rotation - angle))
+    ease(angle, 1)
+  }
+  function rotate() {
+    ease((tween?.to ?? rotation) + Math.PI / 2, tween?.zoom ?? zoom)
   }
 
   function adapt(fps: number) {
@@ -78,6 +99,8 @@ export function createViewport(
   return {
     camera,
     rotate,
+    advance,
+    zoomStep,
     changeZoom,
     reset,
     adapt,
@@ -88,6 +111,7 @@ export function createViewport(
       return h
     },
     turn(delta: number) {
+      tween = undefined
       rotation += delta
       frame()
     },

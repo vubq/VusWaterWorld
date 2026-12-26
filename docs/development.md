@@ -22,12 +22,12 @@ flowchart LR
 
 Khi mở trang, [main.ts](../web/src/main.ts) tải trạng thái ban đầu và chuẩn bị các model cần dùng. Client dùng bảng giá do máy chủ trả về. Dựng hình chạy độc lập với tốc độ gửi lệnh.
 
-Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã có công trường. Qua [hàng đợi](../web/src/app/session.ts), `build` đặt công trường và `staff` phân công người. [Rust](../crates/simulation/src/construction.rs) kiểm tra ô, tính đường và trừ vật tư từng bước làm việc. [HUD](../web/src/ui/canvas/worksite.ts) nhận phần trăm, lượng đã dùng và tình trạng thiếu từ dữ liệu ván. [scene/sites.ts](../web/src/scene/sites.ts) chuyển hình theo mốc, [builder.ts](../web/src/scene/builder.ts) nội suy di chuyển và thao tác búa. Khi ô hoàn thành, [scene/construction.ts](../web/src/scene/construction.ts) ghép lại phần sàn, cập nhật giới hạn camera. [world.ts](../web/src/scene/world.ts) đồng bộ đường viền nước và tư thế bè.
+Khi xây sàn, [placement.ts](../web/src/game/placement.ts) hiển thị ô hợp lệ. Rust tạo công trường và giữ công thức. NPC đi tới kho lấy hàng, mang tới ô liền kề rồi thi công. Chỉ khi Rust xác nhận hoàn tất, client mới dựng sàn thật.
 
 ## Phân chia trách nhiệm
 
 - `web/src/main.ts` kết nối phiên chơi, cảnh 3D, HUD và sự kiện âm thanh. `game/` chỉ có dữ liệu, mô tả và logic hiển thị. `scene/` ghép địa hình, model và hiệu ứng. `ui/` và `models/` hoạt động độc lập. `scripts/check-architecture.mjs` kiểm tra chiều phụ thuộc khi chạy `npm run check`.
-- `crates/simulation/src/` tách nhu cầu và nghề trong `crew.rs`, kho trong `economy.rs`, giá và thông số trong [default.toml](../config/balance/default.toml) qua `balance.rs`, xây dựng trong `construction.rs`, vớt vật phẩm trong `salvage.rs` và sản xuất theo thời gian trong `production.rs`.
+- `crates/simulation/src/` tách nghề trong `catalog.rs`, hồ sơ và sức chứa hành trang trong `crew.rs`, nhu cầu và nhịp mô phỏng trong `lifecycle.rs`, chọn việc và giao hàng trong `tasks.rs`, kho trong `economy.rs`. `salvage.rs` điều khiển vật trôi và bơi, `construction.rs` điều khiển công trường. `orders.rs` tính nguyên liệu, công và đóng góp. Giá và thời gian được đọc từ [default.toml](../config/balance/default.toml).
 - `crates/server/src/main.rs` khởi động dịch vụ, `api.rs` xử lý HTTP và [crates/storage](../crates/storage/) phụ trách SQLite, bao gồm kiểm tra phiên bản khi ghi.
 
 ## Phạm vi 0.1
@@ -44,13 +44,20 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) loại các ô đã 
 
 ## Phản hồi trong game
 
-HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Vòng xanh quanh chân dung thể hiện tiến độ công việc. Cảnh báo xuất hiện khi sức khỏe dưới 35 hoặc độ no hay mức nước dưới 30. Kho báo đỏ khi thức ăn hoặc nước ngọt còn tối đa 5 đơn vị. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
+HUD lấy giá, số lượng và công nghệ từ ván do máy chủ trả về. Vòng xanh quanh chân dung thể hiện thể lực hoặc tiến độ công trường được giao. Cảnh báo xuất hiện khi sức khỏe dưới 35 hoặc độ no hay mức nước dưới 30. Kho báo đỏ khi thức ăn hoặc nước ngọt còn tối đa 5 đơn vị. Mưa dùng chung tín hiệu với hiệu ứng trên biển.
 
-Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ở ngoài canvas chỉ giữ thông báo ngắn cho công cụ đọc màn hình và đường tải lại khẩn cấp nếu không thể khởi động. Điều khiển và JSON ván không đổi; phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
+Lượt vẽ HUD trực giao chạy ngay sau cảnh chính, không đi vào phản chiếu hay bóng. Vùng đồ họa có bộ nhớ đệm theo kích thước, DPR và nội dung; nhãn công trường chỉ di chuyển nên không cần tải lại texture. Nút HUD không phải DOM. Ngoài canvas có lớp la bàn trong lúc mở ván, thông báo cho công cụ đọc màn hình và nút tải lại khi không thể khởi động. JSON ván giữ nguyên. Phản hồi vớt, xây, công nghệ chỉ xuất hiện sau khi máy chủ xác nhận. Âm thanh thao tác bật sau tương tác đầu tiên và có thể điều chỉnh trong Cài đặt. Xem [nguồn hiệu ứng và giấy phép](assets.md#nguồn-hiệu-ứng-âm-thanh).
 
-Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở bảng khỏi đồng hồ và vòng vẽ. Bảng chặn tương tác với vật thể bên dưới, giữ cụm điều khiển thời gian. [motion.ts](../web/src/ui/canvas/motion.ts) dùng thời gian thực, cập nhật tọa độ và độ mờ của các vùng đã vẽ. [canvasUi.ts](../web/src/render/canvasUi.ts) ghép chúng trong một lượt vẽ, chỉ gửi lại ảnh khi nội dung, kích thước, bố cục atlas hoặc tài nguyên thay đổi. Khi tạm dừng, HUD yêu cầu vẽ thêm đến hết hiệu ứng. Thiết lập giảm chuyển động của hệ điều hành bỏ qua các hiệu ứng này.
+Trên DEV, [controller.ts](../web/src/ui/canvas/controller.ts) tách việc mở bảng khỏi đồng hồ và vòng vẽ. Bảng chặn tương tác với vật thể bên dưới, giữ cụm điều khiển thời gian. [motion.ts](../web/src/ui/canvas/motion.ts) dùng thời gian thực, cập nhật tọa độ và độ mờ của các vùng đã vẽ. [canvasUi.ts](../web/src/render/canvasUi.ts) ghép từng lớp trong một lượt vẽ, chỉ gửi lại ảnh khi nội dung, kích thước, bố cục atlas hoặc tài nguyên thay đổi. Khi tạm dừng, HUD yêu cầu vẽ thêm đến hết hiệu ứng. Thiết lập giảm chuyển động của hệ điều hành bỏ qua các hiệu ứng này.
 
-[Phân trang](../web/src/ui/canvas/pagination.ts) nhận chiều cao từng hàng sau khi đo chữ và giá vật tư. Các hàng cùng lưới hoặc ghim cùng bản đồ được đo theo hàng ngang. `keepNext` giữ tiêu đề với nội dung tiếp theo nếu đủ chỗ. `breakBefore` bắt đầu một nhóm trên trang mới. Trang dài nhất quyết định vị trí tiêu đề và dung lượng texture dự phòng. Nội dung đổi tại chỗ. [motion.ts](../web/src/ui/canvas/motion.ts) co giãn thân bảng theo trang đang xem trong 175 ms, đưa chân bảng và vùng bấm đi cùng mép dưới. WebGL chỉ thay đổi phần texture được hiển thị trong lúc co giãn. Chế độ giảm chuyển động đổi chiều cao ngay. [chartPage.ts](../web/src/ui/canvas/chartPage.ts) chỉ vẽ, đăng ký vùng bấm và lập thứ tự Tab cho các hàng hiện tại.
+[Phân trang](../web/src/ui/canvas/pagination.ts) nhận chiều cao từng hàng sau khi đo chữ và giá vật tư. Các hàng cùng lưới hoặc ghim cùng bản đồ được đo theo hàng ngang. `keepNext` giữ tiêu đề với nội dung tiếp theo nếu đủ chỗ. `breakBefore` bắt đầu một nhóm trên trang mới. Trang dài nhất quyết định dung lượng texture dự phòng. Nội dung đổi tại chỗ. [motion.ts](../web/src/ui/canvas/motion.ts) co giãn thân bảng theo trang đang xem trong 175 ms, giữ mép dưới cố định ở màn dọc hoặc thấp dưới 480 px và giữ tiêu đề cố định ở màn ngang lớn. Các vùng chạm dịch chuyển theo hình vẽ. WebGL chỉ thay đổi phần texture được hiển thị trong lúc co giãn. Chế độ giảm chuyển động đổi chiều cao ngay. [chartPage.ts](../web/src/ui/canvas/chartPage.ts) chỉ vẽ, đăng ký vùng bấm và lập thứ tự Tab cho các hàng hiện tại.
+
+- [commandBar.ts](../web/src/ui/canvas/commandBar.ts) giữ nhãn, biểu tượng và phím tắt của năm nút chính. [feedback.ts](../web/src/ui/canvas/feedback.ts) hiện gợi ý theo ngữ cảnh và lượng kho tăng ròng ở lần giao hàng. [cargoTiles.ts](../web/src/ui/canvas/cargoTiles.ts) vẽ ô đồ, lệnh thu hồi, chi phí nghiên cứu và bản đồ công trường. Các vùng này dùng cùng tọa độ vẽ và nhận đầu vào.
+- [buildPlan.ts](../web/src/ui/canvas/buildPlan.ts) vẽ ô hình và nội dung chi tiết mẫu xây. [detailWindow.ts](../web/src/ui/canvas/detailWindow.ts) quản lý khung, lớp che và vùng tương tác chung với cửa sổ vật phẩm. Lệnh `planN` chỉ mở chi tiết. `placeN` kiểm tra lại mẫu đang xem và vị trí còn trống trước khi chuyển sang ngắm ô. [floorPlan.ts](../web/src/ui/assets/floorPlan.ts) chỉ minh họa sàn bè trên giấy. [workCard.ts](../web/src/ui/canvas/workCard.ts) dùng số đã lắp/cần của công trường, giữ vùng điều phối riêng và chuyển sang hai hàng ở màn ngang thấp.
+- [deck.ts](../web/src/ui/canvas/deck.ts) xếp nhãn công trường sau khi biết vị trí các nút. Nhãn ưu tiên ô đang chọn, bỏ nhãn va chạm, vẫn giữ điểm chọn 3D và danh sách công trường. [viewport.ts](../web/src/render/viewport.ts) nội suy lệnh camera rời trong 225 ms bằng thời gian thực của vòng vẽ. Kéo hoặc chụm sẽ kết thúc nội suy ngay.
+- **Quy ước HUD**. Ưu tiên biểu tượng và con số, chỉ thêm nhãn ngắn khi cần phân biệt hành động. Dùng [inventorySlots.ts](../web/src/ui/canvas/inventorySlots.ts) cho ô đồ. Để mô tả và các lệnh riêng của món trong cửa sổ chi tiết. Chỉ mở lệnh khi luật chơi hỗ trợ.
+- [itemWindow.ts](../web/src/ui/canvas/itemWindow.ts) đọc lớp trên cùng của `layers` theo nguồn, ID vật tư và số thứ tự chồng cùng loại. Khung cha vẫn cập nhật. `world.ts` vẽ lớp chi tiết trên nhân vật 3D bằng atlas riêng khởi tạo khi cần. Lớp này nhận chạm, phím và Tab, giữ đồng hồ hoạt động. Đóng một lớp phải giữ người, tab, trang và trả tiêu điểm nếu ô vẫn còn.
+- Khi thêm vật tư, gán biểu tượng, mô tả, sức chứa chồng và tải trọng đồng bộ với `crew.rs` trong [inventory.ts](../web/src/game/inventory.ts) để kho, kiện trôi và túi cá nhân nhận cùng hình. Giá xây, giải mã, di chuyển luôn lấy từ cấu hình ván. Chỉ gửi lệnh qua luồng phiên chơi hiện có.
 
 ## Hiệu năng và giới hạn
 
@@ -58,7 +65,13 @@ Bản release được thử bằng Chrome headless, ANGLE trên Intel UHD Graph
 
 Đọc `document.querySelector('canvas').dataset.stats` khi đang chơi để xem số liệu trong cửa sổ đo gần nhất. Độ phân giải giới hạn ở DPR 2 và khoảng 3,25 triệu điểm ảnh, tự điều chỉnh theo FPS. Cảnh tĩnh khi tạm dừng chỉ vẽ lại khi cần. Vite cảnh báo gói Three.js trên 500 kB. Gói này được tách riêng để lưu đệm và truyền dưới dạng gzip khoảng 145 kB.
 
-Bản đầu có 25 ô gốc, mở rộng trong lưới 11×11. Ba nhân vật làm việc ở các vị trí cố định, tư thế và dụng cụ thay đổi theo việc được giao. Nhu cầu, kỹ năng, lợi thế riêng và sản xuất chạy tự động. Ba vùng biển thay đổi màu nước và lợi tức khi vớt. Hải đồ minh họa ba điểm đến. Chạm vào vùng để xem thông tin, chọn Đi tới để xác nhận tiêu hao tài nguyên. Chưa có mô phỏng đường đi, chở hàng, đảo, chiến đấu hay AI phe đối địch.
+DEV có 25 ô gốc và lưới 11×11. Ba người di chuyển theo trạng thái Rust. `crewMotion.ts` nội suy giữa các bước, `swim.ts` điều khiển xương, `drift.ts` bám sóng. `colony.ts` phân phối thao tác nhân vật và vật trôi.
+
+### HUD nhân vật trên DEV
+
+- Khi chọn NPC trong cảnh, `world.ts` chiếu vị trí người đang chọn sang tọa độ màn hình. `controller.ts` giữ nút thông tin tại chỗ trong lúc nhấn. `deck.ts` phối hợp nút với HUD thường.
+- `character.ts` dựng thẻ đội, khung trang bị và bốn tab. `rpgFrame.ts` đặt vùng chạm và hình vẽ cùng hệ tọa độ. `rpgTabs.ts` phụ trách nội dung và `equipmentArt.ts` vẽ các ô đồ. Năm ô trang bị chỉ hiện hình và khóa, bị loại khỏi thứ tự Tab. `fromTeam` xác định đích quay lại.
+- `scene/characterStage.ts` tạo bản xem riêng của `survivor` theo nhu cầu trên cùng renderer. Vùng hiển thị bám theo vị trí khung đã nội suy, không dùng WebGL context thứ hai. Chỉ vẽ người đang mở với trang phục cơ bản. Giữ phụ thuộc một chiều qua hợp đồng `HudFrame`. Chưa có đảo, chiến đấu hoặc AI phe đối địch.
 
 ## Quy tắc phụ thuộc
 
@@ -78,10 +91,17 @@ Bản đầu có 25 ô gốc, mở rộng trong lưới 11×11. Ba nhân vật l
 
 | Thay đổi | Nơi sửa và điều cần kiểm tra |
 | --- | --- |
-| Công trình | Thêm ID ở cuối bảng giá và `build_ticks`, kiểm tra giới hạn loại trong `construction.rs` và kích thước mảng đếm ở `production.rs`. Đồng bộ tên, hình, mô tả, `buildingIds`, `registry.ts` và đủ [hình thái thi công](assets.md#hình-thái-thi-công-bắt-buộc). Kiểm thử vị trí, từng mốc và ván đang xây |
-| Nghề hoặc nhu cầu | Sửa `crew.rs`, quy tắc phân công trong `lib.rs`, dữ liệu lưu cũ, thanh tiến độ trong `condition.ts`, bảng thành viên, dụng cụ và hoạt ảnh. Chú ý ID 4 hiện là nghỉ ngơi |
+| Công trình | Thêm ID mới ở cuối bảng `build` và `build_ticks`. Đăng ký hình thái và vật cản theo [quy chuẩn model](assets.md), tên và icon, rồi đưa ID vào `BUILDABLE` sau khi duyệt. ID 1–3 dành cho dữ liệu cũ. |
+| Nghề hoặc nhu cầu | Thêm ID mới và mô tả nghề trong `PROFESSIONS`, khai báo năng khiếu, công cụ, nhánh và tác dụng thật. Hồ sơ tự nới mảng XP và kỹ thuật. HUD đọc tên, icon, kỹ thuật từ GET. Bổ sung cách đánh giá và thực hiện việc ở `tasks.rs`. |
 | Công nghệ hoặc vùng biển | Sửa giá và điều kiện mở trong Rust, cập nhật phần thưởng, tên, hải đồ, bảng nghiên cứu, màu nước và thời tiết theo vùng. Kiểm tra lại ván cũ và di chuyển hai chiều |
 | Loại lệnh | Cập nhật `Action` ở Rust và TypeScript, `Game::apply`, nơi gửi, phản hồi sau xác nhận, `audio/cues.ts`, tài liệu API và bài thử từ chối lệnh |
 | Chỉ thay hình hoặc âm thanh | Theo [quy trình asset](assets.md), giữ nguyên ID và kiểm tra ở kích thước thật. Nếu thay mô hình bè, kiểm tra điểm tiếp xúc với nước và khung chọn |
 
 Giữ các ID đã lưu ổn định. Đồng bộ [luật chơi](gameplay.md) và [API](api.md) khi thay giá, định dạng hoặc thứ tự. Chạy [bộ kiểm thử](testing.md) trên DB tạm trước khi [triển khai](../deploy/README.md).
+
+### Ghép công việc với công trình sau khi duyệt
+
+1. Tách việc **dựng công trình** khỏi việc **vận hành**. Mọi công trình dùng nghề xây dựng lúc thi công. Chỉ thêm nghề khác nếu thao tác vận hành thực sự cần chuyên môn khác.
+2. Cho mô-đun của công trình sở hữu lệnh, đầu ra và điều kiện hoạt động. Có thể dùng một [WorkOrder](../crates/simulation/src/orders.rs) cho mỗi đơn vị thành phẩm. `remaining` là số còn cần vận chuyển, `missing` kiểm tra mốc kế, `advance` chỉ được gọi khi có người tại chỗ. Giữ đơn vị công đã hoàn thành khi đổi thợ. Chưa có hàng đợi sản xuất đang chạy.
+3. Dùng cơ chế chọn việc để giữ chỗ, giao hàng và trả lại hàng chưa dùng khi hủy. Chỉ cấp đầu ra và XP một lần khi hoàn thành. Không tạo sản lượng theo thời gian chỉ vì đã có model.
+4. Kiểm tra ván dở, thiếu đầu vào, mất người giữa chuyến, đổi ca, kho đầy, lệnh trùng, tốc độ 1×/3× và tải lại. Kiểm tra [API](api.md), [thử trên trình duyệt](testing.md) và bản sao DB trước khi phát hành.

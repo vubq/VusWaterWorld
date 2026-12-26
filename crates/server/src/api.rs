@@ -29,7 +29,9 @@ async fn load(db: &SqlitePool, id: &str) -> Result<Snapshot, Error> {
 pub(crate) struct Setup {
     #[serde(flatten)]
     state: Snapshot,
-    build: [Stock; 4],
+    build: Vec<Stock>,
+    professions: &'static [simulation::Profession],
+    buildable: &'static [usize],
     research: [Stock; 3],
     travel: Stock,
 }
@@ -37,9 +39,13 @@ pub(crate) async fn start(
     State(app): State<App>,
     Path(id): Path<String>,
 ) -> Result<Json<Setup>, Error> {
+    let mut state = load(&app.db, &id).await?;
+    state.game.prepare(&app.rules);
     Ok(Json(Setup {
-        state: load(&app.db, &id).await?,
-        build: app.rules.build,
+        state,
+        build: app.rules.build.clone(),
+        professions: simulation::PROFESSIONS,
+        buildable: simulation::BUILDABLE,
         research: app.rules.research,
         travel: app.rules.travel,
     }))
@@ -54,10 +60,12 @@ pub(crate) async fn update(
     if state.revision != req.revision {
         return Err(CONFLICT);
     }
+    state.game.prepare(&app.rules);
     state
         .game
         .apply(req.action, &app.rules)
         .map_err(|msg| (StatusCode::UNPROCESSABLE_ENTITY, msg))?;
+    state.game.prepare(&app.rules);
     state.revision += 1;
 
     if !storage::save(&app.db, &id, &state)

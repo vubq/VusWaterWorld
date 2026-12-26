@@ -22,18 +22,108 @@ Trận đại hồng thủy tràn đến từ một chiều không gian khác v�
 
 ## Mốc đang chơi được
 
-Bản 0.1.0 là ván đơn trên web. Người chơi bắt đầu trên bè có sẵn với ba thành viên, theo dõi nhu cầu, phân công, vớt vật trôi, mở rộng sàn và phát triển sản xuất. Có ba công nghệ, ba vùng biển và lưu ván SQLite. Nhân vật làm việc ở vị trí cố định. Bão, hải chiến và hệ thống quan hệ chưa có trong mô phỏng.
+Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, tiếp tế và thi công. Bản hiện tại có hai nghề là **thu gom** và **xây dựng**. Chỉ sàn bè được đặt mới. Máy lọc, lưới và bàn nghiên cứu đã được gỡ khỏi ván chơi.
 
 ## Các mốc đề xuất
 
-Thứ tự dưới đây là đề xuất phát triển, chưa ấn định lịch phát hành. Mỗi mốc có một tình huống cụ thể để thử trước khi mở rộng quy mô.
+**Phạm vi đã chốt lại cho DEV.** Bảng phía dưới là thiết kế ban đầu, kể cả các ví dụ cho công trình chưa duyệt. [Luật hiện hành](gameplay.md) và [hướng dẫn tích hợp](development.md#thêm-tính-năng-theo-từng-lớp) mô tả phần đã chạy.
 
-| Mốc | Phần cần xây | Tình huống kiểm chứng |
+| Giai đoạn | Trạng thái trên DEV |
+| --- | --- |
+| 1–3 | JSON 3, hồ sơ và túi, vật trôi, bơi, điều phối, vận chuyển và sàn theo tiến độ |
+| 4 | Tách bộ tính công, vật tư theo mốc và đóng góp. Lệnh theo số lượng, công thức, đầu ra và HUD vận hành chờ công trình cụ thể |
+| 5 | Khẩu phần, tự tiếp tế và nghỉ. Thức ăn, nước và tri thức đến từ đồ trôi. Chưa mở nghề sản xuất |
+| 6 | Tách riêng theo yêu cầu. Chưa thêm dân, hạng, LV và phân điểm |
+| 7 | Kho, bãi tạm, túi, ba lô, trang bị thu hồi. Chế tạo và sửa đồ chờ xưởng |
+| 8 | Hai cây nghề, học việc, tín nhiệm, ghi nhớ và ca trực cho ba người sáng lập. Kỹ năng gắn với nghề mới chờ duyệt |
+| Sau 8 | Tham khảo, chưa chốt |
+
+### Thiết kế gốc để tham khảo
+
+| Giai đoạn | Kết quả có thể kiểm tra | Cần có trước |
 | --- | --- | --- |
-| Đời sống trên bè | Di dời và tháo dỡ, tìm đường trên sàn, AI tự chủ sinh hoạt kiểu *Evil Hunter Tycoon* (đói/khát/mệt/giải trí tự đi tới công trình thực trên bè), đặt chỗ nguyên tử, ngưỡng hồi đầy, giấc ngủ, tinh thần, tính cách và quan hệ | Khi đổi việc giữa đường, mất lối đi hoặc nhiều NPC tranh cùng một suất/vật tư, thành viên nhả đặt chỗ sạch, hồi đủ ngưỡng mới quay lại việc và không nhận sản phẩm hai lần |
+| 1. Dữ liệu và ván lưu | Mở lại ván cũ, xem hồ sơ nghề và số vật tư đúng | Bản DEV hiện tại |
+| 2. Vật trôi và bơi | Theo dõi một chuyến thu hồi gỗ từ biển về kho | 1 |
+| 3. Điều phối và thi công | Đặt công trường thiếu gỗ, NPC tự giao và tiếp tục xây | 2 |
+| 4. Lệnh sản xuất | Đặt lọc 10 chai, thay thợ khi đang làm | 3 |
+| 5. Sinh hoạt và sản xuất trên bè | Sống qua nhiều ngày bằng các lệnh và sự tự chủ của NPC | 4 |
+| 6. Dân mới và cấp nhân vật | Cứu người thứ tư, so sánh hạng, tự cộng điểm LV | 5 |
+| 7. Xưởng, kho và trang bị | Chế dụng cụ rồi quan sát NPC dùng chúng trong việc thật | 5, thử với dân mới ở 6 |
+| 8. Chuyên môn và đời sống cộng đồng | Chọn nhánh nghề, dạy nghề và quan sát khác biệt giữa các NPC | 6–7 |
+
+**Bốn lần nên chơi thử kỹ** sau giai đoạn 2 để duyệt chuyển động, sau 4 để duyệt quyền điều phối, sau 5 để cân bằng sinh tồn và sau 8 để đánh giá phát triển lâu dài. Mỗi giai đoạn có thể kiểm tra riêng. Chỉ chuyển production khi chủ dự án yêu cầu.
+
+### Giai đoạn 1 · Dữ liệu và ván lưu
+
+- **1.1. Ghi nhận hiện trạng.** Chuẩn bị ván thử từ bản sao DEV, gồm ván mới, ván cũ JSON 1 và 2, ván có thợ đang đi, công trường đang làm và kho gần đầy. Ghi số dư, XP, công đã làm, vật tư đã lắp, công nghệ và manh mối để so sánh.
+- **1.2. Nhân vật và vật tư.** Dùng ID ổn định cho người, vật, công trình và nghề. Tách vị trí, việc tức thời và hồ sơ từng nghề. Thay mảng cố định ba người bằng danh sách. Khai báo năm nghề đầu gồm trục vớt, mộc, ngư dân, vận hành và nghiên cứu. Lập danh mục vật tư, quyền sở hữu lô hàng và phép chuyển kho → túi hoặc tay → nơi nhận. Mở hồ sơ xem từng ô hàng, khẩu phần và tải mang. Khởi tạo túi trống khi chuyển ván cũ.
+- **1.3. Chuyển ván.** Giữ ID cũ, ánh xạ XP theo nghề, bảo toàn hàng tồn và công trường. Đồng bộ Rust, API, kiểu dữ liệu client, HUD hồ sơ và CLI DEV. Kiểm tra tải lại sau lần ghi đầu, lỗi phiên bản và quy trình khôi phục từ bản sao.
+- **Xong khi** cả ván cũ và mới vẫn chơi được. Đổi thứ tự người trong dữ liệu thử vẫn giao đúng thợ. Hai lần tải liên tiếp không tăng tài nguyên, XP hoặc tiêu thêm vật liệu. Giữ nguồn sản xuất cũ tới khi có nguồn thay thế ở các giai đoạn sau.
+
+### Giai đoạn 2 · Một chuyến vớt thật
+
+- Rust quyết định dòng tương đối giữa bè và vật, điểm đón, lối xuống và lên, sức bơi còn lại. Chỉ cần AI đủ chọn một vật an toàn, giữ chỗ và thực hiện trọn chuyến. Dùng gỗ trước rồi áp dụng cho các nhóm vật trôi hiện có.
+- Cho NPC gom nhiều món nhỏ vào túi rồi về giao theo độ đầy, sức bơi và nhu cầu của bè. Thử nhặt một món khi không còn mục tiêu và gom đủ 75% ô hàng. Lưu giữa chuyến giữ cả lô hàng và nơi giao.
+- Three.js thể hiện nhặt sát mạn, bơi, kéo hàng, leo lên và mang về kho. Chạm vật để xem, ưu tiên hoặc bỏ qua. Mở tuyến thu hồi an toàn cho người cuối cùng. Cập nhật nhiệm vụ, âm thanh và manh mối lần vớt thứ ba theo lúc giao thành công.
+- **Xong khi** hai NPC gặp một kiện chỉ có một người lấy, kho chỉ cộng khi giao. Lưu giữa biển rồi xoay điện thoại, đổi tốc độ hoặc gọi về đều giữ đúng vật. Thử tình huống dòng mạnh buộc NPC bỏ hàng để quay lại.
+
+### Giai đoạn 3 · Điều phối, giao vật liệu và thi công
+
+- Dùng chung bảng việc cho vớt, giao và xây. Chấm điểm theo độ khẩn, thời gian hoàn tất, tay nghề, sức và rủi ro. Cho phép chọn thợ, đổi ưu tiên, làm ngay, tạm dừng và xem lý do chờ. Tính đường từ vị trí hiện tại.
+- Tách giao vật liệu và lắp đặt. Phân biệt hàng trong túi đang chuyển cho công trình với vật tư sẵn có trong kho. Giữ cách trừ dần theo mốc, dùng cấp mộc để tính tốc độ, cấp XP theo phần đóng góp. Khi hủy, thu hồi hàng chưa lắp và nhả chỗ. Một người có thể tự lấy và tự xây.
+- **Xong khi** với giá mặc định hiện tại, hai sàn, một máy lọc và một lưới cần 19 gỗ, 7 dây, 4 kim loại. Kho đầu có 18 gỗ. Quan sát nhóm tự vớt phần thiếu và tiếp tục thi công. Đổi thợ giữa chừng giữ nguyên phần đã lắp, tốc độ theo thợ mới.
+
+### Giai đoạn 4 · Đặt lệnh tại máy lọc
+
+- Xây bộ xử lý chung cho lệnh theo số lượng, hàng đợi, công thức, đầu vào từng mốc, đầu ra, thợ và XP. Dùng máy lọc làm mẫu đầu tiên. Cung cấp điểm lấy nước thô, nguồn vật liệu lọc, chai tái sử dụng, chỗ trả vỏ từ túi cá nhân và cách lọc thủ công trước khi bỏ nguồn nước demo.
+- Trên HUD máy, chọn số chai, xem đủ hoặc thiếu nguyên liệu, chọn thợ hoặc tự phân công. Cho phép đổi người, tạm dừng và hủy phần còn lại. Người chơi duyệt sản lượng, AI thực hiện.
+- **Xong khi** cả máy không lệnh lẫn máy có lệnh nhưng thiếu người đều tạo 0 chai. Theo công thức thử ở [mục 3](crew-design.md), đơn 10 chai đạt 36% có 3 chai hoàn chỉnh và 64 công còn lại. Đổi người, ngắt giữa mốc, hết chai rỗng, đầy đầu ra, lưu và tải lại vẫn hoàn tất đúng 10 chai rồi dừng.
+
+### Giai đoạn 5 · Khép kín vòng sinh tồn
+
+- Áp dụng lệnh cho câu, thả và thu lưới, chế biến cơ bản và nghiên cứu tại bàn. Đảm bảo có cách kiếm thức ăn và tiếp cận nghiên cứu ban đầu khi chưa có xưởng nâng cao. AI tự ăn, uống từ túi cá nhân, về lấy thêm khi hết, nghỉ và quay lại việc. Kiểm tra hai người tranh chai cuối và tránh trừ kho lần nữa khi uống. Bổ sung ca trực, tinh thần, thể lực và dự báo dự trữ.
+- Kết thúc chuyển đổi năm nghề demo. Cấp và XP độc lập theo nghề, tháo lệnh chọn việc cũ, dùng nghề chính và phụ để ưu tiên. Cảnh báo khi sắp cạn nước hoặc thức ăn. Người chơi có quyền quyết định lượng sản xuất.
+- **Xong khi** ba người sống qua kịch bản 30 ngày với đủ lệnh và vật tư. Kiểm tra riêng mất một thợ, hết nước, thiếu đồ ăn, ngắt việc giữa đường và phục hồi bằng lao động thủ công. Mọi sản phẩm có nguồn gốc, không có khoản tự cộng từ bộ đếm nghề hay số công trình.
+
+### Giai đoạn 6 · Cứu dân mới, hạng và LV
+
+- Giữ ba người sáng lập cố định. Cho gặp, cứu, tiếp tế hoặc bỏ qua người trôi dạt. Hiện dự báo lương thực sau khi nhận thêm người. Sinh hạng, thuộc tính, XP ban đầu, ngoại hình và tính cách một lần cho từng người mới.
+- Tách LV nhân vật khỏi cấp từng nghề. Thêm bảng xem chỉ số gốc, điểm đã cộng, điểm còn dư và tác dụng trước khi xác nhận. Tích lũy điểm kỹ năng để dùng ở giai đoạn 8.
+- **Xong khi** cùng lượng công có ích, S có chỉ số gốc và hệ số XP cao hơn A. Tải lại vẫn gặp đúng người. Đổi nghề giữ cấp, cộng điểm không thể chi hai lần. Nhân vật thứ tư đi lại, nhận lệnh và sinh hoạt đầy đủ trên PC và mobile.
+
+### Giai đoạn 7 · Xưởng, kho và trang bị
+
+- Bổ sung dây bện từ xơ, chế biến và bảo quản thực phẩm, xưởng mộc, bàn may, kho có sức chứa, bãi giao nhận và công cụ. Mở nghề liên quan cùng công thức thực tế. Hiện dự toán các lệnh phụ để người chơi duyệt.
+- Năm ô trang bị dùng các điểm gắn avatar hiện có. Cho chế túi đai và ba lô để tăng số ô, mức xếp chồng vật nhỏ. Kiểm tra đổi sang túi nhỏ hoặc túi hỏng giữa chuyến không làm mất đồ. Thêm độ bền, sửa chữa, đồ thường có thể mượn và đồ đặc biệt cần chỉ định.
+- **Xong khi** người chơi duyệt bện dây rồi chế móc. NPC cầm móc lấy được kiện trước đó phải bơi ra. Hai người tranh một móc chỉ một người được mượn. Di chuyển kho làm thay đổi thời gian giao hàng thực tế.
+
+### Giai đoạn 8 · Class, cây kỹ năng và quan hệ
+
+- Làm trước hai cây nghề mộc và vận hành cùng cây kỹ năng chung. Thử các nhánh chuyên sâu, kỹ năng bị động, quyền cho phép AI dùng kỹ năng chủ động, học việc và truyền nghề. Mở tiếp các cây cho những nghề có hành động tương ứng.
+- Đưa tính cách, ký ức và quan hệ vào quyết định. Ghi lý do ngắn gọn khi NPC từ chối việc, đổi cách làm hoặc ưu tiên cứu đồng đội.
+- **Xong khi** hai người cùng cấp chọn nhánh khác nhau tạo khác biệt đo được về tốc độ, chất lượng hoặc thao tác. Thử người từng được cứu hợp tác với ân nhân, đổi nghề rồi quay lại vẫn giữ kỹ thuật đã học.
+
+### Khi nào gỡ cơ chế demo?
+
+| Giai đoạn | Cơ chế gỡ hoặc thay | Điều kiện trước khi chuyển |
+| --- | --- | --- |
+| 2 | Nhấn nhận thẳng, 12 điểm hồi cố định và nghề vớt tự cộng kho | Đủ nguồn vật trôi thay thế, có thể thu hồi an toàn, máy chủ từ chối lệnh nhận thẳng cũ |
+| 3 | Thợ xuất phát từ vị trí mặc định, cấp đồ xuyên khoảng cách | Tuyến giao nhận và nơi đứng thao tác hoạt động cả trên bè cũ |
+| 4 | Máy và nghề lọc tự cộng nước | Có công thức, đầu vào, thao tác thủ công và lệnh khả dụng trên ván cũ |
+| 5 | Lưới tự cộng thức ăn, các nghề tự sinh sản phẩm còn lại, ăn uống từ xa và nút gán việc demo | Câu, thu lưới, nghiên cứu và sinh hoạt có đường thực hiện, giữ kết quả và phần công dở của ván cũ |
+
+Khi chuyển từng nguồn, thay cả mô phỏng, HUD, hướng dẫn và kiểm thử trong cùng đợt để tránh cộng đôi. Trước mỗi lần đổi định dạng lưu, kiểm tra bản sao và đường phục hồi theo [quy trình phát hành](release.md). Mỗi đợt thay mã chạy `npm run check`, build và kiểm tra tình huống ở trên. Kiểm tra HUD trên PC và điện thoại dọc, ngang khi có thay đổi hiển thị. Theo dõi chi phí mô phỏng, khung hình, dung lượng ván và thời gian lưu khi tăng dân. Các kịch bản dài 30, 300 và 3.000 ngày trong [mục 12](crew-design.md) dùng để tìm lỗi tích lũy.
+
+### Hướng mở rộng dài hạn
+
+Khi vòng sinh tồn đã ổn định, có thể phát triển các hướng sau theo ưu tiên của chủ dự án. Giải quyết giới hạn sàn và đường đi trước khi mở rộng mật độ dân. Dùng lại quy tắc vật tư và công việc đã kiểm chứng cho thuyền phụ, tiền đồn và phe AI.
+
+| Hướng | Phần cần xây | Tình huống kiểm chứng |
+| --- | --- | --- |
+| Mở rộng nơi ở | Di dời, tháo dỡ, bỏ trần lưới 11×11 bằng cụm ô, định tuyến theo khu, bè phụ và hạm đội | Mở qua biên cũ, đổi lối đi khi có người đang giao hàng và tải lại ván vẫn đúng vị trí |
 | Nâng cấp cấp độ bè | (Định hướng, chưa triển khai) Bè Cấp 1 (gỗ vớt lệch buộc dây, không đinh) → Cấp 2 (trồng cây lấy gỗ đẹp, xưởng gỗ xẻ ván chuẩn, chế tạo đinh) → Cấp 3+ (gia cố/bọc kim loại chịu bão và chiến đấu) | Nâng cấp sàn đổi hình thái, độ bền và giữ nguyên công trình đặt trên ô sau khi tải lại ván |
-| Dân cư, vòng đời và gacha RPG | (Định hướng, chưa triển khai) Cứu vớt người trôi dạt (nhận / tiếp tế / bỏ qua), sinh sản nam×nữ có kế thừa, **hệ thống sinh tên đa văn hóa (Việt, Anh, Hàn, Trung...) bằng phiên âm chữ cái chuẩn**, vòng đời tuổi tác nén theo "năm biển" (trẻ em → trưởng thành → cao tuổi truyền nghề → mất), gacha phẩm chất chỉ số RPG (LV, HP, Mana, ATK, DEF, Tốc độ, May mắn) và tính cách kiểu *Evil Hunter Tycoon × RimWorld* | Nhịp sinh bị giới hạn bởi chỗ ở và dự trữ, chống xoáy chết già đồng loạt; tên không trùng lặp, hiển thị chuẩn font Latinh/tiếng Việt; tải lại ván giữ nguyên tuổi, gia phả, chỉ số gacha và tính cách |
-| Trang bị, độ bền và mùa vụ | (Định hướng, chưa triển khai) `5` ô trang bị riêng (mũ, áo/quần, giày/ủng, công cụ/vũ khí, phụ kiện), độ bền hao mòn về `0%` thì hỏng mất, tách đồ thường (tự lấy từ kho khi hỏng/đổi mùa) và đồ đặc biệt (người chơi điều phối), tác động thân nhiệt/mùa lên năng suất và sinh tồn | Khi chuyển mùa hoặc đồ cũ vỡ, NPC đặt chỗ nguyên tử đúng `1` món đồ thường phù hợp trong kho; không tranh đồ đặc biệt và cảnh báo sớm khi thiếu áo ấm |
+| Dân cư qua nhiều thế hệ | Mở rộng từ cứu hộ ở giai đoạn 6 sang sinh sản có kế thừa, **hệ thống sinh tên đa văn hóa (Việt, Anh, Hàn, Trung...) bằng phiên âm chữ cái chuẩn**, vòng đời tuổi tác nén theo "năm biển" (trẻ em → trưởng thành → cao tuổi truyền nghề → mất), kế thừa thuộc tính và tính cách | Nhịp sinh bị giới hạn bởi chỗ ở và dự trữ, chống xoáy chết già đồng loạt; tên không trùng lặp, hiển thị chuẩn font Latinh/tiếng Việt; tải lại ván giữ nguyên tuổi, gia phả, thuộc tính và tính cách |
+| Mùa và thân nhiệt | Mở rộng trang bị ở giai đoạn 7 với quần áo theo mùa, ảnh hưởng của lạnh, nóng và ẩm lên độ bền, sức khỏe và năng suất | Khi chuyển mùa hoặc đồ cũ vỡ, NPC đặt chỗ nguyên tử đúng `1` món đồ thường phù hợp trong kho; không tranh đồ đặc biệt và cảnh báo sớm khi thiếu áo ấm |
 | Thế giới sau mưa | Khu biển sinh từ hạt giống, lưu vùng đã mở, sương mù, thời tiết ảnh hưởng sản xuất, đảo nổi và tuyến vận chuyển | Rời đảo rồi quay lại sau khi tải ván vẫn thấy đúng địa hình, quyền kiểm soát và hàng hóa |
 | Điểm khai thác | Nguồn tài nguyên tái tạo vô hạn theo thời gian, giới hạn tốc độ khai thác và chở hàng, chiếm giữ và bảo vệ điểm | Tuyến tiếp tế bị ngắt thì sản lượng trên đảo không tự xuất hiện trong kho bè |
 | Các phe sống sót | Phe AI tự tiêu thụ, sản xuất, nghiên cứu, giao thương, thương lượng và cạnh tranh với người chơi | Phe ở xa vẫn phát triển theo luật kinh tế chung. Tải lại ván giữ được trạng thái quan hệ và quyền kiểm soát |
