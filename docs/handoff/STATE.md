@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-27 19:12 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 96.
-- **Nhánh & Commit**: `dev` · `df1b3d1` là bản DEV của phiên 94–95, sau đó là commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-162126` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-27 19:24 (+07)
+- **Trạng thái công việc**: `done` · Phiên 96, cải tạo bè và gián đoạn nguồn cung.
+- **Nhánh & Commit**: `dev` · `895f7bb` là bản DEV của phiên 96, sau đó là commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-192425` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-27-96-refit.md](sessions/2026-12-27-96-refit.md) · [Mục lục các phiên](INDEX.md)
 
@@ -16,6 +16,8 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
+- **[Cải tạo bè](../gameplay.md#sửa-bè) (phiên 96)** · Xây dựng → Sửa bè. Xoay 5/6/9, chuyển trạm, tháo và giao vật tư về kho, lắp kệ 6 ván 3 dây 36 công cho 75 ô. Một lệnh cải tạo, giữ nền 5×5 và kho cuối. `refit.rs`, `ui/canvas/refit.ts`. JSON 11, đã kiểm tra 27 bản lưu trên bản sao.
+- **[Gián đoạn nguồn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cai-tao)** · 384 lượt trong `interruptions.rs`. Kho đầy và hết nước, có kệ và chỉ gom khẩu phần, nước giữ được 96/96 người qua 10 ngày. [Tái tạo](../testing.md#cải-tạo-và-gián-đoạn-tiếp-tế).
 - **[Mẻ đầu từ kho mặc định](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/khoi-dau) (phiên 95)** · `crates/simulation/tests/mixed_supply/opening.rs` đo 384 lượt. Xem [cách tái tạo báo cáo](../testing.md#thử-từ-bè-khởi-đầu). Dựng bàn ghép trước cho cả hai loại sớm hơn ở mốc 50%, giá câu trước cho bữa ăn sớm. Giữ nguyên luật.
 - **[So sánh vận hành](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/van-hanh) (phiên 94)** · `crates/simulation/tests/mixed_supply.rs` đo 576 lượt với trạm sẵn, mở biểu đồ `web/review/development/mixed.ts`. [Cách xuất số liệu](../testing.md#đo-vận-hành-trạm-cùng-thu-gom). 2 lưới, ưu tiên nước, dùng thêm 12,1 ván được 38,4 bình so với 28 khi chỉ dùng cành. Giữ nguyên luật.
 - **[Lưới mạn](../scoop.png) (phiên 93)** · 21 vật tư, 8 mẫu xây và 11 công thức. ID 18–20 là mắt lưới, phao vướng và bó tre. Hòm ngư cụ (4) lấy hàng tại chỗ. Lưới (10) giữ 4 món nhẹ, NPC Thu gom dỡ 3 công/món, tối đa 3 món/chuyến. [Kết quả đo](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can) · Hai lưới giảm 21,8% thời gian bơi, giảm 6,3% hàng giao trong phép thử chỉ thu gom.
@@ -24,7 +26,7 @@
 - **Sản xuất và thu gom (phiên 91)** · Giá câu sát mạn (7), Bếp kín (8), Bàn tháo dỡ (9). Thêm cá (15), ván chằng (16), bó cành (17). Khẩu phần giữ ID 3. `parcels.rs` sinh bốn loại kiện, giữ số dư, chỉ lấy hàng trong. 8 ván, 3 dây, 1 can, 18 phần, 25 bình khi bắt đầu. 64 nhóm thử 30 ngày chỉ thu gom đều sống, trung bình còn 85 phần và 87 bình khi đo lại ở phiên 93. Chưa cân bằng dân số lớn.
 - **[Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#nong-nghiep) (phiên 90)** · `web/review/farm.ts`, `farmArt.ts`, `farmBudget.ts`. 15 cây, 9 trạm, 6 kiện mới, nạp đất một lần, tính củi và gỗ theo số bồn, mưa và cấp nồi. Chỉ là đề xuất.
 - **[Sổ tay DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/) (phiên 89)** · Cài đặt → Sổ tay sinh tồn. Đề xuất riêng trong `web/review/`, [nguồn và cân bằng](../design/so-tay.md). Chỉ lấy hàng từ kiện tại biển. Giữ phần dư khi đổi người. Danh mục dài hạn độc lập với luật đang chơi.
-- DEV có 3 thành viên, bốn nghề thu gom, xây dựng, chế tác và bếp nước, tối đa 12 vật trôi, **Sàn bè** (`1×1`), **Kho đồ Cấp 1** (`2×2`), Bàn ghép tay, Nồi ngưng tụ, Bàn tháo dỡ và Lưới đón vật trôi (2×1), Giá câu, Bếp kín (1×1), 5 vùng biển, 1 công nghệ giải mã. PostgreSQL schema 1, JSON 10. `Game::upgrade()` tự bổ sung kho khởi đầu cho dữ liệu cũ (`Validated 27 saves (dev)`).
+- DEV có 3 thành viên, bốn nghề thu gom, xây dựng, chế tác và bếp nước, tối đa 12 vật trôi, **Sàn bè** (`1×1`), **Kho đồ Cấp 1** (`2×2`), Bàn ghép tay, Nồi ngưng tụ, Bàn tháo dỡ và Lưới đón vật trôi (2×1), Giá câu, Bếp kín (1×1), 5 vùng biển, 1 công nghệ giải mã. PostgreSQL schema 1, JSON 11. `Game::upgrade()` tự bổ sung kho khởi đầu cho dữ liệu cũ (`Validated 27 saves (dev)`).
 - **[Lọc Xây dựng](../build-filters.png) (phiên 88)** · `game/buildCatalog.ts` nhóm 0 và 4 vào Kết cấu, 5–10 vào Thiết bị. `ui/canvas/buildFilters.ts` giữ tab trên các trang, lọc cả công trường, Trang trí đang trống.
 - **[Chế tác và ngưng tụ](../gameplay.md#tự-làm-nước-uống) (phiên 87)** · `simulation/src/production.rs`, `ui/canvas/production.ts`, `models/buildings/{crafting,still}.ts`. Mỗi trạm sản xuất 1 lệnh 1–99 món. Dùng ID 12–14 cho tấm, ống, bó, giữ 12 ô bảng trôi. Bàn ép 2 tấm, uốn 1, chẻ nhiên liệu. Nồi cạnh biển dùng 1 bó và 1–3 vỏ mỗi mẻ. [Ảnh HUD](../water-order.png).
 - **[Ô đăng nhập](../login-code.png) (phiên 85)** · `ui/canvas/codeField.ts` vẽ mặt nạ hình thoi và con trỏ ngang theo ô nhập gốc. Không có nút sao chép, khung không đổi khi chạm.
@@ -47,7 +49,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: Đo xong 384 lượt, kiểm tra lại 960 lượt trước. Đã qua các thử nghiệm HUD và lưu, chờ phát hành DEV.
+- **Đang dở**: Không còn việc dở. Chờ duyệt thử giữ một ô nước khi kho sắp đầy. Chưa đổi độ khó hoặc mở vật liệu mới.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

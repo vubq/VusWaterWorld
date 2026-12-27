@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-96` | `done` | `895f7bb` | NPC cải tạo bè, lắp kệ kho, JSON 11 và đo 384 lượt gián đoạn tiếp tế trên DEV | [2026-12-27-96-refit.md](sessions/2026-12-27-96-refit.md) |
 | `2026-12-27-95` | `done` | `df1b3d1` | Thử từ kho ban đầu 384 lượt, so thời điểm giao và trễ sàn, phát hành cả hai báo cáo trên DEV | [2026-12-27-95-opening.md](sessions/2026-12-27-95-opening.md) |
 | `2026-12-27-94` | `done` | `bb4dedd` + thay đổi DEV | Đẩy mốc phiên 93, đo 576 lượt thu gom và sản xuất, biểu đồ so sánh trong Info | [2026-12-27-94-mixed.md](sessions/2026-12-27-94-mixed.md) |
 | `2026-12-27-93` | `done` | `9923c43` + thay đổi DEV | Đẩy mốc 86–92, thêm hòm ngư cụ, hai cách tháo và lưới mạn, đo 0/1/2 lưới, JSON 10 | [2026-12-27-93-scoop.md](sessions/2026-12-27-93-scoop.md) |
