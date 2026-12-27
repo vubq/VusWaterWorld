@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-100` | `done` | `bb6275f` | Phân tích khoảng lệch mép lưới, đo ba cách bắt và cập nhật Info DEV | [Phiên 100](sessions/2026-12-27-100-net.md) |
 | `2026-12-27-99` | `done` | `f2929ab` | Sửa dán mã vào ô đã điền sẵn, kiểm thử đăng nhập và phát hành DEV | [Phiên 99](sessions/2026-12-27-99-login-paste.md) |
 | `2026-12-27-98` | `done` | `41b6f1a` | Đặt lại DEV, hỗ trợ mã thử và xác minh đăng nhập với bè từ mô phỏng | [Phiên 98](sessions/2026-12-27-98-dev-login.md) |
 | `2026-12-27-97` | `done` | `4be2709` | Kho giữ ô cho nước và khẩu phần, 768 lượt thử, kiểm tra HUD và phát hành DEV | [Phiên 97](sessions/2026-12-27-97-reserve.md) |
