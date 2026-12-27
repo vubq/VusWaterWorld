@@ -219,6 +219,7 @@ export const roadmap: Milestone[] = [
       'Cho một món đi qua hai lưới khi có người bơi đuổi. Chỉ một bên được nhận. Đo công tiết kiệm và tổn thất khi kho đầy.',
     links: [
       ['phat-trien/ke-hoach/van-hanh', 'Đo thời gian bơi và sản lượng'],
+      ['phat-trien/ke-hoach/cua-luoi', 'Vùng bắt và vật lọt lưới'],
       ['gameplay/tram/10', 'Lưới đang chơi'],
       ['gameplay/vat-lieu/18', 'Mắt lưới rách'],
       ['gameplay/vat-lieu/19', 'Phao vướng lưới'],

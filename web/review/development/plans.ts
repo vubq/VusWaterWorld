@@ -8,6 +8,52 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'cua-luoi',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['luoi'],
+    icon: 'hook',
+    title: 'Vì sao vật trôi qua lưới?',
+    lead: 'Lưới nhìn thấy tới phao cách tâm ô xây 1,91 ô. Luật hiện tại dừng ở 1,38 ô. Vật nhẹ có thể đi qua phần lưới ngoài mà không bị giữ.',
+    text: [
+      [
+        'Đường trôi',
+        'Máy chủ xét lúc tâm món vượt đường đón ở đầu ô đặt lưới. Mỗi mạn có luồng gần và luồng xa. Luồng gần đi cách tâm ô ngoài cùng 0,96 ô. Luồng xa đi cách 1,50–2,57 ô, nên có món nằm trong phần lưới nhìn thấy mà chưa bao giờ được xét bắt. Sàn nhô ra cùng phía còn đẩy cả luồng ra xa.',
+      ],
+      [
+        'Điều kiện khác',
+        'Lưới có bốn chỗ. Kiện và món nặng như can nhôm, ván chằng dây, phao vướng lưới, bó tre buộc cần người vớt. Lưới tôn trọng lệnh bỏ qua, dừng gom, hạn mức và mục tiêu có người nhận. Vật đã giữ phải được dỡ và giao mới tăng kho.',
+      ],
+      [
+        'Đo trên bản hiện tại',
+        '8.746 lần tâm vật qua cửa trong phần lưới nhìn thấy. Giữ được 3.746 món. Có 756 kiện, 1.381 vật nặng, 2.789 món nhẹ ở dải ngoài và 74 món nhẹ ở dải trong đã có người nhận. Không có lần lưới đầy trong mẫu này. Phân loại theo thứ tự trên, mỗi lượt chỉ tính một lần.',
+      ],
+      [
+        'Thử 1 · Mở tới phao',
+        'Dùng mốc 1,91 cho cả dự báo của NPC và chặn vật. Vẫn nhường mục tiêu cho người đang đuổi. Hai lưới giữ 6.559 món, nhóm giao 15.680 món từ mọi nguồn, giảm từ 50.036 còn 40.053 bước người dưới nước.',
+      ],
+      [
+        'Thử 2 · Lưới giữ khi vật tới trước',
+        'Cùng tầm phao, lưới nhận cả món nhẹ mà NPC chưa kịp nhặt. Chỉ nhả mục tiêu khi lưới thực sự giữ được món. Giữ 6.679 món, giao 15.742 món và còn 39.808 bước người dưới nước. Có 110 lần lưới giữ món đã có người nhận. Năm lần lưới đầy khi có món nhẹ đi qua.',
+      ],
+      [
+        'Kiến nghị',
+        'Chọn cách thứ hai để vật trong lòng lưới không xuyên qua chỉ vì đã có người bơi tới. Cần kiểm tra đổi mục tiêu, hạn mức cuối, hàng mang về, hai lưới cùng dòng và tải lại. Giữ quy tắc về kiện, tải trọng và sức chứa. Cân nhắc riêng cách thể hiện vật nặng tránh lưới. Chờ duyệt trước khi đổi luật.',
+      ],
+    ],
+    check:
+      'Mỗi cách dùng 32 hạt giống, hai lưới đối diện đầu dòng, ba người tự gom trong 5 ngày. Đếm khi tâm vật qua cửa trong khoảng 0,90–1,91 ô, đối chiếu số lần thêm hàng thật. Hiện giao 15.306 món, tính cả bơi vớt. Không mất người ở cả ba cách. Nhịp thu thay đổi thời điểm vật mới xuất hiện nên tổng lượt qua cửa khác nhau. Đây là mô phỏng riêng.',
+    links: [
+      ['gameplay/tram/10', 'Lưới mạn'],
+      ['phat-trien/ke-hoach/hau-can', 'Phép đo trước'],
+    ],
+    sources: [
+      'crates/simulation/src/scoop.rs',
+      'crates/simulation/src/salvage.rs',
+      'web/src/models/buildings/scoop.ts',
+    ],
+  },
+  {
     id: 'nhap-ma',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

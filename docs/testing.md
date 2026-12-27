@@ -126,6 +126,8 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 ### Lưới mạn
 
+- [Đo vật đi qua miệng lưới](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi) với hai lưới trong `paired_scoop_sweep`. Trong bản sao thử, đếm ở đầu `Game::intercept` khi tâm vật cùng phía đi từ trước tới hoặc qua `mouth()`, khoảng cách ngang dòng từ 90 đến 191 cm tính từ tâm ô gắn lưới. Phân loại mỗi lần đúng một nhóm theo thứ tự kiện, vật nặng, lưới đầy, ngoài tầm, có người nhận, còn lại. Mẫu chỉ dùng gom tự động. Kiểm tra độc lập bằng số lần `items.push`, tách khỏi tổng lượng giao kho. Thử hai biến thể tạm bằng cách tăng biên ngoài `faces` từ 138 lên 191 rồi thử thêm việc nhả mục tiêu ngay khi bắt thành công. Không dùng kết quả mô phỏng riêng làm luật phát hành.
+
 - Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại.
 - `node scripts/cargo.mjs test --release --locked -p simulation paired_scoop_sweep -- --ignored --nocapture` chạy cùng 32 hạt giống, mỗi nhóm ba người trong 5 ngày với 0, 1 và 2 lưới dựng sẵn. [Kết quả và giới hạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can). Kiểm thử Rust riêng cho mạn đối diện, giới hạn chung, hàng quá tải, lưới đầy, đổi người, ngắt và nạp lại, gom ba món một chuyến.
 

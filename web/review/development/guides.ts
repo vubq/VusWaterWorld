@@ -263,6 +263,7 @@ export const guides: Leaf[] = [
     check:
       'Thử thiếu đầu vào, hết chỗ kho, bỏ lỡ cả kiện và ngày chỉ có gió bất lợi. Đối chiếu từng món trước và sau khi hủy.',
     links: [
+      ['phat-trien/ke-hoach/cua-luoi', 'Đo vùng bắt của lưới'],
       ['phat-trien/ke-hoach/khoi-dau', 'Đo từ kho ban đầu'],
       ['phat-trien/ke-hoach/van-hanh', 'Đo vận hành trạm'],
       ['phat-trien/ke-hoach/sinh-ton', 'Kết quả 30 ngày'],

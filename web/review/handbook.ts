@@ -201,6 +201,7 @@ function facilities(id: number) {
           ? '<h4>Hai cách gom vật liệu</h4><p>Vớt trực tiếp các món trên hoặc dùng bàn tháo dỡ. Với 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới rách, cần 28 công tháo và 32 công xây. Nếu dựng cả bàn, cộng 4 ván, 2 dây và 24 công. Tổng 84 công chưa tính đi lại.</p>' +
             build(9) +
             '<h4>Hứng và giao hàng</h4><p>Chỉ giữ tối đa 4 vật đi qua miệng lưới, mỗi vật nặng tối đa 2. Can nhôm, ván chằng, phao vướng lưới, bó tre buộc và mọi kiện tiếp tục trôi. Vật đã có người nhận, bị bỏ qua, dừng gom hoặc đủ giới hạn cũng trôi qua.</p><p>Chạm lưới → chạm từng ô để xem món. Bật Thu gom cho ít nhất một người. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Đổi người giữ tiến độ. Khi kho đầy, hàng chưa dỡ vẫn trong lưới. Chỉ nhập kho sau khi giao.</p>' +
+            link('phat-trien/ke-hoach/cua-luoi', 'Vì sao vật trôi qua lưới?') +
             link('phat-trien/ke-hoach/hau-can', 'Hiệu quả của một và hai lưới')
           : '') +
         jobs.map((r) => '<h4>Mẻ ' + items[r.item].toLowerCase() + '</h4>' + formula(r)).join('') +

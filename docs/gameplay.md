@@ -66,6 +66,7 @@ NPC cân nhắc tay nghề, nhu cầu sinh tồn, mức gấp của công trư�
 
 [**Lưới đón vật trôi**](scoop.png) nằm trong Xây dựng → Thiết bị. Chọn hai ô ngang ngoài cùng cùng mạn, chừa hai ô nước trước lưới. Xây sàn nhô xa hơn ở cùng phía có thể khiến dòng trôi lệch ra ngoài. Chạm lưới xem bốn ô và tiến độ. Chạm một món để xem chi tiết.
 
+- [Vùng bắt hiện tại](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi) xét tâm món khi qua cửa, cách tâm ô gắn lưới 0,90–1,38 ô về phía biển. Mép phao nhìn thấy ở 1,91 ô. Khoảng lệch này đang chờ chỉnh.
 - Lưới giữ vật đi đúng cửa, tải tối đa 2 mỗi món. Kiện, can, ván chằng, phao vướng lưới và bó tre phải có người vớt. Vật đã có người nhận, bị bỏ qua, dừng gom hoặc đủ giới hạn trôi tiếp. Hàng mắc lưới đã chiếm hạn mức.
 - Bật **Thu gom** để NPC tự dỡ. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Dừng giữa chừng giữ công riêng của từng món. Kho thiếu chỗ cho một loại vẫn có thể dỡ loại khác. Hàng chỉ dùng được sau khi giao kho.
 

@@ -4,6 +4,18 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'cua-luoi',
+    milestone: '27.12.2026 · Info',
+    icon: 'hook',
+    title: 'Kiểm tra vật lọt qua lưới',
+    lead: 'Đối chiếu đường trôi với mép phao và đo hai phương án trên bản mô phỏng riêng.',
+    text: [
+      ['Tình trạng', 'Phát hiện khoảng lệch giữa mép phao và vùng bắt. Luật trong game vẫn giữ nguyên.'],
+    ],
+    check: 'Đếm từng lần vật qua cửa và đối chiếu số món thực sự vào lưới.',
+    links: [['phat-trien/ke-hoach/cua-luoi', 'Phân tích vùng bắt']],
+  },
+  {
     id: 'nhap-ma',
     milestone: '27.12.2026 · DEV',
     icon: 'salvage-recorder',
