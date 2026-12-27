@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Vật trôi và lưới bốn cạnh trên DEV
+
+- Vật tư dạt theo dòng nước, gió và vận tốc riêng. NPC chọn điểm đón, lối xuống và lối về theo cạnh bè.
+- Chọn hai ô neo để đặt hoặc chuyển lưới ra mũi, đuôi và hai mạn. Lưới còn chỗ đầu tiên chạm vật hợp lệ sẽ giữ hàng.
+- Cập nhật số đo thu gom, vận hành trạm và mở bè trên Info.
+
 ## 2026-12-27 · Lưới chạm nước trên DEV
 
 - Kéo dài lưới, để phao nổi theo sóng và thả phần lưới chìm xuống biển. Khi mở sàn cần chừa vùng nước 2×2 phía trước.

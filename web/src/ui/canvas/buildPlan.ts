@@ -66,7 +66,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
                   : kind === 9
                     ? 'Tách đồ buộc và lưới.'
                     : kind === 10
-                      ? 'Hứng tối đa 4 món nhẹ.'
+                      ? 'Hứng tối đa 4 món.'
                       : 'Đun nước biển thành nước uống.',
         left,
         cy - 11,
@@ -89,7 +89,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
                 : kind === 8
                   ? 'Đặt trên 1 ô sàn trống.'
                   : kind === 10
-                    ? '2 ô ngang sát mạn ngoài.'
+                    ? '2 ô liền ở cạnh ngoài.'
                     : 'Xoay trên 2 ô sàn.',
         left,
         cy + 11,

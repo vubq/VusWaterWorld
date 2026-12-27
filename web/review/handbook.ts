@@ -48,7 +48,7 @@ const info = [
   'Đặt ở mạn bè và giữ một cạnh hở. Dây câu và mồi gỗ đi cùng giá. Mỗi lần câu có người trực cho một cá tươi.',
   'Nấu cá thành khẩu phần ăn liền. Chọn số chẵn để tận dụng nhiên liệu. Không dùng cá sống khi đói.',
   'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Tước vải lấy dây, gỡ phao lấy lưới hoặc tháo tre lấy cả ống và dây.',
-  'Đặt trên hai ô liền nhau ở mạn trái hoặc phải. Vật tư hiện trôi dọc hai mạn, chưa đi qua giữa mũi hay đuôi bè. Chừa vùng nước 2×2 phía trước. Hai phao đi theo sóng, miệng lưới ngập nước. Mép bắt cách tâm ô neo 2 ô. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
+  'Chọn hai ô liền nhau ở cạnh ngoài cùng. Lưới tự quay ra mũi, đuôi hoặc một trong hai mạn. Chừa vùng nước 2×2 phía trước. Hai phao đi theo sóng, miệng lưới ngập nước. Mép bắt cách tâm ô neo 2 ô. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
 ]
 type Job = (typeof rules.recipes)[number]
 function formula(r: Job) {
@@ -201,7 +201,7 @@ function facilities(id: number) {
           ? '<h4>Hai cách gom vật liệu</h4><p>Vớt trực tiếp các món trên hoặc dùng bàn tháo dỡ. Với 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới rách, cần 28 công tháo và 32 công xây. Nếu dựng cả bàn, cộng 4 ván, 2 dây và 24 công. Tổng 84 công chưa tính đi lại.</p>' +
             build(9) +
             '<h4>Hứng và giao hàng</h4><p>Lưới có 4 ô. Hàng mắc trên lưới phía ngoài phao gỗ. Chạm là giữ vật rời hoặc vật liên kết, kể cả can nhôm, ván chằng, phao vướng lưới và bó tre. Nếu lưới bắt trước, NPC ngừng đuổi. Kiện chỉ mở tại biển. Vật bị bỏ qua, dừng gom hoặc đủ hạn mức vẫn trôi tiếp.</p><p>Chạm lưới → chạm từng ô để xem món. Bật Thu gom cho ít nhất một người. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Đổi người giữ tiến độ. Khi kho đầy, hàng chưa dỡ vẫn trong lưới. Chỉ nhập kho sau khi giao.</p>' +
-            link('phat-trien/ke-hoach/bon-canh', 'Vì sao chỉ đặt ở hai mạn?') +
+            link('phat-trien/ke-hoach/bon-canh', 'Dòng trôi và lưới bốn cạnh') +
             link('phat-trien/ke-hoach/cua-luoi', 'Khi nào lưới bắt được vật?') +
             link('phat-trien/ke-hoach/hau-can', 'Hiệu quả của một và hai lưới')
           : '') +
@@ -317,12 +317,12 @@ function sea() {
   return (
     intro(
       'Biển trôi liên tục',
-      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới. Sóng làm vật lắc ngang, nhưng đường thu gom hiện vẫn chạy dọc hai mạn.',
+      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới. Sau đợt mảnh vỡ đầu tiên, hàng có thể dạt chéo từ bất kỳ cạnh nào, kể cả đuổi kịp bè từ sau.',
     ) +
     '<div class="loggrid">' +
     card(
       'Một chuyến vớt',
-      '<p>Chạm vật để ưu tiên, bỏ qua hoặc giao tự động. NPC vớt sát mạn hoặc bơi giăng lưới, mỗi lần lấy 1 món và tối đa 3 món một chuyến. Luôn giữ người trên bè. Chỉ nối mục tiêu cùng phía, gần và đủ sức về.</p><p>Gọi về giữ người ở bè 30 bước. Vật vượt đuôi 1,5 ô sẽ mất. Chỉ giao đến kho mới tăng tồn.</p>',
+      '<p>Chạm vật để ưu tiên, bỏ qua hoặc giao tự động. NPC vớt sát mạn hoặc bơi giăng lưới, mỗi lần lấy 1 món và tối đa 3 món một chuyến. Luôn giữ người trên bè. Chỉ nối mục tiêu cùng phía, gần và đủ sức về.</p><p>Gọi về giữ người ở bè 30 bước. Vật trôi quá xa theo hướng đi sẽ mất. Chỉ giao đến kho mới tăng tồn.</p>',
     ) +
     card(
       'Lưới đón vật trôi',

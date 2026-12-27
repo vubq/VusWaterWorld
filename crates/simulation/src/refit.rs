@@ -20,7 +20,7 @@ pub struct Change {
     pub refund: Goods,
 }
 pub fn rotatable(k: usize) -> bool {
-    matches!(k, BENCH | STILL | SPLIT)
+    matches!(k, BENCH | STILL | SPLIT | SCOOP)
 }
 pub fn size(k: usize, turned: bool) -> Cell {
     if turned { (1, 2) } else { footprint(k) }

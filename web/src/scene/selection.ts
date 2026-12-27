@@ -24,7 +24,8 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
       (target?.type !== 'build' ||
         target.kind !== preview.userData.kind ||
         target.x !== preview.userData.x ||
-        target.z !== preview.userData.z)
+        target.z !== preview.userData.z ||
+        target.turned !== preview.userData.turned)
     ) {
       preview.removeFromParent()
       preview = undefined
@@ -32,8 +33,8 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
     if (target?.type === 'build' && !preview) {
       const [fw, fd] = footprint(target.kind, target.turned)
       const [cx, cz] = footprintCenter(target.x, target.z, fw, fd)
-      preview = previewModel(target.kind, target.x, target.z)
-      preview.userData = { kind: target.kind, x: target.x, z: target.z }
+      preview = previewModel(target.kind, target.x, target.z, target.turned)
+      preview.userData = { kind: target.kind, x: target.x, z: target.z, turned: target.turned }
       if (target.turned) preview.rotation.y = -Math.PI / 2
       preview.position.set(cx, 0.09, cz)
       deck.add(preview)

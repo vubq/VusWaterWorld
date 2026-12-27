@@ -883,3 +883,28 @@ fn drift_spacing_survives_respawns_currents_and_reload() {
         (closest as f64).sqrt()
     );
 }
+#[test]
+fn swimmers_clear_each_arm_of_an_asymmetric_raft() {
+    let mut g = Game::default();
+    g.seed_currents(|| 731);
+    for i in 3..=5 {
+        g.buildings
+            .extend([(0, i, 0), (0, 1, -i), (0, -i, -2), (0, -2, i)]);
+    }
+    g.prepare(&RULES);
+    for tick in 0..2400 {
+        advance(&mut g, 1);
+        for p in g.people.iter().filter(|p| p.swimming) {
+            for &(_, x, z) in g.buildings.iter().filter(|&&(k, _, _)| k == 0) {
+                assert!(
+                    (x * 100 - p.water.0).abs().max((z * 100 - p.water.1).abs()) >= 90,
+                    "{tick} {:?} {:?} {} at {x} {z}",
+                    p.pos,
+                    p.water,
+                    p.reason
+                );
+            }
+        }
+    }
+    assert!(g.collected > 100);
+}

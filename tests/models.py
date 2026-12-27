@@ -91,6 +91,13 @@ def check_deck(browser, url):
             const z=side*2
             const batch=deckModels([[10,0,z]])
             const net=batch.root.getObjectByName('buildings/scoop')
+            const vertical=deckModels([[10,z,0]],[[z,0]])
+            const end=vertical.root.getObjectByName('buildings/scoop')
+            if(end.position.x!==z||end.position.z!==.5||end.rotation.y!==-Math.PI/2||
+                end.scale.z!==-side||!end.userData.vertical||
+                previewModel(10,z,0,true).scale.z!==-side||
+                segment(10,0,6,z,0,true).scale.z!==-side)
+                throw Error('end net faces the wrong edge')
             const built=net.children[0].geometry.attributes.position
             if(net.position.x!==.5||net.position.z!==z||net.scale.z!==side)
                 throw Error('deployed net orientation')
@@ -143,6 +150,12 @@ def check_deck(browser, url):
                     base.rotation.set(-pose.zSlope,0,pose.xSlope)
                     base.updateMatrix()
                     followWaves(base,net,.5,z,sea,gain)
+                    followWaves(base,end,z,.5,sea,gain)
+                    for(const [j,x] of [-netFloatX,netFloatX].entries()){
+                        v.set(z+side*netTip,netFloatY+end.children[0].morphTargetInfluences[j],.5+x).applyMatrix4(base.matrix)
+                        if(Math.abs(surface(v.x,v.z,gain)-v.y)>.025)
+                            throw Error('end floats miss water')
+                    }
                     for(const [j,x] of [-netFloatX,netFloatX].entries()){
                         v.set(.5+x,netFloatY+weights[j],z+side*netTip).applyMatrix4(base.matrix)
                         if(Math.abs(surface(v.x,v.z,gain)-v.y)>.025)
@@ -166,6 +179,7 @@ def check_deck(browser, url):
                 if((a<=rim && y<.0042) || ((a<rim)!==(b<rim) &&
                     y+(v.y-y)*(rim-a)/(b-a)<.0042))throw Error('net flexes through hull '+i)
             }
+            vertical.dispose()
             batch.dispose()
             const deck=new Group(), station=stationWork(deck)
             for(const item of models.keys()){
@@ -335,11 +349,11 @@ def check_deck(browser, url):
         // Passing supplies leave picking immediately and their mesh keeps
         // drifting with the voyage. A caught supply goes straight to the net.
         const missed=fleet.targets[2].children[0], caught=fleet.targets[3].children[0]
-        const before=fleet.targets[2].position.x
+        const before=fleet.targets[2].position.x, beforeZ=fleet.targets[2].position.z
         floats.ticks=25
         for(const i of [2,3]){
           floats.drift[i]=i===2?31:73
-          Object.assign(floats.objects[i],{goods:[0],speed:i===2?32:0,x:floats.objects[i].x+32})
+          Object.assign(floats.objects[i],{goods:[0],speed:i===2?32:0,x:floats.objects[i].x+24,z:floats.objects[i].z-20})
         }
         fleet.sync(floats,false)
         fleet.animate(25,phases,0,25)
@@ -347,7 +361,7 @@ def check_deck(browser, url):
           throw Error('missed and collected items must leave picking, only missed items coast')
         fleet.animate(26,phases,0,26)
         const trailing=missed.parent.position.x
-        if(Math.abs(trailing-before-.32)>.001) throw Error('wrong trailing speed')
+        if(Math.abs(trailing-before-.24)>.001||Math.abs(missed.parent.position.z-beforeZ+.20)>.001) throw Error('wrong trailing speed')
         fleet.animate(27,phases,0,26)
         if(missed.parent.position.x!==trailing) throw Error('drift while paused')
         fleet.animate(30,phases,0,30)
@@ -359,7 +373,7 @@ def check_deck(browser, url):
         if(!fleet.targets[2].visible || missed.parent!==fleet.targets[2] ||
            Math.abs(fleet.targets[2].position.x+6.9)>.001) throw Error('slot not reused at bow')
 
-        for (const side of [-1,1]) for(const edge of [2,4]) {
+        for(const end of [false,true]) for (const side of [-1,1]) for(const edge of [2,4]) {
             const actor=survivor(1),root=actor.root, deck=new Group()
             deck.add(root)
             deck.position.y=.222
@@ -368,6 +382,12 @@ def check_deck(browser, url):
                      cargo:Array(12).fill(0),pos:[1,edge*side],water:[100,side*(100*edge+105)]}
             const game={people:[p],ticks:0,sites:[],buildings:edge===2?[]:[[0,1,3*side],[0,1,4*side]],
                         objects:[{x:100,z:side*(100*edge+137)}]}
+            const axis=end?'x':'z'
+            if(end){
+                p.pos.reverse();p.water.reverse()
+                game.buildings=game.buildings.map(([k,x,z])=>[k,z,x])
+                game.objects[0]={x:game.objects[0].z,z:100}
+            }
             let t=0
             const frame=(speed=1)=>{
                 const m=rig.animate(t,speed,new Float32Array(4),1)
@@ -407,9 +427,11 @@ def check_deck(browser, url):
                 for(let j=1;j<=60;j++){
                     t+=1/60
                     const m=frame(j<30 ? 1 : 2)
-                    if(m.water>0 && side*root.position.z<edge+.5+floatReach+.16)
+                    if(m.action.crossing && m.action.endCrossing!==end)throw Error('wrong boarding axis')
+                    if(collect && !wet && j===30 && side*root.position[axis]<edge+.18)throw Error('wrong lean')
+                    if(m.water>0 && side*root.position[axis]<edge+.5+floatReach+.16)
                         throw Error('wet inside hull')
-                    if(collect && !wet && Math.abs(root.position.z-p.pos[1])>.31)throw Error('sliding on deck')
+                    if(collect && !wet && Math.abs(root.position[axis]-p.pos[end?0:1])>.31)throw Error('sliding on deck')
                     if(j===23) {
                         const at=root.position.clone()
                         frame(0)
@@ -421,8 +443,8 @@ def check_deck(browser, url):
             run(true);run(true,true);run(true)
             rig.sync(structuredClone(game),true);frame()
             run(false)
-            if(Math.abs(root.position.z-p.pos[1])>.001 || Math.abs(root.position.y)>.001) throw Error('bad landing')
-            p.target=0;p.returning=false;game.objects[0].z=side*(100*edge+96)
+            if(Math.abs(root.position[axis]-p.pos[end?0:1])>.001 || Math.abs(root.position.y)>.001) throw Error('bad landing')
+            p.target=0;p.returning=false;game.objects[0][axis]=side*(100*edge+96)
             run(false);run(false,true)
             p.packages=0;p.cargo.fill(0)
             run(false)
@@ -437,11 +459,11 @@ def check_deck(browser, url):
             rig.sync(structuredClone(game),false);frame(0)
             run(true);run(false)
             const land=root.position.clone(),water=land.clone()
-            water.z+=side*1.05
+            water[axis]+=side*1.05
             const point=land.clone()
             for(let j=0;j<=100;j++)for(const out of [true,false]) {
-                const depth=board(point,land,water,j/100,out)
-                if(depth>0 && side*point.z<edge+.5+floatReach+.16)throw Error('invalid clearance')
+                const depth=board(point,land,water,j/100,out,end)
+                if(depth>0 && side*point[axis]<edge+.5+floatReach+.16)throw Error('invalid clearance')
             }
         }
         // Simulate future hand equipment without inventing inventory IDs.

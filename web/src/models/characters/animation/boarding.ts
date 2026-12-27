@@ -8,16 +8,18 @@ const mix = T.MathUtils.lerp
 // Solve the two arm segments in clavicle space, bending the elbow outwards.
 // Use the palm socket as the end effector, so the hand can stay on the rim
 // as the boat rolls. Clamp reach instead of stretching the skeleton.
-function braceHand(rig: Rig, weight: number) {
+function braceHand(rig: Rig, weight: number, end = false) {
   if (weight <= 0) return
   const { root, bones: b, slots } = rig
-  const side = Math.sign(root.position.z)
+  const normal = end ? root.position.x : root.position.z
+  const side = Math.sign(normal)
+  const rim = side * (Math.floor(Math.abs(normal) - 0.5) + 0.61)
   const shoulder = b.LeftUpperArm,
     forearm = b.LeftForearm
   const target = new T.Vector3(
-    root.position.x - 0.12 * side,
+    end ? rim : root.position.x - 0.12 * side,
     -0.025,
-    side * (Math.floor(Math.abs(root.position.z) - 0.5) + 0.61),
+    end ? root.position.z + 0.12 * side : rim,
   )
   root.parent!.localToWorld(target)
   shoulder.parent!.worldToLocal(target)
@@ -79,6 +81,6 @@ export function transfer(rig: Rig, n: ActionMotion, water: number) {
       mix(arm.rotation.z, 0.13, brace),
     )
     elbow.rotation.x = mix(elbow.rotation.x, -0.28 - 0.85 * tuck, brace)
-    braceHand(rig, ease(a, 0.04, 0.19) * (1 - ease(a, 0.37, 0.53)))
+    braceHand(rig, ease(a, 0.04, 0.19) * (1 - ease(a, 0.37, 0.53)), n.endCrossing)
   }
 }

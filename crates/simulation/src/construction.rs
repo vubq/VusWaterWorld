@@ -53,18 +53,20 @@ impl Game {
     }
     fn has_inlet(&self, kind: usize, (x, z): Cell, turned: bool, added: Option<Cell>) -> bool {
         if kind == crate::catalog::SCOOP {
-            // The two anchors face the same cross-current lane. Keep both
-            // rows free when extending a deck around the deployed floats.
-            return z.abs() >= 2
-                && (x..=x + 1).all(|a| {
-                    let b = z + z.signum();
-                    added != Some((a, b))
-                        && added != Some((a, b + z.signum()))
-                        && !self.floor(a, b)
-                        && !self
-                            .sites
-                            .iter()
-                            .any(|s| s.kind == 0 && (s.x, s.z) == (a, b))
+            let rim = if turned { x } else { z };
+            return rim.abs() >= 2
+                && (0..2).all(|along| {
+                    (1..=2).all(|depth| {
+                        let step = depth * rim.signum();
+                        let cell = if turned {
+                            (x + step, z + along)
+                        } else {
+                            (x + along, z + step)
+                        };
+                        added != Some(cell)
+                            && !self.floor(cell.0, cell.1)
+                            && !self.sites.iter().any(|s| s.kind == 0 && (s.x, s.z) == cell)
+                    })
                 });
         }
         let (w, d) = crate::refit::size(kind, turned);
@@ -136,17 +138,17 @@ impl Game {
         {
             return Err("Đã đến giới hạn bè");
         }
-        if kind == crate::catalog::SCOOP
-            && (self
+        if kind == crate::catalog::SCOOP {
+            let rim = if turned { x } else { z };
+            let ahead = |a: i16, b: i16| (if turned { a } else { b }) * rim.signum() > rim.abs();
+            if self
                 .buildings
                 .iter()
-                .any(|&(k, _, a)| k == 0 && a * z.signum() > z.abs())
-                || self
-                    .sites
-                    .iter()
-                    .any(|s| s.kind == 0 && s.z * z.signum() > z.abs()))
-        {
-            return Err("Hãy chọn mạn ngoài cùng đón dòng trôi");
+                .any(|&(k, a, b)| k == 0 && ahead(a, b))
+                || self.sites.iter().any(|s| s.kind == 0 && ahead(s.x, s.z))
+            {
+                return Err("Hãy chọn cạnh ngoài cùng của bè");
+            }
         }
         for dx in 0..fw {
             for dz in 0..fd {

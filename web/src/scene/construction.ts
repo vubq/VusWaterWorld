@@ -66,14 +66,19 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       return
     }
     prepareParts(kind)
-    const [fw, fd] = footprint(kind, turned)
-    for (const [x, z] of availableCells(tiles, kind, pending, orient, turned, skip)) {
-      const [cx, cz] = footprintCenter(x, z, fw, fd)
-      const mesh = new T.Mesh(grid, skip ? moveHint : highlight)
-      if (skip) mesh.renderOrder = 4
-      mesh.position.set(cx, 0.045, cz)
-      mesh.userData = { x, z, turned }
-      markers.add(mesh)
+    // A net is picked by the middle of the two anchors. Even at a corner
+    // the adjoining pair has a distinct centre and carries its own heading.
+    for (const direction of kind === 10 ? [false, true] : [turned]) {
+      const [fw, fd] = footprint(kind, direction)
+      for (const [x, z] of availableCells(tiles, kind, pending, orient, direction, skip)) {
+        const [cx, cz] = footprintCenter(x, z, fw, fd)
+        const mesh = new T.Mesh(grid, skip ? moveHint : highlight)
+        if (skip) mesh.renderOrder = 4
+        if (kind === 10) mesh.scale.set(direction ? 0.64 : 0.93, 1, direction ? 0.93 : 0.64)
+        mesh.position.set(cx, 0.045, cz)
+        mesh.userData = { x, z, turned: direction }
+        markers.add(mesh)
+      }
     }
     deck.updateMatrixWorld(true)
   }
@@ -92,7 +97,8 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       if (kind !== 4) hit.scale.set(Math.max(fw, fd) / 2, hit.position.y * 2, 1)
       if (turned) hit.rotation.y = -Math.PI / 2
       if (kind === 10) {
-        hit.position.z += Math.sign(z) * 1.03
+        if (turned) hit.position.x += Math.sign(x) * 1.03
+        else hit.position.z += Math.sign(z) * 1.03
         hit.position.y = 0.03
         hit.scale.set(1.25, 0.82, 3.12)
       }
@@ -146,7 +152,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     for (const net of batch.root.children) {
       if (net.name !== 'buildings/scoop') continue
       const { x, z } = net.position
-      followWaves(deck, net, x, z, phases, gain, cargo(x - 0.5, z))
+      followWaves(deck, net, x, z, phases, gain, net.rotation.y ? cargo(x, z - 0.5) : cargo(x - 0.5, z))
     }
     for (const site of sites.root.children) {
       for (const part of site.children) {
@@ -154,8 +160,8 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
         followWaves(
           deck,
           part,
-          site.position.x + part.position.x,
-          site.position.z + part.position.z,
+          site.position.x + (site.rotation.y ? -part.position.z : part.position.x),
+          site.position.z + (site.rotation.y ? part.position.x : part.position.z),
           phases,
           gain,
         )

@@ -27,7 +27,7 @@ export function deckModels(
     const [cx, cz] = footprintCenter(x, z, fw, fd)
     // Each net has its own pair of float heights. Share its GPU geometry.
     if (turned || kind === 10) {
-      const model = segment(kind, 0, plans[id].parts.length, x, z)
+      const model = segment(kind, 0, plans[id].parts.length, x, z, turned)
       model.position.set(cx, 0, cz)
       if (turned) model.rotation.y = -Math.PI / 2
       batch.root.add(model)

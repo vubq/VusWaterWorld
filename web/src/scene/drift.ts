@@ -60,6 +60,14 @@ export function createDrifts(scene: T.Scene) {
       const same = !reset && entry.id === f.id
       if (!active && same && obj.visible && f.speed > 0) {
         entry.missed = ticks
+        const dx = f.x / 100 - entry.x,
+          dz = f.z / 100 - entry.z
+        if (dx || dz) {
+          entry.dx = dx / steps
+          entry.dz = dz / steps
+        } else if (!entry.dx && !entry.dz) entry.dx = f.speed / 100
+        entry.x = f.x / 100
+        entry.z = f.z / 100
         wash.add(obj.children[0])
         wash.visible = true
       }
@@ -69,12 +77,7 @@ export function createDrifts(scene: T.Scene) {
         wash.visible = false
       }
       entry.id = f.id
-      if (!active) {
-        entry.dx = f.speed / 100
-        entry.dz = 0
-        entry.x = f.x / 100
-        return
-      }
+      if (!active) return
       const item = f.parcel ? -1 - f.parcel : f.goods.findIndex((n) => n > 0)
       if (item !== -1 && entry.item !== item) {
         const piece = f.parcel ? parcelModel(f.parcel) : driftModel(item)
@@ -104,7 +107,7 @@ export function createDrifts(scene: T.Scene) {
       if (!obj.visible || !obj.children.length) return
       const age = visualTick - entry.missed
       const travel = obj === wash ? age - 1 : offset
-      floatOnWaves(x + dx * travel, z + dz * offset, phases, obj.position, obj.rotation, gain)
+      floatOnWaves(x + dx * travel, z + dz * travel, phases, obj.position, obj.rotation, gain)
       if (obj === wash) {
         obj.position.y -= 0.65 * T.MathUtils.smoothstep(age, 1, 4)
         if (age >= 4) obj.visible = false

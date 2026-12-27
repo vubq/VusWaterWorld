@@ -66,7 +66,7 @@ export function workSites(deck: T.Group) {
         const [a, b] = change.from,
           turned = hasCell(orient, a, b)
         const [ox, oz] = footprintCenter(a, b, ...footprint(kind, turned))
-        const oldModel = segment(kind, 0, left, a, b)
+        const oldModel = segment(kind, 0, left, a, b, turned)
         if (s.turned) oldModel.position.set(oz - cz, 0, cx - ox)
         else oldModel.position.set(ox - cx, 0, oz - cz)
         oldModel.rotation.y = ((Number(s.turned) - Number(turned)) * Math.PI) / 2
@@ -76,11 +76,11 @@ export function workSites(deck: T.Group) {
       // Only newly committed work animates. Loading or re-binding a model
       // reconstructs a resting prefix without replaying the previous strikes.
       if (time !== undefined && old?.kind === kind && old.count < count) {
-        if (old.count) group.add(segment(kind, 0, old.count, x, z))
-        const piece = segment(kind, old.count, count, x, z)
+        if (old.count) group.add(segment(kind, 0, old.count, x, z, s.turned))
+        const piece = segment(kind, old.count, count, x, z, s.turned)
         group.add(piece)
         view.placement = { site: s, start: time, piece }
-      } else if (count) group.add(segment(kind, 0, count, x, z))
+      } else if (count) group.add(segment(kind, 0, count, x, z, s.turned))
       root.add(group)
       live.set(id, view)
       changed = true
@@ -108,7 +108,7 @@ export function workSites(deck: T.Group) {
       piece.position.y = piece.rotation.z = 0
       if (view.group.children.length > 2) {
         view.group.remove(...view.group.children.slice(1))
-        view.group.add(segment(site.kind, 0, view.count, site.x, site.z))
+        view.group.add(segment(site.kind, 0, view.count, site.x, site.z, site.turned))
       }
       view.placement = undefined
       impact(site, view.count, plans[buildingIds[site.kind]].parts[view.count - 1].needs[0])

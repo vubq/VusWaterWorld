@@ -75,15 +75,15 @@ def exercise(d):
     d.pause()
     assert len(d.snapshot()["game"]["scoops"][0]["items"]) == 4
     if d.w == 1280:
-        # Build a second net facing the other bank from the actual HUD.
+        # Build a second net facing the forward end from the actual HUD.
         d.key("build")
         d.key("filter-device")
         d.key("plan10")
         d.key("place10")
         d.wait("s.placing===10")
         d.p.wait_for_timeout(220)
-        d.viewport_tap(*projected_cell(d, 0.5, -2))
-        d.wait("s.g.sites[0]?.kind===10 && s.g.sites[0].z===-2")
+        d.viewport_tap(*projected_cell(d, -2, 0.5))
+        d.wait("s.g.sites[0]?.kind===10 && s.g.sites[0].x===-2 && s.g.sites[0].turned")
         assert len(d.snapshot()["game"]["scoops"]) == 1
         d.key("speed3")
         d.wait("s.g.sites[0]?.work>=10", timeout=30000)
@@ -104,6 +104,11 @@ def exercise(d):
         d.pause()
         d.p.wait_for_timeout(360)
         d.screen("scoop-both")
+        d.reload()
+        d.pause()
+        assert [-2, 0] in d.snapshot()["game"]["turned"]
+        d.viewport_tap(*projected_cell(d, -3.76, 0.5))
+        d.wait("s.panel==='station'")
     d.finish()
 
 

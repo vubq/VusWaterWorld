@@ -4,6 +4,10 @@ use crate::{
     Float, Game, Goods,
     catalog::{SALVAGE, SCOOP},
 };
+use crate::{
+    crew::Cell,
+    current::{Face, Hull, velocity},
+};
 use serde::{Deserialize, Serialize};
 
 // Centimetres in deck space, measured after the building and debris scales.
@@ -37,20 +41,73 @@ impl Scoop {
             worker: None,
         }
     }
-    // Sweep the item's horizontal bounding circle along its actual motion.
-    // Rounded corners avoid catching a near miss outside the end float.
-    fn touches(&self, f: &Float, next: i16, item: usize) -> bool {
-        if self.items.len() >= CAPACITY || self.z.signum() != f.z.signum() {
-            return false;
+    // Sweep against the rounded rectangle in the net's own axes. Order by
+    // first time of contact even for a reverse or diagonal crossing.
+    fn touches(&self, f: &Float, next: Cell, item: usize, turned: bool) -> Option<f32> {
+        if self.items.len() >= CAPACITY {
+            return None;
         }
-        let center = i32::from(self.x) * 100 + 50;
-        let depth = i32::from(f.z).abs() - i32::from(self.z).abs() * 100;
-        let dz = depth - depth.clamp(50, OUTER);
-        let dx = (center - HALF_SPAN - i32::from(next.max(f.x)))
-            .max(i32::from(next.min(f.x)) - center - HALF_SPAN)
-            .max(0);
-        let radius = RADIUS[item];
-        dx <= radius && dz.abs() <= radius && dx * dx + dz * dz <= radius * radius
+        let face = Face {
+            end: turned,
+            sign: if turned { self.x } else { self.z }.signum(),
+        };
+        let (a, b) = face.axes((self.x, self.z));
+        let local = |p: Cell| {
+            let (u, v) = face.axes(p);
+            (
+                f32::from(u) - f32::from(a) * 100. - 50.,
+                f32::from(face.sign) * (f32::from(v) - f32::from(b) * 100.),
+            )
+        };
+        let (x, z) = local((f.x, f.z));
+        let (ex, ez) = local(next);
+        let (dx, dz) = (ex - x, ez - z);
+        let r = RADIUS[item] as f32;
+        let (half, far) = (HALF_SPAN as f32, OUTER as f32);
+        if x.min(ex) > half + r
+            || x.max(ex) < -half - r
+            || z.min(ez) > far + r
+            || z.max(ez) < 50. - r
+        {
+            return None;
+        }
+        let inside = |a: f32, b: f32| {
+            (a - a.clamp(-half, half)).powi(2) + (b - b.clamp(50., far)).powi(2) <= r * r
+        };
+        if inside(x, z) {
+            return Some(0.);
+        }
+        let len = dx * dx + dz * dz;
+        if len == 0. {
+            return None;
+        }
+        let mut first = 2_f32;
+        for side in [-1., 1.] {
+            if dx != 0. {
+                let t = (side * (half + r) - x) / dx;
+                if (0.0..=1.0).contains(&t) && (50.0..=far).contains(&(z + t * dz)) {
+                    first = first.min(t)
+                }
+            }
+            for (depth, edge) in [(50., 50. - r), (far, far + r)] {
+                if dz != 0. {
+                    let t = (edge - z) / dz;
+                    if (0.0..=1.0).contains(&t) && (x + t * dx).abs() <= half {
+                        first = first.min(t)
+                    }
+                }
+                let (u, v) = (side * half - x, depth - z);
+                let dot = u * dx + v * dz;
+                let discriminant = r * r * len - (u * dz - v * dx).powi(2);
+                if discriminant >= 0. {
+                    let t = (dot - discriminant.sqrt()) / len;
+                    if (0.0..=1.0).contains(&t) {
+                        first = first.min(t)
+                    }
+                }
+            }
+        }
+        (first <= 1.).then_some(first)
     }
     fn loose(f: &Float) -> Option<usize> {
         if f.parcel != 0 || f.priority < 0 || f.equipment.is_some() {
@@ -65,8 +122,13 @@ impl Game {
             return Err("Missing rail net");
         }
         for (i, s) in self.scoops.iter().enumerate() {
-            if !(-5..=4).contains(&s.x)
-                || !matches!(s.z,-5..=-2|2..=5)
+            let (along, normal) = if self.turned.contains(&(s.x, s.z)) {
+                (s.z, s.x)
+            } else {
+                (s.x, s.z)
+            };
+            if !(-5..=4).contains(&along)
+                || !matches!(normal,-5..=-2|2..=5)
                 || !self.buildings.contains(&(SCOOP, s.x, s.z))
                 || s.items.len() > CAPACITY
                 || s.items
@@ -103,19 +165,52 @@ impl Game {
             _ => true,
         }
     }
-    fn contact(&self, f: &Float, next: i16, item: usize) -> Option<usize> {
+    fn contact(&self, f: &Float, next: Cell, item: usize) -> Option<usize> {
         self.scoops
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.touches(f, next, item) && !self.locked((s.x, s.z)))
-            .min_by_key(|(_, s)| s.x)
-            .map(|(n, _)| n)
+            .filter_map(|(i, s)| {
+                let at = s.touches(f, next, item, self.turned.contains(&(s.x, s.z)))?;
+                (!self.locked((s.x, s.z))).then_some((i, at))
+            })
+            .min_by(|a, b| {
+                // If both overlap at t=0 prefer the upstream mouth, independent
+                // of the order in which the player placed the nets.
+                let projection = |i: usize| {
+                    let s = &self.scoops[i];
+                    let turned = self.turned.contains(&(s.x, s.z));
+                    let x = 100 * s.x + if turned { 125 * s.x.signum() } else { 50 };
+                    let z = 100 * s.z + if turned { 50 } else { 125 * s.z.signum() };
+                    i32::from(x) * i32::from(next.0 - f.x) + i32::from(z) * i32::from(next.1 - f.z)
+                };
+                a.1.total_cmp(&b.1)
+                    .then_with(|| projection(a.0).cmp(&projection(b.0)))
+            })
+            .map(|(i, _)| i)
     }
-    pub(crate) fn due_at_net(&self, f: &Float) -> bool {
-        Scoop::loose(f)
-            .is_some_and(|k| self.contact(f, i16::MAX, k).is_some() && self.net_allowed(k, None))
+    pub(crate) fn due_at_net(&self, f: &Float, hull: Hull) -> bool {
+        let Some(item) = Scoop::loose(f) else {
+            return false;
+        };
+        if !self.net_allowed(item, None) {
+            return false;
+        }
+        let mut probe = f.clone();
+        for dt in 1..=14 {
+            let pos = (probe.x, probe.z);
+            let v = velocity(f, self.drift_seed, self.ticks + dt, pos);
+            let next = hull.advance(pos, v, f.id);
+            if self.contact(&probe, next, item).is_some() {
+                return true;
+            }
+            if hull.passed(next, v) {
+                break;
+            }
+            (probe.x, probe.z) = next;
+        }
+        false
     }
-    pub(crate) fn intercept(&mut self, slot: usize, next: i16, delay: u32) -> bool {
+    pub(crate) fn intercept(&mut self, slot: usize, next: Cell, delay: u32) -> bool {
         let f = &self.objects[slot];
         let Some(k) = Scoop::loose(f) else {
             return false;
@@ -135,7 +230,7 @@ impl Game {
         }
         let f = &mut self.objects[slot];
         f.goods.fill(0);
-        f.x = next;
+        (f.x, f.z) = next;
         f.speed = 0;
         f.priority = 0;
         self.drift[slot] = self.ticks + delay;
@@ -159,7 +254,7 @@ impl Game {
         net.worker = Some(i);
         net.items.swap(0, index);
         let pos = (net.x, net.z);
-        if !self.walk_area(i, pos, (2, 1), "Ra dỡ lưới") {
+        if !self.walk_area(i, pos, self.area(SCOOP, pos), "Ra dỡ lưới") {
             return;
         }
         let p = &mut self.people[i];
@@ -193,6 +288,89 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{Action, Balance, Collection};
+    #[test]
+    fn changing_currents_reach_every_net_and_never_pin_ignored_cargo() {
+        let r = Balance::load("").unwrap();
+        for nets in [true, false] {
+            let mut g = Game::default();
+            g.seed_currents(|| 90263);
+            let mut hits = [0; 4];
+            if nets {
+                for (x, z) in [(-1, 2), (-1, -2), (2, -1), (-2, -1)] {
+                    g.buildings.push((SCOOP, x, z));
+                    if x != -1 {
+                        g.turned.push((x, z));
+                    }
+                    g.scoops.push(Scoop::new(x, z));
+                }
+            }
+            g.prepare(&r);
+            let mut ages = [0; 12];
+            let mut restored: Game =
+                serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+            let hull = Hull::new(&g);
+            for tick in 1..=4800 {
+                if tick % 127 == 0 {
+                    restored = serde_json::from_slice(&serde_json::to_vec(&g).unwrap()).unwrap();
+                    restored.prepare(&r);
+                }
+                let before = g.objects.clone();
+                for game in [&mut g, &mut restored] {
+                    game.ticks = tick;
+                    game.tide(&r);
+                }
+                assert_eq!(g, restored);
+                for (i, f) in g.objects.iter().enumerate() {
+                    if g.drift[i] > tick || f.id != before[i].id {
+                        ages[i] = 0;
+                        continue;
+                    }
+                    ages[i] += 1;
+                    assert!(ages[i] < 480, "stuck at {tick}: {f:?}");
+                    assert!(hull.gap((f.x, f.z)) >= 96);
+                    assert!(
+                        f32::from(f.x - before[i].x).hypot(f32::from(f.z - before[i].z)) <= 55.,
+                        "jump at {tick}: {:?} -> {f:?}",
+                        before[i]
+                    );
+                }
+                for (i, s) in g.scoops.iter_mut().enumerate() {
+                    hits[i] += s.items.len();
+                    s.items.clear();
+                    restored.scoops[i].items.clear();
+                }
+            }
+            if nets {
+                assert!(hits.iter().all(|&n| n > 10), "{hits:?}");
+            }
+        }
+    }
+    #[test]
+    fn reverse_crossing_meets_the_downstream_net_first() {
+        let (mut g, _) = fixture();
+        incoming(&mut g, 0);
+        g.objects[0].x = 250;
+        assert!(g.intercept(0, (-250, 296), 12));
+        assert_eq!(g.scoops[1].items.len(), 1);
+        assert_eq!(g.netted(0), 1);
+    }
+    #[test]
+    fn front_and_rear_nets_accept_vertical_anchors_and_keep_water_clear() {
+        for x in [-2, 2] {
+            let mut g = Game::default();
+            assert!(g.check_space(SCOOP, (x, -1), true, None).is_ok());
+            g.buildings.push((SCOOP, x, -1));
+            g.turned.push((x, -1));
+            g.scoops.push(Scoop::new(x, -1));
+            assert!(g.validate_scoops().is_ok());
+            assert!(g.check_space(0, (x + x.signum(), 0), false, None).is_err());
+            incoming(&mut g, 0);
+            g.objects[0].x = x.signum() * 440;
+            g.objects[0].z = -40;
+            assert!(g.intercept(0, (x.signum() * 425, -25), 12));
+            assert_eq!(g.netted(0), 1);
+        }
+    }
     fn fixture() -> (Game, Balance) {
         let mut g = Game::default();
         g.buildings.extend([(SCOOP, -2, 2), (SCOOP, 0, 2)]);
@@ -207,7 +385,7 @@ mod tests {
         let f = &mut g.objects[0];
         f.goods.fill(0);
         f.goods[k] = 1;
-        f.id = 88;
+        f.id = 13;
         f.x = -205;
         f.z = 296;
         f.speed = 33;
@@ -230,7 +408,11 @@ mod tests {
                 _ => g.collection[0] = Collection::Limit(g.stock[0]),
             }
             g.tide(&r);
-            assert!(g.scoops[0].items.is_empty());
+            assert!(
+                g.scoops[0].items.is_empty(),
+                "case {case} {:?}",
+                g.objects[0]
+            );
             assert_eq!(g.objects[0].goods.iter().sum::<u16>(), 1);
             g.people[0].target = None;
         }
@@ -247,7 +429,7 @@ mod tests {
         assert_eq!(g.scoops[1].items.len(), 1);
         assert_eq!(g.stock[0], 8);
         assert_eq!(g.objects[0].goods[0], 0);
-        assert!(g.target(0, 88, 1).is_err());
+        assert!(g.target(0, 13, 1).is_err());
     }
 
     #[test]
@@ -281,7 +463,7 @@ mod tests {
             let (mut g, r) = fixture();
             incoming(&mut g, item);
             g.objects[0].z = z;
-            assert!(!g.due_at_net(&g.objects[0]));
+            assert!(!g.due_at_net(&g.objects[0], Hull::new(&g)));
             g.tide(&r);
             assert_eq!(g.netted(item), 0);
             assert_eq!(g.objects[0].goods[item], 1);
@@ -334,7 +516,7 @@ mod tests {
         incoming(&mut g, 0);
         g.objects[0].x = -50;
         g.tide(&r);
-        assert!(g.scoops[0].items.is_empty());
+        assert!(g.scoops[0].items.is_empty(), "{:?}", g.objects[0]);
         assert_eq!(g.scoops[1].items.len(), 1);
         assert_eq!(g.netted(0), 1);
     }
@@ -359,7 +541,7 @@ mod tests {
         let (mut g, r) = fixture();
         for item in [2, 16, 19, 20] {
             incoming(&mut g, item);
-            assert!(g.due_at_net(&g.objects[0]));
+            assert!(g.due_at_net(&g.objects[0], Hull::new(&g)));
             g.tide(&r);
             assert_eq!(g.netted(item), 1);
         }

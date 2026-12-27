@@ -26,8 +26,8 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ web và API cùng ng
 | `{"type":"teach","person":0,"mentor":1}` | Chọn người hướng dẫn hoặc null để ngừng |
 | `{"type":"learn","person":0,"skill":4,"branch":1}` | 1 cơ bản, 2 hoặc 3 chuyên sâu. Nâng tiếp cùng nhánh |
 | `{"type":"equip","person":0,"gear":75}` | Lệnh tương thích đang khóa. Máy chủ từ chối và giữ nguyên dữ liệu |
-| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Tọa độ −5 đến 5. Sàn 0 kề bè, kho 4 trên 2×2, bàn 5, nồi 6, bàn tháo 9 và lưới 10 trên 2×1. Lưới đặt ở mạn ngoài cùng, chừa hai ô nước. Giá câu 7, bếp 8 trên 1×1. Nồi và giá cần cạnh hở ra biển |
-| `{"type":"build_turned","kind":5,"x":2,"z":0}` | Đặt trạm 5, 6 hoặc 9 theo trục Z, giữ quy tắc chừa nước. |
+| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Tọa độ −5 đến 5. Sàn 0 kề bè, kho 4 trên 2×2, bàn 5, nồi 6, bàn tháo 9 và lưới 10 trên 2×1. Lưới đặt ở cạnh ngoài cùng, chừa 2×2 ô nước. Giá câu 7, bếp 8 trên 1×1. Nồi và giá cần cạnh hở ra biển |
+| `{"type":"build_turned","kind":5,"x":2,"z":0}` | Đặt trạm 5, 6, 9 hoặc lưới 10 theo trục Z. Lưới neo (x,z) và (x,z+1), hướng ra biển theo dấu x. Lệnh build thường neo (x,z) và (x+1,z), hướng theo dấu z. |
 | `{"type":"refit","kind":5,"x":2,"z":0,"mode":"move","to":[1,1],"turned":false}` | Xoay hoặc chuyển công trình. Tháo dùng `mode=dismantle`, kệ kho dùng `mode=upgrade`, cả hai bỏ to và turned. Một lệnh cải tạo mỗi lúc, quản lý bằng lệnh công trường tại đích. |
 | `{"type":"produce","x":0,"z":-2,"item":4,"quantity":5,"person":null}` | Chọn đúng gốc trạm đã xây. Số thành phẩm 1–99. Người làm 0–2 hoặc tự chọn |
 | `{"type":"assign_production","x":0,"z":-2,"person":1}` | Đổi người. null trả về tự chọn |
@@ -56,7 +56,7 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép, 3 Vườn Rong, 4 Rạn Hồng |
 | `game.voyage` | `previous` và `next` phục vụ chuyển cảnh, `elapsed` và `duration` tính bằng bước (960–2400 bước mỗi vùng), `state` lưu trạng thái bộ sinh ngẫu nhiên |
 | `game.collection` | 21 quy tắc theo ID vật tư. Ô 7 và 12–15 giữ mặc định. Mục tiêu, hàng trong lưới và hàng đang về cùng chiếm hạn mức. |
-| `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ và ưu tiên. `parcel=0` cho vật rời hoặc liên kết, đúng một đơn vị. `parcel=1..4` là các cỡ kiện, `goods` giữ số hàng còn lại theo ID. Mỗi người chỉ giữ chỗ cho một đơn vị sắp vớt. Trường `equipment` giữ cho bản lưu cũ. Vật xuất hiện khi drift[i] ≤ ticks |
+| `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ cơ sở và ưu tiên. Lấy hướng hiển thị từ chênh lệch hai tọa độ liên tiếp cùng ID. Rust tính lại vận tốc từ ID, hạt giống, loại hàng, vị trí và bước mô phỏng. `parcel=0` cho vật rời hoặc liên kết, đúng một đơn vị. `parcel=1..4` là các cỡ kiện, `goods` giữ số hàng còn lại theo ID. Mỗi người chỉ giữ chỗ cho một đơn vị sắp vớt. Trường `equipment` giữ cho bản lưu cũ. Vật xuất hiện khi drift[i] ≤ ticks |
 | `game.extra` | [ID 6–20](materials.md) gồm ống tre, bình rỗng, phao xốp, rong bẹ, vải buồm, đá bọt, tấm nhôm, ống ngưng, bó nhiên liệu, cá, ván chằng, bó cành, mắt lưới rách, phao vướng lưới, bó tre buộc |
 | `game.scoops` | Mỗi lưới hoàn thành có `x,z,worker,items`. Tối đa bốn `{item,work}`, mỗi món dỡ đủ 300 đơn vị tiến độ (3 công) sẽ vào túi. `Person.net_haul` phân biệt chuyến giao trên sàn. Dỡ tự động theo nghề Thu gom |
 | `recipes` | GET cung cấp công thức trạm gồm `station,item,skill,input,batch,work`. Nồi cần thêm một vỏ cho mỗi bình |

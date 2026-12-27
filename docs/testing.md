@@ -126,11 +126,12 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 ### Lưới mạn
 
-- `python tests/models.py` kiểm tra từng cạnh tam giác của chín phần lắp trên hai mạn từ lúc lắp tới bản hoàn thành. Đo khoảng hở với sàn tới cả mép dây chằng phao gỗ và kiểm tra từng mẫu vật tư ở cả bốn vị trí trên lưới. Chỉ dùng model để thử hình học, danh sách đồ có thể mắc vẫn do Rust quyết định.
+- `python tests/models.py` thử xuống, leo, với đồ và phao theo sóng trên bốn cạnh. Kiểm tra từng cạnh tam giác của chín phần lắp trên hai mạn từ lúc lắp tới bản hoàn thành. Đo khoảng hở với sàn tới cả mép dây chằng phao gỗ và kiểm tra từng mẫu vật tư ở cả bốn vị trí trên lưới. Chỉ dùng model để thử hình học, danh sách đồ có thể mắc vẫn do Rust quyết định.
 
+- Chạy `node scripts/cargo.mjs test -p simulation`. Thử hai luồng đối đầu, bốn lưới, lượt trôi tự do và phát lại từ bản lưu. `swimmers_clear_each_arm_of_an_asymmetric_raft` đặt bốn nhánh lệch để thử đường về bờ. Chạy lại ba báo cáo khi đổi thuật toán và đối chiếu Info.
 - [Đo tiếp xúc](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi). Chạy `node scripts/cargo.mjs test -p simulation --lib scoop::tests` và `python tests/models.py`. Đo geometry sau khi nhân đúng tỉ lệ, lấy bán kính ngang lớn nhất của từng món làm tròn theo cm. Thử sóng phẳng, biên độ thấp và cao theo 60 thời điểm mỗi bên, đo tâm phao và độ ngập của túi lưới. Mép phao ở 200 cm, nửa chiều dài lưới 92 cm. Kiểm tra sát mép và vừa hụt, lưới chồng vùng bắt, giới hạn có người đuổi, dỡ kịp khi vật còn chạm, tải lại với hàng nặng. Khi thay model phải đo lại ba thông số trong `scoop.rs`.
 - Để so số lần bắt với số món giao, trong bản sao thử đếm số lần thêm `Catch` thành công bên trong `intercept` cho mỗi cấu hình của `paired_scoop_sweep`. Tách số này khỏi hàng đã giao bằng cách bơi và dỡ lưới. Mẫu cũ tính từ tâm tới 191 cm dùng tọa độ dựng hình trước scale, không dùng làm chuẩn kiểm thử.
-- Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại.
+- Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại. Trên PC đặt thêm lưới vuông góc ở đầu bè, tạm dừng, tải lại, hoàn tất và chạm phao sau khi tải lại.
 - `node scripts/cargo.mjs test --release --locked -p simulation paired_scoop_sweep -- --ignored --nocapture` chạy cùng 32 hạt giống, mỗi nhóm ba người trong 5 ngày với 0, 1 và 2 lưới dựng sẵn. [Kết quả và giới hạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can). Kiểm thử Rust riêng cho mạn đối diện, giới hạn chung, hàng quá tải, lưới đầy, đổi người, ngắt và nạp lại, gom ba món một chuyến.
 
 ### Đo vận hành trạm cùng thu gom

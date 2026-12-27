@@ -42,7 +42,7 @@ Từng ô kho chứa tối đa 10 cá, 5 ván chằng, phao vướng lưới ho�
 
 ### Kiện kín đang chạy
 
-Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. Mở tại biển bằng nghề Thu gom. Mỗi lượt vớt lấy một đơn vị vừa túi, không có đầu ra là vỏ kiện. [Rust](../crates/simulation/src/parcels.rs) rút các loại khác nhau rồi thêm ngẫu nhiên số lượng vào các loại đã rút. Chỉ rút khi sinh, giữ phần dư khi đổi người và tải lại. Hết hàng hoặc trôi quá đuôi mới nhường vị trí.
+Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. Mở tại biển bằng nghề Thu gom. Mỗi lượt vớt lấy một đơn vị vừa túi, không có đầu ra là vỏ kiện. [Rust](../crates/simulation/src/parcels.rs) rút các loại khác nhau rồi thêm ngẫu nhiên số lượng vào các loại đã rút. Chỉ rút khi sinh, giữ phần dư khi đổi người và tải lại. Hết hàng hoặc trôi quá xa mới nhường vị trí.
 
 | Điểm lấy hàng | Số loại | Tổng đơn vị | Nguồn hàng |
 | --- | ---: | ---: | --- |
@@ -53,15 +53,15 @@ Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. M�
 
 ## Khoảng cách trên mặt biển
 
-[Máy chủ](../crates/simulation/src/salvage.rs) giữ hai tâm cách nhau tối thiểu 1,10 ô. Vật phía sau giảm tốc khi đuổi kịp vật phía trước, trở lại tốc độ ban đầu khi có khoảng trống. Vật mới vào sau các vật đang trôi cùng luồng. Vật đã vớt không giữ chỗ trên biển.
+[Máy chủ](../crates/simulation/src/salvage.rs) giữ hai tâm cách nhau tối thiểu 1,10 ô. Khi hai vật tiến lại gần, chúng lách sang bên hoặc giảm tốc cho đến khi có chỗ. Món mới nhường vị trí cho vật đang trôi. Vật đã vớt không giữ chỗ trên biển.
 
 [Three.js](../web/src/scene/drift.ts) bù khoảng cách khi sóng ép các vật lại gần nhau, chỉ theo hai trục ngang. Model sau khi áp dụng tỉ lệ nên nằm trong bán kính 0,45 ô quanh gốc kể cả chi tiết nhô ra. Với model lớn hơn, kiểm tra lại khoảng cách cả trong Rust lẫn khi hiển thị, ở góc xoay bất lợi nhất và khi có sóng lớn. Không thu nhỏ riêng hình ở khung hình va chạm.
 
 ## Cân bằng và mở rộng
 
 - [Cấu hình Rust](../config/balance/default.toml) giữ bảng nguồn theo ID vùng và ID món. [Thu gom](../crates/simulation/src/salvage.rs) bố trí lượt đầu từ mảnh vỡ gần bè, sau đó xáo từng nhóm 100 lần sinh. Cùng mã vật và hạt giống cho cùng vị trí trong nhóm. Khi đổi vùng, áp bảng của vùng hiện tại cho lần sinh tiếp theo, giữ nguyên món cũ đến khi được vớt hoặc trôi qua. Hạt giống vật tư được lưu riêng với hải lưu.
-- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Món đã vớt nhường chỗ sau 48 bước theo cấu hình chuẩn. Món bị bỏ lỡ nhường chỗ sau 6 bước. Món tiếp theo có ID mới, đến từ trước mũi bè và không kế thừa ưu tiên hay người nhận việc.
-- Vận tốc tương đối theo +X là 30–34 cm/bước, có thể chậm theo vật phía trước để giữ khoảng cách tâm 110 cm. Vượt mép sau của sàn hoàn thành 1,5 ô thì hết hạn vớt. Lúc này chỉ bỏ mục tiêu, giữ nguyên số đồ đã nằm trong lưới và kho.
+- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Món đã vớt nhường chỗ sau 48 bước theo cấu hình chuẩn. Món bị bỏ lỡ nhường chỗ sau 6 bước. Món tiếp theo có ID mới, đến từ phía ngược vận tốc tương đối ban đầu và không kế thừa ưu tiên hay người nhận việc.
+- [Dòng trôi](../crates/simulation/src/current.rs) giữ đợt mảnh vỡ mở đầu đi dọc mạn, sau đó phối hợp vận tốc riêng, dòng nước và độ dạt theo gió. Kiểm tra khoảng cách vượt sàn theo hình chiếu lên hướng đi và giới hạn xa khi vật đổi hướng. Lúc này chỉ bỏ mục tiêu, giữ nguyên số đồ đã nằm trong lưới và kho.
 - Khi thêm món, ghi rõ nguồn, vùng, lý do nổi, chi phí cơ hội của ô kho, đầu ra dùng vào đâu và trường hợp thiếu nguyên liệu. Đối chiếu [danh mục](../web/src/game/materials.ts), [model](../web/src/models/props/salvage/), [icon](../web/src/ui/assets/icons/), kho, túi và CLI. Không đổi thứ tự ID đã phát hành. Nếu mở rộng mảng, kiểm tra chuyển đổi trên bản sao DB. Xây dựng chấp nhận ID 0–17. Nghiên cứu dùng ID 0–5. Vật tư chế tác không tham gia bảng trôi hay lệnh thu gom.
 - Chạy [kiểm thử](testing.md) trên nhiều hạt giống. Đo ngày thiếu nước, thức ăn, thời điểm đủ nguyên liệu, thời điểm kho đầy và số món chưa có công dụng. Kho đầy vẫn cần người chơi xây thêm kho.
 

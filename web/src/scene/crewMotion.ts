@@ -148,8 +148,11 @@ export function crewMotion(id: number, root: T.Object3D) {
       if (action.crossing > 0 && Math.hypot(from.x - next.pos[0], from.z - next.pos[1]) > 0.45)
         from.set(next.pos[0], 0, next.pos[1])
       clearLanding(action.crossing > 0 ? from : to, g)
-      const side = Math.sign(action.crossing > 0 ? to.z : from.z)
-      yaw = side * action.crossing > 0 ? 0 : Math.PI
+      const sea = action.crossing > 0 ? to : from
+      const land = action.crossing > 0 ? from : to
+      action.endCrossing = Math.abs(sea.x - Math.round(land.x)) > Math.abs(sea.z - Math.round(land.z))
+      const side = Math.sign(action.endCrossing ? sea.x : sea.z) * action.crossing
+      yaw = action.endCrossing ? (side * Math.PI) / 2 : side > 0 ? 0 : Math.PI
     } else if (caughtSlot != null) {
       const f = g.objects[caughtSlot]
       action.catchAt = new T.Vector3(f.x / 100, 0, f.z / 100)
@@ -200,8 +203,8 @@ export function crewMotion(id: number, root: T.Object3D) {
     if (action.crossing) {
       water =
         action.crossing > 0
-          ? board(root.position, from, to, a, true)
-          : board(root.position, to, from, a, false)
+          ? board(root.position, from, to, a, true, action.endCrossing)
+          : board(root.position, to, from, a, false, action.endCrossing)
     } else {
       water = Number(person.swimming)
       if (path) {
@@ -216,8 +219,11 @@ export function crewMotion(id: number, root: T.Object3D) {
         }
         if (a >= 1) path = undefined
       }
-      if (action.catchAt && !water)
-        root.position.z = to.z + Math.sign(action.catchAt.z) * 0.26 * Math.sin(Math.PI * a)
+      if (action.catchAt && !water) {
+        const lean = 0.26 * Math.sin(Math.PI * a)
+        root.position.x = to.x + Math.sin(yaw) * lean
+        root.position.z = to.z + Math.cos(yaw) * lean
+      }
     }
     const splash =
       !!root.userData.wet !== water > 0.55 || (action.catchAt && a >= 0.5 && !action.splashed)

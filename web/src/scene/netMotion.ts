@@ -30,9 +30,15 @@ export function followWaves(
 ) {
   const weights = (net.children[0] as T.Mesh | undefined)?.morphTargetInfluences
   if (!weights) return
-  const tip = z + Math.sign(z) * netTip
-  weights[0] = lift(deck, x - netFloatX, tip, phases, gain)
-  weights[1] = lift(deck, x + netFloatX, tip, phases, gain)
+  if (net.userData.vertical) {
+    const tip = x + Math.sign(x) * netTip
+    weights[0] = lift(deck, tip, z - netFloatX, phases, gain)
+    weights[1] = lift(deck, tip, z + netFloatX, phases, gain)
+  } else {
+    const tip = z + Math.sign(z) * netTip
+    weights[0] = lift(deck, x - netFloatX, tip, phases, gain)
+    weights[1] = lift(deck, x + netFloatX, tip, phases, gain)
+  }
   if (cargo)
     for (const item of cargo.children) {
       const { rest, left, right } = item.userData

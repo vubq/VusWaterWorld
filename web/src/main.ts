@@ -40,7 +40,7 @@ async function start() {
       else if (hit.type === 'person') ui?.selectNpc(hit.person, world.locate(hit.person))
       else if (hit.type === 'building') ui?.building(hit.kind, hit.x, hit.z)
       else if (hit.type === 'float') ui?.handle('float' + hit.slot)
-      else ui?.place(hit.x, hit.z)
+      else ui?.place(hit.x, hit.z, hit.turned)
     },
     (angle) => ui?.turn(angle),
     (wet) => ui?.rain(wet),

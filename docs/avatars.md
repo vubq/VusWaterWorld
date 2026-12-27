@@ -35,6 +35,8 @@
 | Chế tác hoặc ngưng tụ tại trạm | Ẩn đồ hai tay | [Tì tay, quay trục hoặc canh vòi](../web/src/models/characters/animation/operate.ts) khi có lệnh với đúng thợ đang làm. Cất búa và lưới, khôi phục đồ khi hết động tác |
 | Đang thi công | Ẩn đồ hai tay | Clip nền giữ và siết dây bằng tay. [Búa](../web/src/models/characters/animation/hammering.ts) gắn tay phải ở nhịp gõ cuối chu kỳ, đồng bộ với tốc độ mô phỏng |
 
+Khi qua mép, `crewMotion.ts` lấy trục từ vị trí trên sàn và điểm ở dưới nước. Dùng cùng trục cho quỹ đạo, hướng quay và điểm bàn tay trái chống lên mép khi leo. Khi với món trên sàn, nghiêng theo hướng món thực tế. Kiểm tra ở cả bốn cạnh kể cả sàn nối dài.
+
 ### Thêm động tác hoặc trang bị
 
 1. Thêm lựa chọn trong `selectAction` và khai báo chính sách `equipmentVisible` cho tay trái, tay phải. Dùng dữ liệu hành động cụ thể. Khi thêm việc dưới nước, giữ nhánh bơi thường làm mặc định. Chỉ nhánh thu gom được vẽ lưới. Tránh suy đoán từ chuỗi mô tả, nghề ưu tiên hay vật trong túi.

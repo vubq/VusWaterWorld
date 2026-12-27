@@ -36,16 +36,15 @@ export function availableCells(
   const waterfront = (k: number) => k === 6 || k === 7 || k === 10
   const inlets = (k: number, x: number, z: number, blocked?: number, upright = vertical(x, z)) =>
     k === 10
-      ? Math.abs(z) >= 2 &&
-        [x, x + 1].every((a) => {
-          const b = z + Math.sign(z)
-          return (
-            !floor(a, b) &&
-            !occupied.has(cell(a, b)) &&
-            cell(a, b) !== blocked &&
-            cell(a, b + Math.sign(z)) !== blocked
-          )
-        })
+      ? Math.abs(upright ? x : z) >= 2 &&
+        [0, 1].every((along) =>
+          [1, 2].every((depth) => {
+            const step = depth * Math.sign(upright ? x : z)
+            const a = x + (upright ? step : along),
+              b = z + (upright ? along : step)
+            return !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked
+          }),
+        )
       : (k === 7
           ? [
               [x - 1, z],
@@ -116,7 +115,12 @@ export function availableCells(
           result.push([x, z])
         continue
       }
-      if (kind === 10 && planned.some(([k, , a]) => k === 0 && a * Math.sign(z) > Math.abs(z))) continue
+      const rim = turned ? x : z
+      if (
+        kind === 10 &&
+        planned.some(([k, a, b]) => k === 0 && (turned ? a : b) * Math.sign(rim) > Math.abs(rim))
+      )
+        continue
       let fits = true
       for (let dx = 0; dx < fw && fits; dx++)
         for (let dz = 0; dz < fd && fits; dz++) {

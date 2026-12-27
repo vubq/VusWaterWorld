@@ -18,15 +18,17 @@ export function stationWork(deck: T.Group) {
       if (!net.items.length) continue
       const k = siteKey(net)
       live.add(k)
-      const stamp = 'net:' + net.items.map((c) => c.item).join('.')
+      const turned = hasCell(g.turned ?? [], net.x, net.z)
+      const stamp = 'net:' + Number(turned) + ':' + net.items.map((c) => c.item).join('.')
       const prior = active.get(k)
       if (prior?.stamp === stamp) continue
       prior?.group.removeFromParent()
       const group = new T.Group()
-      group.position.set(net.x + 0.5, 0, net.z)
+      group.position.set(net.x + (turned ? 0 : 0.5), 0, net.z + (turned ? 0.5 : 0))
+      if (turned) group.rotation.y = -Math.PI / 2
       net.items.forEach(({ item }, i) => {
         const piece = driftModel(item)
-        const pose = catchPose(i, net.z)
+        const pose = catchPose(i, turned ? -net.x : net.z)
         piece.scale.setScalar(0.36)
         piece.position.set(pose.x, pose.y, pose.z)
         piece.userData = { rest: pose.y, left: flex(pose.x, pose.z, -1), right: flex(pose.x, pose.z, 1) }

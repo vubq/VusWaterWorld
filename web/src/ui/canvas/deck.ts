@@ -282,7 +282,7 @@ export function deck(
       x = (l + r - cw) / 2,
       y = b - 49
     f.hit('', 'Đang đặt', x, y, cw, 49, false, 'shield')
-    if (rotatable(s.placing)) f.hit('rotate-build', 'Xoay 90°', x, y, 48, 49)
+    if (s.placing !== 10 && rotatable(s.placing)) f.hit('rotate-build', 'Xoay 90°', x, y, 48, 49)
     f.hit('close', 'Hủy xây', x + cw - 45, y, 45, 49)
     f.region(
       'placement',
@@ -293,7 +293,7 @@ export function deck(
         socket(c, 26, 23, 19)
         glyph(
           c,
-          rotatable(s.placing)
+          s.placing !== 10 && rotatable(s.placing)
             ? 'rotate'
             : s.placing === 0
               ? 'floor'
@@ -306,24 +306,26 @@ export function deck(
           redraw,
           ink,
         )
-        if (rotatable(s.placing)) focus(c, 5, 3, 41, 41, f.state('rotate-build'))
+        if (s.placing !== 10 && rotatable(s.placing)) focus(c, 5, 3, 41, 41, f.state('rotate-build'))
         text(
           c,
           s.placing === EDIT
             ? 'Chọn công trình, sàn'
-            : s.turned
-              ? 'Chọn 2 ô dọc'
-              : s.placing === 0
-                ? 'Chọn ô xanh cạnh bè'
-                : s.placing === 4
-                  ? 'Chọn 4 ô sàn (2×2)'
-                  : s.placing === 6
-                    ? 'Chọn 2 ô sát biển'
-                    : s.placing === 7
-                      ? 'Chọn 1 ô sát biển'
-                      : s.placing === 8
-                        ? 'Chọn 1 ô sàn'
-                        : 'Chọn 2 ô sàn ngang',
+            : s.placing === 10
+              ? 'Chọn cạnh đặt lưới'
+              : s.turned
+                ? 'Chọn 2 ô dọc'
+                : s.placing === 0
+                  ? 'Chọn ô xanh cạnh bè'
+                  : s.placing === 4
+                    ? 'Chọn 4 ô sàn (2×2)'
+                    : s.placing === 6
+                      ? 'Chọn 2 ô sát biển'
+                      : s.placing === 7
+                        ? 'Chọn 1 ô sát biển'
+                        : s.placing === 8
+                          ? 'Chọn 1 ô sàn'
+                          : 'Chọn 2 ô sàn ngang',
           cw / 2,
           25,
           16,

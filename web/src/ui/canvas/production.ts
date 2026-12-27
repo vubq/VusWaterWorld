@@ -1,5 +1,5 @@
 import { plans } from '../../game/buildCatalog'
-import { crew, structures } from '../../game/catalog'
+import { crew, hasCell, structures } from '../../game/catalog'
 import { depotPlan, occupiedSlots, provisions } from '../../game/inventory'
 import { condition } from '../../game/condition'
 import { icons, items } from '../../game/materials'
@@ -117,8 +117,10 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
   f.hit('close', 'Trở về bè', 0, 0, f.w, f.h, false, 'shield')
   f.hit('', name, x, y, w, h, false, 'shield')
   const a = new Panel(f, { x, y, w, h })
+  const end = net && hasCell(s.g.turned, net.x, net.z)
+  const rim = net && (end ? net.x : net.z)
   const recessed =
-    net && s.g.buildings.some(([k, , z]) => k === 0 && z * Math.sign(net.z) > Math.abs(net.z))
+    rim && s.g.buildings.some(([k, x, z]) => k === 0 && (end ? x : z) * Math.sign(rim) > Math.abs(rim))
   const unloading = net?.worker != null ? s.g.people[net.worker] : null
   const store = net ? depotPlan(s.g) : null
   const blocked =
@@ -136,7 +138,7 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
           : net.items.length === 4
             ? 'Đầy · Chờ dỡ hàng'
             : recessed
-              ? 'Ngoài dòng trôi · Mạn bị khuất'
+              ? 'Sàn nhô ra · Khó đón hàng'
               : net.items.length
                 ? 'Chờ người thu gom'
                 : 'Chờ vật chạm lưới'

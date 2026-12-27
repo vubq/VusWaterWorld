@@ -11,6 +11,7 @@ export interface ActionMotion {
   time: number
   progress: number
   crossing: number
+  endCrossing?: boolean
   salvaging: boolean
   station?: number
   hauling: boolean

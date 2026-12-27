@@ -111,14 +111,15 @@ function imported(id: Id, from: number, to: number) {
   if (valid && covered.size === nodes.length) return instance
 }
 
-export function segment(kind: number, from: number, to: number, x = 0, z = 0) {
+export function segment(kind: number, from: number, to: number, x = 0, z = 0, turned = false) {
   const id = buildingIds[kind]
   const custom = imported(id, from, to)
   if (custom) return custom
   const group = builtIn(id, from, to, x, z)
   if (kind === 10) {
     group.name = 'buildings/scoop'
-    if (z < 0) group.scale.z = -1
+    group.userData.vertical = turned
+    if ((turned ? -x : z) < 0) group.scale.z = -1
   }
   return group
 }
@@ -149,9 +150,9 @@ const ghost = new T.MeshBasicMaterial({
   opacity: 0.34,
   depthWrite: false,
 })
-export function previewModel(kind: number, x: number, z: number) {
+export function previewModel(kind: number, x: number, z: number, turned = false) {
   const id = buildingIds[kind]
-  const shape = segment(kind, 0, plans[id].parts.length, x, z)
+  const shape = segment(kind, 0, plans[id].parts.length, x, z, turned)
   shape.traverse((o) => {
     if (o instanceof T.Mesh) {
       o.material = ghost

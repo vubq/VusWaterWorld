@@ -621,3 +621,21 @@ test('a pivot reserves both vertical cells, keeps water access and cannot seal t
   assert.ok(!has(availableCells([[0, 3, 0]], 0, [still]), 3, 1))
   assert.ok(has(availableCells([], 6, [], [], true), 2, 0))
 })
+
+test('bow and stern anchors keep both water rows clear, including during construction', () => {
+  const ends = availableCells([], 10, [], [], true)
+  assert.equal(ends.length, 8)
+  assert.ok(ends.every(([x]) => Math.abs(x) === 2))
+  for (const x of [-2, 2]) {
+    const outward = x + Math.sign(x)
+    const around = [
+      [0, outward, 1],
+      [0, outward + Math.sign(x), 1],
+    ]
+    for (const choices of [
+      availableCells([...around, [10, x, -1]], 0, [], [[x, -1]]),
+      availableCells(around, 0, [{ kind: 10, x, z: -1, turned: true }]),
+    ])
+      assert.ok(!choices.some(([a, b]) => b === 0 && Math.sign(x) * a > 2))
+  }
+})

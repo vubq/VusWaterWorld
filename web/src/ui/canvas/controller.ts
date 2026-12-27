@@ -643,12 +643,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     frame,
     sync,
     handle: action,
-    place(x: number, z: number) {
+    place(x: number, z: number, turned = s.turned) {
       if (s.placing < 0 || s.placing === EDIT) return
       if (s.moving) {
         const [kind, a, b] = s.moving
-        h.send({ type: 'refit', kind, x: a, z: b, mode: 'move', turned: s.turned, to: [x, z] })
-      } else h.send({ type: s.turned ? 'build_turned' : 'build', x, z, kind: s.placing })
+        h.send({ type: 'refit', kind, x: a, z: b, mode: 'move', turned, to: [x, z] })
+      } else h.send({ type: turned ? 'build_turned' : 'build', x, z, kind: s.placing })
     },
     building(kind: number, x: number, z: number) {
       const locked = s.g.sites.find((site) => site.change?.from[0] === x && site.change.from[1] === z)

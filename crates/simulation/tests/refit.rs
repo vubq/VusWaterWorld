@@ -175,7 +175,7 @@ fn sideways_still_keeps_its_inlet_and_net_moves_empty() {
         g.apply(
             Action::BuildTurned {
                 kind: 10,
-                x: 2,
+                x: 1,
                 z: 0
             },
             &RULES
@@ -234,6 +234,10 @@ fn sideways_still_keeps_its_inlet_and_net_moves_empty() {
     finish(&mut g);
     assert_eq!(g.scoops.len(), 1);
     assert_eq!((g.scoops[0].x, g.scoops[0].z), (0, 2));
+    change(&mut g, (10, 0, 2), Alter::Move, Some((2, -1)), true).unwrap();
+    finish(&mut g);
+    assert_eq!(g.turned, [(2, -1)]);
+    assert_eq!((g.scoops[0].x, g.scoops[0].z), (2, -1));
 }
 
 #[test]

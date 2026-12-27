@@ -10,18 +10,18 @@ export const plans: Plan[] = [
   {
     id: 'bon-canh',
     date: '2026-12-27',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['luoi'],
     icon: 'hook',
     title: 'Lưới ở mũi và đuôi bè',
-    lead: 'Bản hiện tại dồn vật trôi sang hai mạn để tránh xuyên bè. Nếu chỉ xoay lưới, vật tư vẫn đi vòng ngoài cả mũi lẫn đuôi.',
+    lead: 'Có thể đặt lưới ở mũi, đuôi và hai mạn. Chọn cặp ô sát mép, lưới tự quay ra biển. Mỗi vật có đường trôi riêng, nên hãy quan sát nơi hàng thường đi qua.',
     text: [
       [
-        'Vì sao chỉ có hai mạn?',
-        'Bè khởi đầu có 5×5 ô. Khi sàn trống, mỗi mạn có bốn cách chọn hai ô neo liền nhau. Máy chủ và phần ngắm xây chỉ cho đặt lưới ngang. Vật đến từ phía mũi nhưng đã nằm lệch sang trái hoặc phải. Khi qua đuôi, vật vẫn tiếp tục đi thẳng.',
+        'Vì sao phải thay luồng cũ?',
+        'Trên bè 5×5 trống có 16 cặp ô neo, bốn cặp mỗi cạnh. Đây là các vị trí để lựa chọn. Hai lưới không thể dùng chung ô neo. Bản cũ chỉ có tám cặp ở hai mạn.',
       ],
       [
-        'Nếu chỉ mở ô xây',
+        'Giới hạn đo được trên luồng cũ',
         'Đo theo chiều ngang từ giữa bè. Tâm vật gần nhất cách 2,96 ô. Trừ bán kính lớn nhất 0,42 ô, mép vật vẫn cách 2,54 ô. Lưới giả định xoay ra mũi hoặc đuôi và đặt sát góc nhất chỉ phủ tới 2,42 ô theo chiều ngang. Hai mép còn cách nhau ít nhất 0,12 ô. Kéo dài lưới về phía trước cũng không khép được khoảng hở ngang này.',
       ],
       [
@@ -29,34 +29,43 @@ export const plans: Plan[] = [
         'Điều quyết định vật đến từ đâu là vận tốc tương đối. Ví dụ trong cùng một khoảng thời gian, bè đi được 1 ô về phía trước. Khúc gỗ phía trước đi 0,8 ô thì bè tiến gần nó 0,2 ô. Chai rỗng phía sau đi 1,2 ô thì chai đuổi gần bè 0,2 ô. Cả ba vẫn cùng hướng. Đây là ví dụ minh họa.',
       ],
       [
-        'Sóng và đường trôi hiện tại',
-        'Máy chủ cho vật tiến dọc bè với tốc độ riêng và giữ từng món ở một bên. Trên màn hình, sóng làm vật nhấp nhô và xê dịch ngang. Những dao động này chưa làm đổi luồng mà NPC và lưới dùng để đón vật.',
+        'Hải lưu, gió và sóng',
+        'Mảnh vỡ ban đầu đã ở sát hai mạn. Những vật tiếp theo đến từ nhiều hướng. Máy chủ cộng dòng nước biến đổi theo thời gian và vị trí, độ dạt theo gió tùy vật và vận tốc riêng so với bè. Phao nổi và chai chịu gió khác ván. Sóng trên màn hình làm vật nhấp nhô quanh đường trôi này.',
       ],
       [
-        'Phương án bốn cạnh · chờ duyệt',
-        'Cho bè và vật cùng chịu dòng nước thay đổi dần theo vị trí và thời gian. Tùy phần nhô trên mặt nước và sức cản, mỗi loại vật dạt theo gió khác nhau. Món có thể đi chéo, vượt bè từ sau hoặc trôi gần song song. Tới mũi, trượt sang mạn rồi ra đuôi chỉ là một khả năng. Giữ tổng nguồn hàng, kể cả khi chưa có lưới.',
+        'Chống kẹt khi hai luồng gặp nhau',
+        'Thử ban đầu có lúc hai vật chặn nhau sát mạn, chiếm chỗ hàng mới và khiến nhóm thiếu nước. Nay vật trượt dọc mép bè, lách nhau hoặc giảm tốc. Hướng thay đổi dần giúp chúng tách ra. Hàng đã vượt xa bè theo hướng trôi sẽ mất, kể cả khi có người đang đuổi.',
       ],
       [
-        'Cách giữ chuyển động tự nhiên',
-        'Thay đổi từ từ để người chơi quan sát và NPC đón trước được. Bốc hướng riêng mỗi bước dễ làm vật giật và đổi đích liên tục. Mỗi cạnh có thể đón hàng khi vận tốc tương đối phù hợp, không chia đều số món cho bốn cạnh. Vật chạm thân bè trượt dọc mép. Lưới chỉ giữ vật thật sự chạm.',
+        'Chia việc giữa người và lưới',
+        'Người thu gom dự đoán thời điểm gặp vật, tính quãng đi bộ và bơi, ưu tiên món còn kịp đón. NPC có thể với món sát mép từ trên sàn và thường nhường món sắp chạm lưới còn trống. Nếu đường trôi đổi vì va chạm, chỉ lần tiếp xúc thật mới chuyển hàng.',
       ],
       [
-        'Điều cần duyệt',
-        'Đổi đường trôi ảnh hưởng đến thời gian bơi, hiệu quả lưới hiện có và lượng hàng giao kho. Đề xuất giữ nguyên công thức, bốn chỗ chứa và quy tắc chạm là bắt. Cần đo lại trước khi cân nhắc thay chi phí.',
+        'Phạm vi và đánh đổi',
+        'Giữ nguyên bảng vật tư, chi phí và bốn chỗ mỗi lưới. Chừa vùng nước 2×2 trước hai ô neo. Dòng nước đi vòng theo khung bao sàn đã ghép, vì vậy nới bè lệch có thể làm lưới cũ nằm sâu trong hốc. Có thể chuyển lưới trống ra mép mới.',
       ],
       [
-        'Thứ tự nếu triển khai',
-        'Kiểm tra đường trôi trên bè vuông và bè mở lệch. Sau đó đồng bộ hướng neo, vùng nước 2×2, dự đoán của NPC và vùng bắt. Cuối cùng kiểm tra hình xem trước, thi công, phao, điểm chạm, dỡ hàng, di dời và tải lại.',
+        'Khi bè mở rộng lệch',
+        'Người bơi vào một khoảng lõm giữa hai dãy sàn có thể tới gần cạnh bên hơn cạnh định leo lên. Giữ lối đã thẳng hàng với ô lên bè để tránh cắt qua góc. Đã kiểm tra 2.400 bước trên bè có bốn nhánh lệch. Khi lên ở mũi và đuôi, cả bàn tay chống lên mép lẫn hướng với đồ đều xoay theo cạnh.',
+      ],
+      [
+        'Thời gian mô phỏng',
+        'Trên cùng máy thử, 96 lượt tự gom chạy trong 1,24 giây so với 0,86 giây khi chỉ có hai luồng. Hai bộ thử vận hành và mở bè cùng chạy trong 8,93 giây so với 6,70 giây. Dự đoán và tránh va chạm tốn thêm thời gian. Đây là thời gian chạy mô phỏng Rust ở chế độ phát hành, chưa đo tải đồng thời hay tốc độ vẽ trên điện thoại.',
+      ],
+      [
+        'Đo sau khi chỉnh đường trôi',
+        'Đã thử chuyển động trước, sau đó kiểm tra vùng bắt, NPC, ngắm xây và dỡ hàng. Trong 32 nhóm tự gom suốt 5 ngày, hai lưới đối diện giảm 32,4% lượt xuống nước và 22,7% thời gian bơi so với không có lưới. Tổng lượng giao tăng 1,3%. Lợi ích chính là giảm công bơi. Chưa cần thay công thức. Tời và máy vẫn chờ duyệt.',
       ],
     ],
     check:
-      'Đã đối chiếu tám vị trí trên sàn trống và 168 tổ hợp với hai luồng, bốn vị trí giả định mỗi đầu và 21 bán kính model. Khi thử bốn cạnh, đối chiếu vật chậm hơn, nhanh hơn, đi ngang và cùng vận tốc với bè. Theo dõi một món qua đổi gió và tải lại, bảo đảm không xuyên sàn và chỉ vào một lưới.',
+      'Đã kiểm tra 4.800 bước có lưới và 4.800 bước để vật tự trôi, tải lại định kỳ. Cả bốn cạnh có hàng. Đã thử hai lưới cùng chạm, vật đi ngược, sàn mở lệch và sinh tồn 30 ngày. Đo riêng 96 lượt tự gom, 576 lượt vận hành và 384 lượt từ bè khởi đầu.',
     links: [
       ['gameplay/tram/10', 'Luật đặt lưới hiện tại'],
       ['phat-trien/ke-hoach/cua-luoi', 'Đo vùng bắt'],
       ['phat-trien/ke-hoach/hau-can', 'Mốc so sánh thu gom'],
     ],
     sources: [
+      'crates/simulation/src/current.rs',
       'crates/simulation/src/construction.rs',
       'crates/simulation/src/refit.rs',
       'crates/simulation/src/salvage.rs',
@@ -105,7 +114,7 @@ export const plans: Plan[] = [
         'Máy chủ quét cả đoạn di chuyển của tâm vật trong một bước. Dùng bán kính theo hình từng món sau khi thu nhỏ, từ 0,22 đến 0,42 ô trong danh mục. Lấy biên ngoài phao làm giới hạn. Ví dụ ván tàu bán kính 0,41 ô chạm thẳng cạnh ngoài tới khoảng 2,41 ô tính từ tâm ô gắn lưới. Mô phỏng dùng hình tròn bao quanh món. Sóng và góc xoay trên màn hình có thể tạo sai khác nhỏ.',
       ],
       [
-        'Đo lại với hai lưới',
+        'Đo trên hai luồng cũ trước khi mở bốn cạnh',
         '32 nhóm, mỗi nhóm 3 người tự gom trong 5 ngày. Vật vào lưới tăng từ 7.307 với lưới ngắn lên 12.265 với lưới dài. Lượt xuống nước giảm từ 6.371 còn 2.759. Tổng hàng giao kho từ cả lưới và bơi vớt tăng từ 16.035 lên 17.188. Công dỡ tăng nên vẫn cần bố trí người làm. Cùng hạt giống nhưng thời điểm thu khác nhau nên vật tiếp theo cũng thay đổi. Không phải mọi món vào lưới đều đã về kho khi phép đo kết thúc.',
       ],
     ],
@@ -299,11 +308,11 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'luoi', 'thi-cong'],
     title: 'Từ bè khởi đầu đến mẻ đầu tiên',
     icon: 'floor',
-    lead: 'Nếu muốn sớm có cả phần ăn lẫn nước tự làm, hãy dựng bàn ghép trước. Khi chỉ đốt cành và chưa đặt lưới, một nửa số nhóm đã giao cả hai sau 17 giờ 15 phút. Nhóm dựng giá câu trước cần 24 giờ 24 phút để đạt cùng mốc.',
+    lead: 'Nếu muốn sớm có cả phần ăn lẫn nước tự làm, hãy dựng bàn ghép trước. Khi chỉ đốt cành và chưa đặt lưới, một nửa số nhóm đã giao cả hai sau 18 giờ 09 phút. Nhóm dựng giá câu trước cần 23 giờ 48 phút để đạt cùng mốc.',
     text: [
       [
         'Lúc nào nên câu trước?',
-        'Khi muốn có bữa ăn sớm, giá câu → bếp → bàn tháo → bàn ghép → nồi cho mẻ ăn đầu sau 8 giờ 27 phút ở mốc 50%. Cách này dùng trọn 8 ván, 3 dây và 1 can ban đầu cho ba trạm đầu tiên.',
+        'Khi muốn có bữa ăn sớm, giá câu → bếp → bàn tháo → bàn ghép → nồi cho mẻ ăn đầu sau 8 giờ ở mốc 50%. Cách này dùng trọn 8 ván, 3 dây và 1 can ban đầu cho ba trạm đầu tiên.',
       ],
       [
         'Lúc nào nên làm nước trước?',
@@ -311,7 +320,7 @@ export const plans: Plan[] = [
       ],
       [
         'Đốt cành hay chẻ thêm ván?',
-        'Với nước trước và không đặt lưới, dùng thêm 13,4 ván cho trung bình 37,2 bình sau 5 ngày, so với 18,9 bình khi chỉ dùng cành. Chỉ 1 trong 384 lần hẹn xây sàn bị trễ ở nhóm dùng thêm ván. Chỉ xét chẻ khi hết cành, có bàn trống và còn trên 4 ván trong kho.',
+        'Với nước trước và không đặt lưới, dùng thêm 13,4 ván cho trung bình 37,7 bình sau 5 ngày, so với 21,7 bình khi chỉ dùng cành. Cả 384 lần hẹn xây sàn đều đúng hạn ở nhóm dùng thêm ván. Chỉ xét chẻ khi hết cành, có bàn trống và còn trên 4 ván trong kho.',
       ],
       [
         'Điều kiện thử',
@@ -346,19 +355,19 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'luoi'],
     title: 'Khi người thu gom còn phải lo bếp và nước',
     icon: 'stove',
-    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 37,3 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 8 ván trong 5 ngày, nhóm đun được 38,3 bình và nấu đủ 30 phần ăn.',
+    lead: 'Với hai lưới và ưu tiên nước, mỗi nhóm đun trung bình 35,5 bình khi dùng cành. Chẻ thêm 9 ván trong 5 ngày giúp đun 38,3 bình và nấu đủ 30 phần ăn.',
     text: [
       [
         'Đặt lưới có lợi khi nào?',
-        'Khi làm nước trước và dùng cành, hai lưới giảm 76,0% số bước bơi so với không đặt lưới. Hàng vớt giao kho tăng 21,4%. Bình do nồi làm ra tăng từ 29,4 lên 37,3 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 75,1% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
+        'Khi làm nước trước và dùng cành, hai lưới giảm 29,4% số bước bơi so với không đặt lưới. Hàng vớt giao kho tăng 8,4%. Bình do nồi làm ra tăng từ 29,9 lên 35,5 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 27,9% bước bơi. Mức tăng thay đổi theo hạt giống.',
       ],
       [
         'Cạnh tranh với mở bè',
-        'Với hai lưới và nước trước, 32 nhóm đã chẻ 249 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó tương đương gần hai ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 16.918 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
+        'Với hai lưới và nước trước, 32 nhóm đã chẻ 288 ván. So với chỉ dùng cành, tổng thời gian trạm chỉ thiếu nhiên liệu giảm từ 38.255 bước xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
       ],
       [
         'Làm theo mẻ',
-        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 21,6 phần và 9,8 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
+        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 20,4 phần và 8,5 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
       ],
       [
         'Cách đọc số liệu',
@@ -366,7 +375,7 @@ export const plans: Plan[] = [
       ],
       [
         'Cách thử',
-        '576 lượt gồm 6 cách vận hành × 3 bố trí lưới × 32 hạt giống. Từng nhóm 3 người có cùng kho ban đầu, giá câu, bếp, nồi, bàn ghép và bàn tháo dựng sẵn. Đặt lưới đầu dòng, lưới thứ hai ở mạn đối diện. Cùng hạt giống cho cùng hải lưu. Thời điểm nhặt làm thay đổi lượt vật tư kế tiếp.',
+        '576 lượt gồm 6 cách vận hành × 3 bố trí lưới × 32 hạt giống. Từng nhóm 3 người có cùng kho ban đầu, giá câu, bếp, nồi, bàn ghép và bàn tháo dựng sẵn. Đặt lưới sát góc một mạn, lưới thứ hai ở mạn đối diện. Cùng hạt giống cho cùng hải lưu. Thời điểm nhặt làm thay đổi lượt vật tư kế tiếp.',
       ],
       [
         'Lệnh thử',
@@ -432,7 +441,7 @@ export const plans: Plan[] = [
     tracks: ['kien', 'luoi', 'be'],
     icon: 'net',
     title: 'Lưới mạn và hậu cần thu gom',
-    lead: 'Hai lưới giảm 70,1% thời gian bơi và 74,3% số lần xuống nước so với khi không có lưới. Nhóm chỉ thu gom giao nhiều hơn 5,3% số món trong năm ngày.',
+    lead: 'Hai lưới đối diện giảm 22,7% thời gian bơi và 32,4% số lần xuống nước so với khi không có lưới. Nhóm chỉ thu gom giao nhiều hơn 1,3% số món trong năm ngày.',
     text: [
       [
         'Phạm vi đã triển khai',
@@ -444,7 +453,7 @@ export const plans: Plan[] = [
       ],
       [
         'Đo trên cùng 32 hạt giống',
-        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 46.780 và 19.121 bước người. Số lần xuống nước là 10.751, 7.374 và 2.759. Tổng số món giao kho là 16.327, 17.147 và 17.188. Không nhóm nào mất người.',
+        'Đặt lưới ở một mạn rồi thêm lưới đối diện. Với 0, 1 và 2 lưới, tổng thời gian bơi là 49.537, 44.518 và 38.310 bước người. Số lần xuống nước là 11.259, 9.627 và 7.607. Tổng số món giao kho là 16.666, 16.956 và 16.885. Không nhóm nào mất người. Lưới thứ hai giúp giảm số chuyến bơi, song lượng hàng về kho còn phụ thuộc vào nhân lực dỡ hàng.',
       ],
       [
         'Giới hạn và bước tiếp',

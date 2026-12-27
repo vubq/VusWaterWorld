@@ -5,18 +5,18 @@ import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
     id: 'vi-tri-luoi',
-    milestone: '27.12.2026 · Info',
+    milestone: '27.12.2026 · DEV',
     icon: 'hook',
-    title: 'Kiểm tra vị trí đặt lưới',
+    title: 'Vật trôi và lưới bốn cạnh',
     lead: 'Đã đối chiếu vị trí neo với đường trôi của vật tư trên bè khởi đầu.',
     text: [
       [
         'Kết quả',
-        'Lưới quay ra mũi hay đuôi sẽ hụt cả hai luồng hiện tại. Phương án thay đổi đường trôi đang chờ duyệt.',
+        'Mở cả mũi và đuôi. Lưới tự xoay, bắt món chạm đầu tiên dọc đường trôi. NPC dự đoán nơi gặp vật và lên xuống theo đúng cạnh.',
       ],
       [
         'Hướng trôi so với bè',
-        'Bổ sung ví dụ vật vượt bè từ phía sau và bè đuổi kịp vật phía trước. Đường vòng từ mũi ra đuôi chỉ là một trong các trường hợp cần thử.',
+        'Mỗi vật dạt theo gió và hải lưu, có thể vượt bè từ sau. Đã đo lại thu gom, sản xuất và mở bè trên cùng các nhóm thử.',
       ],
     ],
     check: 'Đối chiếu ô xây, vị trí gần nhất của vật và tầm ngang của lưới.',

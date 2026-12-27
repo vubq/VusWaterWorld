@@ -23,7 +23,7 @@ export const storageSlotsPerDepot = 50
 export const storageStackLimit = (k: number) =>
   k === 15 ? 10 : k === 16 || k === 19 || k === 20 ? 5 : k === 17 || k === 18 ? 20 : 99
 
-export const rotatable = (k: number) => [5, 6, 9].includes(k)
+export const rotatable = (k: number) => [5, 6, 9, 10].includes(k)
 export const hasCell = (list: readonly (readonly number[])[] | undefined, x: number, z: number) =>
   !!list?.some(([a, b]) => a === x && b === z)
 export function footprint(kind: number, turned = false): readonly [number, number] {

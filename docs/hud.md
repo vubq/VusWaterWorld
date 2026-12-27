@@ -102,4 +102,4 @@ Ghi vào mô tả thay đổi một luồng cụ thể theo mẫu **đối tư�
 
 ### Lưới đón vật trôi
 
-Mẫu xây bốn nguyên liệu xếp 2×2. Chạm lưới đã lắp mở bốn ô lõm cùng thanh sức chứa hoặc tiến độ dỡ món hiện tại. Chạm ô có hàng xem chi tiết, đóng về đúng lưới. Lưới trống hiện “Chờ vật chạm lưới”. Trạng thái nhắc khi kho hết chỗ, chưa bật Thu gom hoặc dòng lệch. Không phát lệnh chế tạo trên lưới thụ động.
+Mẫu xây bốn nguyên liệu xếp 2×2. Khi đặt hoặc chuyển, hiện đồng thời các cặp neo hợp lệ ở cả bốn cạnh. Chạm giữa hai ô để chọn luôn hướng, kể cả tại góc. Ẩn nút xoay riêng cho lưới. Cảnh báo sàn nhô ra xét theo trục vuông góc với cạnh gắn lưới. Chạm lưới đã lắp mở bốn ô lõm cùng thanh sức chứa hoặc tiến độ dỡ món hiện tại. Chạm ô có hàng xem chi tiết, đóng về đúng lưới. Lưới trống hiện “Chờ vật chạm lưới”. Trạng thái nhắc khi kho hết chỗ, chưa bật Thu gom hoặc dòng lệch. Không phát lệnh chế tạo trên lưới thụ động.
