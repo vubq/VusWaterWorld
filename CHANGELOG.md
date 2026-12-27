@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Vật chạm lưới trên DEV
+
+- Bắt theo mép vật và đường trôi, kể cả vật liên kết. NPC ngừng đuổi khi lưới bắt được món, vẫn giữ hàng đã nhặt.
+- Cập nhật Info với số đo sau khi áp dụng tỉ lệ model và chạy lại các phép thử thu gom, trạm và bè khởi đầu.
+
 ## 2026-12-27 · Tài khoản thử trên DEV
 
 - Hỗ trợ mã rút gọn do chủ game đặt riêng trên DEV có cấu hình. Bản chơi chính giữ nguyên mã dài.

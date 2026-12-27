@@ -139,7 +139,7 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
               ? 'Ngoài dòng trôi · Mạn bị khuất'
               : net.items.length
                 ? 'Chờ người thu gom'
-                : 'Đón vật nhẹ sát mạn'
+                : 'Chờ vật chạm lưới'
     : o
       ? status(s, o)
       : kind === 6

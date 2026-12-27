@@ -25,8 +25,8 @@ def exercise(d):
     g["drift"] = [9999] * 12
     g["drift"][0] = 0
     g["objects"][0].update(
-        x=-102,
-        z=296,
+        x=-190,
+        z=365,
         speed=30,
         parcel=0,
         priority=0,
@@ -48,6 +48,7 @@ def exercise(d):
         d.key("speed1")
         d.wait("s.g.scoops[0].items.length===4")
         d.pause()
+    assert d.snapshot()["game"]["scoops"][0]["items"][3]["item"] == 8
     d.p.wait_for_timeout(450)
     d.screen("scoop")
     d.key("build")

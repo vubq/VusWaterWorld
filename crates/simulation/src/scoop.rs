@@ -3,10 +3,17 @@
 use crate::{
     Float, Game, Goods,
     catalog::{SALVAGE, SCOOP},
-    crew::unit_weight,
 };
 use serde::{Deserialize, Serialize};
 
+// Centimetres in deck space, measured after the building and debris scales.
+// The two-cell rail is centred 50 cm downstream of its first tile. Its
+// outer floats span ±92 cm along the flow and reach 142 cm from the tile.
+const HALF_SPAN: i32 = 92;
+const OUTER: i32 = 142;
+const RADIUS: [i32; crate::ITEMS] = [
+    41, 34, 31, 32, 27, 25, 39, 27, 32, 42, 35, 33, 27, 22, 32, 33, 41, 41, 38, 38, 41,
+];
 const CAPACITY: usize = 4;
 const EFFORT: u16 = 300;
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
@@ -30,22 +37,26 @@ impl Scoop {
             worker: None,
         }
     }
-    fn mouth(&self) -> i16 {
-        self.x * 100
-    }
-    fn faces(&self, f: &Float) -> bool {
-        self.items.len() < CAPACITY
-            && self.z.signum() == f.z.signum()
-            && (90..=138).contains(&(f.z.abs() - self.z.abs() * 100))
+    // Sweep the item's horizontal bounding circle along its actual motion.
+    // Rounded corners avoid catching a near miss outside the end float.
+    fn touches(&self, f: &Float, next: i16, item: usize) -> bool {
+        if self.items.len() >= CAPACITY || self.z.signum() != f.z.signum() {
+            return false;
+        }
+        let center = i32::from(self.x) * 100 + 50;
+        let depth = i32::from(f.z).abs() - i32::from(self.z).abs() * 100;
+        let dz = depth - depth.clamp(50, OUTER);
+        let dx = (center - HALF_SPAN - i32::from(next.max(f.x)))
+            .max(i32::from(next.min(f.x)) - center - HALF_SPAN)
+            .max(0);
+        let radius = RADIUS[item];
+        dx <= radius && dz.abs() <= radius && dx * dx + dz * dz <= radius * radius
     }
     fn loose(f: &Float) -> Option<usize> {
         if f.parcel != 0 || f.priority < 0 || f.equipment.is_some() {
             return None;
         }
-        f.goods
-            .iter()
-            .position(|&n| n == 1)
-            .filter(|&k| unit_weight(k) <= 2)
+        f.goods.iter().position(|&n| n == 1)
     }
 }
 impl Game {
@@ -60,7 +71,7 @@ impl Game {
                 || s.items.len() > CAPACITY
                 || s.items
                     .iter()
-                    .any(|c| c.item >= crate::ITEMS || c.work >= EFFORT || unit_weight(c.item) > 2)
+                    .any(|c| c.item >= crate::ITEMS || c.work >= EFFORT)
                 || s.worker
                     .is_some_and(|id| id >= self.people.len() || s.items.is_empty())
                 || self.scoops[..i]
@@ -79,12 +90,12 @@ impl Game {
             .filter(|c| c.item == k)
             .count() as u16
     }
-    fn net_allowed(&self, k: usize) -> bool {
+    fn net_allowed(&self, k: usize, takeover: Option<usize>) -> bool {
         match self.collection[k] {
             crate::Collection::Stop => false,
             crate::Collection::Limit(limit) => {
                 self.qty(k)
-                    .saturating_add(self.incoming(true)[k])
+                    .saturating_add(self.incoming_except(true, takeover)[k])
                     .saturating_add(self.reserved_outputs()[k])
                     .saturating_add(self.netted(k))
                     < limit
@@ -92,29 +103,36 @@ impl Game {
             _ => true,
         }
     }
-    pub(crate) fn due_at_net(&self, f: &Float) -> bool {
+    fn contact(&self, f: &Float, next: i16, item: usize) -> Option<usize> {
         self.scoops
             .iter()
-            .any(|s| s.mouth() > f.x && s.faces(f) && !self.locked((s.x, s.z)))
-            && Scoop::loose(f).is_some_and(|k| self.net_allowed(k))
+            .enumerate()
+            .filter(|(_, s)| s.touches(f, next, item) && !self.locked((s.x, s.z)))
+            .min_by_key(|(_, s)| s.x)
+            .map(|(n, _)| n)
+    }
+    pub(crate) fn due_at_net(&self, f: &Float) -> bool {
+        Scoop::loose(f)
+            .is_some_and(|k| self.contact(f, i16::MAX, k).is_some() && self.net_allowed(k, None))
     }
     pub(crate) fn intercept(&mut self, slot: usize, next: i16, delay: u32) -> bool {
         let f = &self.objects[slot];
-        if self.people.iter().any(|p| p.target == Some(slot)) {
-            return false;
-        }
         let Some(k) = Scoop::loose(f) else {
             return false;
         };
-        let Some(n) = self.scoops.iter().position(|s| {
-            f.x < s.mouth() && s.mouth() <= next && s.faces(f) && !self.locked((s.x, s.z))
-        }) else {
+        let Some(n) = self.contact(f, next, k) else {
             return false;
         };
-        if !self.net_allowed(k) {
+        if !self.net_allowed(k, Some(slot)) {
             return false;
         }
         self.scoops[n].items.push(Catch { item: k, work: 0 });
+        for p in &mut self.people {
+            if p.target == Some(slot) {
+                p.target = None;
+                p.returning = p.swimming || p.has_cargo();
+            }
+        }
         let f = &mut self.objects[slot];
         f.goods.fill(0);
         f.x = next;
@@ -198,16 +216,16 @@ mod tests {
         g.drift[0] = 0;
     }
     #[test]
-    fn crossing_only_once_and_never_takes_parcels_heavy_or_claimed_goods() {
+    fn crossing_only_once_respects_parcels_filters_and_full_nets() {
         let (mut g, r) = fixture();
-        for case in 0..7 {
+        for case in 0..6 {
             incoming(&mut g, 0);
             match case {
                 0 => g.objects[0].parcel = 1,
-                1 => incoming(&mut g, 19),
-                2 => g.people[0].target = Some(0),
+                1 => g.objects[0].z = 400,
+                2 => g.objects[0].x = -330,
                 3 => g.objects[0].priority = -1,
-                4 => g.objects[0].z = 380,
+                4 => g.objects[0].z = 385,
                 5 => g.collection[0] = Collection::Stop,
                 _ => g.collection[0] = Collection::Limit(g.stock[0]),
             }
@@ -230,6 +248,135 @@ mod tests {
         assert_eq!(g.stock[0], 8);
         assert_eq!(g.objects[0].goods[0], 0);
         assert!(g.target(0, 88, 1).is_err());
+    }
+
+    #[test]
+    fn first_contact_includes_end_of_plank_and_outer_edge_on_both_banks() {
+        for sign in [1, -1] {
+            let (mut g, r) = fixture();
+            let slot = usize::from(sign < 0);
+            if sign < 0 {
+                g.buildings.push((SCOOP, -2, -2));
+                g.scoops.push(Scoop::new(-2, -2));
+            }
+            incoming(&mut g, 0);
+            g.objects[0].x = -254;
+            g.objects[0].z = sign * 383;
+            g.objects.swap(0, slot);
+            g.drift.swap(0, slot);
+            g.prepare(&r);
+            assert_eq!(g.netted(0), 0);
+            g.tide(&r);
+            assert_eq!(g.netted(0), 1);
+            assert_eq!(g.objects[slot].goods[0], 0);
+            assert_eq!(g.objects[slot].speed, 0);
+            assert!(g.drift[slot] > g.ticks);
+            assert_eq!(g.qty(0), 8);
+        }
+    }
+
+    #[test]
+    fn no_catch_past_tip_or_when_only_a_smaller_object_is_nearby() {
+        for (item, z) in [(0, 384), (4, 375)] {
+            let (mut g, r) = fixture();
+            incoming(&mut g, item);
+            g.objects[0].z = z;
+            assert!(!g.due_at_net(&g.objects[0]));
+            g.tide(&r);
+            assert_eq!(g.netted(item), 0);
+            assert_eq!(g.objects[0].goods[item], 1);
+        }
+    }
+
+    #[test]
+    fn net_takes_over_final_quota_from_swimmer_without_taking_previous_cargo() {
+        let (mut g, r) = fixture();
+        incoming(&mut g, 18);
+        g.objects[0].z = 367;
+        g.people[0].target = Some(0);
+        g.people[0].swimming = true;
+        g.people[0].cargo[1] = 1;
+        g.people[0].packages = 1;
+        g.collection[18] = Collection::Limit(1);
+        g.tide(&r);
+        assert_eq!(g.people[0].target, None);
+        assert!(g.people[0].returning);
+        assert_eq!(g.people[0].cargo[1], 1);
+        assert_eq!(g.netted(18), 1);
+        incoming(&mut g, 18);
+        g.tide(&r);
+        assert_eq!(g.netted(18), 1);
+        assert_eq!(g.objects[0].goods[18], 1);
+    }
+
+    #[test]
+    fn a_full_net_keeps_the_claim_until_space_opens_during_contact() {
+        let (mut g, r) = fixture();
+        g.scoops[0]
+            .items
+            .extend((0..4).map(|_| Catch { item: 0, work: 0 }));
+        incoming(&mut g, 4);
+        g.people[0].target = Some(0);
+        g.tide(&r);
+        assert_eq!(g.people[0].target, Some(0));
+        assert_eq!(g.netted(4), 0);
+        g.scoops[0].items.pop();
+        g.tide(&r);
+        assert_eq!(g.people[0].target, None);
+        assert!(!g.people[0].returning);
+        assert_eq!(g.netted(4), 1);
+    }
+
+    #[test]
+    fn only_the_first_net_in_the_flow_can_take_an_overlapping_item() {
+        let (mut g, r) = fixture();
+        g.scoops.reverse();
+        incoming(&mut g, 0);
+        g.objects[0].x = -50;
+        g.tide(&r);
+        assert!(g.scoops[0].items.is_empty());
+        assert_eq!(g.scoops[1].items.len(), 1);
+        assert_eq!(g.netted(0), 1);
+    }
+    #[test]
+    fn another_claim_still_owns_its_share_of_the_quota() {
+        let (mut g, r) = fixture();
+        incoming(&mut g, 18);
+        g.objects[1].goods.fill(0);
+        g.objects[1].goods[18] = 1;
+        g.objects[1].parcel = 0;
+        g.objects[1].priority = 0;
+        g.drift[1] = 0;
+        g.people[0].target = Some(1);
+        g.collection[18] = Collection::Limit(1);
+        g.tide(&r);
+        assert_eq!(g.netted(18), 0);
+        assert_eq!(g.people[0].target, Some(1));
+        assert_eq!(g.objects[0].goods[18], 1);
+    }
+    #[test]
+    fn bundles_and_cans_survive_reload_and_are_unloaded_by_weight() {
+        let (mut g, r) = fixture();
+        for item in [2, 16, 19, 20] {
+            incoming(&mut g, item);
+            assert!(g.due_at_net(&g.objects[0]));
+            g.tide(&r);
+            assert_eq!(g.netted(item), 1);
+        }
+        let mut g: Game = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+        g.upgrade(11).unwrap();
+        g.drift.fill(10000);
+        let cans = g.qty(2);
+        g.people[0].priorities[0] = 3;
+        for _ in 0..90 {
+            g.tick(&r);
+            assert!(g.people[0].weight() <= g.people[0].capacity());
+        }
+        assert!(g.scoops[0].items.is_empty());
+        assert_eq!(g.qty(2), cans + 1);
+        for item in [16, 19, 20] {
+            assert_eq!(g.qty(item), 1);
+        }
     }
 
     #[test]

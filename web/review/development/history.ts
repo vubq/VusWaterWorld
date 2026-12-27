@@ -4,13 +4,38 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'cham-luoi',
+    milestone: '27.12.2026 · DEV',
+    icon: 'hook',
+    title: 'Chạm lưới là bắt',
+    lead: 'Lưới xét cả mép vật và đón được can, ván chằng, phao vướng lưới và bó tre.',
+    text: [
+      [
+        'Đang bơi',
+        'Nếu lưới bắt trước, người bơi nhả mục tiêu và mang đồ đã gom về. Kiện vẫn mở tại biển.',
+      ],
+      [
+        'Đo lại',
+        'Đã cập nhật số liệu thu gom, phối hợp trạm và khởi đầu. Lần đo cũ đọc nhầm tọa độ phao trước khi thu nhỏ model.',
+      ],
+    ],
+    check: 'Thử chạm sát mép cả hai phía bè, hàng nặng, hạn mức, lưới đầy và tải lại.',
+    links: [
+      ['phat-trien/ke-hoach/cua-luoi', 'Cách tính tiếp xúc'],
+      ['gameplay/tram/10', 'Dỡ hàng'],
+    ],
+  },
+  {
     id: 'cua-luoi',
     milestone: '27.12.2026 · Info',
     icon: 'hook',
     title: 'Kiểm tra vật lọt qua lưới',
     lead: 'Đối chiếu đường trôi với mép phao và đo hai phương án trên bản mô phỏng riêng.',
     text: [
-      ['Tình trạng', 'Phát hiện khoảng lệch giữa mép phao và vùng bắt. Luật trong game vẫn giữ nguyên.'],
+      [
+        'Tình trạng',
+        'Phép đo cũ chưa tính tỉ lệ của model. Đã thay bằng phép đo tiếp xúc sau khi dựng lưới.',
+      ],
     ],
     check: 'Đếm từng lần vật qua cửa và đối chiếu số món thực sự vào lưới.',
     links: [['phat-trien/ke-hoach/cua-luoi', 'Phân tích vùng bắt']],

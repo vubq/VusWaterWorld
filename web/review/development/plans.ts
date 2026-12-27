@@ -10,42 +10,43 @@ export const plans: Plan[] = [
   {
     id: 'cua-luoi',
     date: '2026-12-27',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['luoi'],
     icon: 'hook',
-    title: 'Vì sao vật trôi qua lưới?',
-    lead: 'Lưới nhìn thấy tới phao cách tâm ô xây 1,91 ô. Luật hiện tại dừng ở 1,38 ô. Vật nhẹ có thể đi qua phần lưới ngoài mà không bị giữ.',
+    title: 'Bắt vật khi chạm lưới',
+    lead: 'Dùng cả mép vật, mép phao và quãng đường mỗi bước để xác định tiếp xúc.',
     text: [
       [
-        'Đường trôi',
-        'Máy chủ xét lúc tâm món vượt đường đón ở đầu ô đặt lưới. Mỗi mạn có luồng gần và luồng xa. Luồng gần đi cách tâm ô ngoài cùng 0,96 ô. Luồng xa đi cách 1,50–2,57 ô, nên có món nằm trong phần lưới nhìn thấy mà chưa bao giờ được xét bắt. Sàn nhô ra cùng phía còn đẩy cả luồng ra xa.',
+        'Đính chính số đo',
+        'Lần đầu đọc 1,91 ô từ tọa độ dựng hình, bỏ sót tỉ lệ 0,7. Đo trực tiếp hình học sau khi dựng cho mép ngoài phao ở 1,42 ô. Mốc 1,91 là tọa độ cục bộ. Các lượt đếm trong dải 0,90–1,91 trước đây không xác định chính xác số lần chạm thật.',
       ],
       [
-        'Điều kiện khác',
-        'Lưới có bốn chỗ. Kiện và món nặng như can nhôm, ván chằng dây, phao vướng lưới, bó tre buộc cần người vớt. Lưới tôn trọng lệnh bỏ qua, dừng gom, hạn mức và mục tiêu có người nhận. Vật đã giữ phải được dỡ và giao mới tăng kho.',
+        'Luật được chọn',
+        'Lưới còn chỗ nhận vật trôi khi chạm. Xét cả vật liên kết. Người đang đuổi chỉ nhả mục tiêu khi vật đã vào lưới. Giữ lệnh bỏ qua, dừng và hạn mức. Kiện là điểm mở hàng trên biển.',
       ],
       [
-        'Đo trên bản hiện tại',
-        '8.746 lần tâm vật qua cửa trong phần lưới nhìn thấy. Giữ được 3.746 món. Có 756 kiện, 1.381 vật nặng, 2.789 món nhẹ ở dải ngoài và 74 món nhẹ ở dải trong đã có người nhận. Không có lần lưới đầy trong mẫu này. Phân loại theo thứ tự trên, mỗi lượt chỉ tính một lần.',
+        'Khi nào giữ vật?',
+        'Còn ô, lưới đang hoạt động và vật được phép gom thì giữ ngay khi chạm. Can nhôm, ván chằng dây, phao vướng lưới và bó tre buộc đều có thể mắc. Nếu vừa dỡ ra một chỗ khi vật còn chạm thì vẫn bắt được. Hai lưới cùng chạm chỉ lưới đủ điều kiện đầu dòng nhận món.',
       ],
       [
-        'Thử 1 · Mở tới phao',
-        'Dùng mốc 1,91 cho cả dự báo của NPC và chặn vật. Vẫn nhường mục tiêu cho người đang đuổi. Hai lưới giữ 6.559 món, nhóm giao 15.680 món từ mọi nguồn, giảm từ 50.036 còn 40.053 bước người dưới nước.',
+        'Khi nào trôi tiếp?',
+        'Bốn ô đều có hàng, vật bị bỏ qua, dừng thu gom, đủ hạn mức hoặc lưới đang cải tạo. Kiện kín cần người mở tại biển. NPC đã nhận mục tiêu không chặn lưới. Trọng lượng quyết định số món mang mỗi chuyến khi dỡ.',
       ],
       [
-        'Thử 2 · Lưới giữ khi vật tới trước',
-        'Cùng tầm phao, lưới nhận cả món nhẹ mà NPC chưa kịp nhặt. Chỉ nhả mục tiêu khi lưới thực sự giữ được món. Giữ 6.679 món, giao 15.742 món và còn 39.808 bước người dưới nước. Có 110 lần lưới giữ món đã có người nhận. Năm lần lưới đầy khi có món nhẹ đi qua.',
+        'Cách đo tiếp xúc',
+        'Máy chủ quét cả đoạn di chuyển của tâm vật trong một bước. Dùng bán kính theo hình từng món sau khi thu nhỏ, từ 0,22 đến 0,42 ô trong danh mục. Lấy biên ngoài phao làm giới hạn. Ví dụ ván tàu bán kính 0,41 ô chạm thẳng cạnh ngoài tới khoảng 1,83 ô tính từ tâm ô gắn lưới. Mô phỏng dùng hình tròn bao quanh món. Sóng và góc xoay trên màn hình có thể tạo sai khác nhỏ.',
       ],
       [
-        'Kiến nghị',
-        'Chọn cách thứ hai để vật trong lòng lưới không xuyên qua chỉ vì đã có người bơi tới. Cần kiểm tra đổi mục tiêu, hạn mức cuối, hàng mang về, hai lưới cùng dòng và tải lại. Giữ quy tắc về kiện, tải trọng và sức chứa. Cân nhắc riêng cách thể hiện vật nặng tránh lưới. Chờ duyệt trước khi đổi luật.',
+        'Đo lại với hai lưới',
+        '32 nhóm, mỗi nhóm 3 người tự gom trong 5 ngày. Vật vào lưới tăng từ 3.746 lên 7.307. Lượt xuống nước giảm từ 8.280 còn 6.371. Tổng hàng giao kho từ cả lưới và bơi vớt tăng từ 15.306 lên 16.035. Cùng hạt giống nhưng thời điểm thu khác nhau nên vật tiếp theo cũng thay đổi. Không phải mọi món vào lưới đều đã về kho khi phép đo kết thúc.',
       ],
     ],
     check:
-      'Mỗi cách dùng 32 hạt giống, hai lưới đối diện đầu dòng, ba người tự gom trong 5 ngày. Đếm khi tâm vật qua cửa trong khoảng 0,90–1,91 ô, đối chiếu số lần thêm hàng thật. Hiện giao 15.306 món, tính cả bơi vớt. Không mất người ở cả ba cách. Nhịp thu thay đổi thời điểm vật mới xuất hiện nên tổng lượt qua cửa khác nhau. Đây là mô phỏng riêng.',
+      'Đo hình học, thử chạm mép, hai mạn, quyền nhận, đầy lưới, hạn mức và tải lại. Chạy lại phép đo thu gom và vận hành.',
     links: [
       ['gameplay/tram/10', 'Lưới mạn'],
-      ['phat-trien/ke-hoach/hau-can', 'Phép đo trước'],
+      ['phat-trien/ke-hoach/hau-can', 'Đo thu gom'],
+      ['phat-trien/ke-hoach/van-hanh', 'Thử cùng sản xuất'],
     ],
     sources: [
       'crates/simulation/src/scoop.rs',
@@ -93,7 +94,7 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton'],
     icon: 'floor',
     title: 'Thử tiếp từ bè đã phát triển',
-    lead: 'Chọn một kết quả từ 384 lượt khởi đầu để thử tiếp khi trên bè đã có đủ trạm và lưới.',
+    lead: 'Mẫu lịch sử trước khi đổi luật chạm lưới. Chọn một kết quả từ 384 lượt khởi đầu để thử tiếp khi trên bè đã có đủ trạm và lưới.',
     text: [
       [
         'Cách chọn',
@@ -274,19 +275,19 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'luoi'],
     title: 'Khi người thu gom còn phải lo bếp và nước',
     icon: 'stove',
-    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 28 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 12 ván trong 5 ngày, nhóm đun được 38,4 bình và nấu đủ 30 phần ăn.',
+    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 32,9 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 11 ván trong 5 ngày, nhóm đun được 38,3 bình và nấu đủ 30 phần ăn.',
     text: [
       [
         'Đặt lưới có lợi khi nào?',
-        'Khi làm nước trước và dùng cành, hai lưới giảm 30,5% số bước bơi so với không đặt lưới. Hàng vớt giao kho giảm 6,3%. Bình do nồi làm ra giảm từ 29,4 còn 28 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 30,9% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
+        'Khi làm nước trước và dùng cành, hai lưới giảm 49,0% số bước bơi so với không đặt lưới. Hàng vớt giao kho tăng 4,3%. Bình do nồi làm ra tăng từ 29,4 lên 32,9 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 48,5% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
       ],
       [
         'Cạnh tranh với mở bè',
-        'Với hai lưới và nước trước, 32 nhóm đã chẻ 388 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó đủ cho ba ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 76.261 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
+        'Với hai lưới và nước trước, 32 nhóm đã chẻ 355 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó tương đương gần ba ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 51.397 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
       ],
       [
         'Làm theo mẻ',
-        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 18,4 phần và 5,2 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
+        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 19,7 phần và 6,5 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
       ],
       [
         'Cách đọc số liệu',
@@ -360,7 +361,7 @@ export const plans: Plan[] = [
     tracks: ['kien', 'luoi', 'be'],
     icon: 'net',
     title: 'Lưới mạn và hậu cần thu gom',
-    lead: 'Hai lưới giảm 21,8% thời gian bơi và 23% số lần xuống nước. Nhóm chỉ thu gom giao ít hơn 6,3% số món trong năm ngày.',
+    lead: 'Hai lưới giảm 37,8% thời gian bơi và 40,7% số lần xuống nước. Nhóm chỉ thu gom giao ít hơn 1,8% số món trong năm ngày.',
     text: [
       [
         'Phạm vi đã triển khai',
@@ -372,7 +373,7 @@ export const plans: Plan[] = [
       ],
       [
         'Đo trên cùng 32 hạt giống',
-        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 55.716 và 50.036 bước người. Số lần xuống nước là 10.751, 9.346 và 8.280. Tổng số món giao kho là 16.327, 15.774 và 15.306. Không nhóm nào mất người.',
+        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 52.081 và 39.799 bước người. Số lần xuống nước là 10.751, 8.590 và 6.371. Tổng số món giao kho là 16.327, 16.345 và 16.035. Không nhóm nào mất người.',
       ],
       [
         'Giới hạn và bước tiếp',
@@ -384,6 +385,7 @@ export const plans: Plan[] = [
     links: [
       ['phat-trien/ke-hoach/van-hanh', 'So sánh khi vận hành trạm'],
       ['gameplay/tram/10', 'Cách đặt và dỡ lưới'],
+      ['phat-trien/ke-hoach/cua-luoi', 'Chạm lưới là bắt'],
       ['gameplay/tram/9', 'Bàn tháo dỡ'],
       ['gameplay/bien', 'Luật thu gom'],
       ['cong-trinh/winch', 'Thiết kế tời'],

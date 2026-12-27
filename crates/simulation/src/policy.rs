@@ -76,6 +76,10 @@ impl Game {
     // Count only goods headed to the depot. Personal rations and construction
     // deliveries do not occupy a quota. Claims reserve a unit before pickup.
     pub(crate) fn incoming(&self, claims: bool) -> crate::Goods {
+        self.incoming_except(claims, None)
+    }
+    // A net taking over a pursuit must not count that same float twice.
+    pub(crate) fn incoming_except(&self, claims: bool, except: Option<usize>) -> crate::Goods {
         let mut pending = [0u16; crate::ITEMS];
         for p in &self.people {
             if p.haul.is_none() && !self.production.iter().any(|o| o.delivery == Some(p.id)) {
@@ -93,6 +97,7 @@ impl Game {
             let held = self.reserved_outputs();
             for p in &self.people {
                 if let Some(slot) = p.target
+                    && Some(slot) != except
                     && let Some(k) = self.pickup(p, &self.objects[slot], &pending, &held)
                 {
                     pending[k] = pending[k].saturating_add(1);

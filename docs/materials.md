@@ -96,6 +96,8 @@ Ví dụ 5 bình cần 2 bó và 5 vỏ. NPC nhận đủ đầu vào của mẻ
 | Lưới đón vật trôi | 2 dây, 2 tre, 2 phao, 3 mắt lưới | 2×1 · Xây dựng | 32 |
 | 1–2 khẩu phần | 1 bó nhiên liệu + 1–2 cá | Bếp kín · Bếp nước | 9 mỗi cá |
 
+Lưới giữ tối đa 4 món, mỗi vật rời hoặc liên kết chiếm một chỗ. Tải từng món vẫn tính vào túi lúc dỡ. Phạm vi dùng hình chữ nhật quanh phần lưới từ mép sàn tới phao và đường tròn bao vật tư trong mặt phẳng biển. Dùng đúng tỉ lệ `entityScale` và `driftScale` khi đo. Lắc sóng và xoay hình ở client không làm thay đổi quyền nhận hàng.
+
 Có thể vớt thẳng từng nguyên liệu lắp lưới. Nếu đi đường tháo, lấy 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới. Cần 28 công tháo và 32 công xây, thêm 4 ván, 2 dây và 24 công nếu chưa có bàn. Xem [luật lưới mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/tram/10).
 
 Hai phần đầu tính từ đầu cần 8 ván, 3 dây, 1 can, 1 bó cành. Tổng 58 công dựng + 52 câu + 5 bó + 18 nấu = 133 công, chưa tính đi lại. Mẻ sau với trạm có sẵn mất 75 công và một bó cành, hoặc 76 công và một ván nếu dùng bàn ghép. Không phải chờ một vùng cụ thể.

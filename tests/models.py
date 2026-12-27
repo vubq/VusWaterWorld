@@ -1,6 +1,7 @@
 """Exercise real GLB loading in an isolated copy without touching any artist files or saves."""
 
 import json
+import re
 from os import environ
 from pathlib import Path
 from shutil import copytree, ignore_patterns
@@ -52,7 +53,15 @@ def check_deck(browser, url):
         lambda route: route.fulfill(content_type="text/html", body="<html></html>"),
     )
     page.goto(url + "/deck-test")
-    page.evaluate("""async () => {
+    # Compare the authored meshes after scaling with Rust's contact bounds.
+    scoop = (ROOT / "crates/simulation/src/scoop.rs").read_text()
+    radii = re.search(r"const RADIUS: [^=]+=[^[]*\[([^]]+)\]", scoop).group(1)
+    bounds = dict(
+        radii=[int(n) for n in re.findall(r"\d+", radii)],
+        span=int(re.search(r"const HALF_SPAN: i32 = (\d+)", scoop).group(1)),
+        outer=int(re.search(r"const OUTER: i32 = (\d+)", scoop).group(1)),
+    )
+    page.evaluate("""async (contact) => {
         const {deckModels} = await import('/src/models/buildings/registry.ts')
         const {buildingIds} = await import('/src/models/library/catalog.ts')
         const {plans,segment,previewModel,siteGuides}=await import('/src/models/buildings/stages.ts')
@@ -68,6 +77,18 @@ def check_deck(browser, url):
         const {parcelModel}=await import('/src/models/props/parcel.ts')
         const models=Array.from({length:21},(_,i)=>driftModel(i))
         if(new Set(models.map(m=>m.name)).size!==21)throw Error('resource silhouettes')
+        const netGeometry=segment(10,0,9,0,2).children[0].geometry
+        netGeometry.computeBoundingBox()
+        const bounds=netGeometry.boundingBox
+        if(Math.round(bounds.max.x*100)!==contact.span || Math.round(-bounds.min.x*100)!==contact.span
+            || Math.round(bounds.max.z*100)!==contact.outer)
+            throw Error('rail net contact size differs from scaled mesh')
+        models.forEach((m,k)=>{
+            const v=m.geometry.attributes.position
+            let radius=0
+            for(let j=0;j<v.count;j++) radius=Math.max(radius,Math.hypot(v.getX(j),v.getZ(j)))
+            if(Math.round(radius*100)!==contact.radii[k])throw Error('net radius differs for '+m.name)
+        })
         const driftMaterial=models[0].material
         models.push(...[1,2,3,4].map(parcelModel))
         for (const [i,mesh] of models.entries()) {
@@ -628,7 +649,7 @@ def check_deck(browser, url):
         const visible=g=>{const names=[];g.traverseVisible(o=>{if(o.isMesh)names.push(o.name)});return names}
         if(visible(first).join()!=='Part0,Part1' || visible(next).join()!=='Part2,Part3')
             throw Error('GLB isolation failed')
-    }""")
+    }""", bounds)
     page.close()
 
 
