@@ -8,7 +8,7 @@ export const history: (Leaf & { milestone: string })[] = [
     milestone: '28.12.2026 · DEV',
     icon: 'build',
     title: 'Nâng cấp toàn bộ model bè, công trình, vật tư và kiện nổi',
-    lead: 'Đồng bộ chất liệu gỗ tận dụng, kim loại xước, sắt rèn, tre và dây gai cho mọi công trình, vật tư và kiện nổi trên DEV. Nhân vật để riêng đợt sau.',
+    lead: 'Đồng bộ chất liệu gỗ tận dụng, kim loại xước, sắt rèn, tre và dây gai cho mọi công trình, vật tư và kiện nổi trên DEV. Đã trở về diện mạo nhân vật của phiên 114.',
     text: [
       [
         'Model và cảnh đêm',

@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-116` | `done` | `0f0e7a6` | Rút đợt thử nhân vật, khôi phục game phiên 114 trên DEV | [Phiên 116](sessions/2026-12-28-116-restore-crew.md) |
 | `2026-12-28-114` | `done` | `b12342c` | Nâng cấp đồng bộ toàn bộ model bè, công trình, vật tư, kiện nổi, ánh lửa đêm và HUD trên DEV | [Phiên 114](sessions/2026-12-28-114-craft-models.md) |
 | `2026-12-28-113` | `done` | `cde79ec` | Đánh giá đồ họa tổng thể trên bè mở rộng, cảnh đêm và hiệu năng Intel UHD trên Info DEV | [Phiên 113](sessions/2026-12-28-113-graphics-review.md) |
 | `2026-12-27-112` | `done` | `93ace1d` | Hiệu chỉnh sàn, kho, người, ánh sáng và bọt theo vật nổi, kèm ảnh so sánh | [Phiên 112](sessions/2026-12-27-112-weathering.md) |

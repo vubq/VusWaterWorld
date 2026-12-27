@@ -17,6 +17,10 @@ export const plans: Plan[] = [
     lead: 'Dựng lại và nâng cấp toàn bộ model 3D hiện có (trừ nhân vật được tách làm đợt riêng) để xóa hẳn cảm giác đồ chơi trên bè mở rộng, trạm sản xuất, vật tư và kiện nổi. Chạm vào từng ảnh để đối chiếu kích thước gốc 1280×800.',
     text: [
       [
+        'Nhân vật · 28.12.2026',
+        'Giữ diện mạo và ánh sáng khung nhân vật của phiên 114 theo quyết định của chủ dự án. Bản thử thay đổi nhân vật đã được rút. Đối chiếu bản dựng game với phiên 114 và kiểm tra khớp, trang phục, hoạt ảnh cùng vòng xuất và nạp GLB. Giữ nguyên nâng cấp bè, công trình, vật tư và dữ liệu đang chơi.',
+      ],
+      [
         'Phạm vi chủ dự án chốt',
         'Giữ nguyên model nhân vật 3D hiện tại để làm riêng ở đợt sau. Rà soát và nâng cấp toàn bộ các nhóm model còn lại gồm sàn và phao bè, Kho đồ Cấp 1, kệ nâng cấp kho, 6 công trình thiết bị, cọc quây và búa thi công, 21 vật tư cùng 4 cỡ kiện kín trên biển, đồng thời đồng bộ bóng tiếp xúc, bọt phao lưới, ánh lửa đêm và hình minh họa trong HUD.',
       ],
