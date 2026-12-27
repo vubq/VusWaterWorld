@@ -1,8 +1,8 @@
 # Phiên 2026-12-27-102 · Khoảng hở lưới mạn
 
-- **Trạng thái**: `in_progress`
-- **Mốc Git**: `9cbe528` → chưa commit
-- **Bản dev**: chưa đổi
+- **Trạng thái**: `done`
+- **Mốc Git**: `9cbe528` → `4e2e4c0` và commit bàn giao
+- **Bản dev**: `/opt/vuswaterworld-dev/releases/20261227-212428`
 - **Tác nhân**: Codex
 
 ## 1. Mục tiêu
@@ -26,5 +26,7 @@
 
 - `python tests/smoke_local.py --review` đạt trên cùng ba kích thước, gồm nội dung mới và liên kết tới kế hoạch lưới mạn.
 
+- `npm run deploy` xác thực bản lưu DEV, lần thăm dò đầu khi khởi động gặp curl 7, tự thử lại thành công. HTTPS game và Info trùng bản dựng. Playwright kiểm tra mục Khoảng hở với bè và liên kết đi về giữa công trình và kế hoạch trên ba kích thước. Đã cập nhật STATE.md và INDEX.md.
+
 ## 5. Còn dở & Bước tiếp theo
-- Chờ triển khai DEV.
+- Không còn việc dở. Production giữ nguyên.

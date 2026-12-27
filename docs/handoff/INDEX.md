@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-102` | `done` | `4e2e4c0` | Sửa lưới xuyên bè và vị trí bốn món mắc lưới ở hai mạn | [Phiên 102](sessions/2026-12-27-102-net-clearance.md) |
 | `2026-12-27-101` | `done` | `2f06620` | Bắt khi chạm lưới, giữ hạn mức và đo lại vận hành | [Phiên 101](sessions/2026-12-27-101-contact.md) |
 | `2026-12-27-100` | `done` | `bb6275f` | Phân tích khoảng lệch mép lưới, đo ba cách bắt và cập nhật Info DEV | [Phiên 100](sessions/2026-12-27-100-net.md) |
 | `2026-12-27-99` | `done` | `f2929ab` | Sửa dán mã vào ô đã điền sẵn, kiểm thử đăng nhập và phát hành DEV | [Phiên 99](sessions/2026-12-27-99-login-paste.md) |
