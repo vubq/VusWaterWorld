@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-107` | `done` | `931e78a` | Vật tư trôi qua mép khung nhìn, giữ thời gian thu gom | [Phiên 107](sessions/2026-12-27-107-horizon.md) |
 | `2026-12-27-106` | `done` | `a7620a4` | Dòng trôi đa hướng, NPC đón hàng và lưới trên bốn cạnh bè | [Phiên 106](sessions/2026-12-27-106-drift.md) |
 | `2026-12-27-105` | `done` | `6b64bb0` | Phân biệt hướng trôi so với bè và dao động do sóng trên Info | [Phiên 105](sessions/2026-12-27-105-relative-drift.md) |
 | `2026-12-27-104` | `done` | `33f7f76` | Đo khoảng hụt khi xoay lưới ra mũi hoặc đuôi và ghi phương án vào Info | [Phiên 104](sessions/2026-12-27-104-net-edges.md) |
