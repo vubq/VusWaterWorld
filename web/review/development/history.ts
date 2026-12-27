@@ -14,6 +14,10 @@ export const history: (Leaf & { milestone: string })[] = [
         'Kết quả',
         'Lưới quay ra mũi hay đuôi sẽ hụt cả hai luồng hiện tại. Phương án thay đổi đường trôi đang chờ duyệt.',
       ],
+      [
+        'Hướng trôi so với bè',
+        'Bổ sung ví dụ vật vượt bè từ phía sau và bè đuổi kịp vật phía trước. Đường vòng từ mũi ra đuôi chỉ là một trong các trường hợp cần thử.',
+      ],
     ],
     check: 'Đối chiếu ô xây, vị trí gần nhất của vật và tầm ngang của lưới.',
     links: [['phat-trien/ke-hoach/bon-canh', 'Đọc phân tích']],

@@ -59,6 +59,7 @@ def exercise(d):
     expect(p.locator(".liveSheet")).to_contain_text("84 công")
     p.click('.liveSheet [href="#phat-trien/ke-hoach/bon-canh"]')
     expect(p.locator(".docPage")).to_contain_text("0,12 ô")
+    expect(p.locator(".docPage")).to_contain_text("vận tốc tương đối")
     p.click('.docPage [href="#gameplay/tram/10"]')
     p.click('.chapters [href="#gameplay/du-tru"]')
     p.locator(".forecast input").first.fill("12")

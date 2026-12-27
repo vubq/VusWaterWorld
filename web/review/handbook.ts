@@ -317,7 +317,7 @@ function sea() {
   return (
     intro(
       'Biển trôi liên tục',
-      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới.',
+      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới. Sóng làm vật lắc ngang, nhưng đường thu gom hiện vẫn chạy dọc hai mạn.',
     ) +
     '<div class="loggrid">' +
     card(

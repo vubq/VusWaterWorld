@@ -34,7 +34,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 ### Trôi theo hải lưu
 
-Bè tự trôi từ đầu hành trình. Màu nước chuyển dần qua hai mạn, cảnh vật lướt qua, vật tư tiếp tục trôi theo tốc độ riêng. Khi tâm bè qua ranh giới, cửa sổ Vùng biển cập nhật ngay cả khi đang mở. Không thu phí, không yêu cầu gọi người bơi về hoặc dừng xây dựng.
+Bè tự trôi từ đầu hành trình. Màu nước chuyển dần qua hai mạn, cảnh vật lướt qua, vật tư tiếp tục trôi theo tốc độ riêng. Sóng làm vật xê dịch ngang trên màn hình. Máy chủ vẫn tính đường trôi dọc hai mạn khi xác định vật chạm lưới và khi NPC chọn mục tiêu. Khi tâm bè qua ranh giới, cửa sổ Vùng biển cập nhật ngay cả khi đang mở. Không thu phí, không yêu cầu gọi người bơi về hoặc dừng xây dựng.
 
 - Mỗi vùng, kể cả vùng đầu tiên, kéo dài ngẫu nhiên **2–5 ngày trong game**. Một ngày có 480 bước, mỗi bước 3 phút trong game. Ở 1×, bè ở trong một vùng khoảng 16–40 phút chơi. Tăng tốc và tạm dừng áp dụng cho cả hải lưu. Tải lại giữ vùng hiện tại và thời gian đã trôi.
 - Hành trình mới khởi hành ở **Biển Lặng**. Khi ra khỏi một vùng, bè có thể trôi đến bất kỳ vùng nào khác, kể cả nơi vừa rời. Hành trình vô tận, không đánh số hay báo trước điểm đến.

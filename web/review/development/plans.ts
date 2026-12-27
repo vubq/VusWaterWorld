@@ -25,8 +25,20 @@ export const plans: Plan[] = [
         'Đo theo chiều ngang từ giữa bè. Tâm vật gần nhất cách 2,96 ô. Trừ bán kính lớn nhất 0,42 ô, mép vật vẫn cách 2,54 ô. Lưới giả định xoay ra mũi hoặc đuôi và đặt sát góc nhất chỉ phủ tới 2,42 ô theo chiều ngang. Hai mép còn cách nhau ít nhất 0,12 ô. Kéo dài lưới về phía trước cũng không khép được khoảng hở ngang này.',
       ],
       [
-        'Phương án bốn cạnh',
-        'Cho một phần vật tư trôi tới trước mũi. Món chưa được giữ sẽ men theo thân bè, một phần dạt vào vùng nước sau đuôi. Giữ tổng nguồn vật tư. Mũi đón trước, hai mạn hứng dòng tách ra, đuôi có cơ hội giữ món bị bỏ lỡ. Không tạo thêm vật ở đuôi hoặc hút vật từ xa.',
+        'Nhìn từ trên bè · 27.12.2026',
+        'Điều quyết định vật đến từ đâu là vận tốc tương đối. Ví dụ trong cùng một khoảng thời gian, bè đi được 1 ô về phía trước. Khúc gỗ phía trước đi 0,8 ô thì bè tiến gần nó 0,2 ô. Chai rỗng phía sau đi 1,2 ô thì chai đuổi gần bè 0,2 ô. Cả ba vẫn cùng hướng. Đây là ví dụ minh họa.',
+      ],
+      [
+        'Sóng và đường trôi hiện tại',
+        'Máy chủ cho vật tiến dọc bè với tốc độ riêng và giữ từng món ở một bên. Trên màn hình, sóng làm vật nhấp nhô và xê dịch ngang. Những dao động này chưa làm đổi luồng mà NPC và lưới dùng để đón vật.',
+      ],
+      [
+        'Phương án bốn cạnh · chờ duyệt',
+        'Cho bè và vật cùng chịu dòng nước thay đổi dần theo vị trí và thời gian. Tùy phần nhô trên mặt nước và sức cản, mỗi loại vật dạt theo gió khác nhau. Món có thể đi chéo, vượt bè từ sau hoặc trôi gần song song. Tới mũi, trượt sang mạn rồi ra đuôi chỉ là một khả năng. Giữ tổng nguồn hàng, kể cả khi chưa có lưới.',
+      ],
+      [
+        'Cách giữ chuyển động tự nhiên',
+        'Thay đổi từ từ để người chơi quan sát và NPC đón trước được. Bốc hướng riêng mỗi bước dễ làm vật giật và đổi đích liên tục. Mỗi cạnh có thể đón hàng khi vận tốc tương đối phù hợp, không chia đều số món cho bốn cạnh. Vật chạm thân bè trượt dọc mép. Lưới chỉ giữ vật thật sự chạm.',
       ],
       [
         'Điều cần duyệt',
@@ -38,7 +50,7 @@ export const plans: Plan[] = [
       ],
     ],
     check:
-      'Đã đối chiếu tám vị trí trên sàn trống và 168 tổ hợp với hai luồng, bốn vị trí giả định mỗi đầu và 21 bán kính model. Khi thử bốn cạnh cần theo dõi cùng một vật suốt đường đi, bảo đảm không xuyên sàn và chỉ vào một lưới.',
+      'Đã đối chiếu tám vị trí trên sàn trống và 168 tổ hợp với hai luồng, bốn vị trí giả định mỗi đầu và 21 bán kính model. Khi thử bốn cạnh, đối chiếu vật chậm hơn, nhanh hơn, đi ngang và cùng vận tốc với bè. Theo dõi một món qua đổi gió và tải lại, bảo đảm không xuyên sàn và chỉ vào một lưới.',
     links: [
       ['gameplay/tram/10', 'Luật đặt lưới hiện tại'],
       ['phat-trien/ke-hoach/cua-luoi', 'Đo vùng bắt'],
@@ -49,6 +61,8 @@ export const plans: Plan[] = [
       'crates/simulation/src/refit.rs',
       'crates/simulation/src/salvage.rs',
       'crates/simulation/src/scoop.rs',
+      'web/src/scene/drift.ts',
+      'web/src/scene/voyage.ts',
       'web/src/game/placement.ts',
       'web/src/game/catalog.ts',
     ],
