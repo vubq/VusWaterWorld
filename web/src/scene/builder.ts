@@ -1,3 +1,4 @@
+import { hasCell } from '../game/catalog'
 import * as T from 'three'
 import type { Game, Site } from '../game/types'
 import { settleTime } from './sites'
@@ -26,11 +27,11 @@ function deckChecker(game: Game) {
 function activeObstacles(game: Game): ObstacleBox[] {
   const boxes: ObstacleBox[] = [...starterObstacles]
   for (const [kind, x, z] of game.buildings) {
-    const box = facilityBox(kind, x, z)
+    const box = facilityBox(kind, x, z, hasCell(game.turned, x, z))
     if (box) boxes.push(box)
   }
   for (const s of game.sites) {
-    const box = facilityBox(s.kind, s.x, s.z)
+    const box = facilityBox(s.kind, s.x, s.z, s.turned)
     if (box) boxes.push(box)
   }
   return boxes

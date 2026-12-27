@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Cải tạo bè trên DEV
+
+- Xoay bàn và nồi, giao người chuyển công trình hoặc tháo để thu hồi vật tư. Kiểm tra lối đi, kết nối sàn và sức chứa.
+- Lắp kệ để kho tăng từ 50 lên 75 ô. Định dạng 11 lưu hướng, kệ và tiến độ chuyển.
+- Info bổ sung hướng dẫn cải tạo và so sánh 384 lượt thử gián đoạn tiếp tế.
+
 ## 2026-12-27 · Thu gom ở mạn bè trên DEV
 
 - Thêm mắt lưới rách, phao vướng lưới, bó tre buộc, hòm ngư cụ và hai công thức tháo dỡ.

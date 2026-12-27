@@ -5,8 +5,8 @@ export type Pick =
   | { type: 'site'; key: number }
   | { type: 'float'; slot: number }
   | { type: 'person'; person: number }
-  | { type: 'building'; kind: number; x: number; z: number }
-  | { type: 'build'; kind: number; x: number; z: number }
+  | { type: 'building'; turned?: boolean; kind: number; x: number; z: number }
+  | { type: 'build'; turned?: boolean; kind: number; x: number; z: number }
 
 interface Targets {
   markers: T.Group
@@ -31,8 +31,9 @@ export function createPicker(
       const obj = ray.intersectObjects(markers.children, false)[0]?.object
       if (obj)
         return {
-          type: 'build',
-          kind: mode,
+          type: obj.userData.edit ? 'building' : 'build',
+          turned: obj.userData.turned,
+          kind: obj.userData.kind ?? mode,
           x: obj.userData.x ?? obj.position.x,
           z: obj.userData.z ?? obj.position.z,
         }
@@ -60,7 +61,7 @@ export function createPicker(
       const hit = ray.intersectObjects(pickables.children, false)[0]?.object
       if (hit) {
         const { kind, x, z } = hit.userData
-        const building: Pick = { type: 'building', kind, x, z }
+        const building: Pick = { type: 'building', kind, x, z, turned: hit.userData.turned }
         if (!result) return building
         // A worker's enlarged tap radius may cover the whole station on a phone.
         // Compare actual projected centres within their overlapping touch targets.

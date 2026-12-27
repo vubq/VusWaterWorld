@@ -1,3 +1,4 @@
+import type { RefitWindow } from './refit'
 import type { BuildGroup } from '../../game/buildCatalog'
 import type { Game, Setup, CollectionRule } from '../../game/types'
 export interface ItemWindow {
@@ -32,7 +33,7 @@ export interface HudState {
   selectedNpc: number | null
   fromTeam: boolean
   characterTab: 'stats' | 'pocket' | 'skills' | 'social'
-  layers: (ItemWindow | BuildWindow | OrderWindow | RecipeWindow)[]
+  layers: (RefitWindow | ItemWindow | BuildWindow | OrderWindow | RecipeWindow)[]
   facing: number
   chosenSkill: number
   floatId: number
@@ -43,6 +44,9 @@ export interface HudState {
   rain: boolean
   angle: number
   placing: number
+  turned?: boolean
+  depot?: import('../../game/types').Tile
+  moving?: import('../../game/types').Tile
   site: number | null
   confirmSite: boolean
   gains?: [number, number][]

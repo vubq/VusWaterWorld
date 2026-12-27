@@ -91,7 +91,7 @@ export const roadmap: Milestone[] = [
       ],
       [
         'Hậu cần',
-        'Kho 2×2 thêm 50 ô. Hàng lưu tạm nhập kho khi có chỗ. Chừa lối giao hàng và cạnh hở ra biển cho nồi, giá câu.',
+        'Kho 2×2 thêm 50 ô, lắp kệ được thêm 25 ô. Hàng lưu tạm nhập kho khi có chỗ. Chừa lối giao hàng và cạnh hở ra biển cho nồi, giá câu.',
       ],
     ],
     check:
@@ -166,7 +166,7 @@ export const roadmap: Milestone[] = [
     icon: 'wood',
     stage: 'Một phần',
     needs: ['thi-cong'],
-    lead: 'Đã ghép được sàn và kho cấp đầu trong khung 11×11. Chưa mở thao tác nâng cấp, xoay, dời, tháo hay sửa.',
+    lead: 'Đã ghép được sàn và kho cấp đầu trong khung 11×11. Vào Xây dựng → Sửa bè để dời, xoay, tháo hoặc lắp kệ. Gia cố sàn và sửa hư hại vẫn là đề xuất.',
     text: [
       [
         'Đề xuất thử trước',
@@ -177,14 +177,15 @@ export const roadmap: Milestone[] = [
         'Kiểm tra đường tới kho, ô làm việc và mép nước trước khi dời. Dỡ kho cần chỗ chứa lượng hàng dư. Tránh để NPC mắc kẹt ngoài bè.',
       ],
       [
-        'Cần chốt',
-        'Từ chối tháo ô khiến bè đứt đôi hay cho phép tách bè phụ? Phương án đầu đơn giản hơn cho tìm đường và lưu dữ liệu.',
+        'Cải tạo đang mở',
+        'Mỗi lần một lệnh. Chỉ tháo sàn ghép thêm, giữ nguyên nền 5×5. Giữ bè liền, lối đi thông và ít nhất một kho. Không dời trạm đang có lệnh hoặc lưới còn hàng.',
       ],
     ],
     check:
       'Thử tháo ô cầu duy nhất, xoay trạm cạnh nước, nâng cấp dở rồi tải lại. So chi phí 25 ô với nhu cầu nấu và sửa.',
     links: [
       ['gameplay/tram/0', 'Sàn hiện tại'],
+      ['phat-trien/ke-hoach/cai-tao', 'Khi nào cần kệ'],
       ['cong-trinh/floor', 'Các cấp sàn'],
       ['cong-trinh/depot', 'Nâng kho'],
       ['can-bang', 'Dự toán'],

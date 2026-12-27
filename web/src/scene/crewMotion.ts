@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { avoidObstacles, clearLanding, route } from './builder'
 import { board } from './boarding'
-import { footprint } from '../game/catalog'
+import { footprint, hasCell } from '../game/catalog'
 import type { Game, Person } from '../game/types'
 import type { ConstructionMotion } from '../models/characters/motion'
 import { buildSeconds } from '../models/characters/animation/build'
@@ -48,13 +48,16 @@ export function crewMotion(id: number, root: T.Object3D) {
     const next = g.people[id]
     const order = g.production?.find((o) => o.worker === id)
     const net = g.scoops?.find((n) => n.worker === id)
+    const siteJob = g.sites.find((s) => s.worker === id)
+    const origin = siteJob?.change && !siteJob.change.delivered ? siteJob.change.from : null
     const work =
-      g.sites.find((s) => s.worker === id) ??
+      (siteJob && origin ? { kind: siteJob.kind, x: origin[0], z: origin[1] } : siteJob) ??
       (net ? { ...net, kind: 10 } : undefined) ??
       (order ? { kind: order.recipe.station, x: order.x, z: order.z } : undefined)
     const prevStation = action.station
     action.station = next.working ? (net ? 10 : order?.recipe.station) : undefined
     const hauling =
+      !!siteJob?.change?.carrying ||
       next.haul != null ||
       !!g.production?.some((o) => o.delivery === id) ||
       (next.returning && (next.net_haul || !next.packages) && next.cargo.some(Boolean))
@@ -66,6 +69,7 @@ export function crewMotion(id: number, root: T.Object3D) {
     if (!reset && g.ticks === tick) {
       const changed =
         prevStation !== action.station ||
+        hauling !== action.hauling ||
         next.target !== person.target ||
         next.returning !== person.returning ||
         next.haul !== person.haul ||
@@ -101,6 +105,16 @@ export function crewMotion(id: number, root: T.Object3D) {
       for (let k = 0; k < load.length; k++) {
         for (let j = 0; j < load[k] && action.items.length < 3; j++) action.items.push(k)
       }
+    // Temporary hand prop for a packed frame. Never touch the person's cargo.
+    if (siteJob?.change?.carrying) {
+      const goods =
+        siteJob.change.mode === 'move'
+          ? siteJob.kind === 10
+            ? [1, 18]
+            : [0, 1]
+          : siteJob.change.refund.flatMap((v, i) => (v ? [i] : []))
+      action.items = goods.slice(0, 3)
+    }
     const [x, z] = person.swimming ? person.water.map((v) => v / 100) : person.pos
     const dest = new T.Vector3(x, 0, z)
     let wx = x,
@@ -115,7 +129,10 @@ export function crewMotion(id: number, root: T.Object3D) {
         dest.z += j % 2 ? 0.125 : -0.125
       }
       if (work) {
-        const [fw, fd] = footprint(work.kind)
+        const [fw, fd] = footprint(
+          work.kind,
+          siteJob && !origin ? siteJob.turned : hasCell(g.turned, work.x, work.z),
+        )
         wx = T.MathUtils.clamp(x, work.x, work.x + fw - 1)
         wz = T.MathUtils.clamp(z, work.z, work.z + fd - 1)
         if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : order || net ? 0.38 : 0.28)

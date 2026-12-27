@@ -1,6 +1,6 @@
 use crate::{
     Balance, Game,
-    catalog::{STORAGE, covers, footprint, key},
+    catalog::{STORAGE, key},
     crew::Cell,
 };
 use serde::{Deserialize, Serialize};
@@ -26,9 +26,16 @@ pub struct Site {
     pub assigned: Option<usize>,
     #[serde(default = "normal")]
     pub priority: u8,
+    #[serde(default)]
+    pub turned: bool,
+    #[serde(default)]
+    pub change: Option<crate::refit::Change>,
 }
 impl Site {
     pub(crate) fn release(&mut self) {
+        if let Some(c) = &mut self.change {
+            c.carrying = false;
+        }
         self.worker = None;
         self.route.clear();
         self.arrival = 0;
@@ -41,10 +48,10 @@ impl Game {
     pub(crate) fn occupied(&self, cell: Cell) -> bool {
         self.buildings
             .iter()
-            .any(|&(k, a, b)| k != 0 && covers((a, b), k, cell))
-            || self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell))
+            .any(|&(k, a, b)| k != 0 && crate::refit::inside((a, b), self.area(k, (a, b)), cell))
+            || self.sites.iter().any(|s| s.contains(cell))
     }
-    fn has_inlet(&self, kind: usize, (x, z): Cell, added: Option<Cell>) -> bool {
+    fn has_inlet(&self, kind: usize, (x, z): Cell, turned: bool, added: Option<Cell>) -> bool {
         if kind == crate::catalog::SCOOP {
             // The two anchors face the same cross-current lane. Reserve both
             // water cells, including while the frame or a floor is unfinished.
@@ -59,10 +66,10 @@ impl Game {
                             .any(|s| s.kind == 0 && (s.x, s.z) == (a, b))
                 });
         }
-        let w = crate::footprint(kind).0;
-        [(x - 1, z), (x + w, z)]
-            .into_iter()
-            .chain((x..x + w).flat_map(|a| [(a, z - 1), (a, z + 1)]))
+        let (w, d) = crate::refit::size(kind, turned);
+        (z..z + d)
+            .flat_map(|b| [(x - 1, b), (x + w, b)])
+            .chain((x..x + w).flat_map(|a| [(a, z - 1), (a, z + d)]))
             .any(|(a, b)| {
                 !self.floor(a, b)
                     && added != Some((a, b))
@@ -77,13 +84,50 @@ impl Game {
         kind: usize,
         x: i16,
         z: i16,
+        turned: bool,
         rules: &Balance,
     ) -> Result<(), &'static str> {
+        self.check_space(kind, (x, z), turned, None)?;
+        let planned = Site::new(
+            kind,
+            (x, z),
+            turned,
+            crate::WorkOrder::new(
+                rules.build_ticks[kind],
+                rules.build[kind],
+                self.people.len(),
+            ),
+        );
+        if kind != 0
+            && let Some((k, (a, b))) = self.sites.iter().find_map(|s| {
+                s.change
+                    .filter(|c| c.mode == crate::Alter::Move)
+                    .map(|c| (s.kind, c.from))
+            })
+            && !self.reachable_after((k, a, b), &planned)
+        {
+            return Err("Cần chừa lối đi sau khi dời trạm");
+        }
+        self.sites.push(planned);
+        Ok(())
+    }
+    pub(crate) fn check_space(
+        &self,
+        kind: usize,
+        (x, z): Cell,
+        turned: bool,
+        skip: Option<(usize, i16, i16)>,
+    ) -> Result<(), &'static str> {
+        if turned && !crate::refit::rotatable(kind) {
+            return Err("Không thể xoay công trình này");
+        }
         if !crate::BUILDABLE.contains(&kind) {
             return Err("Chưa mở công trình này");
         }
-        let cost = rules.build.get(kind).ok_or("Công trình không hợp lệ")?;
-        let (fw, fd) = footprint(kind);
+        let (fw, fd) = crate::refit::size(kind, turned);
+        if self.sites.iter().any(|s| s.kind == 0 && s.change.is_some()) {
+            return Err("Chờ tháo sàn xong");
+        }
         if !(-5..=5).contains(&x)
             || !(-5..=5).contains(&z)
             || !(-5..=5).contains(&(x + fw - 1))
@@ -106,7 +150,7 @@ impl Game {
         for dx in 0..fw {
             for dz in 0..fd {
                 let cell = (x + dx, z + dz);
-                if self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell)) {
+                if self.sites.iter().any(|s| s.contains(cell)) {
                     return Err("Ô này đã có công trường");
                 }
             }
@@ -119,13 +163,19 @@ impl Game {
             for dx in 0..fw {
                 for dz in 0..fd {
                     let cell = (x + dx, z + dz);
-                    if !self.floor(cell.0, cell.1) || self.occupied(cell) {
+                    if !self.floor(cell.0, cell.1)
+                        || self.buildings.iter().any(|&t @ (k, a, b)| {
+                            k != 0
+                                && Some(t) != skip
+                                && crate::refit::inside((a, b), self.area(k, (a, b)), cell)
+                        })
+                    {
                         return Err("Chọn khu vực sàn bè còn trống");
                     }
                 }
             }
         }
-        if crate::catalog::waterfront(kind) && !self.has_inlet(kind, (x, z), None) {
+        if crate::catalog::waterfront(kind) && !self.has_inlet(kind, (x, z), turned, None) {
             return Err("Đặt trạm sát mạn bè");
         }
         if kind == 0
@@ -135,22 +185,18 @@ impl Game {
                 .copied()
                 .chain(self.sites.iter().map(|s| (s.kind, s.x, s.z)))
                 .any(|(k, a, b)| {
-                    crate::catalog::waterfront(k) && !self.has_inlet(k, (a, b), Some((x, z)))
+                    crate::catalog::waterfront(k)
+                        && !self.has_inlet(
+                            k,
+                            (a, b),
+                            self.turned.contains(&(a, b))
+                                || self.sites.iter().any(|s| s.turned && (s.x, s.z) == (a, b)),
+                            Some((x, z)),
+                        )
                 })
         {
             return Err("Cần chừa mặt nước bên trạm");
         }
-        self.sites.push(Site {
-            kind,
-            x,
-            z,
-            order: crate::WorkOrder::new(rules.build_ticks[kind], *cost, self.people.len()),
-            worker: None,
-            route: vec![],
-            arrival: 0,
-            assigned: None,
-            priority: 1,
-        });
         Ok(())
     }
 
@@ -196,7 +242,7 @@ impl Game {
             if self.living(id)?.swimming {
                 return Err("Chờ người bơi về bè");
             }
-            let area = footprint(self.sites[index].kind);
+            let area = self.sites[index].area();
             let path = self
                 .route_area(self.people[id].pos, (x, z), area)
                 .ok_or("Không có lối đến")?;
@@ -283,6 +329,13 @@ impl Game {
 
     pub(crate) fn construct(&mut self, n: usize, i: usize) {
         let (x, z) = (self.sites[n].x, self.sites[n].z);
+        if self.sites[n]
+            .change
+            .is_some_and(|c| c.mode != crate::Alter::Upgrade)
+        {
+            self.perform_refit(n, i);
+            return;
+        }
         let dest = key(x, z);
         let order = &self.sites[n].order;
         let need = order.remaining();
@@ -317,7 +370,7 @@ impl Game {
             self.sites[n].arrival = self.ticks + 1;
             return;
         }
-        let area = footprint(self.sites[n].kind);
+        let area = self.sites[n].area();
         if !self.walk_area(
             i,
             (x, z),
@@ -351,7 +404,14 @@ impl Game {
         site.order.advance(p.rate(crate::catalog::CONSTRUCTION), i);
         if site.order.complete() {
             let finished = self.sites.remove(n);
-            self.buildings.push((finished.kind, x, z));
+            if finished.change.is_some() {
+                self.racks.push((x, z));
+            } else {
+                self.buildings.push((finished.kind, x, z));
+                if finished.turned {
+                    self.turned.push((x, z));
+                }
+            }
             if finished.kind == crate::catalog::SCOOP {
                 self.scoops.push(crate::Scoop::new(x, z));
             }
@@ -360,7 +420,9 @@ impl Game {
                     self.credit(j, crate::catalog::CONSTRUCTION, u32::from(*v))
                 }
             }
-            self.record(if finished.kind == 0 {
+            self.record(if finished.change.is_some() {
+                "Kho đã có thêm 25 ô."
+            } else if finished.kind == 0 {
                 "Đã ghép sàn bè."
             } else if finished.kind == STORAGE {
                 "Đã dựng thêm kho đồ."

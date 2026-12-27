@@ -1,4 +1,4 @@
-import { footprint } from '../../game/catalog'
+import { footprint, hasCell } from '../../game/catalog'
 import type { Game } from '../../game/types'
 import type { Row } from './types'
 import { itemSlot } from './inventorySlots'
@@ -121,17 +121,17 @@ export function siteTile(c: C, r: Row, w: number, h: number, g: Game) {
   for (const [kind, x, z] of g.buildings) {
     if (!kind) square(x, z, '#ffcd78')
     else {
-      const [fw, fd] = footprint(kind)
+      const [fw, fd] = footprint(kind, hasCell(g.turned, x, z))
       for (let dx = 0; dx < fw; dx++) for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#b8763b')
     }
   }
-  for (const { kind, x, z } of g.sites) {
-    const [fw, fd] = footprint(kind)
+  for (const { kind, x, z, turned } of g.sites) {
+    const [fw, fd] = footprint(kind, turned)
     for (let dx = 0; dx < fw; dx++) for (let dz = 0; dz < fd; dz++) square(x + dx, z + dz, '#7eb2a6')
   }
   const [x, z] = r.cell!
   const active = g.sites.find((s) => s.x === x && s.z === z)
-  const [fw, fd] = footprint(active?.kind ?? 0)
+  const [fw, fd] = footprint(active?.kind ?? 0, active?.turned)
   const mx = cx + (x + (fw - 1) / 2) * pitch,
     my = cy + (z + (fd - 1) / 2) * pitch
   dot(c, mx, my, 4.6, pale)

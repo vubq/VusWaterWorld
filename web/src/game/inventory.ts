@@ -8,7 +8,7 @@ export function depotCount(g: Game) {
 }
 
 export function storageSlots(g: Game) {
-  return Math.max(1, depotCount(g)) * storageSlotsPerDepot
+  return Math.max(1, depotCount(g)) * storageSlotsPerDepot + (g.racks?.length ?? 0) * 25
 }
 
 export interface DepotStack {

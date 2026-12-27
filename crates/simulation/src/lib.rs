@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 mod balance;
 mod catalog;
 mod construction;
+mod refit;
+pub use refit::{Alter, rack_cost};
 mod crew;
 mod economy;
 mod orders;
@@ -109,6 +111,20 @@ pub enum Action {
         x: i16,
         z: i16,
     },
+    BuildTurned {
+        kind: usize,
+        x: i16,
+        z: i16,
+    },
+    Refit {
+        kind: usize,
+        x: i16,
+        z: i16,
+        mode: Alter,
+        to: Option<(i16, i16)>,
+        #[serde(default)]
+        turned: bool,
+    },
     Staff {
         x: i16,
         z: i16,
@@ -148,6 +164,10 @@ pub struct Game {
     pub buildings: Vec<(usize, i16, i16)>,
     #[serde(default)]
     pub sites: Vec<Site>,
+    #[serde(default)]
+    pub turned: Vec<(i16, i16)>,
+    #[serde(default)]
+    pub racks: Vec<(i16, i16)>,
     pub tech: [bool; 3],
     pub zone: usize,
     #[serde(default)]
@@ -179,6 +199,8 @@ impl Default for Game {
                 catalog::STARTER_STORAGE.1,
             )],
             sites: vec![],
+            turned: vec![],
+            racks: vec![],
             tech: [false; 3],
             zone: 0,
             voyage: Voyage::default(),
@@ -352,6 +374,7 @@ impl Game {
         {
             return Err("Unknown parcel");
         }
+        self.validate_refits()?;
         self.validate_production()
     }
     fn record(&mut self, message: &str) {
@@ -429,7 +452,16 @@ impl Game {
             Action::AssignProduction { x, z, person } => self.assign_production((x, z), person)?,
             Action::PauseProduction { x, z, paused } => self.pause_production((x, z), paused)?,
             Action::CancelProduction { x, z } => self.cancel_production((x, z))?,
-            Action::Build { kind, x, z } => self.build(kind, x, z, rules)?,
+            Action::Build { kind, x, z } => self.build(kind, x, z, false, rules)?,
+            Action::BuildTurned { kind, x, z } => self.build(kind, x, z, true, rules)?,
+            Action::Refit {
+                kind,
+                x,
+                z,
+                mode,
+                to,
+                turned,
+            } => self.refit((kind, x, z), mode, to, turned, rules)?,
             Action::Staff { x, z, person } => self.staff(x, z, person)?,
             Action::CancelBuild { x, z } => self.cancel_build(x, z)?,
             Action::Research { tech } if tech == 2 && !self.tech[tech] => {

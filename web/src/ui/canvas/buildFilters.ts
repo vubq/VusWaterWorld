@@ -2,19 +2,23 @@ import { buildGroups } from '../../game/buildCatalog'
 import { focus, glyph, ink, pale, sea, text, tileFace, enamel, rule } from './paint'
 import type { PaperFrame } from './paperFrame'
 
-export const filterKeys = buildGroups.map(({ id }) => 'filter-' + id)
+const tabs = [
+  ...buildGroups,
+  { id: 'edit', title: 'Chọn công trình để cải tạo', icon: 'build', label: 'Sửa bè' },
+]
+export const filterKeys = tabs.map(({ id }) => 'filter-' + id)
 export const filterHeight = 60
 
 // The tabs are part of the fixed header. Turning the page only changes the slots below.
 export function buildFilters(f: PaperFrame, x: number, y: number, w: number, pad: number, head: number) {
-  const cw = (w - 2 * pad + 4) / buildGroups.length
+  const cw = (w - 2 * pad + 4) / tabs.length
   const left = pad - 2
   const top = head + 3
-  buildGroups.forEach(({ title }, i) =>
+  tabs.forEach(({ title }, i) =>
     f.hit(filterKeys[i], title, x + left + i * cw, y + top, cw, filterHeight - 4),
   )
   return (c: CanvasRenderingContext2D) => {
-    buildGroups.forEach(({ id, label, icon }, i) => {
+    tabs.forEach(({ id, label, icon }, i) => {
       const active = f.s.buildGroup === id
       const st = f.state(filterKeys[i])
       const bx = left + i * cw + 2

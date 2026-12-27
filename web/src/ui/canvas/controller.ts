@@ -3,9 +3,9 @@ import { stationInput } from './production'
 import { orderInput } from './orderWindow'
 import { items } from '../../game/inventory'
 import { shortcut } from './commandBar'
-import type { Setup, Action, Game } from '../../game/types'
+import type { Setup, Action, Game, Tile } from '../../game/types'
 import { structures, techs } from '../../game/catalog'
-import { availableCells } from '../../game/placement'
+import { EDIT, orientation } from '../../game/placement'
 import { siteKey } from '../../game/sites'
 import { hudMotion } from './motion'
 import { colonyIntent } from './colony'
@@ -24,7 +24,7 @@ interface Sound {
 }
 interface Hooks {
   send(a: Action): void
-  preview(n: number): void
+  preview(n: number, turned?: boolean, skip?: Tile): void
   camera(k: string): void
   pause(p: boolean): void
   invalidate(): void
@@ -110,6 +110,8 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   function cancelPlacement() {
     if (s.placing !== -1) h.preview(-1)
     s.placing = -1
+    s.turned = false
+    s.moving = undefined
     s.site = null
     s.confirmSite = false
   }
@@ -166,7 +168,39 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     announce('Trang ' + (index + 1) + ' trên ' + count)
   }
+  function beginPlacement(kind: number, moving?: Tile) {
+    const turned = kind === EDIT ? false : orientation(s.g, kind, moving)
+    if (turned === null) return
+    show('')
+    cancelPlacement()
+    s.placing = kind
+    s.turned = turned
+    s.moving = moving
+    if (s.focus) s.focus = 'close'
+    h.preview(kind, turned, moving)
+    changed()
+  }
   function action(key: string) {
+    if (key === 'rotate-build') {
+      s.turned = !s.turned
+      h.preview(s.placing, s.turned, s.moving)
+      changed()
+      return
+    }
+    if (key === 'filter-edit') {
+      beginPlacement(EDIT)
+      return
+    }
+    if (key === 'upgrade-depot' && s.depot) {
+      s.layers.push({
+        kind: 'refit',
+        mode: s.g.racks.some(([x, z]) => x === s.depot![1] && z === s.depot![2]) ? 'move' : 'upgrade',
+        tile: s.depot,
+        returnFocus: key,
+      })
+      changed()
+      return
+    }
     if (!key) return
     if (s.panel === 'station' && stationInput(s, key, h.send)) {
       s.hover = s.pressed = ''
@@ -186,17 +220,23 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     const active = s.layers.at(-1)
     if (active && !key.startsWith('speed')) {
+      if (active.kind === 'refit' && key.startsWith('edit-')) {
+        const [kind, x, z] = active.tile
+        if (key === 'edit-confirm') {
+          if (active.mode === 'move') beginPlacement(kind, active.tile)
+          else {
+            show('')
+            h.send({ type: 'refit', kind, x, z, mode: active.mode })
+          }
+        } else if (key === 'edit-move' || key === 'edit-upgrade' || key === 'edit-dismantle') {
+          active.mode = key === 'edit-move' ? 'move' : key === 'edit-upgrade' ? 'upgrade' : 'dismantle'
+          changed()
+        }
+        return
+      }
       if (active.kind === 'build' && key === 'place' + active.building && s.panel === 'build') {
         const kind = active.building
-        if (!s.setup.buildable.includes(kind) || !availableCells(s.g.buildings, kind, s.g.sites).length)
-          return
-        h.sound.play('click')
-        show('')
-        cancelPlacement()
-        s.placing = kind
-        if (s.focus) s.focus = 'close'
-        h.preview(kind)
-        changed()
+        if (s.setup.buildable.includes(kind)) beginPlacement(kind)
         return
       }
       if (key === 'back' || key === 'close' || key === 'dismiss') {
@@ -269,7 +309,8 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     if (/^depot\d+$/.test(key)) {
       const id = Number(key.slice(5))
-      if (!s.g.buildings.some(([k, x, z]) => k === 4 && siteKey({ x, z }) === id)) return
+      s.depot = s.g.buildings.find(([k, x, z]) => k === 4 && siteKey({ x, z }) === id)
+      if (!s.depot) return
       cancelPlacement()
       h.sound.play('open')
       show('depot')
@@ -518,7 +559,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       if (s.panel === 'float' && s.floatId === a.id) show('')
       toast(a.mode > 0 ? 'Đã ưu tiên món đồ' : a.mode < 0 ? 'Đã bỏ qua' : 'Thủy thủ tự chọn')
     }
-    if (a?.type === 'build') {
+    if (a?.type === 'refit') {
+      cancelPlacement()
+      s.site = siteKey(a.to ? { x: a.to[0], z: a.to[1] } : a)
+      announce('Đã giao cải tạo')
+    }
+    if (a?.type === 'build' || a?.type === 'build_turned') {
       cancelPlacement()
       s.site = siteKey(a)
       announce('Đã đặt ' + structures[a.kind].toLowerCase() + ' · Tự phân công')
@@ -597,6 +643,27 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     frame,
     sync,
     handle: action,
+    place(x: number, z: number) {
+      if (s.placing < 0 || s.placing === EDIT) return
+      if (s.moving) {
+        const [kind, a, b] = s.moving
+        h.send({ type: 'refit', kind, x: a, z: b, mode: 'move', turned: s.turned, to: [x, z] })
+      } else h.send({ type: s.turned ? 'build_turned' : 'build', x, z, kind: s.placing })
+    },
+    building(kind: number, x: number, z: number) {
+      const locked = s.g.sites.find((site) => site.change?.from[0] === x && site.change.from[1] === z)
+      if (locked) return action('site' + siteKey(locked))
+      if (s.placing !== EDIT) return action((kind === 4 ? 'depot' : 'station') + siteKey({ x, z }))
+      cancelPlacement()
+      show('build')
+      s.layers.push({
+        kind: 'refit',
+        tile: [kind, x, z],
+        mode: kind === 0 ? 'dismantle' : 'move',
+        returnFocus: 'filter-edit',
+      })
+      changed()
+    },
     selectNpc(id: number | null, point?: { x: number; y: number }) {
       if (id !== null) {
         cancelPlacement()

@@ -56,6 +56,7 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
   const openX = pad
   const upgX = pad + btnW + btnGap
 
+  const rack = s.depot && g.racks.some(([x, z]) => x === s.depot![1] && z === s.depot![2])
   const depots = Math.max(1, depotCount(g))
   const { used: usedSlots, total: totalSlots, counts } = depotInventory(g)
   const totalUnits = counts.reduce((a, b) => a + b, 0)
@@ -69,8 +70,8 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
   f.hit('', 'Kho đồ', x, y, w, h, false, 'shield')
   f.hit('close', 'Đóng', x + w - 53, y + 4, 48, 48)
   f.hit('open-depot', 'Mở kho đồ', x + openX, y + btnY, btnW, btnH)
-  f.hit('upgrade-depot', 'Nâng cấp kho · Tạm khóa', x + upgX, y + btnY, btnW, btnH, true)
-  f.frame.tabKeys = ['close', 'open-depot']
+  f.hit('upgrade-depot', 'Cải tạo kho', x + upgX, y + btnY, btnW, btnH)
+  f.frame.tabKeys = ['close', 'open-depot', 'upgrade-depot']
 
   const closeSt = f.state('close')
   const openSt = f.state('open-depot')
@@ -79,10 +80,10 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
   f.region(
     'depot-sheet',
     { x, y, w, h },
-    [depots, usedSlots, totalSlots, totalUnits, compact, closeSt, openSt, upgSt],
+    [rack, depots, usedSlots, totalSlots, totalUnits, compact, closeSt, openSt, upgSt],
     (c) => {
       woodFrame(c, 1, 1, w - 2, h - 2, 14, paper)
-      const tierLabel = 'Cấp 1'
+      const tierLabel = rack ? 'Có kệ' : 'Cấp 1'
       const tierW = Math.ceil(measureText(tierLabel, 12.5, true)) + 18
       const tierX = w - 56 - tierW
       heading(c, w, head, 'bag', 'Kho đồ', tierX - 66, redraw)
@@ -128,7 +129,7 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
       const sizeW = Math.ceil(measureText(sizeText, 11.5, true)) + 14
       roundBox(c, tx, pillY, sizeW, 21, 7, '#f5e4be', '#cda76e', 1.2)
       text(c, sizeText, tx + sizeW / 2, pillY + 11, 11.5, ink, true, 'center')
-      const bonusText = '+' + storageSlotsPerDepot + ' ô kho'
+      const bonusText = '+' + (storageSlotsPerDepot + (rack ? 25 : 0)) + ' ô kho'
       const bonusW = Math.ceil(measureText(bonusText, 11.5, true)) + 14
       if (tx + sizeW + 6 + bonusW <= w - pad) {
         roundBox(c, tx + sizeW + 6, pillY, bonusW, 21, 7, '#dff1e5', '#76a894', 1.2)
@@ -182,15 +183,24 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
       text(c, 'Mở kho', openStart + 28, oy + 21.5, 16, pale, true, 'left')
       focus(c, openX, oy, btnW, btnH - 2, openSt)
 
-      // Locked action: Nâng cấp (disabled, lock icon + "Tạm khóa").
-      tileFace(c, upgX, btnY, btnW, btnH - 1, { disabled: true }, 10)
+      tileFace(c, upgX, btnY, btnW, btnH - 1, { warm: true }, 10)
       const lockSize = 18
-      const upgLabelW = measureText('Nâng cấp', 14.5, true)
+      const upgLabelW = measureText('Cải tạo', 14.5, true)
       const upgStart = upgX + (btnW - (lockSize + 5 + upgLabelW)) / 2
-      glyph(c, 'lock', upgStart, btnY + 6, lockSize, redraw, '#7d674c')
-      text(c, 'Nâng cấp', upgStart + lockSize + 5, btnY + 15.5, 14.5, '#6e5a42', true, 'left')
-      text(c, 'Tạm khóa', upgX + btnW / 2, btnY + 32, 11.5, '#8c7559', true, 'center', btnW - 14)
-      if (upgSt === 'hover') focus(c, upgX, btnY, btnW, btnH - 2, 'hover')
+      glyph(c, 'build', upgStart, btnY + 6, lockSize, redraw, '#7d674c')
+      text(c, 'Cải tạo', upgStart + lockSize + 5, btnY + 15.5, 14.5, '#6e5a42', true, 'left')
+      text(
+        c,
+        rack ? 'Đã lắp kệ' : '+25 ô',
+        upgX + btnW / 2,
+        btnY + 32,
+        11.5,
+        '#8c7559',
+        true,
+        'center',
+        btnW - 14,
+      )
+      focus(c, upgX, btnY, btnW, btnH - 2, upgSt)
     },
   )
 

@@ -433,7 +433,7 @@ def menus(d):
                 d.wait("s.sheet===0 && JSON.stringify(s.hits.filter(h=>h.key.startsWith('plan')).map(h=>h.key))===JSON.stringify(arg)", expected)
                 check_layout(d)
                 tabs = [h for h in d.hud()["hits"] if h["key"].startswith("filter-")]
-                assert len(tabs) == 4 and all(min(t["w"],t["h"])>=44 for t in tabs)
+                assert len(tabs) == 5 and all(min(t["w"],t["h"])>=44 for t in tabs)
                 d.screen("build-"+group)
             d.key("plan4")
             d.wait(
@@ -671,7 +671,7 @@ def menus(d):
     check_layout(d)
     d.screen("depot")
     upg = next(h for h in d.hud()["hits"] if h["key"] == "upgrade-depot")
-    assert upg["disabled"] is True
+    assert not upg.get("disabled")
     d.key("open-depot")
     d.wait("s.panel==='bag'")
     d.close()

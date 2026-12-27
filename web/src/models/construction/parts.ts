@@ -13,8 +13,8 @@ export function part(name: string, at: number, needs: Requirement['needs'], draw
   return { name, at, needs, draw }
 }
 
-export function assemble(plan: Assembly, m: Model, x: number, z: number) {
+export function assemble(plan: Assembly, m: Model, x: number, z: number, count = plan.parts.length) {
   m.scoped([x, 0, z], entityScale, () => {
-    for (const piece of plan.parts) piece.draw(m, x, z)
+    for (let i = 0; i < count; i++) plan.parts[i].draw(m, x, z)
   })
 }

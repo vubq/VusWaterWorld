@@ -13,7 +13,7 @@ pub struct Snapshot {
 }
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
-pub const FORMAT: i64 = 10;
+pub const FORMAT: i64 = 11;
 
 pub async fn open(role: &str, check: Option<&str>) -> Result<PgPool, Error> {
     if !matches!(role, "dev" | "production" | "local") {

@@ -66,7 +66,7 @@ export function createWorld(
       splashes.burst(x, -0.13, z, time, 0.54)
     } else if (resource === 0 || kind === 0) {
       const p = raft.people[worker].position
-      const [fw, fd] = footprint(kind)
+      const [fw, fd] = footprint(kind, site.turned)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
       const y = kind === 0 ? 0.025 : Math.min(0.55, (site.work / site.total) * 0.65) * entityScale
       chips.hit(worker, time, cx + (p.x - cx) * 0.49, y, cz + (p.z - cz) * 0.49)
@@ -177,7 +177,13 @@ export function createWorld(
     if (reset || action?.type === 'tick') drift.sync(next, reset)
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
-    building.sync(next.buildings, next.sites, action?.type === 'tick' ? time : undefined)
+    building.sync(
+      next.buildings,
+      next.sites,
+      next.turned,
+      next.racks,
+      action?.type === 'tick' ? time : undefined,
+    )
     stations.sync(next)
     if (oldFloors !== building.floors) {
       if (action?.type === 'tick')
@@ -199,9 +205,9 @@ export function createWorld(
     sync,
     locate,
     rotate: view.rotate,
-    preview: (kind: number) => {
+    preview: (kind: number, turned = false, skip?: import('../game/types').Tile) => {
       hover()
-      building.preview(kind)
+      building.preview(kind, turned, skip)
     },
     changeZoom: view.zoomStep,
     reset: view.reset,

@@ -600,3 +600,16 @@ test('rail nets span two parallel rim cells and reserve both inlets through cons
     }
   }
 })
+
+test('a pivot reserves both vertical cells, keeps water access and cannot seal the corner', () => {
+  const bench = [5, 0, 1]
+  const depot = [4, -1, -1]
+  const has = (cells, x, z) => cells.some(([a, b]) => a === x && b === z)
+  const turn = (extra) => availableCells([depot, bench, ...extra], 5, [], [], true, bench)
+  assert.ok(has(turn([]), 0, 1))
+  assert.ok(!has(turn([[8, 2, 1]]), 1, 1))
+  assert.ok(!has(availableCells([bench], 8, [], [[0, 1]]), 0, 2))
+  const still = { kind: 6, x: 2, z: 0, turned: true }
+  assert.ok(!has(availableCells([[0, 3, 0]], 0, [still]), 3, 1))
+  assert.ok(has(availableCells([], 6, [], [], true), 2, 0))
+})

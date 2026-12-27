@@ -1,28 +1,40 @@
-import { footprint } from './catalog.ts'
-import type { Tile, Site } from './types'
+import { footprint, hasCell, rotatable } from './catalog.ts'
+import type { Tile, Site, Cell, Game } from './types'
 const limit = 5
 const starter = (x: number, z: number) => Math.abs(x) <= 2 && Math.abs(z) <= 2
 const stride = (limit + 1) * 2 + 1
 const cell = (x: number, z: number) => x * stride + z
 
-function markFootprint(occupied: Set<number>, kind: number, x: number, z: number) {
-  const [fw, fd] = footprint(kind)
+function markFootprint(occupied: Set<number>, kind: number, x: number, z: number, turned = false) {
+  const [fw, fd] = footprint(kind, turned)
   for (let dx = 0; dx < fw; dx++) for (let dz = 0; dz < fd; dz++) occupied.add(cell(x + dx, z + dz))
 }
 
 // Visual preview only. The simulation validates every placement before saving.
-export function availableCells(tiles: Tile[], kind: number, sites: Site[] = []) {
+export function availableCells(
+  tiles: Tile[],
+  kind: number,
+  sites: Site[] = [],
+  orient: Cell[] = [],
+  turned = false,
+  skip?: Tile,
+) {
+  if (sites.some((s) => s.kind === 0 && s.change)) return []
+  const vertical = (x: number, z: number) =>
+    hasCell(orient, x, z) || sites.some((s) => s.x === x && s.z === z && s.turned)
+
   const floors = new Set<number>(),
     occupied = new Set<number>()
   for (const [k, x, z] of tiles) {
     if (k === 0) floors.add(cell(x, z))
-    else markFootprint(occupied, k, x, z)
+    else if (!skip || k !== skip[0] || x !== skip[1] || z !== skip[2])
+      markFootprint(occupied, k, x, z, vertical(x, z))
   }
-  for (const site of sites) markFootprint(occupied, site.kind, site.x, site.z)
+  for (const site of sites) markFootprint(occupied, site.kind, site.x, site.z, site.turned)
   const floor = (x: number, z: number) => starter(x, z) || floors.has(cell(x, z))
-  const [fw, fd] = footprint(kind)
+  const [fw, fd] = footprint(kind, turned)
   const waterfront = (k: number) => k === 6 || k === 7 || k === 10
-  const inlets = (k: number, x: number, z: number, blocked?: number) =>
+  const inlets = (k: number, x: number, z: number, blocked?: number, upright = vertical(x, z)) =>
     k === 10
       ? Math.abs(z) >= 2 &&
         [x, x + 1].every((a) => {
@@ -36,17 +48,60 @@ export function availableCells(tiles: Tile[], kind: number, sites: Site[] = []) 
               [x, z - 1],
               [x, z + 1],
             ]
-          : [
-              [x - 1, z],
-              [x + 2, z],
-              [x, z - 1],
-              [x + 1, z - 1],
-              [x, z + 1],
-              [x + 1, z + 1],
-            ]
+          : upright
+            ? [
+                [x, z - 1],
+                [x, z + 2],
+                [x - 1, z],
+                [x + 1, z],
+                [x - 1, z + 1],
+                [x + 1, z + 1],
+              ]
+            : [
+                [x - 1, z],
+                [x + 2, z],
+                [x, z - 1],
+                [x + 1, z - 1],
+                [x, z + 1],
+                [x + 1, z + 1],
+              ]
         ).some(([a, b]) => !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked)
   const planned = [...tiles, ...sites.map(({ kind, x, z }) => [kind, x, z])]
   const pots = planned.filter(([k]) => waterfront(k))
+  // Mirror the post-move flood fill. The source no longer blocks its cells.
+  function reachable(x: number, z: number) {
+    const clear = (a: number, b: number) =>
+      floor(a, b) && !occupied.has(cell(a, b)) && !(a >= x && a < x + fw && b >= z && b < z + fd)
+    const open = new Set<number>()
+    for (let a = -limit; a <= limit; a++)
+      for (let b = -limit; b <= limit; b++) if (clear(a, b)) open.add(cell(a, b))
+    if (!open.size) return false
+    const neighbors = (i: number) => [i - stride, i + stride, i - 1, i + 1]
+    const queue = [open.values().next().value!]
+    const seen = new Set(queue)
+    for (const v of queue)
+      for (const n of neighbors(v))
+        if (open.has(n) && !seen.has(n)) {
+          queue.push(n)
+          seen.add(n)
+        }
+    const accessible = (a: number, b: number, w: number, d: number) => {
+      for (let i = 0; i < w; i++)
+        for (let j = 0; j < d; j++)
+          if (neighbors(cell(a + i, b + j)).some((n) => open.has(n))) return true
+      return false
+    }
+    return (
+      open.size === seen.size &&
+      accessible(x, z, fw, fd) &&
+      planned.every(
+        ([k, a, b]) =>
+          !k ||
+          (skip && skip[0] === k && skip[1] === a && skip[2] === b) ||
+          accessible(a, b, ...footprint(k, vertical(a, b))),
+      )
+    )
+  }
   const result: [number, number][] = []
   for (let x = -limit; x <= limit; x++)
     for (let z = -limit; z <= limit; z++) {
@@ -70,9 +125,24 @@ export function availableCells(tiles: Tile[], kind: number, sites: Site[] = []) 
           )
             fits = false
         }
-      if (fits && (!waterfront(kind) || inlets(kind, x, z))) result.push([x, z])
+      if (skip && skip[1] === x && skip[2] === z && turned === vertical(x, z)) continue
+      if (
+        fits &&
+        (!skip || reachable(x, z)) &&
+        (!waterfront(kind) || inlets(kind, x, z, undefined, turned))
+      )
+        result.push([x, z])
     }
   return result
 }
 
 export const canAfford = (stock: number[], cost: number[]) => cost.every((n, i) => stock[i] >= n)
+
+export const EDIT = 90
+export function orientation(g: Game, kind: number, skip?: Tile) {
+  const initial = !!skip && hasCell(g.turned, skip[1], skip[2])
+  for (const turned of rotatable(kind) ? [initial, !initial] : [false]) {
+    if (availableCells(g.buildings, kind, g.sites, g.turned, turned, skip).length) return turned
+  }
+  return null
+}

@@ -4,6 +4,25 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'doi-cho',
+    milestone: '27.12.2026 · DEV',
+    icon: 'build',
+    title: 'Sửa bè và thêm kệ',
+    lead: 'Xoay trạm, chuyển, tháo và nâng sức chứa bằng công của NPC.',
+    text: [
+      [
+        'Bản lưu',
+        'JSON 11 giữ hướng, kệ, nguồn, đích, vật tư thu hồi và tiến độ khi đổi thợ hoặc tải lại.',
+      ],
+      ['Thử sinh tồn', '384 lượt thiếu người gom, thiếu nước, gián đoạn vật trôi hoặc hết chỗ.'],
+    ],
+    check: 'So sánh cùng hạt giống và kiểm tra 960 lượt đo cũ.',
+    links: [
+      ['phat-trien/ke-hoach/cai-tao', 'Xem kết quả'],
+      ['gameplay/tram/4', 'Kệ kho'],
+    ],
+  },
+  {
     id: 'do-khoi-dau',
     milestone: '27.12.2026 · DEV',
     icon: 'floor',

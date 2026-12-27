@@ -176,6 +176,23 @@ function facilities(id: number) {
         b.work +
         ' công xây</h4>' +
         bill(b.cost) +
+        (b.id === 4
+          ? '<h4>Kệ kho · 36 công</h4>' +
+            bill(rules.rackCost) +
+            '<p>Chạm kho → Cải tạo → Lắp kệ. Sức chứa tăng từ 50 lên 75 ô khi lắp xong. Cả kho và kệ cần 16 ván tàu và 7 dây dù, đều có thể vớt. Chuyển kho giữ nguyên kệ. Tháo kho có kệ thu 8 ván và 3 dây.</p>' +
+            link('phat-trien/ke-hoach/cai-tao', 'Khi kho đầy và cạn nước')
+          : '') +
+        '<h4>Thu hồi · ' +
+        Math.ceil(b.work / 2) +
+        ' công và chuyến về kho</h4>' +
+        bill(b.cost.map((n) => Math.floor(n / 2))) +
+        (b.id === 0
+          ? '<p>Chỉ tháo sàn ghép thêm đã trống, không tách bè hay cắt đường đi. Giữ nguyên nền 5×5.</p>'
+          : '<p>Chuyển giữ vật tư, cần ' +
+            b.work +
+            ' công. ' +
+            ([5, 6, 9].includes(b.id) ? 'Dùng mũi tên xoay 90° khi đặt hoặc chuyển.' : '') +
+            '</p>') +
         (b.id === 6
           ? '<p>Tính cả ép và uốn tại bàn có sẵn, nồi cần tổng cộng 3 ván, 2 dây, 4 can và 56 công. Chưa tính nhiên liệu vận hành.</p>'
           : '') +
@@ -196,6 +213,10 @@ function facilities(id: number) {
     card(
       'Giao và lắp',
       '<p>Đặt, phân công và đổi thợ chưa tiêu đồ. Thợ đến kho nhận hàng rồi chuyển đến công trường. Vật tư được lắp dần. Công trình chỉ có hiệu lực khi đã hoàn thành. Chạm dấu thi công để ưu tiên, đổi thợ, dừng hoặc hủy.</p>',
+    ) +
+    card(
+      'Cải tạo',
+      '<p>Xây dựng → Sửa bè → chọn dấu trên công trình. Từng lệnh cần người tháo, chuyển kiện và lắp lại hoặc giao vật tư về kho. Hủy chuyển hay tháo giữ công trình ở vị trí cũ, mất công đã làm. Hủy lắp kệ mất vật tư đã lắp. Trạm phải hết lệnh, lưới trống và kho còn đủ chỗ cho hàng đã giữ và phần thu hồi. Phải giữ một kho.</p>',
     ) +
     card(
       'Giữ chỗ và hủy mẻ',

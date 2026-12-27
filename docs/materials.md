@@ -112,3 +112,9 @@ Hai phần đầu tính từ đầu cần 8 ván, 3 dây, 1 can, 1 bó cành. T�
 2. Dùng 1 can nhôm, mở và ép thành 1 tấm nhôm trong 6 công. Gấp tấm đó thành 1 máng dẫn trong 6 công. Cần một dụng cụ cắt có nguồn khả thi từ trước. Nếu chưa có dụng cụ, giữ nguyên can làm bầu hứng và bỏ cả hai bước gia công.
 3. Thợ ghép 2 ván tàu, 1 dây dù, 1 tấm hứng và 1 máng dẫn hoặc can nguyên vào giàn trong 24 công. Tổng nguyên liệu gốc là 2 ván, 2 dây, 2 vải buồm và 1 can, đều vớt được ở mọi vùng.
 4. Khi có mưa, người chơi chọn số bình. Mỗi lượt cần một NPC, một bình rỗng và lượng nước đã xử lý đủ cho một bình. Cần chốt quy trình xử lý nước và thời gian vận hành trước khi mở lệnh. Uống xong thu lại vỏ. Không tự tăng nước theo số giàn đã xây.
+
+## Vật tư khi cải tạo bè
+
+Kệ gỗ của kho dùng 6 ván tàu và 3 dây dù. Cả hai nổi ở mọi vùng, cũng có thể tháo ván chằng dây tại bàn tháo dỡ. Cả kho và kệ cần tổng cộng 16 ván tàu và 7 dây dù, 40 + 36 công xây dựng, chiếm 2×2 ô sàn có sẵn, chứa 75 ô hàng. Kệ dùng khung kho hiện có, chỉ lắp một lần. Tháo kho đã có kệ lấy lại 8 ván và 3 dây.
+
+Tháo công trình thu một nửa theo từng loại vật tư trực tiếp, làm tròn xuống. Rust chốt số thu hồi khi giao lệnh theo bảng giá đang dùng. Đồ nhận về là vật tư lắp, không tự phân rã linh kiện thành nguyên liệu gốc. Dời và xoay tái sử dụng kết cấu, không nhận thêm hàng.

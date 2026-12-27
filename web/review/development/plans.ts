@@ -8,6 +8,54 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'cai-tao',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    check:
+      '32 hạt giống như phép thử khởi đầu × 12 tình huống. Ba người tự gom trong tối đa 10 ngày, dừng khi không còn ai sống. Đếm người mất trên 96 người mỗi tình huống. Mốc giao là bước đầu lượng nước trong kho tăng ròng. Mốc 50% lấy nhóm thứ 16 theo thứ tự giao. Mỗi bước là ba phút trong game.',
+    links: [
+      ['gameplay/tram/4', 'Lắp kệ kho'],
+      ['phat-trien/lo-trinh/be', 'Cải tạo bè'],
+      ['phat-trien/ke-hoach/khoi-dau', 'So với bè khởi đầu'],
+    ],
+    sources: [
+      'crates/simulation/tests/interruptions.rs',
+      'crates/simulation/tests/refit.rs',
+      'crates/simulation/src/refit.rs',
+      'tests/refit.py',
+    ],
+    tracks: ['sinh-ton', 'thi-cong', 'be'],
+    title: 'Khi kho đầy mà nước đã cạn',
+    icon: 'floor',
+    lead: 'Lắp kệ ngay và chỉ gom bình nước, khẩu phần giúp cả 96 người sống qua 10 ngày thử. Nếu vẫn gom mọi thứ, dù có kệ, chỉ còn 42 người sống. Đổi lại, phải ngừng gom vật liệu xây cho tới khi có dự trữ.',
+    text: [
+      [
+        'Trở lại nhịp gom bình thường',
+        'Giữ nguyên kho ban đầu, không nhóm nào hết nước hay mất người, kể cả khi hoãn vật trôi hai ngày. Với một mình Minh gom, cả 96 người còn sống nhưng 9/32 kho hết nước lúc kết thúc. Kho trống vẫn có thể còn nước trong túi.',
+      ],
+      [
+        'Hết nước từ đầu',
+        'Bỏ nước trong kho và túi. Có vật trôi ngay thì 32/32 nhóm nhận được nước, mốc 50% là 3 giờ 48 phút. Sáu kho trống cuối kỳ, cả 96 người vẫn sống. Nếu vật trôi đến muộn hai ngày, cả 96 người mất trước khi có nước.',
+      ],
+      [
+        'Đầy nhưng còn chồng nước',
+        'Dùng ván lấp kín mọi ô trống. Có nước ban đầu thì vẫn ghép thêm bình vào chồng cũ. Cả khi giữ nguyên và khi dọn 10 ô sau hai ngày, không ai mất.',
+      ],
+      [
+        'Đầy và không có chồng nước',
+        'Không mở thêm chỗ thì cả 32 nhóm đều không nhập được nước. Bỏ bớt 990 ván sau một ngày chỉ giúp 7 nhóm có lần nhập nước sau đó. Cả hai tình huống đều mất hết người. Dọn kho là can thiệp vào mẫu thử ngoại tuyến.',
+      ],
+      [
+        'So ba cách dùng kệ',
+        'Đặt kệ từ đầu bằng 6 ván và 3 dây. Gom tự động hoặc đặt dự trữ 15 bình cùng cho 9 giờ 39 phút ở mốc 50%, mất 54 người. Dừng gom các vật trôi khác, chỉ giữ nước và khẩu phần, giảm còn 5 giờ 09 phút và không mất ai. Cả ba cách đều có 32/32 nhóm nhập được nước.',
+      ],
+      [
+        'Đề xuất cần duyệt',
+        'Thử giữ một ô cho nước nếu kho gần đầy và hết chồng bình. Đo cả số chuyến mất, thời gian xây trễ và số người còn sống. Chưa thay ưu tiên mặc định, sức chứa ban đầu hay độ khó.',
+      ],
+    ],
+  },
+  {
     id: 'khoi-dau',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

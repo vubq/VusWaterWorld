@@ -27,7 +27,7 @@ import {
   sea,
 } from './paint'
 
-const art = ['floor', '', '', '', 'bag', 'crafting', 'still', 'rod', 'stove', 'split']
+const art = ['floor', '', '', '', 'bag', 'crafting', 'still', 'rod', 'stove', 'split', 'scoop']
 
 export function workCard(f: PaperFrame, safe: Rect) {
   const { s, redraw } = f,
@@ -152,7 +152,19 @@ export function workCard(f: PaperFrame, safe: Rect) {
       woodFrame(c, 1, 1, w - 2, h - 2, 12, paper)
       enamel(c, 5, 5, w - 10, 44, 9)
       glyph(c, art[site.kind], 14, 11, 31, redraw, ink)
-      text(c, structures[site.kind], 51, 28, 18, pale, true, 'left', w * 0.24)
+      text(
+        c,
+        site.change
+          ? { move: 'Chuyển', upgrade: 'Lắp kệ', dismantle: 'Tháo dỡ' }[site.change.mode]
+          : structures[site.kind],
+        51,
+        28,
+        18,
+        pale,
+        true,
+        'left',
+        w * 0.24,
+      )
       text(c, cellName(site), w * 0.4, 28, 14, '#ffda85', true, 'center')
       const track = w * 0.46,
         trackW = w - track - 96
@@ -162,7 +174,19 @@ export function workCard(f: PaperFrame, safe: Rect) {
       glyph(c, 'close', w - 36, 16, 20, redraw, ink)
       focus(c, w - 44, 8, 36, 36, f.state('hide-work'))
       if (s.confirmSite) {
-        if (compact) {
+        if (site.change && site.change.mode !== 'upgrade')
+          text(
+            c,
+            'Hủy và giữ nguyên chỗ cũ?',
+            compact ? summaryW / 2 : w / 2,
+            74,
+            14,
+            oxide,
+            true,
+            'center',
+            compact ? summaryW - 15 : w - 26,
+          )
+        else if (compact) {
           text(c, 'Hủy xây sẽ mất', summaryW / 2, 70, 14, oxide, true, 'center')
           text(c, 'vật tư đã dùng.', summaryW / 2, 87, 14, oxide, true, 'center')
         } else text(c, 'Hủy xây sẽ mất vật tư đã dùng.', w / 2, 70, 15, oxide, true, 'center', w - 26)

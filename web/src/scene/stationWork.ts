@@ -1,4 +1,4 @@
-import { footprint } from '../game/catalog'
+import { footprint, hasCell } from '../game/catalog'
 import * as T from 'three'
 import type { Game } from '../game/types'
 import { siteKey } from '../game/sites'
@@ -47,7 +47,10 @@ export function stationWork(deck: T.Group) {
       if (view?.stamp !== stamp) {
         view?.group.removeFromParent()
         const group = new T.Group()
-        group.position.set(o.x + (footprint(r.station)[0] - 1) / 2, 0, o.z)
+        const turned = hasCell(g.turned, o.x, o.z)
+        const [w, d] = footprint(r.station, turned)
+        group.position.set(o.x + (w - 1) / 2, 0, o.z + (d - 1) / 2)
+        if (turned) group.rotation.y = -Math.PI / 2
         if (r.station === 6) {
           for (let j = 0; j < o.tray + o.supplied[7]; j++) {
             const bottle = driftModel(j < o.tray ? 4 : 7)

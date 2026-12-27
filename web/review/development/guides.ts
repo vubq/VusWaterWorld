@@ -14,6 +14,9 @@ export const commands = {
   learn: 'Học kỹ thuật cơ bản, chọn nhánh hoặc nâng nhánh đã chọn.',
   equip: 'Đang khóa. Lệnh tương thích bị từ chối và giữ nguyên dữ liệu.',
   build: 'Đặt mẫu được phép tại ô hợp lệ. Trạm cần đủ ô đỡ và lối tiếp cận.',
+  build_turned: 'Xoay dọc bàn ghép, bàn tháo hoặc nồi khi đặt mới.',
+  refit:
+    'Chọn công trình bằng kind, x, z. move cần to và hướng turned, dismantle thu hồi, upgrade lắp kệ kho.',
   staff: 'Chỉ định thợ. Bỏ chỉ định bằng null sẽ tạm dừng.',
   priority: 'Đổi mức thi công giữa dừng, thường và ưu tiên.',
   cancel_build: 'Hủy công trường, trả phần hàng chưa lắp.',
@@ -337,7 +340,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Dữ liệu DEV',
-        'PostgreSQL dùng schema 1 và dữ liệu thế giới JSON phiên bản 10. Dữ liệu cũ mở rộng mảng hàng lên 21 loại và bắt đầu với danh sách lưới trống. Giữ ID cũ, nâng định dạng có phiên bản. Kiểm tra bản sao trước thay đổi, gồm kho, NPC, công trường, trạm và hàng đang trôi.',
+        'PostgreSQL dùng schema 1 và dữ liệu thế giới JSON phiên bản 11. Đọc bản 10 khởi tạo hướng ngang, kho chưa có kệ và công trường xây mới. Dữ liệu cũ mở rộng mảng hàng lên 21 loại và bắt đầu với danh sách lưới trống. Giữ ID cũ, nâng định dạng có phiên bản. Kiểm tra bản sao trước thay đổi, gồm kho, NPC, công trường, trạm và hàng đang trôi.',
       ],
     ],
     check:

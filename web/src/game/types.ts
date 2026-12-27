@@ -55,7 +55,11 @@ export interface CargoFloat {
   equipment: number | null
 }
 export type Tile = [number, number, number]
+export type Cell = [number, number]
+export type Alter = 'move' | 'upgrade' | 'dismantle'
 export interface Site {
+  turned: boolean
+  change?: { mode: Alter; from: Cell; carrying: boolean; delivered: boolean; refund: number[] } | null
   kind: number
   x: number
   z: number
@@ -106,6 +110,8 @@ export interface Game {
   stock: number[]
   people: Person[]
   buildings: Tile[]
+  turned: Cell[]
+  racks: Cell[]
   tech: boolean[]
   zone: number
   voyage: {
@@ -133,6 +139,7 @@ export interface Setup extends Snapshot {
   professions: { id: number; name: string; icon: string; talents: string[]; benefits: string[] }[]
   recipes: Recipe[]
   buildable: number[]
+  rack_cost: number[]
   build: number[][]
   research: number[][]
   drift_items: number[][]
@@ -153,7 +160,8 @@ export type Action =
   | { type: 'learn'; person: number; skill: number; branch: number }
   | { type: 'equip'; person: number; gear: number }
   | { type: 'priority'; x: number; z: number; priority: number }
-  | { type: 'build'; kind: number; x: number; z: number }
+  | { type: 'refit'; kind: number; x: number; z: number; mode: Alter; to?: Cell; turned?: boolean }
+  | { type: 'build' | 'build_turned'; kind: number; x: number; z: number }
   | { type: 'staff'; x: number; z: number; person: number | null }
   | { type: 'cancel_build'; x: number; z: number }
   | { type: 'restart' }

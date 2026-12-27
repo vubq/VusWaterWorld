@@ -44,7 +44,7 @@ impl Game {
             .count()
     }
     pub fn storage_slots(&self) -> usize {
-        self.storage_count().max(1) * STORAGE_SLOTS
+        self.storage_count().max(1) * STORAGE_SLOTS + 25 * self.racks.len()
     }
     pub fn used_slots(&self) -> usize {
         self.stock
@@ -69,7 +69,7 @@ impl Game {
             .saturating_add(reserved[k]);
         let rem = q % stack_limit(k);
         let partial = if rem == 0 { 0 } else { stack_limit(k) - rem };
-        let free_slots = self.storage_slots().saturating_sub(used);
+        let free_slots = self.available_storage().saturating_sub(used);
         let extra = free_slots
             .saturating_mul(usize::from(stack_limit(k)))
             .min(usize::from(u16::MAX)) as u16;

@@ -2,7 +2,7 @@
 //! Goods live in exactly one place: depot, carrier, station (incl. tray) or overflow.
 use crate::{
     Game, Goods, ITEMS,
-    catalog::{BENCH, CRAFT, ROD, SALVAGE, SPLIT, STILL, STOVE, WATER, footprint, key},
+    catalog::{BENCH, CRAFT, ROD, SALVAGE, SPLIT, STILL, STOVE, WATER, key},
     crew::Cell,
 };
 use serde::{Deserialize, Serialize};
@@ -267,7 +267,11 @@ impl Game {
     ) -> Result<(), &'static str> {
         let recipe = *RECIPES
             .iter()
-            .find(|r| r.item == item && self.buildings.contains(&(r.station, cell.0, cell.1)))
+            .find(|r| {
+                !self.locked(cell)
+                    && r.item == item
+                    && self.buildings.contains(&(r.station, cell.0, cell.1))
+            })
             .ok_or("Trạm không làm được món này")?;
         if !(1..=99).contains(&quantity) {
             return Err("Chọn từ 1 đến 99 món");
@@ -361,7 +365,7 @@ impl Game {
     }
     // The tray reserves capacity from pickup to delivery, including partial batches.
     pub(crate) fn reserved_outputs(&self) -> Goods {
-        let mut held = [0; ITEMS];
+        let mut held = self.refund_held();
         for o in &self.production {
             if o.loaded
                 || o.delivery.is_some()
@@ -392,7 +396,7 @@ impl Game {
                     .div_ceil(usize::from(crate::stack_limit(k)))
             })
             .sum();
-        used <= self.storage_slots()
+        used <= self.available_storage()
     }
     pub(crate) fn finish_delivery(&mut self, i: usize) {
         let Some(n) = self.production.iter().position(|o| o.delivery == Some(i)) else {
@@ -451,7 +455,7 @@ impl Game {
                 return;
             }
         }
-        if !self.walk_area(i, pos, footprint(r.station), "Đến trạm") {
+        if !self.walk_area(i, pos, self.area(r.station, pos), "Đến trạm") {
             return;
         }
         let p = &mut self.people[i];

@@ -8,6 +8,8 @@ const cues = {
   cancel_production: 'assignment',
   target: 'salvage',
   build: 'construction',
+  build_turned: 'construction',
+  refit: 'construction',
   recall: 'assignment',
   job_priority: 'assignment',
   collection: 'assignment',

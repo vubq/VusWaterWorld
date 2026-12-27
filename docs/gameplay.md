@@ -93,6 +93,15 @@ Ngưỡng từ 1 đến 999. Ví dụ kho có 98 ván, một người mang về 
 - **Thân nhiệt** là thang giữ ấm 0–100 trong game. Ở dưới nước và gặp mưa lớn dễ lạnh. NPC lên bè hong khô khi lạnh nhiều. **Thương tích** tăng khi bơi quá sức, quá lạnh hoặc kiệt quệ vì thiếu ăn uống. Nghỉ và ăn uống đủ giúp hồi phục. Thiếu ăn, thiếu nước, mệt, lạnh, bị thương và tinh thần thấp làm chậm công việc. Người qua đời để lại đồ.
 - Từ bản lưu cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì bản lưu cũ không lưu giá riêng. Xem [API](api.md).
 
+### Sửa bè
+
+Vào **Xây dựng → Sửa bè**, chạm dấu trên công trình hoặc ô sàn ghép thêm. Chọn thao tác, xem lượng nguyên liệu, rồi mới xác nhận. Mỗi lần xử lý một lệnh cải tạo. Nhấn dấu thi công để phân công, tạm dừng hoặc hủy.
+
+- **Chuyển**. Chọn đích, dùng mũi tên xoay khi đang đặt bàn ghép, nồi hoặc bàn tháo. Có thể xoay tại chỗ. Lưới giữ hướng theo mạn. Kết thúc mẻ và dỡ trống lưới trước khi chuyển. Thợ tháo nửa đầu, mang kiện đến đích, lắp nửa sau. Cần số công như xây mới. Công trình chỉ đổi tọa độ khi xong. Kho vẫn phục vụ ở vị trí cũ cho đến khi chuyển xong.
+- **Tháo**. Thợ làm nửa số công xây rồi mang phần thu hồi về kho. Giữ một kho và đủ sức chứa sau khi tháo, kể cả hàng đang được giữ chỗ. Sàn mở rộng phải trống, liền bè và còn lối đi. Nền 5×5 ban đầu được giữ cố định.
+- **Lắp kệ**. Có thể mở ngay từ kho → Cải tạo. Dùng 6 ván, 3 dây, 36 công. Tăng từ 50 lên 75 ô khi hoàn thành. Di chuyển giữ nguyên kệ.
+- Hủy tháo hoặc chuyển giữ nguyên vị trí cũ, không nhận vật tư. Hủy nâng cấp mất vật tư đã lắp. Khi đổi người lúc đang chuyển, người tiếp quản nhận kiện ở điểm tháo. Sau khi đã giao kiện thì tiếp tục ở đích.
+
 ### Xem nhân vật
 
 [Chọn người](team.png) → [Xem chỉ số](character.png) → [Xem kỹ năng](skills.png). Số cạnh nghề là cấp của nghề đó. Cấp nhân vật, phân điểm, thay đồ và cây kỹ năng phân nhánh còn ở [phần thiết kế](hud.md).

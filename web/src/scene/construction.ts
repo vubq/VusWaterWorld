@@ -1,9 +1,10 @@
 import * as T from 'three'
 
+import { rackStage } from '../models/buildings/rack'
 import { workSites } from './sites'
-import { footprint } from '../game/catalog'
-import type { Tile, Site } from '../game/types'
-import { availableCells } from '../game/placement'
+import { footprint, hasCell } from '../game/catalog'
+import type { Tile, Site, Cell } from '../game/types'
+import { availableCells, EDIT } from '../game/placement'
 import { deckModels } from '../models/buildings/registry'
 import { depotHalf, footprintCenter } from '../models/raft/starter'
 import { bindings } from '../models/library/bindings'
@@ -17,6 +18,10 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   deck.add(additions, markers, pickables)
   const grid = new T.BoxGeometry(0.86, 0.046, 0.86)
   const highlight = new T.MeshBasicMaterial({ color: 0x8affbe, transparent: true, opacity: 0.66 })
+  const moveHint = highlight.clone()
+  moveHint.depthTest = false
+  moveHint.depthWrite = false
+  moveHint.opacity = 0.45
   const depotPickGeo = new T.BoxGeometry(depotHalf[0] * 2, 1.18, depotHalf[1] * 2)
   const stationPickGeo = new T.BoxGeometry(1.47, 1, 0.62)
   const pickMat = new T.MeshBasicMaterial({ visible: false })
@@ -33,62 +38,96 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     const id = buildingIds[kind]
     if (bindings[id]?.parts && needsModel(id))
       void prepareModels([id]).then(() => {
-        if (sites.sync(pending)) refresh()
+        if (sites.sync(pending, undefined, orient)) refresh()
       })
   }
-  function preview(kind: number) {
+  let orient: Cell[] = [],
+    racks: Cell[] = [],
+    upright = false,
+    moving: Tile | undefined
+  function preview(kind: number, turned = false, skip?: Tile) {
+    upright = turned
+    moving = skip
     mode = kind
     markers.clear()
     refresh()
     if (kind < 0) return
+    if (kind === EDIT) {
+      for (const [k, x, z] of tiles) {
+        const turned = hasCell(orient, x, z)
+        const [cx, cz] = footprintCenter(x, z, ...footprint(k, turned))
+        const mesh = new T.Mesh(grid, highlight)
+        mesh.position.set(cx, k === 4 ? 1.18 : k === 0 ? 0.045 : 0.54, cz)
+        mesh.userData = { kind: k, x, z, edit: true, turned }
+        markers.add(mesh)
+      }
+      deck.updateMatrixWorld(true)
+      return
+    }
     prepareParts(kind)
-    const [fw, fd] = footprint(kind)
-    for (const [x, z] of availableCells(tiles, kind, pending)) {
+    const [fw, fd] = footprint(kind, turned)
+    for (const [x, z] of availableCells(tiles, kind, pending, orient, turned, skip)) {
       const [cx, cz] = footprintCenter(x, z, fw, fd)
-      const mesh = new T.Mesh(grid, highlight)
+      const mesh = new T.Mesh(grid, skip ? moveHint : highlight)
+      if (skip) mesh.renderOrder = 4
       mesh.position.set(cx, 0.045, cz)
-      mesh.userData = { x, z }
+      mesh.userData = { x, z, turned }
       markers.add(mesh)
     }
     deck.updateMatrixWorld(true)
   }
   function rebuild() {
     batch?.dispose()
-    batch = deckModels(tiles)
+    batch = deckModels(tiles, orient, racks, pending)
     additions.add(batch.root)
     pickables.clear()
     for (const [kind, x, z] of tiles) {
       if (kind < 4) continue
-      const [fw, fd] = footprint(kind)
+      const turned = hasCell(orient, x, z)
+      const [fw, fd] = footprint(kind, turned)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
       const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
       hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
-      if (kind !== 4) hit.scale.set(fw / 2, hit.position.y * 2, 1)
+      if (kind !== 4) hit.scale.set(Math.max(fw, fd) / 2, hit.position.y * 2, 1)
+      if (turned) hit.rotation.y = -Math.PI / 2
       if (kind === 10) {
         hit.position.z += Math.sign(z) * 0.43
         hit.position.y = 0.12
         hit.scale.set(1.1, 0.55, 2.55)
       }
-      hit.userData = { kind, x, z }
+      hit.userData = { kind, x, z, turned }
       pickables.add(hit)
     }
     deck.updateMatrixWorld(true)
     refresh()
   }
-  function sync(next: Tile[], planned: Site[], time?: number) {
+  function sync(
+    next: Tile[],
+    planned: Site[],
+    angles: Cell[] = [],
+    upgrades: Cell[] = [],
+    time?: number,
+  ) {
+    orient = angles
+    racks = upgrades
     pending = planned
-    if (sites.sync(planned, time)) {
+    if (sites.sync(planned, time, orient)) {
       for (const { kind } of planned) prepareParts(kind)
-      if (mode >= 0) preview(mode)
+      if (mode >= 0) preview(mode, upright, moving)
     }
-    const key = JSON.stringify(next)
+    const key = JSON.stringify([
+      next,
+      orient,
+      racks,
+      planned.filter((s) => s.change).map((s) => [s.change?.from, s.change?.mode, rackStage(s)]),
+    ])
     if (layout === key) return
     layout = key
     tiles = next
     floors = next.filter(([kind]) => kind === 0)
     extent = next.reduce((r, [, x, z]) => Math.max(r, Math.hypot(x, z) + 0.76), 0)
     rebuild()
-    preview(mode)
+    preview(mode, upright, moving)
     fit(extent)
     const ids = next.map(([k]) => buildingIds[k]).filter(needsModel)
     if (ids.length)

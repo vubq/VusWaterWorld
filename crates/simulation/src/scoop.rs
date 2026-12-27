@@ -93,7 +93,9 @@ impl Game {
         }
     }
     pub(crate) fn due_at_net(&self, f: &Float) -> bool {
-        self.scoops.iter().any(|s| s.mouth() > f.x && s.faces(f))
+        self.scoops
+            .iter()
+            .any(|s| s.mouth() > f.x && s.faces(f) && !self.locked((s.x, s.z)))
             && Scoop::loose(f).is_some_and(|k| self.net_allowed(k))
     }
     pub(crate) fn intercept(&mut self, slot: usize, next: i16, delay: u32) -> bool {
@@ -104,11 +106,9 @@ impl Game {
         let Some(k) = Scoop::loose(f) else {
             return false;
         };
-        let Some(n) = self
-            .scoops
-            .iter()
-            .position(|s| f.x < s.mouth() && s.mouth() <= next && s.faces(f))
-        else {
+        let Some(n) = self.scoops.iter().position(|s| {
+            f.x < s.mouth() && s.mouth() <= next && s.faces(f) && !self.locked((s.x, s.z))
+        }) else {
             return false;
         };
         if !self.net_allowed(k) {

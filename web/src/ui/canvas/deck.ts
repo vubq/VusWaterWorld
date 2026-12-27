@@ -1,3 +1,6 @@
+import { refitWindow } from './refit'
+import { EDIT } from '../../game/placement'
+import { rotatable } from '../../game/catalog'
 import { buildWindow } from './buildPlan'
 import { stationPanel, recipeWindow } from './production'
 import { orderWindow } from './orderWindow'
@@ -149,7 +152,8 @@ export function deck(
   if (s.panel) {
     const layer = s.layers.at(-1)
     const bounds = { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 }
-    if (layer?.kind === 'build') buildWindow(f, bounds, layer)
+    if (layer?.kind === 'refit') refitWindow(f, bounds, layer)
+    else if (layer?.kind === 'build') buildWindow(f, bounds, layer)
     else if (layer?.kind === 'item') itemWindow(f, bounds, layer)
     else if (layer?.kind === 'recipe') recipeWindow(f, bounds, layer)
     else if (layer) orderWindow(f, bounds, layer)
@@ -278,36 +282,61 @@ export function deck(
       x = (l + r - cw) / 2,
       y = b - 49
     f.hit('', 'Đang đặt', x, y, cw, 49, false, 'shield')
+    if (rotatable(s.placing)) f.hit('rotate-build', 'Xoay 90°', x, y, 48, 49)
     f.hit('close', 'Hủy xây', x + cw - 45, y, 45, 49)
-    f.region('placement', { x, y, w: cw, h: 49 }, [s.placing, f.state('close')], (c) => {
-      woodFrame(c, 1, 1, cw - 2, 46, 22, deep)
-      socket(c, 26, 23, 19)
-      glyph(c, ['floor', '', '', '', 'bag'][s.placing] ?? 'build', 13, 10, 26, redraw, ink)
-      text(
-        c,
-        s.placing === 0
-          ? 'Chọn ô xanh cạnh bè'
-          : s.placing === 4
-            ? 'Chọn 4 ô sàn (2×2)'
-            : s.placing === 6
-              ? 'Chọn 2 ô sát biển'
-              : s.placing === 7
-                ? 'Chọn 1 ô sát biển'
-                : s.placing === 8
-                  ? 'Chọn 1 ô sàn'
-                  : 'Chọn 2 ô sàn ngang',
-        cw / 2,
-        25,
-        16,
-        pale,
-        true,
-        'center',
-        cw - 102,
-      )
-      socket(c, cw - 26, 23, 17, f.state('close') === 'pressed')
-      glyph(c, 'close', cw - 36, 13, 20, redraw, ink)
-      focus(c, cw - 45, 4, 38, 38, f.state('close'))
-    })
+    f.region(
+      'placement',
+      { x, y, w: cw, h: 49 },
+      [s.placing, s.turned, f.state('rotate-build'), f.state('close')],
+      (c) => {
+        woodFrame(c, 1, 1, cw - 2, 46, 22, deep)
+        socket(c, 26, 23, 19)
+        glyph(
+          c,
+          rotatable(s.placing)
+            ? 'rotate'
+            : s.placing === 0
+              ? 'floor'
+              : s.placing === 4
+                ? 'bag'
+                : 'build',
+          13,
+          10,
+          26,
+          redraw,
+          ink,
+        )
+        if (rotatable(s.placing)) focus(c, 5, 3, 41, 41, f.state('rotate-build'))
+        text(
+          c,
+          s.placing === EDIT
+            ? 'Chọn công trình, sàn'
+            : s.turned
+              ? 'Chọn 2 ô dọc'
+              : s.placing === 0
+                ? 'Chọn ô xanh cạnh bè'
+                : s.placing === 4
+                  ? 'Chọn 4 ô sàn (2×2)'
+                  : s.placing === 6
+                    ? 'Chọn 2 ô sát biển'
+                    : s.placing === 7
+                      ? 'Chọn 1 ô sát biển'
+                      : s.placing === 8
+                        ? 'Chọn 1 ô sàn'
+                        : 'Chọn 2 ô sàn ngang',
+          cw / 2,
+          25,
+          16,
+          pale,
+          true,
+          'center',
+          cw - 102,
+        )
+        socket(c, cw - 26, 23, 17, f.state('close') === 'pressed')
+        glyph(c, 'close', cw - 36, 13, 20, redraw, ink)
+        focus(c, cw - 45, 4, 38, 38, f.state('close'))
+      },
+    )
   }
 
   const workHeight = s.site !== null ? workCard(f, { x: l, y: t, w: sw, h: b - t }) : 0

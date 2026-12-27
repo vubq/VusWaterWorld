@@ -1,5 +1,5 @@
 import { storageSlotsPerDepot, structures, units } from '../../game/catalog'
-import { availableCells } from '../../game/placement'
+import { orientation } from '../../game/placement'
 import { icons } from '../../game/inventory'
 import { floorPlan } from '../assets/floorPlan'
 import { storagePlan } from '../assets/storagePlan'
@@ -28,7 +28,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
   const kind = layer.building
   const name = structures[kind]
   const icon = base.frame.page?.rows.find((r) => r.key === layer.returnFocus)?.icon ?? 'build'
-  const free = availableCells(g.buildings, kind, g.sites).length
+  const free = orientation(g, kind) !== null
   const costs = setup.build[kind].flatMap((need, i) =>
     need ? [{ i, need, have: [...g.stock, ...g.extra][i] }] : [],
   )
@@ -90,7 +90,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
                   ? 'Đặt trên 1 ô sàn trống.'
                   : kind === 10
                     ? '2 ô ngang sát mạn ngoài.'
-                    : 'Đặt trên 2 ô sàn ngang.',
+                    : 'Xoay trên 2 ô sàn.',
         left,
         cy + 11,
         14,

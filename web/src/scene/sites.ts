@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { footprint } from '../game/catalog'
-import type { Site } from '../game/types'
+import { footprint, hasCell } from '../game/catalog'
+import type { Site, Cell } from '../game/types'
 import { installed, siteKey } from '../game/sites'
 import { plans, segment, siteGuides } from '../models/buildings/stages'
 import { footprintCenter } from '../models/raft/starter'
@@ -27,7 +27,7 @@ export function workSites(deck: T.Group) {
   const live = new Map<number, SiteView>()
   const vector = new T.Vector3()
 
-  function sync(sites: Site[], time?: number) {
+  function sync(sites: Site[], time?: number, orient: Cell[] = []) {
     const keys = new Set<number>()
     let changed = false
     for (const s of sites) {
@@ -36,19 +36,42 @@ export function workSites(deck: T.Group) {
       keys.add(id)
       const asset = buildingIds[kind],
         plan = plans[asset]
-      const source = modelSource(asset)
-      const count = installed(s, plan.parts)
+      const change = s.change
+      const half = Math.ceil(s.total / 2)
+      const removal = change?.mode === 'dismantle'
+      const moving = change?.mode === 'move'
+      const left =
+        change && (removal || moving) && kind !== 0
+          ? Math.ceil(plan.parts.length * Math.max(0, 1 - s.work / (removal ? s.total : half)))
+          : 0
+      const source = [modelSource(asset), s.turned, change?.mode, change?.from, left].join(':')
+      const count = !change
+        ? installed(s, plan.parts)
+        : moving && change.delivered
+          ? installed({ ...s, work: s.work - half, total: s.total - half }, plan.parts)
+          : 0
       const stocked = asset === 'buildings/workbench' && s.spent[0] > 0 && count < 2
       const old = live.get(id)
       if (old?.kind === kind && old.count === count && old.source === source && old.stocked === stocked)
         continue
       old?.group.removeFromParent()
       const group = new T.Group()
-      const [fw, fd] = footprint(kind)
+      const [fw, fd] = footprint(kind, s.turned)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
       group.position.set(cx, 0, cz)
       group.userData = { id, height: kind === 0 ? plan.height : plan.height * entityScale }
+      if (s.turned) group.rotation.y = -Math.PI / 2
       group.add(siteGuides(kind, stocked))
+      if (left && change) {
+        const [a, b] = change.from,
+          turned = hasCell(orient, a, b)
+        const [ox, oz] = footprintCenter(a, b, ...footprint(kind, turned))
+        const oldModel = segment(kind, 0, left, a, b)
+        if (s.turned) oldModel.position.set(oz - cz, 0, cx - ox)
+        else oldModel.position.set(ox - cx, 0, oz - cz)
+        oldModel.rotation.y = ((Number(s.turned) - Number(turned)) * Math.PI) / 2
+        group.add(oldModel)
+      }
       const view: SiteView = { group, count, kind, source, stocked }
       // Only newly committed work animates. Loading or re-binding a model
       // reconstructs a resting prefix without replaying the previous strikes.
