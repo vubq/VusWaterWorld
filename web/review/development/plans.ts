@@ -8,6 +8,105 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'khoi-dau',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton', 'luoi', 'thi-cong'],
+    title: 'Từ bè khởi đầu đến mẻ đầu tiên',
+    icon: 'floor',
+    lead: 'Nếu muốn sớm có cả phần ăn lẫn nước tự làm, hãy dựng bàn ghép trước. Khi chỉ đốt cành và chưa đặt lưới, một nửa số nhóm đã giao cả hai sau 17 giờ 15 phút. Nhóm dựng giá câu trước cần 24 giờ 24 phút để đạt cùng mốc.',
+    text: [
+      [
+        'Lúc nào nên câu trước?',
+        'Khi muốn có bữa ăn sớm, giá câu → bếp → bàn tháo → bàn ghép → nồi cho mẻ ăn đầu sau 8 giờ 27 phút ở mốc 50%. Cách này dùng trọn 8 ván, 3 dây và 1 can ban đầu cho ba trạm đầu tiên.',
+      ],
+      [
+        'Lúc nào nên làm nước trước?',
+        'Bàn ghép → bàn tháo → nồi → giá câu → bếp cho nước sớm hơn. Ép hai tấm nhôm, uốn một tấm thành ống. Phải có người đi gom thêm vật tư và mang vỏ bình rỗng về. Lệnh đun và nấu được mở khi có trạm. Mốc giao cả hai tính riêng cho từng nhóm rồi mới xếp thứ tự.',
+      ],
+      [
+        'Đốt cành hay chẻ thêm ván?',
+        'Với nước trước và không đặt lưới, dùng thêm 13,4 ván cho trung bình 37,2 bình sau 5 ngày, so với 18,9 bình khi chỉ dùng cành. Chỉ 1 trong 384 lần hẹn xây sàn bị trễ ở nhóm dùng thêm ván. Chỉ xét chẻ khi hết cành, có bàn trống và còn trên 4 ván trong kho.',
+      ],
+      [
+        'Điều kiện thử',
+        'Từ 3 người và kho mặc định, từng nhóm tự gom, xây lần lượt 5 trạm, sau đó dựng số lưới đã chọn. Khi thiếu vật liệu làm lưới, dùng bàn tháo để gỡ phao hoặc bó tre nếu có. Mục tiêu tối đa mỗi 24 giờ là 6 cá, 6 phần ăn, 9 bình và 6 bó nhiên liệu. Không cấp vật tư.',
+      ],
+      [
+        'Đọc kết quả',
+        'Mỗi phương án dùng cùng 32 hạt giống. Mốc 50% lấy nhóm thứ 16, mốc 90% lấy nhóm thứ 29 khi xếp từ sớm đến muộn. Sau 24 giờ đầu bắt đầu mở sàn, thêm một ô mỗi 8 giờ, tối đa 12 ô. Một ô trễ nếu chưa hoàn thành vào cuối khoảng 8 giờ của nó. Đây là lịch thử và người chơi vẫn tự quyết thời điểm đặt lệnh.',
+      ],
+      [
+        'Kết luận và giới hạn',
+        'Cả 384 lượt đều hoàn tất 5 trạm, giao ít nhất một mẻ mỗi loại và dựng đủ số lưới đã chọn. Không có người mất hay lần nào ghi nhận kho hết phần ăn hoặc nước sau một bước. Nhóm nhỏ vẫn đủ sống trong 5 ngày ở điều kiện này. Giữ luật hiện tại. Nên thử tiếp khi ít người đi gom hoặc nguồn vật tư bị gián đoạn trước khi điều chỉnh chi phí.',
+      ],
+    ],
+    check:
+      'Chạy opening_sweep, đối chiếu phần đã giao khi dựng nồi, so thời điểm giao mẻ, số mốc trễ và số người còn sống theo từng hạt giống.',
+    links: [
+      ['phat-trien/ke-hoach/van-hanh', 'So khi trạm dựng sẵn'],
+      ['gameplay/tram/6', 'Dựng nồi'],
+      ['gameplay/tram/10', 'Đặt lưới'],
+    ],
+    sources: [
+      'crates/simulation/tests/mixed_supply/opening.rs',
+      'web/review/development/opening.json',
+      'docs/testing.md',
+    ],
+  },
+  {
+    id: 'van-hanh',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton', 'luoi'],
+    title: 'Khi người thu gom còn phải lo bếp và nước',
+    icon: 'stove',
+    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 28 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 12 ván trong 5 ngày, nhóm đun được 38,4 bình và nấu đủ 30 phần ăn.',
+    text: [
+      [
+        'Đặt lưới có lợi khi nào?',
+        'Khi làm nước trước và dùng cành, hai lưới giảm 30,5% số bước bơi so với không đặt lưới. Hàng vớt giao kho giảm 6,3%. Bình do nồi làm ra giảm từ 29,4 còn 28 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 30,9% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
+      ],
+      [
+        'Cạnh tranh với mở bè',
+        'Với hai lưới và nước trước, 32 nhóm đã chẻ 388 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó đủ cho ba ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 76.261 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
+      ],
+      [
+        'Làm theo mẻ',
+        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 18,4 phần và 5,2 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
+      ],
+      [
+        'Cách đọc số liệu',
+        'Đếm riêng đồ trạm giao, đồ vớt và tồn kho cuối ngày thứ năm. Thức ăn và nước trong túi không nằm trong tồn kho. Đếm bước chờ khi kho thiếu đầu vào, lệnh chưa có người nhận, trạm chưa nạp hàng và không có chuyến giao. Chỉ số thiếu nhiên liệu riêng yêu cầu đủ cá hoặc vỏ.',
+      ],
+      [
+        'Cách thử',
+        '576 lượt gồm 6 cách vận hành × 3 bố trí lưới × 32 hạt giống. Từng nhóm 3 người có cùng kho ban đầu, giá câu, bếp, nồi, bàn ghép và bàn tháo dựng sẵn. Đặt lưới đầu dòng, lưới thứ hai ở mạn đối diện. Cùng hạt giống cho cùng hải lưu. Thời điểm nhặt làm thay đổi lượt vật tư kế tiếp.',
+      ],
+      [
+        'Lệnh thử',
+        'Trừ nhóm chỉ gom, mỗi ngày đặt 6 cá, 6 phần ăn, 9 bình. Chuỗi thứ hai bắt đầu muộn nửa ngày. Bàn tháo dùng cành, nhóm bù được đặt lệnh chẻ ván khi hết cành và còn trên 4 ván. Kịch bản gửi lệnh hữu hạn thay người thử, không có lệnh tự động mới trong game.',
+      ],
+      [
+        'Giới hạn và kiến nghị',
+        'Trong 5 ngày cả 576 nhóm đều còn đủ người và không ghi nhận kho hết thức ăn hoặc nước sau bước mô phỏng. Chưa tính chi phí dựng trạm. Giữ nguồn nổi hiện tại. Phép thử từ bè khởi đầu đã đo thời điểm giao mẻ và các lần trễ hẹn xây sàn. Tự động chuyển nguyên liệu hoặc đổi chi phí cần được duyệt riêng.',
+      ],
+    ],
+    check:
+      'Chạy mixed_supply_sweep. So cùng hạt giống với 0, 1, 2 lưới. Kiểm tra số thành phẩm giao, số mẻ, nhiên liệu và đường đi của hải lưu.',
+    links: [
+      ['phat-trien/ke-hoach/khoi-dau', 'Thử từ bè khởi đầu'],
+      ['phat-trien/ke-hoach/hau-can', 'Lưới mạn'],
+      ['phat-trien/ke-hoach/sinh-ton', 'Nhu cầu sinh tồn'],
+      ['gameplay/du-tru', 'Tính mẻ và nhiên liệu'],
+    ],
+    sources: [
+      'crates/simulation/tests/mixed_supply.rs',
+      'web/review/development/mixed.json',
+      'docs/testing.md',
+    ],
+  },
+  {
     id: 'info',
     date: '2026-12-27',
     status: 'Đã chốt',
@@ -64,12 +163,13 @@ export const plans: Plan[] = [
       ],
       [
         'Giới hạn và bước tiếp',
-        'Các nhóm dùng cùng hạt giống khởi đầu. Thời điểm lấy hàng thay đổi các lượt sinh vật tư tiếp theo. Chưa tính công dựng lưới hoặc giao thêm việc ở trạm. Cần thử nhóm vừa câu, nấu, đun vừa thu gom, đo tồn nước và số mẻ hoàn tất trước khi cân lại nguồn ăn uống. Tời, máy và bảo trì còn chờ duyệt.',
+        'Các nhóm dùng cùng hạt giống khởi đầu. Thời điểm lấy hàng thay đổi các lượt sinh vật tư tiếp theo. Phép thử này chưa tính công dựng lưới hay vận hành trạm. Xem thử nghiệm phối hợp 576 lượt bên dưới. Tời, máy và bảo trì còn chờ duyệt.',
       ],
     ],
     check:
       'Chạy paired_scoop_sweep ở chế độ release. Thử lưới đầy, hai lưới cùng dòng, đổi người và tải lại khi dỡ dở. Kiểm tra hàng đã rời biển chỉ được cộng một lần khi giao.',
     links: [
+      ['phat-trien/ke-hoach/van-hanh', 'So sánh khi vận hành trạm'],
       ['gameplay/tram/10', 'Cách đặt và dỡ lưới'],
       ['gameplay/tram/9', 'Bàn tháo dỡ'],
       ['gameplay/bien', 'Luật thu gom'],
@@ -99,13 +199,14 @@ export const plans: Plan[] = [
         'Giá câu, bếp và bàn tháo cần tổng 8 ván, 3 dây, 1 can và 58 công. Dựng cả ba sẽ dùng hết vật liệu xây ban đầu. Dựng bàn ghép trước có thể mở đường làm nước sớm hơn.',
       ],
       [
-        'Phép thử kế tiếp',
-        'Giữ cùng vùng và hạt giống khi so nhóm chỉ gom, nhóm lo nước trước và nhóm lo cá trước. Đo ngày thiếu đầu vào, thời gian chờ và lượng nhiên liệu mất cho mẻ lẻ.',
+        'Đối chiếu với vận hành trạm',
+        'Đã thử cả ba nhóm trên cùng hạt giống. Khi dùng cành, nhóm làm từng món đợi nhiên liệu lâu hơn nhóm ghép mẻ đầy. Xem phép đo vận hành trạm.',
       ],
     ],
     check:
       'Kiểm tra mẻ một và hai cá, một đến ba bình. So chênh lệch tồn kho với lượng đã dùng và phần trên đường về. Đo lại trước khi điều chỉnh nguồn nổi.',
     links: [
+      ['phat-trien/ke-hoach/van-hanh', 'Phép đo vận hành trạm'],
       ['gameplay/tram/7', 'Giá câu'],
       ['gameplay/tram/6', 'Nồi ngưng tụ'],
       ['gameplay/du-tru', 'Ước tính nhu cầu'],

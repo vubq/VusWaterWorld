@@ -1,6 +1,8 @@
 import { art, symbol } from '../art'
 import { iconUrl } from '../../src/ui/assets/art'
 import { connections, entry, search, shelves, tag, type Result } from './library'
+import { openingChart } from './opening'
+import { mixedChart } from './mixed'
 import './style.css'
 
 const states = new Map(shelves.map((s) => [s.key, { filter: '', offset: 0, query: '' }]))
@@ -46,11 +48,17 @@ export function development(main: HTMLElement, key: string, id: string) {
     reader.innerHTML = `<a class="docReturn" href="#${root}">${symbol('ChevronLeft')} ${shelf.name}</a>
   <div class="docHeading"><div class="docSeal">${image(page.icon)}</div><div>${badge(tag(page))} ${'date' in page ? '<time>' + page.date + '</time>' : ''}<h2>${page.title}</h2></div></div>
   <p class="docLead">${page.lead}</p>
+  ${['van-hanh', 'khoi-dau'].includes(page.id) ? '<div class="mixChart"></div>' : ''}
   <div class="docText ${page.id === 'lenh' ? 'docCommands' : ''}">${page.text.map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
   <div class="docCheck"><h3>${symbol('Shield')} Cách kiểm chứng</h3><p>${page.check}</p></div>
   ${links(page.links)}
   ${more.length ? '<h3>Liên kết phát triển</h3>' + links(more) : ''}
   ${page.sources?.length ? '<details><summary>Tệp đối chiếu trong dự án</summary>' + page.sources.map((f) => '<code>' + f + '</code>').join('') + '</details>' : ''}`
+    const plot = reader.querySelector<HTMLElement>('.mixChart')
+    if (plot) {
+      if (page.id === 'khoi-dau') openingChart(plot)
+      else mixedChart(plot)
+    }
   }
   function show(restore = false) {
     const query = state.query.trim()

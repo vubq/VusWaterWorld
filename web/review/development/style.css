@@ -404,3 +404,121 @@
     gap: 9px;
   }
 }
+
+.mixChart {
+  padding: clamp(10px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff9e8;
+  font-variant-numeric: tabular-nums;
+}
+.mixControls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 12px;
+}
+.mixControls label {
+  min-width: 0;
+  color: #665035;
+  font-weight: 600;
+}
+.mixControls select {
+  display: block;
+  max-width: none;
+  margin-left: 0;
+  text-align: left;
+  margin-top: 4px;
+  min-height: 44px;
+  width: 100%;
+  color: #164844;
+  background: #fffef5;
+  border: 1px solid #c9ad78;
+  border-radius: 8px;
+  padding: 0 6px;
+  font: inherit;
+}
+.mixPlots {
+  margin: 16px 0 8px;
+  color: #174f50;
+}
+.mixPlot {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(3em, auto) 4em;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  text-align: right;
+}
+.mixPlot div,
+.mixPlot i {
+  display: block;
+  border-radius: 5px;
+  height: 12px;
+  background: #e6d9b9;
+}
+.mixPlot i {
+  background: #248577;
+}
+.mixPlot:first-child i {
+  background: #ac7538;
+}
+.mixPlots p,
+.mixChart small {
+  font-size: 14px;
+}
+
+.openingRange {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 4px;
+  min-width: 0;
+}
+.openingRange label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-right: 20px;
+  cursor: pointer;
+  accent-color: #20776d;
+}
+.openingResults table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: clamp(14px, 1.45vw, 16px);
+  table-layout: fixed;
+  margin-bottom: 12px;
+}
+.openingResults th,
+.openingResults td {
+  padding: 8px 3px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.openingResults th:first-child {
+  width: 39%;
+  text-align: left;
+}
+.openingResults tbody th {
+  font-weight: 500;
+}
+.openingResults thead th:nth-child(2) {
+  color: #90571a;
+}
+.openingResults thead th:last-child {
+  color: #176454;
+}
+.openingResults i {
+  display: block;
+  margin: 5px 0 0 auto;
+  border-radius: 4px;
+  background: #b97a33;
+  height: 5px;
+}
+.openingResults td:last-child i {
+  background: #248577;
+}
+.openingResults tr[data-measure='both'] {
+  background: #ecf2e1;
+}

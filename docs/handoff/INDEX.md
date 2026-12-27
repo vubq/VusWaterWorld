@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-94` | `done` | `bb4dedd` + thay đổi DEV | Đẩy mốc phiên 93, đo 576 lượt thu gom và sản xuất, biểu đồ so sánh trong Info | [2026-12-27-94-mixed.md](sessions/2026-12-27-94-mixed.md) |
 | `2026-12-27-93` | `done` | `9923c43` + thay đổi DEV | Đẩy mốc 86–92, thêm hòm ngư cụ, hai cách tháo và lưới mạn, đo 0/1/2 lưới, JSON 10 | [2026-12-27-93-scoop.md](sessions/2026-12-27-93-scoop.md) |
 | `2026-12-27-92` | `done` | `b8e2948` + thay đổi DEV | Info là tài liệu chính, lộ trình, phân tích, quy chuẩn, tìm kiếm và nghĩa vụ cập nhật của AI | [2026-12-27-92-info-development.md](sessions/2026-12-27-92-info-development.md) |
 | `2026-12-27-91` | `done` | `b8e2948` + thay đổi DEV | Luật chơi trong Info, 3 trạm, 3 cỡ kiện, JSON 9 và cân bằng nguồn nổi | [2026-12-27-91-gameplay.md](sessions/2026-12-27-91-gameplay.md) |

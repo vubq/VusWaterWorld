@@ -4,6 +4,40 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'do-khoi-dau',
+    milestone: '27.12.2026 · DEV',
+    icon: 'floor',
+    title: 'Đo từ kho khởi đầu',
+    lead: '384 lượt mô phỏng trên bè ban đầu, tính cả thời gian thu gom và thi công.',
+    text: [
+      [
+        'So sánh',
+        'Đổi thứ tự xây, số lưới và ngưỡng 50% hoặc 90% để so thời gian chờ mẻ đầu và số ô sàn trễ hẹn.',
+      ],
+    ],
+    check: 'So theo từng hạt giống. Chỉ ghi nhận khi NPC giao về kho.',
+    links: [['phat-trien/ke-hoach/khoi-dau', 'Tra thời gian giao']],
+  },
+  {
+    id: 'do-van-hanh',
+    milestone: '27.12.2026 · DEV',
+    icon: 'stove',
+    title: 'Đo sản lượng khi dùng lưới mạn',
+    lead: 'So sáu cách vận hành với ba bố trí lưới trong Info. Giữ nguyên luật và dữ liệu người chơi.',
+    text: [
+      [
+        'Kết quả',
+        'Lưới giảm thời gian bơi. Khi thiếu cành, dùng thêm ván cải thiện sản lượng nhưng cạnh tranh với nhu cầu mở sàn.',
+      ],
+      [
+        'Tra cứu',
+        'Chọn cách vận hành và chỉ số để so 0, 1, 2 lưới. Tách số mẻ đã giao khỏi tồn kho và hàng vớt.',
+      ],
+    ],
+    check: 'Đối chiếu các giá trị với 18 tổ hợp trong báo cáo mô phỏng.',
+    links: [['phat-trien/ke-hoach/van-hanh', 'So sánh kết quả']],
+  },
+  {
     id: 'luoi-man',
     milestone: '27.12.2026 · DEV',
     title: 'Hòm ngư cụ và lưới mạn',

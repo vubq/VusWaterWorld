@@ -283,3 +283,60 @@ test('Info documents every API command, every live item and proposal in the righ
   assert.equal(search('assign_production')[0].path, 'phat-trien/tai-lieu/lenh')
   assert.deepEqual(search(' '), [])
 })
+
+import mixed from '../web/review/development/mixed.json' with { type: 'json' }
+
+test('Mixed workload compares paired layouts and counts only delivered hot batches', () => {
+  const { groups, days, rows } = mixed
+  assert.equal(groups * rows.length, 576)
+  const plans = new Set(rows.map((row) => row.plan))
+  assert.equal(plans.size, 6)
+  for (const plan of plans) {
+    const series = rows.filter((r) => r.plan === plan)
+    assert.deepEqual(
+      series.map((r) => r.nets),
+      [0, 1, 2],
+    )
+    for (const r of series) {
+      assert.equal(
+        r.paired.reduce((a, b) => a + b),
+        groups,
+      )
+      assert.equal(r.kitchen * (plan === 'Singles' ? 1 : 2), r.meals)
+      assert.equal(r.still * (plan === 'Singles' ? 1 : 3), r.water)
+      assert.ok(r.fuel >= r.kitchen + r.still && r.fuel >= r.planks)
+      assert.ok(r.meals <= r.fish && r.fish <= days * 6 * groups && r.water <= days * 9 * groups)
+      assert.ok(r.fuelOnly <= r.fuelWait)
+    }
+  }
+})
+
+import opening from '../web/review/development/opening.json' with { type: 'json' }
+
+test('Fresh starts include build times, count all groups and respect initial stock', () => {
+  const { groups, days, dayTicks, floorLimit, rows } = opening
+  assert.equal(rows.length * groups, 384)
+  for (const kind of ['Water', 'Fish']) {
+    for (const n of [0, 1, 2]) {
+      const pair = rows.filter((r) => r.plan.startsWith(kind) && r.nets === n)
+      assert.deepEqual(
+        pair.map((r) => r.plan),
+        [kind + 'First', kind + 'WithPlanks'],
+      )
+      assert.equal(pair[0].planks, 0)
+      for (const row of pair) {
+        for (const key of ['meal', 'water', 'both', 'stations', 'netReady']) {
+          const t = row[key]
+          assert.equal(t.reached, key === 'netReady' && !n ? 0 : groups)
+          if (t.reached === 0) assert.deepEqual([t.median, t.p90], [null, null])
+          else assert.ok(t.median > 0 && t.median <= t.p90 && t.p90 <= days * dayTicks)
+        }
+        assert.ok(row.both.median >= Math.max(row.meal.median, row.water.median))
+        if (n) assert.ok(row.netReady.median > row.stations.median)
+        assert.ok(row.floors <= floorLimit * groups && row.late >= floorLimit * groups - row.floors)
+        assert.equal(row.lost + row.empty, 0)
+        assert.ok(row.meals <= groups * days * 6 && row.bottles <= groups * days * 9)
+      }
+    }
+  }
+})

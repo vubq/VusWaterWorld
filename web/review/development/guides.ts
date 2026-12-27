@@ -249,12 +249,14 @@ export const guides: Leaf[] = [
       ],
       [
         'Diễn giải',
-        'Dự toán thay số người chỉ ước nhu cầu. Kết quả 64 nhóm ba người không đại diện nhóm đông, bệnh kéo dài hoặc điều kiện thay đổi. Giữ giới hạn của phép đo cạnh kết luận.',
+        'So sánh theo cặp với cùng hạt giống và bố trí trạm. Giữ các nhóm chưa đạt mốc trong mẫu khi tính phân vị thời gian. Ghi rõ phần dựng sẵn, mẻ đã giao, số bước trạm thiếu đầu vào và lượng vật liệu dùng cho nguồn thay thế. Dự toán thay số người chỉ ước nhu cầu. Kết quả 64 nhóm ba người không đại diện nhóm đông, bệnh kéo dài hoặc điều kiện thay đổi. Giữ giới hạn của phép đo cạnh kết luận.',
       ],
     ],
     check:
       'Thử thiếu đầu vào, hết chỗ kho, bỏ lỡ cả kiện và ngày chỉ có gió bất lợi. Đối chiếu từng món trước và sau khi hủy.',
     links: [
+      ['phat-trien/ke-hoach/khoi-dau', 'Đo từ kho ban đầu'],
+      ['phat-trien/ke-hoach/van-hanh', 'Đo vận hành trạm'],
       ['phat-trien/ke-hoach/sinh-ton', 'Kết quả 30 ngày'],
       ['gameplay/du-tru', 'Dự trữ'],
       ['can-bang', 'Cung ứng dự kiến'],

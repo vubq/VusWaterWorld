@@ -126,3 +126,26 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 - Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại.
 - `node scripts/cargo.mjs test --release --locked -p simulation paired_scoop_sweep -- --ignored --nocapture` chạy cùng 32 hạt giống, mỗi nhóm ba người trong 5 ngày với 0, 1 và 2 lưới dựng sẵn. [Kết quả và giới hạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can). Kiểm thử Rust riêng cho mạn đối diện, giới hạn chung, hàng quá tải, lưới đầy, đổi người, ngắt và nạp lại, gom ba món một chuyến.
+
+### Đo vận hành trạm cùng thu gom
+
+[So sánh trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/van-hanh) lấy số tổng từ [mixed.json](../web/review/development/mixed.json), hiển thị trung bình theo nhóm. Từ gốc dự án, có thể tạo báo cáo tạm rồi đối chiếu trước khi thay ảnh chụp số liệu đã duyệt.
+
+```bash
+result=$(mktemp)
+opening=$(mktemp)
+VWW_MIXED_REPORT="$result" VWW_OPENING_REPORT="$opening" node scripts/cargo.mjs test -p simulation --release --locked --test mixed_supply -- --include-ignored --nocapture
+cmp "$result" web/review/development/mixed.json
+cmp "$opening" web/review/development/opening.json
+```
+
+- [Kịch bản Rust](../crates/simulation/tests/mixed_supply.rs) ghép 32 hạt giống, 6 cách vận hành, 0–2 lưới, mỗi lượt 5 ngày. Dựng sẵn 5 trạm và dùng kho ban đầu. Tất cả lệnh sản xuất và bước thời gian đều qua `Game::apply`. Dùng hạt giống giống nhau để giữ hải lưu, thời điểm thu gom có thể làm thay đổi chuỗi sinh món.
+- Mỗi ngày yêu cầu 6 cá, 6 phần và 9 bình, hai chuỗi lệch nhau 240 bước. Cành cho nhiên liệu, hai biến thể cho phép chẻ ván khi hết cành nhưng giữ lại 4 ván. Chỉ tính khi giao xong. Mỗi bước chờ tính theo trạm chưa có thợ, chưa nạp và chưa đi giao. Một bước có thể thiếu hai đầu vào. `fuelOnly` đếm lúc chỉ thiếu nhiên liệu. `paired` đếm số nhóm giao tổng số phần và bình thấp hơn, bằng hoặc cao hơn khi so với 0 lưới.
+- Không tự thay đổi dữ liệu báo cáo khi build. Khi chủ động cập nhật sau thay luật, đối chiếu các con số trong phân tích, bộ kiểm thử và Info. Chạy `npm run build:review`, `npm run check` và `python tests/smoke_local.py --review`. Bài đo không cấp vật tư vào tài khoản hoặc thêm tự động hóa trong game.
+
+### Thử từ bè khởi đầu
+
+- [Mốc giao đầu tiên trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/khoi-dau) dùng [opening.json](../web/review/development/opening.json) từ lệnh trên. [Bài đo Rust](../crates/simulation/tests/mixed_supply/opening.rs) bắt đầu với `Game::default()`, chuẩn bị vật trôi và hải lưu theo thứ tự của máy chủ. Không cấp kho hoặc đặt sẵn trạm mới.
+- Có 32 hạt giống × hai thứ tự xây × hai nguồn nhiên liệu × ba lựa chọn số lưới, tổng cộng 384 lượt. Mỗi công trình yêu cầu NPC đến làm, vận chuyển và trả đủ vật tư. Theo dõi số tấm và ống đã giao để tránh đặt lặp khi người xây đang mang linh kiện đi. Chỉ mở lệnh sản xuất khi trạm đã xong. Cả hai chuỗi nhận chỉ tiêu mỗi 480 bước từ lúc bắt đầu, không lệch 240 bước như bài dựng sẵn.
+- Mốc `both` lấy thời điểm muộn hơn giữa hai lần giao đầu của từng nhóm. Xếp cả nhóm chưa hoàn tất ở cuối mẫu, lấy thứ hạng 16 và 29 cho ngưỡng 50% và 90%. Trả null nếu mốc vượt thời gian đo. Không dùng thời gian kết thúc thay cho thời điểm giao.
+- Đặt ô sàn đầu sau 480 bước. Mỗi 160 bước tiếp theo tính một hạn cho ô tương ứng, tối đa 12 ô sau 5 ngày. `late` đếm từng hạn bị lỡ một lần, kể cả khi theo kịp sau đó. `behind` cộng số ô còn thiếu cuối kỳ so với nhóm cùng hạt giống chỉ dùng cành, chỉ tính chênh lệch dương. Đây là điều kiện thử, không ràng buộc nhịp chơi.

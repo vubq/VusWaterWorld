@@ -36,6 +36,8 @@ export const roadmap: Milestone[] = [
     check:
       'Bắt đầu với kho mặc định, câu và nấu hai phần, uống rồi nạp lại bình. Theo dõi cả hàng trong túi khi đối chiếu với kho.',
     links: [
+      ['phat-trien/ke-hoach/khoi-dau', 'So thứ tự dựng trạm'],
+      ['phat-trien/ke-hoach/van-hanh', 'Thử 576 nhóm vận hành'],
       ['gameplay/bat-dau', 'Khởi đầu'],
       ['gameplay/tram/8', 'Bếp kín'],
       ['gameplay/tram/6', 'Nồi ngưng tụ'],
@@ -208,6 +210,7 @@ export const roadmap: Milestone[] = [
     check:
       'Cho một món đi qua hai lưới khi có người bơi đuổi. Chỉ một bên được nhận. Đo công tiết kiệm và tổn thất khi kho đầy.',
     links: [
+      ['phat-trien/ke-hoach/van-hanh', 'Đo thời gian bơi và sản lượng'],
       ['gameplay/tram/10', 'Lưới đang chơi'],
       ['gameplay/vat-lieu/18', 'Mắt lưới rách'],
       ['gameplay/vat-lieu/19', 'Phao vướng lưới'],
