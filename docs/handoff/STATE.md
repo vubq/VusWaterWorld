@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 00:11 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 113, ghi đánh giá đồ họa tổng thể trên Info DEV.
-- **Nhánh & Commit**: `dev` · đang phát hành phiên 113 sau `2547c44`. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-233839` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 00:14 (+07)
+- **Trạng thái công việc**: `done` · Phiên 113, ghi đánh giá đồ họa tổng thể lên Info DEV, giữ nguyên game.
+- **Nhánh & Commit**: `dev` · `cde79ec` là bản DEV của phiên 113, sau đó là commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-001227` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-113-graphics-review.md](sessions/2026-12-28-113-graphics-review.md) · [Mục lục các phiên](INDEX.md)
 
