@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-112` | `done` | `93ace1d` | Hiệu chỉnh sàn, kho, người, ánh sáng và bọt theo vật nổi, kèm ảnh so sánh | [Phiên 112](sessions/2026-12-27-112-weathering.md) |
 | `2026-12-27-111` | `done` | `499ef85` | Đánh giá cảm giác đồ chơi của bè trên Info DEV, giữ nguyên game | [Phiên 111](sessions/2026-12-27-111-art-review.md) |
 | `2026-12-27-110` | `done` | `5366d1b` | Nối chuyển động vật trôi qua phản hồi trễ và khi nhiều món cùng tới | [Phiên 110](sessions/2026-12-27-110-smooth-drift.md) |
 | `2026-12-27-109` | `done` | `67dbe5c` | Bè vượt qua vật tư, dự báo ngoài khơi và lưới đón ở góc đuôi | [Phiên 109](sessions/2026-12-27-109-flow.md) |
