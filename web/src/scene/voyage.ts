@@ -133,7 +133,10 @@ export function createVoyage(
     // Ease through the 200 ms polling jitter instead of halting at every tick.
     // Bound extrapolation when the server is late. Never rewind on a speed change.
     const correction = T.MathUtils.clamp((ticks + 0.5 - visual) * 0.26, -0.28, 0.9)
-    visual = Math.max(visual, Math.min(ticks + 1.5, visual + step * (1 + correction)))
+    // Ease towards a finite prediction horizon during a missed poll.
+    // Hitting a hard ceiling used to freeze the entire drift between replies.
+    const headroom = T.MathUtils.clamp((ticks + 2.5 - visual) / 1.25, 0, 1)
+    visual += Math.min(step * (1 + correction), 1.25) * headroom
     const dVisual = Math.max(0, visual - prevVisual)
     distance = visual * driftRate
     const front = (visual - start) * driftRate

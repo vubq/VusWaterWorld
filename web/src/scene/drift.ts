@@ -10,7 +10,18 @@ import type { Game, Approach } from '../game/types'
 // can still compress that gap between ticks. Project only close pairs apart,
 // sharing the correction so the pair keeps flowing with the swell.
 const clearance = 1.04
-function separateOnWaves(targets: T.Group[]) {
+// Keep the last contact offset on the mesh. It survives transfers from
+// offshore to selectable to trailing, but not slot reuse by another ID.
+function separateOnWaves(targets: T.Group[], dt: number) {
+  const decay = Math.exp(-dt * 2.4)
+  for (const obj of targets) {
+    const data = obj.children[0].userData
+    const { x, z } = obj.position
+    obj.position.x += (data.pushX ?? 0) * decay
+    obj.position.z += (data.pushZ ?? 0) * decay
+    data.rawX = x
+    data.rawZ = z
+  }
   for (let pass = 0; pass < 5; pass++) {
     let changed = false
     for (let i = 1; i < targets.length; i++) {
@@ -40,6 +51,11 @@ function separateOnWaves(targets: T.Group[]) {
     }
     if (!changed) break
   }
+  for (const obj of targets) {
+    const data = obj.children[0].userData
+    data.pushX = obj.position.x - data.rawX
+    data.pushZ = obj.position.z - data.rawZ
+  }
 }
 
 function piece(item: number) {
@@ -59,7 +75,7 @@ function group() {
 
 function float(
   obj: T.Group,
-  i: number,
+  id: number,
   x: number,
   z: number,
   t: number,
@@ -67,11 +83,35 @@ function float(
   gain: number,
 ) {
   floatOnWaves(x, z, phases, obj.position, obj.rotation, gain)
-  obj.rotation.y = i * 1.422 + 0.12 * Math.sin(t + i)
-  obj.children[0].rotation.z = 0.035 * Math.sin(t * 1.55 + i)
+  const data = obj.children[0].userData
+  if (data.driftId !== id) {
+    data.driftId = id
+    data.pushX = data.pushZ = 0
+  }
+  obj.rotation.y = id * 1.422 + 0.12 * Math.sin(t + id)
+  obj.children[0].rotation.z = 0.035 * Math.sin(t * 1.55 + id)
 }
 
-type Departure = { obj: T.Group; id: number; at: number; x: number; z: number; dx: number; dz: number }
+// Authoritative positions are one presentation step apart in ordinary play.
+// Preserve the last wave-free sample across irregular replies. The forecast
+// carries the velocity, only the positional error needs blending.
+function motion() {
+  return { x: 0, z: 0, dx: 0, dz: 0, at: 0, px: 0, pz: 0 }
+}
+type Motion = ReturnType<typeof motion>
+function advance(m: Motion, previous: number, now: number) {
+  const dt = now - previous
+  if (dt <= 0 || !Number.isFinite(dt)) return
+  const remain = m.at - previous
+  const correctionX = m.x - m.px - m.dx * remain
+  const correctionZ = m.z - m.pz - m.dz * remain
+  // Finish on the next known sample when possible. If already late, bound
+  // the correction so a delayed turn does not dump its error into one frame.
+  const blend = Math.min(1, dt / Math.max(0.6, remain, Math.hypot(correctionX, correctionZ) / 0.24))
+  m.px += m.dx * dt + correctionX * blend
+  m.pz += m.dz * dt + correctionZ * blend
+}
+type Departure = Motion & { obj: T.Group; id: number }
 
 export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
   const drifts = Array.from({ length: 12 }, () => {
@@ -82,10 +122,7 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
       obj,
       id: -1,
       item: -1,
-      x: 0,
-      z: 0,
-      dx: 0,
-      dz: 0,
+      ...motion(),
     }
   })
   const targets = drifts.map((d) => d.obj)
@@ -94,7 +131,7 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
   const departures: Departure[] = []
   // Future serials can share a slot. They have no pick target or wake until
   // the server admits them, and never borrow time from the approach path.
-  const offshore = new Map<number, { hint: Approach; obj: T.Group; dx: number; dz: number }>()
+  const offshore = new Map<number, Motion & { hint: Approach; obj: T.Group }>()
   const visible: T.Group[] = []
   let ticks = 0,
     previousFrame = -Infinity
@@ -129,7 +166,17 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
         tail.userData.outOfReach = true
         tail.add(obj.children[0])
         scene.add(tail)
-        departures.push({ obj: tail, id: entry.id, at: ticks, x, z, dx, dz })
+        departures.push({
+          obj: tail,
+          id: entry.id,
+          at: ticks + 1,
+          x,
+          z,
+          dx,
+          dz,
+          px: entry.px,
+          pz: entry.pz,
+        })
         entry.item = -1
       }
       obj.visible = active
@@ -143,6 +190,8 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
         const a = incoming.hint
         entry.x = a.x / 100
         entry.z = a.z / 100
+        entry.px = incoming.px
+        entry.pz = incoming.pz
         if (incoming.obj.children.length) {
           obj.clear().add(incoming.obj.children[0])
           entry.item = item
@@ -155,10 +204,22 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
       entry.id = f.id
       const x = f.x / 100,
         z = f.z / 100
-      const follow = incoming || (same && Math.hypot(x - entry.x, z - entry.z) <= 2.5)
+      if (same && entry.at === ticks + 1 && entry.x === x && entry.z === z) return
+      const follow = Number.isFinite(previousFrame) && (incoming || same)
+      entry.at = ticks + 1
+      if (!follow) {
+        entry.px = x
+        entry.pz = z
+      }
       const elapsed = incoming ? Math.max(1, ticks - incoming.hint.at + 1) : steps
       entry.dx = follow ? (x - entry.x) / elapsed : 0
       entry.dz = follow ? (z - entry.z) / elapsed : 0
+      // A crowded arrival can be placed further upstream by Rust. The
+      // difference is a position correction, not a new drift velocity.
+      if (incoming && (entry.dx < 0 || Math.hypot(entry.dx, entry.dz) > 0.5)) {
+        entry.dx = incoming.hint.dx / 100
+        entry.dz = incoming.hint.dz / 100
+      }
       entry.x = x
       entry.z = z
     })
@@ -170,38 +231,43 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
       }
     }
     for (const hint of approaches) {
-      const entry = offshore.get(hint.id)
-      if (entry) {
-        if (entry.hint.item !== hint.item || entry.hint.parcel !== hint.parcel) entry.obj.clear()
-        // A crowded deck can delay admission. Preserve the wave-free
-        // position at the last rendered instant when a forecast changes.
-        if (hint.at !== entry.hint.at && Number.isFinite(previousFrame)) {
-          const remaining = Math.max(0, entry.hint.at - previousFrame)
-          const until = Math.max(1, hint.at - previousFrame)
-          entry.dx = (hint.x - entry.hint.x + entry.dx * remaining) / until
-          entry.dz = (hint.z - entry.hint.z + entry.dz * remaining) / until
-        }
-        entry.hint = hint
-      } else {
+      let entry = offshore.get(hint.id)
+      if (!entry) {
         const obj = group()
         obj.visible = false
         obj.userData.outOfReach = true
-        offshore.set(hint.id, { hint, obj, dx: hint.dx, dz: hint.dz })
+        entry = { hint, obj, ...motion() }
+        offshore.set(hint.id, entry)
+      } else if (entry.hint.item !== hint.item || entry.hint.parcel !== hint.parcel) {
+        entry.obj.clear()
       }
+      entry.hint = hint
+      entry.x = hint.x / 100
+      entry.z = hint.z / 100
+      entry.dx = hint.dx / 100
+      entry.dz = hint.dz / 100
+      if (!entry.at && Number.isFinite(previousFrame)) {
+        entry.px = entry.x + entry.dx * (previousFrame - hint.at)
+        entry.pz = entry.z + entry.dz * (previousFrame - hint.at)
+      }
+      entry.at = hint.at
     }
   }
   function animate(t: number, phases: Float32Array, gain: number, visualTick: number) {
-    const offset = T.MathUtils.clamp(visualTick - ticks - 1, -1, 0.5)
     visible.length = 0
-    drifts.forEach(({ obj, id, x, z, dx, dz }) => {
-      if (!obj.visible || !obj.children.length) return
-      float(obj, id, x + dx * offset, z + dz * offset, t, phases, gain)
+    for (const entry of drifts) {
+      const { obj, id } = entry
+      if (!obj.visible || !obj.children.length) continue
+      advance(entry, previousFrame, visualTick)
+      float(obj, id, entry.px, entry.pz, t, phases, gain)
       visible.push(obj)
-    })
-    for (const { obj, hint: a, dx, dz } of offshore.values()) {
-      const travel = Math.min(visualTick - a.at, 0.5)
-      const x = (a.x + dx * travel) / 100,
-        z = (a.z + dz * travel) / 100
+    }
+    for (const entry of offshore.values()) {
+      if (!Number.isFinite(previousFrame)) {
+        entry.px = entry.x + entry.dx * (visualTick - entry.at)
+        entry.pz = entry.z + entry.dz * (visualTick - entry.at)
+      } else advance(entry, previousFrame, visualTick)
+      const { obj, hint: a, px: x, pz: z } = entry
       obj.visible = !outside(camera, x, z)
       if (!obj.visible) continue
       if (!obj.children.length) {
@@ -213,10 +279,9 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
     }
     for (let i = departures.length - 1; i >= 0; i--) {
       const d = departures[i]
-      const travel = visualTick - d.at - 1
-      const x = d.x + d.dx * travel,
-        z = d.z + d.dz * travel
-      if (travel >= 0 && visualTick > previousFrame && outside(camera, x, z)) {
+      advance(d, previousFrame, visualTick)
+      const { px: x, pz: z } = d
+      if (visualTick >= d.at && visualTick > previousFrame && outside(camera, x, z)) {
         d.obj.visible = false
         d.obj.removeFromParent()
         departures.splice(i, 1)
@@ -225,8 +290,8 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
       float(d.obj, d.id, x, z, t, phases, gain)
       visible.push(d.obj)
     }
+    separateOnWaves(visible, Math.max(0, visualTick - previousFrame))
     previousFrame = visualTick
-    separateOnWaves(visible)
   }
   return { animate, sync, targets }
 }

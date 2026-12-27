@@ -17,6 +17,18 @@ export const plans: Plan[] = [
     lead: 'Bè vượt qua các đám vật tư. Có món trôi thẳng qua, có món chạm mũi rồi dạt sang bên. Đuôi là nơi còn cơ hội vớt món vừa bỏ lỡ. Đã kiểm tra trên bè khởi đầu, bè mở nhiều nhánh và bè kín 11 × 11.',
     text: [
       [
+        '27.12 · Khựng khi nhận vị trí',
+        'Trên đoạn thẳng, nếu phản hồi đến sớm hoặc gộp nhiều bước thì hình lập tức chuyển tới đoạn mới. Khi phản hồi muộn, đồng hồ có thể dừng ở giới hạn dự đoán. Đo từng khung với mạng không đều. Giữ điểm đang vẽ, nối đến tọa độ mới và giới hạn phần dự đoán khi mất liên lạc. Giữ nguyên lưới, NPC và luật chơi.',
+      ],
+      [
+        'Đo từng khung hình',
+        'Mô phỏng 60 khung mỗi giây, cố ý trả dữ liệu không đều và trễ hơn một giây. Trên đoạn thẳng ở 1×, 2× và 3×, bản cũ có lần lượt 56, 150 và 170 khung gần đứng trong 585 khung đo mỗi tốc độ. Bản mới không ghi nhận khung gần đứng hoặc lùi. Ở 1×, quãng đi lớn nhất trong một khung giảm từ 18,28 lần xuống 1,19 lần mức đều. Đây là phép đo chuyển động khi tắt dao động sóng, không đo tốc độ phần cứng.',
+      ],
+      [
+        'Ba món cùng vào tầm',
+        'Giữ độ lệch tránh nhau khi đổi từ hình ngoài khơi sang vật có thể chọn. Phát lại 198 giây từ mô phỏng Rust trên bè nhiều nhánh. Có 18 lần một món dịch quá 0,04 ô giữa hai khung ở bản cũ và 0 lần sau sửa. Lúc chờ mạng quá lâu, hình chậm dần để tránh đoán quá xa. Khi có dữ liệu lại, hình bù dần nên có thể trễ nhẹ so với vị trí máy chủ.',
+      ],
+      [
         'Luồng đang chơi trên DEV',
         'Bốn món đầu ở trước mũi, tám món ở hai mạn. Từ xa, vật tư đã trôi theo hướng hành trình với độ dạt ngang do gió và dòng nước. Một số món sẽ đi quá xa để vớt. Lưới đón ở mũi hoặc mạn trước có thể lấy hết những món đáng lẽ tới đuôi.',
       ],
@@ -85,6 +97,7 @@ export const plans: Plan[] = [
       'crates/simulation/src/salvage.rs',
       'crates/simulation/src/scoop.rs',
       'web/src/scene/voyage.ts',
+      'tests/models.py',
       'web/src/scene/drift.ts',
       'web/src/scene/driftEdge.ts',
       'web/src/render/viewport.ts',

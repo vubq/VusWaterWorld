@@ -137,6 +137,9 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 ### Đo hướng và tốc độ vật trôi
 
+- Chạy `python tests/models.py` với Chromium. Đồng bộ đồng hồ biển và một vật đi thẳng 0,32 ô/bước bằng phản hồi gộp tối đa ba bước. Tại 1×, 2× và 3× ở 60 khung/giây, so 585 khoảng sau khi khởi động với mức đều. Báo lỗi nếu khung đi dưới 5% hoặc trên 160%, lùi, nhảy khi nhận phản hồi trong lúc dừng hay không theo hướng mới. Tách phép đo này khỏi dao động sóng và kiểm tra khoảng cách có sóng riêng.
+- Thử ba món của mô phỏng bè nhiều nhánh đến gần như cùng lúc. Theo dõi chính model qua lúc bắt đầu chọn được. Báo lỗi nếu một bước hình vượt 0,04 ô. Đo tốc độ món hụt khi sóng đã lắng và dùng đồng hồ tăng liên tục. Mốc cũ giữ lại trong Info để đối chiếu.
+
 - Chạy `node scripts/cargo.mjs test -p simulation --lib`. Kiểm tra hành trình mũi → mạn → đuôi, món đi ngoài, vị trí được che, bè lệch và bè kín. Đo riêng từng lưới với hạt 90263, dỡ ngay suốt 4.800 bước. Tọa độ mũi, hai mạn, góc đuôi và gần giữa đuôi lần lượt là (−2,−1), (−1,2), (−1,−2), (2,1), (2,−1).
 - Kết quả mới trong Info dùng cùng 32 hạt và thời lượng bên dưới. Bỏ lô đầu, tính một lần mỗi ID gặp mũi khi x ≤ −296, |z| < 296 và khoảng hở ≤ 119 cm. Đếm tiếp ID đã ở sát mạn với |x| ≤ 250, |z| ≥ 296 rồi qua x > 250 trước hết giờ. Khác mốc cũ về ngưỡng và thời điểm chốt, không so hai tỉ lệ trực tiếp. Đối chiếu tọa độ báo đến trong `tests/models.py` mỗi nửa bước ở 72 tổ hợp, không dao động sóng.
 

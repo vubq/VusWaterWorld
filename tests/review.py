@@ -63,6 +63,7 @@ def exercise(d):
     expect(p.locator(".docPage")).to_contain_text("Đưa vật tư qua mép màn hình")
     expect(p.locator(".docPage")).to_contain_text("vận tốc tương đối")
     p.click('.docPage [href="#phat-trien/ke-hoach/theo-dong"]')
+    expect(p.locator(".docPage")).to_contain_text("Đo từng khung hình")
     expect(p.locator(".docPage")).to_contain_text("16.151 món")
     expect(p.locator(".docPage")).to_contain_text("5,58 lần")
     expect(p.locator(".docPage")).to_contain_text("Cơ hội cuối ở đuôi")

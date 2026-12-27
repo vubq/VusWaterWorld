@@ -182,7 +182,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Đo chuyển động',
-        'Tách hướng tương đối với bè khỏi hướng trên màn hình. Đo tốc độ trong khung trước, trong và sau khi có thể thu gom. So cùng một món khi xoay và thu phóng. Ghi riêng cạnh tiếp cận đầu tiên, điểm chạm lưới và vị trí khi mất quyền thu.',
+        'Tách hướng tương đối với bè khỏi hướng trên màn hình. Đo tốc độ trong khung trước, trong và sau khi có thể thu gom. So cùng một món khi xoay và thu phóng. Dùng đồng hồ biển để nối từ điểm đang vẽ. Tách dao động sóng và giữ khoảng cách tránh nhau khi vật vào tầm. Thử phản hồi trễ, gộp bước, chuyển hướng và tạm dừng. Ghi riêng cạnh tiếp cận đầu tiên, điểm chạm lưới và vị trí khi mất quyền thu.',
       ],
       [
         'Ô sinh tồn',

@@ -61,7 +61,7 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Dòng trôi',
-        'Vật trôi từ trước mũi và hai sườn, lách nhau và đi dọc mạn về phía đuôi. Có tối đa 12 vị trí thu gom. Vật bị bỏ lỡ trôi tiếp ra ngoài khung. Chạm để ưu tiên, bỏ qua hoặc trả về tự chọn.',
+        'Vật trôi từ trước mũi và hai sườn, lách nhau và đi dọc mạn về phía đuôi. Có tối đa 12 vị trí thu gom. Vật bị bỏ lỡ trôi tiếp ra ngoài khung. Hình chuyển động giữa các lần nhận vị trí, kể cả khi phản hồi gộp nhiều bước. Chạm để ưu tiên, bỏ qua hoặc trả về tự chọn.',
       ],
       [
         'Một chuyến',

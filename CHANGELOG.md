@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Chuyển động vật tư trên DEV
+
+- Vật trôi đi tiếp từ vị trí đang thấy khi phản hồi trễ hoặc trả nhiều bước một lần.
+- Giữ khoảng cách giữa các vật lúc vào tầm vớt và khi trôi qua đuôi bè.
+
 ## 2026-12-27 · Bè vượt qua vật tư trên DEV
 
 - Vật tư từ phía trước và hai sườn trôi qua mũi, men theo mạn hoặc đi xa ngoài tầm. Lưới góc đuôi có thể đón món lọt qua.

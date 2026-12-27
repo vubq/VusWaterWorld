@@ -328,6 +328,61 @@ def check_deck(browser, url):
             setPixelRatio(){},setSize(){}},()=>{},()=>{})
           return view
         }
+        {
+          const {ocean}=await import('/src/terrain/ocean/surface.ts')
+          const {createVoyage}=await import('/src/scene/voyage.ts')
+          for(const speed of [1,2,3]){
+            const stream=createDrifts(new Group(),viewport(1280,800).camera)
+            const sea=createVoyage(new Group(),new Group(),ocean([],floatReach))
+            const g={ticks:100,zone:0,buildings:[],voyage:{elapsed:100,duration:960,previous:0,next:1},
+              drift:[0,...Array(11).fill(1000)],objects:[{id:27,x:-550,z:324,speed:32,goods:[1]},...Array(11).fill({id:22,goods:[0]})]}
+            const sync=reset=>{sea.sync(g,reset);stream.sync(g,reset)}
+            sync(true)
+            let last=-5.5,peak=0,stops=0,rewinds=0
+            let ack=100
+            for(let frame=1;frame<=720;frame++){
+              const t=frame/60
+              // Uneven polling and one delayed reply with a three-tick catch-up.
+              if(frame%12===0){
+                const lag=frame>=240&&frame<300?1.05:(frame%48===0?.26:.06)
+                const next=Math.min(ack+3,100+Math.floor((t-lag)*speed))
+                if(next>ack){
+                  g.ticks=ack=next
+                  g.objects[0].x=-550+(ack-100)*32
+                  sync(false)
+                }
+              }
+              sea.advance(t,speed)
+              stream.animate(t,phases,0,sea.visualTick)
+              const x=stream.targets[0].position.x
+              if(frame>135){
+                const ratio=(x-last)*60/(.32*speed)
+                peak=Math.max(peak,ratio)
+                if(ratio<.05)stops++
+                if(ratio<-.01)rewinds++
+              }
+              last=x
+            }
+            if(peak>1.6||stops||rewinds)throw Error('jerky drift '+[speed,peak,stops,rewinds])
+            // A change of heading and a late reply while paused must not
+            // move the model until presentation time advances again.
+            const obj=stream.targets[0],before=obj.position.clone()
+            g.ticks+=3
+            g.objects[0].z+=81
+            sync(false)
+            const at=sea.visualTick
+            stream.animate(12,phases,0,at)
+            if(!obj.position.equals(before))throw Error('paused motion jumped')
+            let prev=before
+            for(let i=1;i<=360;i++){
+              stream.animate(12+i/60,phases,0,at+i/60)
+              if(obj.position.distanceTo(prev)>.01)throw Error('jump on turn')
+              prev=obj.position.clone()
+            }
+            if(Math.abs(obj.position.z-(4.05+.27*(at+6-g.ticks-1)))>.003)
+              throw Error('missed new course')
+          }
+        }
         for(const [w,h] of [[1440,900],[390,844],[844,390]]){
           const view=viewport(w,h),camera=view.camera
           const group=new Group(),test=createDrifts(group,camera),obj=test.targets[0]
@@ -397,6 +452,43 @@ def check_deck(browser, url):
           stream.animate(0,phases,0,101)
           if(obj.position.x<p.x||obj.position.x>p.x+.321)throw Error('late entry speed')
         }
+        // Three arrivals on an extended raft. Rust separates #52 upstream
+        // while #51 and #53 enter normally. Preserve the meshes and lateral
+        // spacing across both hand-offs, even when priority changes.
+        {
+          const root=new Group(),s=createDrifts(root,wide.camera)
+          const hints=[[-402,33,9],[-301,34,8],[-280,35,8]].map(([z,dx,dz],i)=>({
+            slot:i,id:51+i,x:-700,z,dx,dz,at:i?144:143,item:i?2:0,parcel:0
+          }))
+          const g={ticks:142,drift:Array(12).fill(999),objects:Array(12).fill({id:0})}
+          s.sync(g,true,hints)
+          s.animate(0,phases,0,142)
+          const pieces=root.children.filter(o=>o.visible).map(o=>o.children[0])
+          if(pieces.length!==3)throw Error('missing crowded approach')
+          const prev=pieces.map(m=>m.parent.position.clone())
+          const samples=[
+            [[-667,-393]],
+            [[-634,-385],[-810,-301],[-665,-272]],
+            [[-601,-377],[-776,-292],[-630,-264]]
+          ]
+          for(let frame=1;frame<240;frame++){
+            if(frame%60===0){
+              const positions=samples[frame/60-1]
+              g.ticks++
+              positions.forEach(([x,z],i)=>{
+                g.drift[i]=0
+                g.objects[i]={id:51+i,x,z,goods:i?[0,0,1]:[1],speed:32}
+              })
+              s.sync(g,false,hints.slice(positions.length))
+            }
+            s.animate(frame/60,phases,0,142+frame/60)
+            pieces.forEach((mesh,i)=>{
+              const pos=mesh.parent.position
+              if(pos.distanceTo(prev[i])>.04)throw Error('contact pop at '+frame)
+              prev[i].copy(pos)
+            })
+          }
+        }
         const driftScene=new Group(),fleet=createDrifts(driftScene,wide.camera)
         const floats={ticks:0,drift:Array(12).fill(0),objects:models.map((_,i)=>({
           id:i+13,x:-275+110*(i>>1),z:i%2?-296:296,goods:[1]
@@ -419,42 +511,50 @@ def check_deck(browser, url):
             }
           }
         }
+        // Let the pressure from the wave test dissipate before measuring
+        // the trailing velocity on flat water.
+        for(let i=0;i<3;i++){
+          floats.ticks++
+          for(const f of floats.objects) f.x+=32
+          fleet.sync(floats,false)
+          fleet.animate(25+i,phases,0,26+i)
+        }
         floats.objects[0].id+=100
         floats.objects[0].x-=145
         fleet.sync(floats,false)
-        fleet.animate(24,phases,0,24)
+        fleet.animate(28,phases,0,28)
         if(Math.abs(fleet.targets[0].position.x-floats.objects[0].x/100)>.001)
           throw Error('replacement interpolated from old object')
         // Passing supplies leave picking immediately and their mesh keeps
         // drifting with the voyage. A caught supply goes straight to the net.
         const missed=fleet.targets[2].children[0], caught=fleet.targets[3].children[0]
         const before=fleet.targets[2].position.x, beforeZ=fleet.targets[2].position.z
-        floats.ticks=25
+        floats.ticks=28
         // The row ahead keeps moving as well. Leave room to measure the free
         // trajectory, then verify that a later encounter cannot push a target.
         for(let i=4;i<12;i++)floats.objects[i].x+=32
         for(const i of [2,3]){
-          floats.drift[i]=i===2?31:73
+          floats.drift[i]=i===2?34:76
           Object.assign(floats.objects[i],{goods:[0],speed:i===2?32:0,x:floats.objects[i].x+24,z:floats.objects[i].z-20})
         }
         fleet.sync(floats,false)
-        fleet.animate(25,phases,0,25)
+        fleet.animate(28,phases,0,28)
         if(fleet.targets[2].visible || fleet.targets[3].visible || caught.parent.visible || !missed.parent.visible)
           throw Error('missed and collected items must leave picking, only missed items coast')
-        fleet.animate(26,phases,0,26)
+        fleet.animate(29,phases,0,29)
         const trailing=missed.parent.position.x
         if(Math.abs(trailing-before-.24)>.001||Math.abs(missed.parent.position.z-beforeZ+.20)>.001) throw Error('wrong trailing speed')
-        fleet.animate(27,phases,0,26)
+        fleet.animate(30,phases,0,29)
         if(missed.parent.position.x!==trailing) throw Error('drift while paused')
-        fleet.animate(30,phases,0,30)
+        fleet.animate(33,phases,0,33)
         if(!missed.parent.visible||missed.parent.position.y!==0) throw Error('missed item sank in view')
-        floats.ticks=31
+        floats.ticks=34
         Object.assign(floats.objects[2],{id:201,goods:[1],x:-690})
         fleet.sync(floats,false)
-        fleet.animate(31,phases,0,31)
+        fleet.animate(34,phases,0,34)
         if(!fleet.targets[2].visible || missed.parent===fleet.targets[2]||!missed.parent.visible ||
            Math.abs(fleet.targets[2].position.x+6.9)>.001) throw Error('slot not reused at bow')
-        for(let j=32;missed.parent.visible&&j<200;j++){
+        for(let j=35;missed.parent.visible&&j<200;j++){
           fleet.animate(j,phases,0,j)
           if(missed.parent.position.y!==0)throw Error('missed item submerged')
         }

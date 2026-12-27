@@ -11,8 +11,7 @@ export function startClock(readSpeed: () => number, advance: (steps: number) => 
     if (document.hidden || !speed) return
     acc = Math.min(12000, acc + delta * speed)
     if (!waiting && acc >= 1000) {
-      // Leave at least one snapshot inside the six-tick approach even
-      // after a slow response. Drain the remainder on later polls.
+      // Limit gaps between samples during catch-up. Drain the remainder on later polls.
       const steps = Math.min(3, Math.floor(acc / 1000))
       acc -= steps * 1000
       waiting = true

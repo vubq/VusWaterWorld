@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'noi-vi-tri',
+    milestone: '27.12.2026 · DEV',
+    icon: 'hook',
+    title: 'Vật tư trôi liền mạch khi nhận vị trí mới',
+    lead: 'Giảm khựng giữa hai lần cập nhật và khi nhiều vật cùng tới gần bè.',
+    text: [
+      [
+        'Chuyển động trên biển',
+        'Nối tiếp từ vị trí đang hiển thị, kể cả khi nhận nhiều bước một lần, đổi sang trạng thái có thể vớt hoặc đi qua đuôi. Giữ nguyên thời điểm NPC và lưới thu hàng.',
+      ],
+    ],
+    check: 'Thử mạng trễ, đổi hướng, tạm dừng và phát lại các món đi sát nhau.',
+    links: [['phat-trien/ke-hoach/theo-dong', 'Đo từng khung hình']],
+  },
+  {
     id: 'dong-qua-be',
     milestone: '27.12.2026 · DEV',
     icon: 'hook',
