@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-104` | `done` | `33f7f76` | Đo khoảng hụt khi xoay lưới ra mũi hoặc đuôi và ghi phương án vào Info | [Phiên 104](sessions/2026-12-27-104-net-edges.md) |
 | `2026-12-27-103` | `done` | `9106fc1` | Kéo lưới xuống nước, phao theo sóng và đo lại tầm bắt | [Phiên 103](sessions/2026-12-27-103-net-water.md) |
 | `2026-12-27-102` | `done` | `4e2e4c0` | Sửa lưới xuyên bè và vị trí bốn món mắc lưới ở hai mạn | [Phiên 102](sessions/2026-12-27-102-net-clearance.md) |
 | `2026-12-27-101` | `done` | `2f06620` | Bắt khi chạm lưới, giữ hạn mức và đo lại vận hành | [Phiên 101](sessions/2026-12-27-101-contact.md) |
