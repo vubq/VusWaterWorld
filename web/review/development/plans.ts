@@ -8,6 +8,74 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'theo-dong',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['luoi'],
+    icon: 'hook',
+    title: 'Vật tư đi từ mũi, dọc mạn rồi khuất sau bè',
+    lead: 'Đề xuất cho bè vượt qua các đám vật tư. Có món trôi thẳng qua, có món chạm mũi rồi dạt sang bên. Đuôi là nơi còn cơ hội vớt món vừa bỏ lỡ. Bản chơi DEV vẫn dùng đường trôi cũ.',
+    text: [
+      [
+        'Vì sao ít thấy hàng trước mũi?',
+        'Cả 12 món lúc bắt đầu đều nằm dọc hai mạn. Sau đó mỗi món có hướng riêng trong cả vòng tròn. Điểm vào được tính ngược từ một dải hẹp quanh bè. Vì vậy hai món gần nhau có thể đi ngược nhau và cùng hướng vào bè. Cảnh biển lại trôi thống nhất theo chiều hành trình.',
+      ],
+      [
+        'Đo trên bè 5 × 5',
+        'Chạy 32 lần, mỗi lần 5 ngày mô phỏng, để vật tự trôi, không ai nhặt và không đặt lưới. Bỏ lô đầu, theo dõi 16.151 món đã ra khỏi vùng thu gom. Có 3.028 món tiếp cận mũi trước, 3.050 món tiếp cận đuôi trước, 5.806 món đến một trong hai mạn trước và 4.267 món đi ngoài. Đo tại biên tránh bè của mô phỏng. Món đi qua phía trước màn hình chưa chắc đã chạm mũi.',
+      ],
+      [
+        'Một món gặp mũi rồi đi đâu?',
+        'Trong 3.028 món gặp mũi trước, chỉ 760 món sau đó đi sát mạn và đã qua đường ngang đuôi khi hết tầm. Hướng thoát hiện tùy từng món. Gặp bè, vật có thể đổi hướng đột ngột vì mô phỏng đẩy dọc cạnh của khung chữ nhật bao cả bè. Khi hết tầm, hình đi quá chậm hoặc còn hướng vào bè có thể bị đẩy thẳng ra xa tâm.',
+      ],
+      [
+        'Vì sao vật tư lao tới rồi khựng lại?',
+        'Hình phải đi từ ngoài màn hình tới điểm bắt đầu thu gom trong tối đa sáu bước. Thu nhỏ làm quãng đường dài hơn nhưng thời gian vẫn thế. Đo riêng đoạn nhìn thấy trước khi vào tầm, đủ sáu bước báo trước, góc mặc định, bỏ dao động sóng. Trên PC 1.280 × 800, trung vị tốc độ đỉnh so với tốc độ lúc tới là 1,71 lần ở mức mặc định và 5,58 lần khi thu xa nhất. Trên màn dọc 390 × 844 ở mức mặc định là 5,48 lần. Đây là phép đo đường vẽ, chưa tính mạng chậm.',
+      ],
+      [
+        'Hướng đề xuất · bè vượt qua vật tư',
+        'Lấy vận tốc của vật trừ vận tốc bè. Cùng trôi theo nước với cùng tốc độ thì khoảng cách giữ nguyên. Để thấy bè vượt lên, cho bè tiến nhanh hơn phần lớn vật nổi theo hướng hành trình. Những món gần nhau cùng chịu một dòng nền. Gió và độ nổi làm chai dạt khác ván. Dòng đổi từ từ nên có lúc hàng dạt chéo vào mạn trái hoặc phải. Mũi vẫn là mũi khi xoay máy.',
+      ],
+      [
+        'Cả những món không thể vớt',
+        'Rải vật từ xa trên dải rộng phía trước và hai sườn đón dòng, có cụm thưa và khoảng trống. Khởi đầu cũng thấy cả vật trước mũi lẫn vật đã đi ngang. Cho phép cả cụm đi lệch khỏi bè. Không tạo luồng đi ngược từ đuôi hay bẻ đường để nhắm lưới. Vật đã ở sau bè khi vào game phải có đường đi tiếp ra xa.',
+      ],
+      [
+        'Chạm mũi và lướt qua góc',
+        'Xét đoạn đường thật tới điểm tiếp xúc đầu tiên. Nếu không được thu, giảm chuyển động ép vào gỗ, giữ đà song song cạnh và để dòng tách qua hai bên. Món chạm chính giữa có thể khựng nhẹ rồi dạt theo dòng ngang. Giữ bên đã chọn để tránh rung. Qua góc, thả vật theo dòng, có thể rời mạn sớm. Dùng đường viền sàn thực và kích thước vật để xử lý cả bè xây lệch.',
+      ],
+      [
+        'Cơ hội cuối ở đuôi',
+        'Món đi sát mạn có thể sượt lưới ở góc sau. Dòng xiên có thể đưa vật vào vùng nước phía sau bè. Khi dòng thẳng, lưới giữa đuôi được bè che nên có thể rất ít hàng. Vẫn cho đặt cả bốn cạnh. Không tạo lực hút vào giữa đuôi. Không ai lấy thì vật tiếp tục trôi, mất quyền thu khi ra ngoài tầm và chỉ mất hình khi đã khuất.',
+      ],
+      [
+        'Chọn cách xử lý',
+        'Chỉ giảm tốc độ hình sẽ làm vật tới muộn so với lúc NPC và lưới có thể lấy. Chỉ đổi hướng sinh vẫn còn cú lao nhanh. Kiến nghị dùng chung một đường trôi từ xa tới lúc khuất. Máy chủ chuẩn bị sớm các món ở xa, tách khỏi số chỗ đang thu gom. Cần giữ đúng thứ tự hàng, vùng biển và bản lưu khi dỡ lưới hoặc lấy hàng sớm. Chi phí dự kiến là thêm dữ liệu dự báo và kiểm tra va chạm.',
+      ],
+      [
+        'Sau khi duyệt',
+        'Thử dòng chung và biên bè trước. Nối đường trôi từ xa vào cùng đồng hồ với NPC và lưới, để camera chỉ quyết định phần nhìn thấy. Giữ luật vật rời, kiện kín, giới hạn kho và nhận đúng một lần. Đo lại sản lượng theo từng vị trí, công bơi, dự trữ và khả năng sống sót trước khi đề xuất chỉnh cân bằng.',
+      ],
+    ],
+    check:
+      'Chờ duyệt hướng trôi và sự khác nhau giữa các vị trí lưới. So cùng một món trên PC, điện thoại, ba mức thu phóng, tám góc quay, mạng chậm và tải lại. Kiểm tra món trượt ngoài, sượt hai góc, lưới đầy, NPC bỏ đuổi và bè mở lệch. Đã đo bản hiện hành, chưa thử mô hình đề xuất.',
+    links: [
+      ['phat-trien/ke-hoach/bon-canh', 'Cơ chế đang chạy'],
+      ['phat-trien/ke-hoach/cua-luoi', 'Kiểm tra tiếp xúc'],
+      ['phat-trien/ke-hoach/hau-can', 'Mốc so sánh thu gom'],
+    ],
+    sources: [
+      'crates/simulation/src/current.rs',
+      'crates/simulation/src/salvage.rs',
+      'crates/simulation/src/scoop.rs',
+      'web/src/scene/voyage.ts',
+      'web/src/scene/drift.ts',
+      'web/src/scene/driftEdge.ts',
+      'web/src/render/viewport.ts',
+      'docs/testing.md',
+    ],
+  },
+  {
     id: 'bon-canh',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',
@@ -72,6 +140,7 @@ export const plans: Plan[] = [
     check:
       'Đã kiểm tra 4.800 bước có lưới và 4.800 bước để vật tự trôi, tải lại định kỳ. Cả bốn cạnh có hàng. Đã thử hai lưới cùng chạm, vật đi ngược, sàn mở lệch và sinh tồn 30 ngày. Đo riêng 96 lượt tự gom, 576 lượt vận hành và 384 lượt từ bè khởi đầu.',
     links: [
+      ['phat-trien/ke-hoach/theo-dong', 'Đề xuất đường trôi từ mũi tới đuôi'],
       ['gameplay/tram/10', 'Luật đặt lưới hiện tại'],
       ['phat-trien/ke-hoach/cua-luoi', 'Đo vùng bắt'],
       ['phat-trien/ke-hoach/hau-can', 'Mốc so sánh thu gom'],

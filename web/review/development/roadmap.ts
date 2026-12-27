@@ -211,6 +211,10 @@ export const roadmap: Milestone[] = [
         'Lưới tự quay theo cặp ô neo ở cả bốn cạnh. Lưới đón vật rời và vật liên kết ngay khi chạm, kể cả món đang có người đuổi. Phao lưới theo sóng, miệng lưới chìm dưới nước. Hàng nằm ở phần lưới ngoài phao gỗ của bè. Bốn ô đầy thì chờ dỡ. Kiện chỉ mở tại biển. NPC dỡ hàng và giao kho. Chưa có hao mòn hay bảo trì.',
       ],
       [
+        'Đường trôi đang chờ duyệt',
+        'Đo lại từng vị trí đón vật khi bè vượt qua hàng từ phía trước và hai bên. Lưới gần góc sau có thể đón món trượt dọc mạn. Vị trí giữa đuôi có thể ít hàng hơn.',
+      ],
+      [
         'Tời và máy',
         'Tời xử lý hàng nặng, máy điện giảm công trực. Kiểm tra giới hạn tải, hao mòn, điện và khả năng lấy hàng bằng tay khi máy hỏng.',
       ],

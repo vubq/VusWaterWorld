@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'do-duong-troi',
+    milestone: '27.12.2026 · Phân tích',
+    icon: 'hook',
+    title: 'Vì sao vật tư lao về phía bè?',
+    lead: 'Đã đo trên bản DEV hiện hành. Chưa thay luật chơi.',
+    text: [
+      [
+        'Hướng đi và tốc độ',
+        'Sau lô đầu, số món tiến sát đuôi trước gần bằng số món tiến sát mũi trước. Hình từ ngoài khung phải tới đúng giờ thu gom nên có lúc chạy nhanh gấp nhiều lần. Đã ghi phương án cho bè vượt qua vật tư và để món hụt trôi tiếp.',
+      ],
+    ],
+    check: 'Kiểm tra riêng đường trôi trên biển và tốc độ vẽ ở cùng thời điểm.',
+    links: [['phat-trien/ke-hoach/theo-dong', 'Đề xuất đường trôi từ mũi tới đuôi']],
+  },
+  {
     id: 'vi-tri-luoi',
     milestone: '27.12.2026 · DEV',
     icon: 'hook',

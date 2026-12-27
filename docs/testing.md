@@ -135,6 +135,14 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 - Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại. Trên PC đặt thêm lưới vuông góc ở đầu bè, tạm dừng, tải lại, hoàn tất và chạm phao sau khi tải lại.
 - `node scripts/cargo.mjs test --release --locked -p simulation paired_scoop_sweep -- --ignored --nocapture` chạy cùng 32 hạt giống, mỗi nhóm ba người trong 5 ngày với 0, 1 và 2 lưới dựng sẵn. [Kết quả và giới hạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can). Kiểm thử Rust riêng cho mạn đối diện, giới hạn chung, hàng quá tải, lưới đầy, đổi người, ngắt và nạp lại, gom ba món một chuyến.
 
+### Đo hướng và tốc độ vật trôi
+
+[Mốc đo trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/theo-dong) dùng bản `12fe76c`. Mục tiêu là so các phương án, không cố định các con số này thành luật chơi.
+
+- Trong bản sao simulation, tạo 32 bè mặc định với `seed_currents(|| n.wrapping_mul(0x9e3779b9))`, n từ 1 đến 32 kiểu u32. Gọi `prepare` rồi chạy 2.400 lần tăng đồng hồ, `voyage.advance` và `tide`. Không xử lý việc của NPC. Bỏ lô mở đầu. Với mỗi ID đã hết tầm, lấy cạnh đầu tiên thỏa `Hull::gap <= 116` cm từ tâm hàng ô ngoài, ghi lại có đi sát mạn sau đó hay không và vị trí cuối so với mép đuôi x = 250 cm. Đây là vùng tránh bè, không phải phép thử chạm mắt lưới.
+- Trước mỗi bước, lấy riêng các hướng tới trong `approaches` còn đúng 6 bước (16.525 đường, gồm cả dự báo sát cuối lần chạy). Dùng `createViewport` góc mặc định, bè có bán kính `hypot(2, 2) + 0.76`. Tính `approach`, gọi `leadIn` từ bước 0 đến 6, chia mỗi bước làm 60 đoạn. Chỉ lấy đoạn có trung điểm chiếu trong khung camera ở y = 0. Chia tốc độ đoạn cho tốc độ báo đến. Lấy đỉnh từng đường rồi trung vị trên những đường có đoạn nhìn thấy. Không tính sóng, điều chỉnh đồng hồ hoặc độ trễ mạng.
+- PC 1280 × 800 mặc định có 10.766 đường nhìn thấy, thu xa nhất có 16.525. Màn dọc 390 × 844 mặc định có 7.567. Mẫu thay đổi theo khung nhìn. Khi so trực tiếp hai thiết bị, đối chiếu cùng ID và thời điểm trong phần biển nhìn thấy chung. Tách các đoạn va chạm thật khỏi gia tốc do cách vẽ.
+
 ### Đo vận hành trạm cùng thu gom
 
 [So sánh trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/van-hanh) lấy số tổng từ [mixed.json](../web/review/development/mixed.json), hiển thị trung bình theo nhóm. Từ gốc dự án, có thể tạo báo cáo tạm rồi đối chiếu trước khi thay ảnh chụp số liệu đã duyệt.
