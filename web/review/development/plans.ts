@@ -17,6 +17,10 @@ export const plans: Plan[] = [
     lead: 'Dùng cả mép vật, mép phao và quãng đường mỗi bước để xác định tiếp xúc.',
     text: [
       [
+        'Khoảng hở với bè · 27.12.2026',
+        'Lưới võng xuống dưới sàn trước khi vượt phao gỗ. Hai món đầu hiện ngay trên ván. Đã dời điểm treo ra sát mạn, nâng cần tre và đặt hàng theo độ dốc của lưới. Dịch cả công trình sẽ làm lệch tầm bắt đã đo. Đã kiểm tra cả hai mạn, đủ chín phần lắp và bốn vị trí hàng. Mép ngoài vẫn ở 1,42 ô. Giữ nguyên luật thu gom.',
+      ],
+      [
         'Đính chính số đo',
         'Lần đầu đọc 1,91 ô từ tọa độ dựng hình, bỏ sót tỉ lệ 0,7. Đo trực tiếp hình học sau khi dựng cho mép ngoài phao ở 1,42 ô. Mốc 1,91 là tọa độ cục bộ. Các lượt đếm trong dải 0,90–1,91 trước đây không xác định chính xác số lần chạm thật.',
       ],
@@ -52,6 +56,8 @@ export const plans: Plan[] = [
       'crates/simulation/src/scoop.rs',
       'crates/simulation/src/salvage.rs',
       'web/src/models/buildings/scoop.ts',
+      'web/src/scene/stationWork.ts',
+      'tests/models.py',
     ],
   },
   {

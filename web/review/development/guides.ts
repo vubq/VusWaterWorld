@@ -214,7 +214,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Model',
-        'Hình xem trước và model hoàn thành cùng tâm, hướng và kích thước. Chỉ mờ khi ngắm. Từ lúc đặt dùng dấu quây, rồi nền, thân và chi tiết có tên lắp theo vật tư. Vật liệu nhìn thấy phải khớp công thức.',
+        'Hình xem trước và model hoàn thành cùng tâm, hướng và kích thước. Chỉ mờ khi ngắm. Từ lúc đặt dùng dấu quây, rồi nền, thân và chi tiết có tên lắp theo vật tư. Vật liệu nhìn thấy phải khớp công thức. Với thiết bị vươn ra biển, kiểm tra cả thân cần và mặt lưới sau khi thu tỉ lệ. Thử hai mạn khi trống và đầy hàng để tránh xuyên sàn, phao và dây buộc.',
       ],
       [
         'Lệnh',

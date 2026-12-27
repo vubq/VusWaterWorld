@@ -3,6 +3,7 @@ import * as T from 'three'
 import type { Game } from '../game/types'
 import { siteKey } from '../game/sites'
 import { driftModel } from '../models/props/drift'
+import { catchPose } from '../models/buildings/scoop'
 import { stationSteam } from '../vfx/stationSteam'
 
 // Display real goods already unloaded at the station. Never consume or mint items here.
@@ -25,13 +26,10 @@ export function stationWork(deck: T.Group) {
       group.position.set(net.x + 0.5, 0, net.z)
       net.items.forEach(({ item }, i) => {
         const piece = driftModel(item)
-        piece.scale.setScalar(0.39)
-        piece.position.set(
-          (i % 2 ? 1 : -1) * 0.275,
-          i < 2 ? 0.09 : -0.02,
-          Math.sign(net.z) * (i < 2 ? 0.34 : 0.77),
-        )
-        piece.rotation.y = 0.45 + i * 1.45
+        const pose = catchPose(i, net.z)
+        piece.scale.setScalar(0.36)
+        piece.position.set(pose.x, pose.y, pose.z)
+        piece.rotation.set(pose.tilt, 0.45 + i * 1.45, 0)
         group.add(piece)
       })
       deck.add(group)

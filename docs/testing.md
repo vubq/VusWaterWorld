@@ -126,6 +126,8 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 ### Lưới mạn
 
+- `python tests/models.py` kiểm tra từng cạnh tam giác của chín phần lắp trên hai mạn trước và sau khi gộp model. Đo khoảng hở với sàn tới cả mép dây chằng phao gỗ và kiểm tra từng mẫu vật tư ở cả bốn vị trí trên lưới. Chỉ dùng model để thử hình học, danh sách đồ có thể mắc vẫn do Rust quyết định.
+
 - [Đo tiếp xúc](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi). Chạy `node scripts/cargo.mjs test -p simulation --lib scoop::tests` và `python tests/models.py`. Đo geometry sau khi nhân đúng tỉ lệ, lấy bán kính ngang lớn nhất của từng món làm tròn theo cm. Mép phao ở 142 cm, nửa chiều dài lưới 92 cm. Kiểm tra sát mép và vừa hụt, lưới chồng vùng bắt, giới hạn có người đuổi, dỡ kịp khi vật còn chạm, tải lại với hàng nặng. Khi thay model phải đo lại ba thông số trong `scoop.rs`.
 - Để so số lần bắt với số món giao, trong bản sao thử đếm số lần thêm `Catch` thành công bên trong `intercept` cho mỗi cấu hình của `paired_scoop_sweep`. Tách số này khỏi hàng đã giao bằng cách bơi và dỡ lưới. Mẫu cũ tính từ tâm tới 191 cm dùng tọa độ dựng hình trước scale, không dùng làm chuẩn kiểm thử.
 - Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại.

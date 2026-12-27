@@ -119,6 +119,7 @@ def exercise(d):
     expect(p.locator(".docPage h2")).to_have_text("Lưới mạn, tời và máy gom")
     p.click('.docPage [href="#phat-trien/ke-hoach/cua-luoi"]')
     expect(p.locator(".docPage")).to_contain_text("7.307")
+    expect(p.locator(".docPage")).to_contain_text("Khoảng hở với bè")
     p.click('.docPage [href="#phat-trien/ke-hoach/hau-can"]')
     expect(p.locator(".docHeading .docTag")).to_have_text("Đã kiểm chứng")
     p.reload()

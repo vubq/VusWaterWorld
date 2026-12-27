@@ -200,7 +200,7 @@ function facilities(id: number) {
         (b.id === 10
           ? '<h4>Hai cách gom vật liệu</h4><p>Vớt trực tiếp các món trên hoặc dùng bàn tháo dỡ. Với 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới rách, cần 28 công tháo và 32 công xây. Nếu dựng cả bàn, cộng 4 ván, 2 dây và 24 công. Tổng 84 công chưa tính đi lại.</p>' +
             build(9) +
-            '<h4>Hứng và giao hàng</h4><p>Lưới có 4 ô. Chạm là giữ vật rời hoặc vật liên kết, kể cả can nhôm, ván chằng, phao vướng lưới và bó tre. Nếu lưới bắt trước, NPC ngừng đuổi. Kiện chỉ mở tại biển. Vật bị bỏ qua, dừng gom hoặc đủ hạn mức vẫn trôi tiếp.</p><p>Chạm lưới → chạm từng ô để xem món. Bật Thu gom cho ít nhất một người. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Đổi người giữ tiến độ. Khi kho đầy, hàng chưa dỡ vẫn trong lưới. Chỉ nhập kho sau khi giao.</p>' +
+            '<h4>Hứng và giao hàng</h4><p>Lưới có 4 ô. Hàng mắc trên lưới phía ngoài phao gỗ. Chạm là giữ vật rời hoặc vật liên kết, kể cả can nhôm, ván chằng, phao vướng lưới và bó tre. Nếu lưới bắt trước, NPC ngừng đuổi. Kiện chỉ mở tại biển. Vật bị bỏ qua, dừng gom hoặc đủ hạn mức vẫn trôi tiếp.</p><p>Chạm lưới → chạm từng ô để xem món. Bật Thu gom cho ít nhất một người. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Đổi người giữ tiến độ. Khi kho đầy, hàng chưa dỡ vẫn trong lưới. Chỉ nhập kho sau khi giao.</p>' +
             link('phat-trien/ke-hoach/cua-luoi', 'Khi nào lưới bắt được vật?') +
             link('phat-trien/ke-hoach/hau-can', 'Hiệu quả của một và hai lưới')
           : '') +

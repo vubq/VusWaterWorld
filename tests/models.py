@@ -83,6 +83,58 @@ def check_deck(browser, url):
         if(Math.round(bounds.max.x*100)!==contact.span || Math.round(-bounds.min.x*100)!==contact.span
             || Math.round(bounds.max.z*100)!==contact.outer)
             throw Error('rail net contact size differs from scaled mesh')
+        // Clip each triangle edge at the outside of the timber float and lashings.
+        // Long spars can cross the deck even with both ends in the clear.
+        const {stationWork}=await import('/src/scene/stationWork.ts')
+        const rim=.5+floatReach+.01
+        for(const side of [-1,1]){
+            const z=side*2
+            const batch=deckModels([[10,0,z]])
+            const built=batch.root.children.at(-1).geometry.attributes.position
+            const ghost=previewModel(10,0,z)
+            const errors=[]
+            for(let part=0;part<9;part++){
+                const piece=segment(10,part,part+1,0,z)
+                const {drawRange:r,attributes:{position:p}}=piece.children[0].geometry
+                if(ghost.scale.z!==side || piece.scale.z!==side)
+                    throw Error('net preview or work site faces the wrong bank')
+                for(const points of [p,built]){
+                    const depth=i=>points===p?p.getZ(i):side*(built.getZ(i)-z)
+                    let outer=0
+                    for(let i=r.start;i<r.start+r.count;i++){
+                        const j=i%3===2?i-2:i+1
+                        const a=depth(i),b=depth(j),y=points.getY(i)
+                        outer=Math.max(outer,a)
+                        if((a<=rim && y<.0042) || ((a<rim)!==(b<rim) &&
+                            y+(points.getY(j)-y)*(rim-a)/(b-a)<.0042)){
+                            errors.push(plans['buildings/scoop'].parts[part].name)
+                            break
+                        }
+                    }
+                    if(part===4 && Math.round(outer*100)!==contact.outer)
+                        throw Error('net float misplaced')
+                }
+            }
+            batch.dispose()
+            const deck=new Group(), station=stationWork(deck)
+            for(const item of models.keys()){
+                station.sync({production:[],scoops:[{x:0,z,items:Array(4).fill({item})}]})
+                const pieces=deck.children.at(-1).children
+                if(pieces.length!==4)throw Error('missing net cargo')
+                for(const [slot,piece] of pieces.entries()){
+                    piece.updateWorldMatrix(true,false)
+                    const p=piece.geometry.attributes.position,v=piece.position.clone()
+                    for(let i=0;i<p.count;i++){
+                        v.fromBufferAttribute(p,i).applyMatrix4(piece.matrixWorld)
+                        if((v.z-z)*side<=rim || (v.z-z)*side>contact.outer/100){
+                            errors.push('cargo '+item+' slot '+slot)
+                            break
+                        }
+                    }
+                }
+            }
+            if(errors.length)throw Error('rail net intersects raft or cargo out of bounds: '+errors)
+        }
         models.forEach((m,k)=>{
             const v=m.geometry.attributes.position
             let radius=0
