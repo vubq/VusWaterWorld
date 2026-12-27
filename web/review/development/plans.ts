@@ -8,6 +8,52 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'bon-canh',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['luoi'],
+    icon: 'hook',
+    title: 'Lưới ở mũi và đuôi bè',
+    lead: 'Bản hiện tại dồn vật trôi sang hai mạn để tránh xuyên bè. Nếu chỉ xoay lưới, vật tư vẫn đi vòng ngoài cả mũi lẫn đuôi.',
+    text: [
+      [
+        'Vì sao chỉ có hai mạn?',
+        'Bè khởi đầu có 5×5 ô. Khi sàn trống, mỗi mạn có bốn cách chọn hai ô neo liền nhau. Máy chủ và phần ngắm xây chỉ cho đặt lưới ngang. Vật đến từ phía mũi nhưng đã nằm lệch sang trái hoặc phải. Khi qua đuôi, vật vẫn tiếp tục đi thẳng.',
+      ],
+      [
+        'Nếu chỉ mở ô xây',
+        'Đo theo chiều ngang từ giữa bè. Tâm vật gần nhất cách 2,96 ô. Trừ bán kính lớn nhất 0,42 ô, mép vật vẫn cách 2,54 ô. Lưới giả định xoay ra mũi hoặc đuôi và đặt sát góc nhất chỉ phủ tới 2,42 ô theo chiều ngang. Hai mép còn cách nhau ít nhất 0,12 ô. Kéo dài lưới về phía trước cũng không khép được khoảng hở ngang này.',
+      ],
+      [
+        'Phương án bốn cạnh',
+        'Cho một phần vật tư trôi tới trước mũi. Món chưa được giữ sẽ men theo thân bè, một phần dạt vào vùng nước sau đuôi. Giữ tổng nguồn vật tư. Mũi đón trước, hai mạn hứng dòng tách ra, đuôi có cơ hội giữ món bị bỏ lỡ. Không tạo thêm vật ở đuôi hoặc hút vật từ xa.',
+      ],
+      [
+        'Điều cần duyệt',
+        'Đổi đường trôi ảnh hưởng đến thời gian bơi, hiệu quả lưới hiện có và lượng hàng giao kho. Đề xuất giữ nguyên công thức, bốn chỗ chứa và quy tắc chạm là bắt. Cần đo lại trước khi cân nhắc thay chi phí.',
+      ],
+      [
+        'Thứ tự nếu triển khai',
+        'Kiểm tra đường trôi trên bè vuông và bè mở lệch. Sau đó đồng bộ hướng neo, vùng nước 2×2, dự đoán của NPC và vùng bắt. Cuối cùng kiểm tra hình xem trước, thi công, phao, điểm chạm, dỡ hàng, di dời và tải lại.',
+      ],
+    ],
+    check:
+      'Đã đối chiếu tám vị trí trên sàn trống và 168 tổ hợp với hai luồng, bốn vị trí giả định mỗi đầu và 21 bán kính model. Khi thử bốn cạnh cần theo dõi cùng một vật suốt đường đi, bảo đảm không xuyên sàn và chỉ vào một lưới.',
+    links: [
+      ['gameplay/tram/10', 'Luật đặt lưới hiện tại'],
+      ['phat-trien/ke-hoach/cua-luoi', 'Đo vùng bắt'],
+      ['phat-trien/ke-hoach/hau-can', 'Mốc so sánh thu gom'],
+    ],
+    sources: [
+      'crates/simulation/src/construction.rs',
+      'crates/simulation/src/refit.rs',
+      'crates/simulation/src/salvage.rs',
+      'crates/simulation/src/scoop.rs',
+      'web/src/game/placement.ts',
+      'web/src/game/catalog.ts',
+    ],
+  },
+  {
     id: 'cua-luoi',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

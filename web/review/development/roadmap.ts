@@ -220,6 +220,7 @@ export const roadmap: Milestone[] = [
     links: [
       ['phat-trien/ke-hoach/van-hanh', 'Đo thời gian bơi và sản lượng'],
       ['phat-trien/ke-hoach/cua-luoi', 'Vùng bắt và vật lọt lưới'],
+      ['phat-trien/ke-hoach/bon-canh', 'Mũi và đuôi bè'],
       ['gameplay/tram/10', 'Lưới đang chơi'],
       ['gameplay/vat-lieu/18', 'Mắt lưới rách'],
       ['gameplay/vat-lieu/19', 'Phao vướng lưới'],

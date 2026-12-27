@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'vi-tri-luoi',
+    milestone: '27.12.2026 · Info',
+    icon: 'hook',
+    title: 'Kiểm tra vị trí đặt lưới',
+    lead: 'Đã đối chiếu vị trí neo với đường trôi của vật tư trên bè khởi đầu.',
+    text: [
+      [
+        'Kết quả',
+        'Lưới quay ra mũi hay đuôi sẽ hụt cả hai luồng hiện tại. Phương án thay đổi đường trôi đang chờ duyệt.',
+      ],
+    ],
+    check: 'Đối chiếu ô xây, vị trí gần nhất của vật và tầm ngang của lưới.',
+    links: [['phat-trien/ke-hoach/bon-canh', 'Đọc phân tích']],
+  },
+  {
     id: 'cham-luoi',
     milestone: '27.12.2026 · DEV',
     icon: 'hook',
