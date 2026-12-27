@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Tài khoản thử trên DEV
+
+- Hỗ trợ mã rút gọn do chủ game đặt riêng trên DEV có cấu hình. Bản chơi chính giữ nguyên mã dài.
+- Info ghi cách chọn bè từ 384 lượt và kết quả chạy tiếp sau khi tải lại.
+
 ## 2026-12-27 · Giữ chỗ cho nước và khẩu phần trên DEV
 
 - Kho giữ ô cho chồng đầu tiên của mỗi loại, ưu tiên nước nếu chỉ còn một chỗ và thiếu cả hai. Lưới, trạm và lệnh tháo cũng tính phần dự trữ.

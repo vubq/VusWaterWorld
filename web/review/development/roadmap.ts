@@ -40,6 +40,7 @@ export const roadmap: Milestone[] = [
     check:
       'Bắt đầu với kho mặc định, câu và nấu hai phần, uống rồi nạp lại bình. Theo dõi cả hàng trong túi khi đối chiếu với kho.',
     links: [
+      ['phat-trien/ke-hoach/thu-be', 'Thử tiếp từ bè đã phát triển'],
       ['phat-trien/ke-hoach/giu-cho', 'Hiệu quả khi giữ chỗ'],
       ['phat-trien/ke-hoach/khoi-dau', 'So thứ tự dựng trạm'],
       ['phat-trien/ke-hoach/van-hanh', 'Thử 576 nhóm vận hành'],

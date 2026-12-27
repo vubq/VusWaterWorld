@@ -4,6 +4,17 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'thu-be',
+    milestone: '27.12.2026 · DEV',
+    icon: 'floor',
+    title: 'Thử bè đã có dây chuyền sản xuất',
+    lead: 'Dùng một kết quả mô phỏng từ bè khởi đầu để kiểm tra vận hành dài ngày.',
+    text: [['Phạm vi', 'Dữ liệu mẫu chỉ phục vụ kiểm thử DEV. Tài khoản mới vẫn bắt đầu từ bè 5×5.']],
+    check:
+      'Tải lại dữ liệu và chạy thêm một ngày mô phỏng. Kiểm tra tài khoản và phiên đăng nhập riêng biệt.',
+    links: [['phat-trien/ke-hoach/thu-be', 'Cách chọn bè thử']],
+  },
+  {
     id: 'giu-o',
     milestone: '27.12.2026 · DEV',
     icon: 'floor',

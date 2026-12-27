@@ -8,6 +8,39 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'thu-be',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton'],
+    icon: 'floor',
+    title: 'Thử tiếp từ bè đã phát triển',
+    lead: 'Chọn một kết quả từ 384 lượt khởi đầu để thử tiếp khi trên bè đã có đủ trạm và lưới.',
+    text: [
+      [
+        'Cách chọn',
+        'Giữ nhóm đủ sức khỏe, có 5 trạm, 2 lưới, còn thức ăn và nước, không vướng hàng tạm hay công trường dở. Ưu tiên diện tích sàn, sau đó ưu tiên nguồn dự trữ ít hơn trong hai loại, tổng dự trữ và kinh nghiệm nghề.',
+      ],
+      [
+        'Kết quả mô phỏng',
+        '127 lượt đủ điều kiện. Mẫu được chọn ở 08:00 ngày 6 có 37 ô sàn, 41 khẩu phần, 42 bình nước. Ba người đầy sức khỏe. Nồi đã giao 3 trong 9 bình. Sau khi nạp lại và chạy thêm 24 giờ không đặt lệnh mới, còn 36 khẩu phần, 45 bình và cả nhóm vẫn đầy sức khỏe.',
+      ],
+      [
+        'Đánh đổi',
+        'Dùng kết quả mô phỏng để tiếp tục cả mẻ đang làm và việc của NPC. Đây là một mẫu thử có lợi, không đại diện cho mọi bè. Các tài khoản mới vẫn dùng kho khởi đầu bình thường.',
+      ],
+      [
+        'Phạm vi',
+        'Chỉ môi trường thử có cấu hình riêng mới cho dùng mã thử rút gọn do chủ game đặt. Dùng mã ngẫu nhiên dài cho tài khoản thông thường. Giữ nguyên đăng nhập bản chơi chính.',
+      ],
+    ],
+    check:
+      'Chạy lại cùng điều kiện, lưu và đọc lại, thử thêm một ngày. Kiểm tra bản sao, quyền truy cập, phiên cũ và trạng thái sau đăng nhập.',
+    links: [
+      ['phat-trien/ke-hoach/khoi-dau', '384 lượt khởi đầu'],
+      ['phat-trien/tai-lieu/tai-khoan', 'Tài khoản'],
+    ],
+  },
+  {
     id: 'giu-cho',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

@@ -2,7 +2,10 @@
 """Owner-only console. No API, plaintext credentials in arguments, files or logs."""
 
 import argparse
+import getpass
 import hashlib
+import hmac
+import re
 import secrets
 import subprocess
 import sys
@@ -29,7 +32,7 @@ def run(query):
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("command", choices=["create", "list", "rotate", "disable"])
+parser.add_argument("command", choices=["create", "list", "rotate", "disable", "test-code"])
 parser.add_argument("account", nargs="?", type=int)
 args = parser.parse_args()
 if run("SELECT name FROM environment WHERE singleton") != "dev":
@@ -47,13 +50,27 @@ if args.command == "create":
         parser.error("create takes no account number")
 elif not args.account or args.account < 1:
     parser.error("expected account number")
-if not sys.stdout.isatty():
+if not sys.stdout.isatty() or not sys.stdin.isatty():
     sys.exit("Use a private interactive terminal")
 if args.command == "disable":
     query = f"UPDATE accounts SET disabled_at=now() WHERE id={args.account}"
 else:
-    raw = secrets.token_bytes(16)
-    digest = hashlib.sha256(raw).hexdigest()
+    if args.command == "test-code":
+        # Never send the short code to a child process or write it to disk.
+        key = subprocess.check_output(
+            ["sudo", "cat", "/var/lib/vuswaterworld-dev/test-login.key"]
+        )
+        if len(key) != 32:
+            sys.exit("Invalid DEV test key")
+        code = getpass.getpass("Mã thử DEV: ").strip().lower()
+        if not re.fullmatch("[0-9a-f]{7}", code):
+            sys.exit("Expected 7 hexadecimal characters")
+        if code != getpass.getpass("Nhập lại: ").strip().lower():
+            sys.exit("Codes do not match")
+        digest = hmac.digest(key, b"vww/dev/test-login/v1:" + code.encode(), "sha256").hex()
+    else:
+        raw = secrets.token_bytes(16)
+        digest = hashlib.sha256(raw).hexdigest()
     value = f"decode('{digest}','hex')"
     query = (
         f"INSERT INTO accounts(code_hash) VALUES({value})"
@@ -69,6 +86,6 @@ account = run(f"BEGIN; {query} RETURNING id; {revoke} COMMIT;")
 if not account:
     sys.exit("Unknown DEV account")
 print("Tài khoản DEV #" + account)
-if args.command != "disable":
+if args.command in ("create", "rotate"):
     print("Chỉ hiện một lần. Gửi riêng cho người chơi.")
     print(raw.hex("-", 4).upper())

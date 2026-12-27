@@ -30,9 +30,17 @@ Lưu số tài khoản cùng thông tin người nhận ở nơi riêng. Gửi m
 
 Mã cũ từng xuất hiện trên đường dẫn API trước khi nâng cấp. Đổi mã sau khi xác định chủ tài khoản nếu nghi ngờ lộ mã. Khi thử riêng ở máy lập trình, dùng `scripts/local-postgres.sh create` cho môi trường local.
 
+## Mã thử rút gọn trên DEV
+
+Chủ game có thể chạy `npm run dev:account -- test-code ID` từ terminal riêng, nhập hai lần 7 ký tự hệ 16. Lệnh thay mã hiện tại, mở khóa và thu hồi phiên giống `rotate`. Không truyền mã qua tham số. Dùng `rotate ID` để quay lại mã ngẫu nhiên. Mã thử ngắn dễ đoán hơn mã ngẫu nhiên dài, chỉ dùng cho dữ liệu thử có thể tạo lại.
+
+Máy chủ chỉ đọc khóa riêng khi vai trò là DEV. Cài đặt mới cần tạo một lần 32 byte ngẫu nhiên bằng bộ sinh của hệ điều hành tại `/var/lib/vuswaterworld-dev/test-login.key`, quyền 0600 thuộc dịch vụ trong StateDirectory 0700, rồi khởi động lại DEV. Giữ khóa ngoài Git và tách khỏi bản sao DB. Thiếu khóa thì chỉ nhận mã dài, sai kích thước thì từ chối khởi động. Khi mất khóa, cấp lại mã dài qua CLI. Không thay khóa trên máy đang phục vụ mà chưa lên kế hoạch cấp lại mã.
+
+Mã ngắn được chuẩn hóa chữ thường, dùng HMAC-SHA256 với tiền tố riêng và khóa của dịch vụ. Cơ sở dữ liệu vẫn lưu một giá trị xác thực trên mỗi tài khoản. Tối đa 5 lượt thử mã ngắn mỗi phút trên tiến trình, trong tổng giới hạn 60 lượt. Local và production chỉ nhận mã ngẫu nhiên dài. Kiểm tra bằng `node scripts/cargo.mjs test -p server`.
+
 ## Quyết định kỹ thuật
 
-- Máy chủ cấp mã ngẫu nhiên 16 byte. Trình duyệt gửi mã trong thân POST JSON qua HTTPS. PostgreSQL chỉ lưu SHA-256 của chuỗi byte ngẫu nhiên. Thiết kế này cần mã do máy sinh đủ dài, không cho người chơi tự đặt mật khẩu ngắn.
+- Luồng thông thường cấp mã ngẫu nhiên 16 byte. Trình duyệt gửi mã trong thân POST JSON qua HTTPS. PostgreSQL chỉ lưu SHA-256 của chuỗi byte ngẫu nhiên. Thiết kế này cần mã do máy sinh đủ dài, không cho người chơi tự đặt mật khẩu ngắn.
 - Phiên có token độc lập 32 byte, thời hạn cố định 30 ngày, tối đa 8 phiên mỗi tài khoản. Cookie `__Host-vww` có Secure, HttpOnly, SameSite=Strict, Path=/ và không đặt Domain. Riêng thử nghiệm local HTTP dùng cookie riêng. Tham khảo [OWASP về quản lý phiên](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) và [thuộc tính cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
 - API đọc tài khoản từ cookie hợp lệ trên máy chủ. Mỗi tab giữ thêm dấu nhận diện phiên trong bộ nhớ. Lệnh của tab cũ không tự chuyển sang tài khoản mới dù trình duyệt đã thay cookie. API không cho phép truy cập khác nguồn qua CORS. Đăng nhập yêu cầu JSON. Máy chủ giới hạn chung 60 yêu cầu đăng nhập mỗi phút trên một tiến trình, không tin IP do trình duyệt tự khai. Cần giới hạn ở proxy theo nguồn đáng tin khi mở rộng ra đông người.
 - Tách quan hệ tài khoản, phiên và dữ liệu mô phỏng. Mỗi tài khoản có tối đa một bản lưu JSONB. Rust luôn đọc trọn thế giới rồi ghi có điều kiện theo phiên bản. Tách từng NPC hoặc vật tư thành bảng riêng sẽ làm tăng số lượt truy vấn trên mỗi bước. Chỉ tách khi có truy vấn độc lập và đo được nhu cầu.

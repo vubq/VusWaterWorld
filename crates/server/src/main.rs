@@ -12,6 +12,7 @@ struct App {
     local: bool,
     review: bool,
     budget: Arc<auth::Budget>,
+    test_login: Option<Arc<auth::TestLogin>>,
     rules: Arc<Balance>,
 }
 
@@ -85,6 +86,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             review,
             local: role == "local",
             budget: Arc::new(auth::Budget::new()),
+            test_login: auth::TestLogin::load(
+                &role,
+                std::path::Path::new("/var/lib/vuswaterworld-dev/test-login.key"),
+            )?
+            .map(Arc::new),
         });
     let app = Router::new()
         .nest("/api", api)

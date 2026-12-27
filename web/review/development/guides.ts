@@ -344,6 +344,10 @@ export const guides: Leaf[] = [
         'Hai tab ghi cùng revision chỉ một tab thành công. Lỗi 409 cần dừng đồng hồ và đọc lại dữ liệu. 401 yêu cầu kiểm tra đăng nhập, 422 cần kiểm tra luật và tham số.',
       ],
       [
+        'Thử đăng nhập trên DEV',
+        'Chủ game có thể thay mã cho tài khoản thử. Khi đổi mã, cần đăng nhập lại. Mã rút gọn chỉ hoạt động trên DEV đã cấu hình, có giới hạn thử riêng. Bản chơi chính giữ mã dài.',
+      ],
+      [
         'Dữ liệu DEV',
         'PostgreSQL dùng schema 1 và dữ liệu thế giới JSON phiên bản 11. Đọc bản 10 khởi tạo hướng ngang, kho chưa có kệ và công trường xây mới. Dữ liệu cũ mở rộng mảng hàng lên 21 loại và bắt đầu với danh sách lưới trống. Giữ ID cũ, nâng định dạng có phiên bản. Kiểm tra bản sao trước thay đổi, gồm kho, NPC, công trường, trạm và hàng đang trôi.',
       ],
