@@ -1,7 +1,8 @@
 # Phiên 2026-12-27-108 · Vật tư trôi so với bè
-- **Trạng thái**: `in_progress`
-- **Mốc Git**: `12fe76c` → chưa commit
-- **Bản dev**: không đổi
+
+- **Trạng thái**: `done`
+- **Mốc Git**: `12fe76c` → `2c9a074` + commit bàn giao
+- **Bản dev**: `/opt/vuswaterworld-dev/releases/20261227-224428`
 - **Tác nhân**: Codex
 
 ## 1. Mục tiêu
@@ -20,5 +21,8 @@
 - Trên bản sao trong `/tmp/vww108`, chạy `node scripts/cargo.mjs test --locked -p simulation --lib measured_flow -- --nocapture`, đọc dữ liệu với `node --input-type=module < /tmp/vww108/measure` tại gốc dự án. 16.151 lượt hết tầm, mũi 3.028, đuôi 3.050, mạn 5.806, ngoài 4.267. 760 lượt gặp mũi rồi sát mạn và kết thúc phía sau. Đường hiển thị có trung vị đỉnh 1,71× và 5,58× trên PC mặc định và xa nhất, 5,48× trên màn dọc mặc định. Chỉ đo toán học, không đo FPS.
 - `npm run check` qua TypeScript, kiến trúc, 38 kiểm tra Node, Rust và Clippy. `npm run build:review` đạt.
 
+- `python tests/smoke_local.py --review` với PostgreSQL tạm qua 1280 × 800, 390 × 844, 844 × 390. `npm run deploy` build và kiểm tra bản sao DEV đạt. Lần đầu nối lúc khởi động chưa sẵn sàng, thử tiếp đạt. REVISION khớp, dịch vụ active. `bash /tmp/vww108/public` đối chiếu HTML và JS trên HTTPS, điều hướng từ lưới qua kế hoạch và lộ trình, tải lại không tràn ngang cả ba khung.
+- Chưa thử cơ chế đề xuất. Gói game giữ nguyên, không phát hành production.
+
 ## 5. Còn dở & Bước tiếp theo
-- Xác minh Info trên DEV, chờ duyệt thay luật.
+- Chờ duyệt mô hình trôi tương đối trước khi sửa cơ chế.
