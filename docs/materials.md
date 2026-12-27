@@ -2,6 +2,8 @@
 
 **Đang chạy** được mô tả dưới đây. **Đề xuất mới để duyệt** có [sổ tay DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/) và [phân tích](design/so-tay.md), độc lập với ID, công thức hiện hành và các thử nghiệm trong `design/economy/`. Khi thiết kế tiếp, ưu tiên quy tắc mới về kiện kín. Chỉ lấy các món bên trong, không vận chuyển hoặc tháo vỏ thùng.
 
+[Ô dự trữ sinh tồn](gameplay.md#ô-dự-trữ-sinh-tồn) áp dụng chung cho ID 4 (bình nước) và 3 (khẩu phần). Dùng `Game::room_for_after` để xét hàng đang về, gồm cả phần giữ cho sản phẩm và tháo dỡ. Không tự trừ số ô đã dùng khỏi dung lượng để quyết định nhận hàng. Mẻ mới phải kiểm tra cả phụ phẩm sau khi rút nguyên liệu.
+
 ![Mười hai model trong game và biểu tượng HUD tương ứng](materials.png)
 
 Mỗi vật rời hoặc liên kết là một món. Kiện kín là điểm lấy hàng ngoài biển. Nhìn hình trên mặt nước, trong lưới hoặc trên ô hành trang đều nhận ra cùng một món. Chạm ô trong **Vùng biển** để xem chi tiết. Mở bảng này không làm đổi vật đang trôi hay dừng đồng hồ.

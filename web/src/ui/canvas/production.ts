@@ -1,7 +1,6 @@
 import { plans } from '../../game/buildCatalog'
-import { crew, structures, storageStackLimit } from '../../game/catalog'
-import { depotInventory, storageSlots } from '../../game/inventory'
-import { siteKey } from '../../game/sites'
+import { crew, structures } from '../../game/catalog'
+import { depotPlan, occupiedSlots, provisions } from '../../game/inventory'
 import { condition } from '../../game/condition'
 import { icons, items } from '../../game/materials'
 import type { Action, Production, Recipe } from '../../game/types'
@@ -45,22 +44,15 @@ function status(s: HudState, o: Production) {
     const missing = bill.find(([i, n]) => stock[i] < n)
     if (missing) return 'Chờ ' + items[missing[0]].toLowerCase()
     // Match the depot reservation for this batch and the other active trays.
-    for (const [item, n] of bill) stock[item] -= n
-    const hold = (recipe: Recipe, qty: number) => {
-      stock[recipe.item] += qty
-      if (recipe.byproduct != null) stock[recipe.byproduct] += qty
-    }
-    hold(o.recipe, size)
-    for (const order of s.g.production) {
-      if (
-        order.loaded ||
-        order.delivery !== null ||
-        (order.worker !== null && s.g.people[order.worker].haul === siteKey(order))
-      )
-        hold(order.recipe, Math.min(order.quantity - order.completed, order.recipe.batch))
-    }
-    if (stock.reduce((n, v, k) => n + Math.ceil(v / storageStackLimit(k)), 0) > storageSlots(s.g))
-      return 'Kho hết chỗ'
+    const { counts, capacity } = depotPlan(s.g)
+    const waterFirst = o.recipe.item === 4 && !counts[4] && !counts[3]
+    for (const [item, n] of bill) counts[item] -= n
+    counts[o.recipe.item] += size
+    if (o.recipe.byproduct != null) counts[o.recipe.byproduct] += size
+    const used = occupiedSlots(counts)
+    if (used > capacity) return 'Kho hết chỗ'
+    if (used + provisions.filter((k) => !counts[k]).length > capacity + Number(waterFirst))
+      return 'Kho giữ ô dự trữ'
   }
   if (s.g.people.every((p) => !p.health || !p.priorities[o.recipe.skill]) && o.assigned === null)
     return 'Chưa bật nghề'
@@ -128,19 +120,17 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
   const recessed =
     net && s.g.buildings.some(([k, , z]) => k === 0 && z * Math.sign(net.z) > Math.abs(net.z))
   const unloading = net?.worker != null ? s.g.people[net.worker] : null
-  const store = net ? depotInventory(s.g) : null
+  const store = net ? depotPlan(s.g) : null
   const blocked =
-    net &&
-    store &&
-    store.used >= store.total &&
-    net.items.length > 0 &&
-    net.items.every(({ item }) => store.counts[item] % storageStackLimit(item) === 0)
+    net && store && net.items.length > 0 && net.items.every(({ item }) => !store.canStore(item))
   const disabled = net && net.items.length > 0 && s.g.people.every((p) => !p.health || !p.priorities[0])
   const msg = net
     ? unloading
       ? crew[unloading.id] + ' · ' + unloading.reason
       : blocked
-        ? 'Kho hết chỗ'
+        ? store.protectedItems.length
+          ? 'Kho giữ ô dự trữ'
+          : 'Kho hết chỗ'
         : disabled
           ? 'Chưa bật Thu gom'
           : net.items.length === 4

@@ -89,7 +89,7 @@ impl Game {
                     .saturating_add(held[k])
                     .saturating_add(self.netted(k));
                 let rule = self.collection[k];
-                if !rule.allows(count) || !p.can_add(k) || self.room_for_after(k, pending) == 0 {
+                if !rule.allows(count) || !p.can_add(k) || self.room_in(k, pending, held) == 0 {
                     return None;
                 }
                 let essential = matches!(k, 3 | 4);
@@ -112,6 +112,33 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{Balance, Collection};
+    #[test]
+    fn last_slot_accepts_only_water_and_respects_stop_even_in_a_parcel() {
+        let mut g = Game {
+            stock: [47 * 99, 1, 1, 0, 0, 0],
+            ..Default::default()
+        };
+        let f = &mut g.objects[0];
+        f.parcel = 2;
+        f.goods.fill(0);
+        f.goods[0] = 1;
+        f.goods[3] = 1;
+        f.goods[4] = 1;
+        let choice = |g: &Game| {
+            g.pickup(
+                &g.people[0],
+                &g.objects[0],
+                &[0; crate::ITEMS],
+                &g.reserved_outputs(),
+            )
+        };
+        assert_eq!(choice(&g), Some(4));
+        g.collection[4] = Collection::Stop;
+        assert_eq!(choice(&g), None);
+        g.stock[0] -= 99;
+        assert_eq!(choice(&g), Some(3));
+    }
+
     #[test]
     fn sealed_parcels_vary_and_survive_partial_pickup() {
         let rules = Balance::load("").unwrap();

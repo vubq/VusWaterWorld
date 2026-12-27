@@ -6,7 +6,7 @@ import { day } from '../../game/time'
 import type { Game } from '../../game/types'
 import type { Chip, HudState, Page, Row } from './types'
 import { colonyPage } from './colony'
-import { depotInventory, items, icons } from '../../game/inventory'
+import { depotPlan, depotInventory, items, icons } from '../../game/inventory'
 import { workStatus, cellName } from './worksite'
 
 const technologyIcons = ['', '', 'science']
@@ -75,20 +75,29 @@ function build({ g, setup, buildGroup }: HudState): Page {
 
 function bag({ g }: HudState): Page {
   const { stacks, used, total } = depotInventory(g)
+  const { protectedItems, blocked } = depotPlan(g)
   const slotCount = Math.max(total, used)
+  const cells = [...stacks]
+  for (const item of protectedItems) cells.push({ item, index: 0, n: 0 })
+  cells.sort((a, b) => a.item - b.item)
   const rows: Row[] = Array.from({ length: slotCount }, (_, j) => {
-    const stack = stacks[j]
+    const stack = cells[j]
     return stack === undefined
       ? { title: '', layout: 'bag-grid' }
       : {
-          title: items[stack.item],
+          title: (stack.n ? '' : 'Giữ chỗ · ') + items[stack.item],
           icon: icons[stack.item],
           key: stack.index ? 'inspect' + stack.item + '-' + stack.index : 'inspect' + stack.item,
           layout: 'bag-grid',
-          value: String(stack.n),
+          value: stack.n ? String(stack.n) : undefined,
+          reserved: !stack.n,
         }
   })
-  return card('bag', rows, { icon: 'bag', text: used + ' / ' + total + ' ô' })
+  return card('bag', rows, {
+    icon: blocked.length ? 'warning' : 'bag',
+    danger: !!blocked.length,
+    text: used + ' / ' + total + ' ô',
+  })
 }
 
 function science({ g, setup }: HudState): Page {

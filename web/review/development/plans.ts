@@ -8,12 +8,65 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'giu-cho',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton', 'thi-cong', 'be'],
+    icon: 'floor',
+    title: 'Giữ chỗ cho nước và khẩu phần',
+    lead: 'Khi hết nước và còn đúng một ô trống, giữ ô cho bình nước giúp 96/96 người sống qua 10 ngày thử, trước đó chỉ còn 6/96. Kho đã kín vẫn cần giải phóng chỗ.',
+    text: [
+      [
+        'Luật trên DEV',
+        'Toàn bè dùng chung một ô cho chồng nước đầu tiên và một ô cho chồng khẩu phần đầu tiên. Có hàng hoặc đã dành chỗ cho sản phẩm của trạm thì dùng chính chồng đó. Thiếu cả hai và chỉ còn một ô thì dành cho nước. Không vứt đồ hay tự bật lại loại đã dừng gom.',
+      ],
+      [
+        'Nhìn trong kho',
+        'Hình mờ kèm khóa là chỗ trống. Chạm để xem và chỉnh thu gom. Số ô đã dùng chỉ tính hàng thật. Khi báo thiếu ô, hãy dùng hết một chồng vật tư hoặc lắp kệ sớm. Dọn một phần chồng đầy chưa giải phóng ô.',
+      ],
+      [
+        'So ba phương án',
+        'Chạy luật cũ, giữ chỗ, rồi giữ chỗ kèm tạm ngừng gom vật liệu phụ khi cạn nhu yếu phẩm. Chọn cách thứ hai. Bè khởi đầu bình thường cho cùng kết quả cả ba cách, 96 người sống, 21.334 lượt xuống nước và 32.616 món thu được.',
+      ],
+      [
+        'Còn vừa đủ chỗ',
+        'Thiếu nước, số sống tăng từ 6 lên 96. Thiếu khẩu phần, từ 3 lên 96. Thiếu cả hai nhưng còn hai ô, từ 0 lên 96. Với luật mới, một nửa số nhóm đã thấy đủ từng loại sau lần lượt 2 giờ 24, 4 giờ 30 và 6 giờ 06 trong game.',
+      ],
+      [
+        'Vừa thiếu vừa xây',
+        'Cạn nước, còn một ô và xây sàn ngay, số sống tăng từ 6 lên 96. Cả hai cách đều xong 32/32 sàn, mốc giữa là 1 giờ. Kho kín, cạn nước và đặt kệ ngay, số sống tăng từ 42 lên 96. Mốc giữa vẫn là 1 giờ 30 để lắp kệ và 9 giờ 39 để thấy nước về.',
+      ],
+      [
+        'Đánh đổi khi đổi việc tự động',
+        'Ở nhóm lắp kệ, tạm ngừng vật liệu phụ đưa mốc nước về xuống 6 giờ 51. Số sống vẫn là 96. Lượt xuống nước giảm từ 20.072 còn 18.463 và số món giảm từ 29.865 còn 28.419, mất 4,84%. Giữ quyền điều phối cho người chơi.',
+      ],
+      [
+        'Giới hạn',
+        'Hết cả hai mà chỉ còn một ô hoặc cạn nước khi kho kín, cả hai trường hợp đều còn 0/96 nếu không can thiệp. Trong 384 lượt kiểm tra lại, dọn 10 ô sau hai ngày ở nhóm kín và khát chỉ cứu được 52/96. Giữ chỗ cũng không giúp nếu nước đến quá muộn. Chưa suy rộng sang bè đông người.',
+      ],
+    ],
+    check:
+      '8 tình huống × 32 hạt giống × 3 cách = 768 lượt. Ba người mỗi nhóm, tối đa 10 ngày. Mốc giữa lấy nhóm thứ 16 trong 32, mỗi bước 3 phút. Ghi lần đầu từng loại thiếu xuất hiện trong kho, có thể ở các thời điểm khác nhau. Tổng hàng và lượt bơi chỉ so giữa các nhóm sống đủ kỳ. So lại 960 lượt tiếp tế và khởi đầu, hai báo cáo giữ nguyên.',
+    links: [
+      ['gameplay/tram/4', 'Kho và kệ'],
+      ['phat-trien/ke-hoach/cai-tao', 'Phép thử trước'],
+      ['gameplay/du-tru', 'Tính dự trữ'],
+    ],
+    sources: [
+      'crates/simulation/tests/reserves.rs',
+      'crates/simulation/src/economy.rs',
+      'web/src/game/inventory.ts',
+      'tests/reserves.py',
+    ],
+  },
+  {
     id: 'cai-tao',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',
     check:
       '32 hạt giống như phép thử khởi đầu × 12 tình huống. Ba người tự gom trong tối đa 10 ngày, dừng khi không còn ai sống. Đếm người mất trên 96 người mỗi tình huống. Mốc giao là bước đầu lượng nước trong kho tăng ròng. Mốc 50% lấy nhóm thứ 16 theo thứ tự giao. Mỗi bước là ba phút trong game.',
     links: [
+      ['phat-trien/ke-hoach/giu-cho', 'Kết quả sau khi giữ ô'],
       ['gameplay/tram/4', 'Lắp kệ kho'],
       ['phat-trien/lo-trinh/be', 'Cải tạo bè'],
       ['phat-trien/ke-hoach/khoi-dau', 'So với bè khởi đầu'],
@@ -27,7 +80,7 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'thi-cong', 'be'],
     title: 'Khi kho đầy mà nước đã cạn',
     icon: 'floor',
-    lead: 'Lắp kệ ngay và chỉ gom bình nước, khẩu phần giúp cả 96 người sống qua 10 ngày thử. Nếu vẫn gom mọi thứ, dù có kệ, chỉ còn 42 người sống. Đổi lại, phải ngừng gom vật liệu xây cho tới khi có dự trữ.',
+    lead: 'Kết quả trước khi giữ ô dự trữ. Lắp kệ ngay và chỉ gom bình nước, khẩu phần giúp cả 96 người sống qua 10 ngày thử. Nếu vẫn gom mọi thứ, dù có kệ, chỉ còn 42 người sống. Đổi lại, phải ngừng gom vật liệu xây cho tới khi có dự trữ.',
     text: [
       [
         'Trở lại nhịp gom bình thường',
@@ -50,8 +103,8 @@ export const plans: Plan[] = [
         'Đặt kệ từ đầu bằng 6 ván và 3 dây. Gom tự động hoặc đặt dự trữ 15 bình cùng cho 9 giờ 39 phút ở mốc 50%, mất 54 người. Dừng gom các vật trôi khác, chỉ giữ nước và khẩu phần, giảm còn 5 giờ 09 phút và không mất ai. Cả ba cách đều có 32/32 nhóm nhập được nước.',
       ],
       [
-        'Đề xuất cần duyệt',
-        'Thử giữ một ô cho nước nếu kho gần đầy và hết chồng bình. Đo cả số chuyến mất, thời gian xây trễ và số người còn sống. Chưa thay ưu tiên mặc định, sức chứa ban đầu hay độ khó.',
+        'Đã đo lại',
+        'Giữ chỗ cho hai chồng đầu tiên cho phép vừa lắp kệ vừa gom bình thường. Xem báo cáo mới để so với luật cũ.',
       ],
     ],
   },
@@ -340,6 +393,23 @@ export const plans: Plan[] = [
     title: 'Chi phí thật của một tấm sắt',
     lead: 'Phương án thu hồi kim loại qua đồ nổi có liên kết, hòm hàng và tháo dỡ. Sắt rời không tự nổi.',
     text: [
+      [
+        'Cần duyệt trước khi đưa vào game',
+        'Có hai bản thiết kế. Sổ mẫu cho ván đóng đinh ra một ván và một bộ đinh sau 6 công. Bàn dùng 4 ván, 2 dây và 1 tre, 26 công. Cách này dễ bắt đầu nhưng phụ thuộc nguồn tre và bỏ qua khâu gom vụn để nắn đinh.',
+      ],
+      [
+        'Kiến nghị thử ván đóng đinh trước',
+        'Theo bản tính cho DEV, một tấm gỗ nhẹ mang vài đầu đinh nhỏ vẫn có thể nổi ở cả năm vùng. Mỗi lượt vớt một tấm. Thay một phần ván thường, giữ nguồn nước và thức ăn. Tại bàn tháo dỡ, nghề Chế tác dùng nêm liền bàn tách một tấm thành 1 ván tàu và 1 sắt vụn trong 6 công. Không cần búa.',
+      ],
+      [
+        'Chi phí thử từ đầu',
+        'Vớt ván, dây dù và can. Dựng bàn ghép tay bằng 6 ván, 2 dây, 1 can và 28 công. Ép 2 can thành 2 tấm nhôm trong 12 công. Dựng bàn tháo dỡ 2×1 bằng 4 ván, 2 dây, 2 tấm nhôm và 28 công. Tách 2 ván đóng đinh rồi nắn 2 vụn thành 1 bộ đinh tại ngàm bàn trong 10 công. Tổng 10 ván, 4 dây, 3 can, 2 ván đóng đinh và 90 công, thu lại 2 ván.',
+      ],
+      [
+        'Thử trước khi mở rộng',
+        'Phải đủ chỗ cho cả hai đầu ra và vẫn giữ ô sinh tồn. Kiểm tra ngắt mẻ, đổi người, tải lại, lưới, thời gian dựng sàn và lượng gỗ thu hồi. Sau khi duyệt nguồn đầu mới cân nhắc dây có móc, phao có đai và lò. Các công thức kim loại dưới đây vẫn là phương án.',
+      ],
+
       [
         'Từ nguồn đến tấm',
         'Theo phương án cơ bản, 3 vụn và 1 than tạo 1 phôi. Cán 2 phôi với 1 than thành 1 tấm. Tổng là 6 vụn và 6 ván qua 3 mẻ than, chưa kể chi phí dựng xưởng.',

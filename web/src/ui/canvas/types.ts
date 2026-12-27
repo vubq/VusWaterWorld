@@ -94,6 +94,7 @@ export interface Chip {
   accent?: boolean
 }
 export interface Row {
+  reserved?: boolean
   breakBefore?: boolean
   keepNext?: boolean
   title: string

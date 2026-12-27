@@ -72,6 +72,8 @@ Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi
 
 **Thu gom** thuộc Kho đồ. Móc trên đầu khung mở lưới mọi loại có thể vớt, kể cả vật tư chưa có trong kho. Chi tiết một chồng cũng mở cùng cửa sổ chỉnh quy tắc. Dùng ô chế độ có hình, hiện bộ chỉnh số riêng cho Giới hạn và Dự trữ. Chỉ nút Áp dụng gửi lệnh. Giữ nguyên trang và chồng khi đóng lớp con. Túi, vật đang trôi và vùng biển giữ vai trò riêng.
 
+**Ô dự trữ** nằm trong lưới kho. Hiện hình mờ với khóa và bỏ số đếm khi có chỗ cho chồng đầu tiên nhưng chưa có hàng. Khi hàng tới, đổi thành ô thường. Khi thiếu chỗ, hiện cảnh báo trên chỉ số sức chứa và ở chi tiết kho. Chạm ô hoặc biểu tượng tài nguyên để xem tình trạng, sau đó mới mở điều phối. Đóng lần lượt trả đúng trang. Dùng `depotPlan` để xét hàng trạm, thu hồi và dung lượng sau tháo. Túi NPC chỉ hiển thị đồ thật.
+
 ### Cấp, thay đồ và cây kỹ năng khi được triển khai
 
 **Giới hạn hiện nay.** DEV có bốn nghề thu gom, xây dựng, chế tác và bếp nước, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.

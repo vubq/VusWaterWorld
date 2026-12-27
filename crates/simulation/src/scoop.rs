@@ -310,6 +310,32 @@ mod tests {
     }
 
     #[test]
+    fn unloading_a_net_uses_the_last_water_slot_without_losing_the_blocked_catch() {
+        let (mut g, r) = fixture();
+        g.stock = [46 * 99, 1, 1, 18, 0, 0];
+        for p in &mut g.people {
+            p.bottles = 0;
+        }
+        let held = || Catch {
+            item: 18,
+            work: 120,
+        };
+        g.scoops[0]
+            .items
+            .extend([held(), Catch { item: 4, work: 0 }]);
+        g.people[0].priorities[0] = 3;
+        for _ in 0..3 {
+            g.apply(Action::Tick { steps: 12 }, &r).unwrap();
+        }
+        assert_eq!(
+            g.qty(4) + g.people.iter().map(|p| p.bottles).sum::<u16>(),
+            1
+        );
+        assert_eq!(g.scoops[0].items, [held()]);
+        assert_eq!(g.scoops[0].worker, None);
+    }
+
+    #[test]
     fn storage_can_block_one_stack_without_stranding_another() {
         let (mut g, r) = fixture();
         g.stock = [46 * 99, 1, 1, 18, 25, 0];

@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Giữ chỗ cho nước và khẩu phần trên DEV
+
+- Kho giữ ô cho chồng đầu tiên của mỗi loại, ưu tiên nước nếu chỉ còn một chỗ và thiếu cả hai. Lưới, trạm và lệnh tháo cũng tính phần dự trữ.
+- Ô trống có khóa mở được chi tiết. Kho báo khi cần giải phóng chỗ. Info so sánh 768 lượt mô phỏng.
+
 ## 2026-12-27 · Cải tạo bè trên DEV
 
 - Xoay bàn và nồi, giao người chuyển công trình hoặc tháo để thu hồi vật tư. Kiểm tra lối đi, kết nối sàn và sức chứa.

@@ -93,6 +93,14 @@ Ngưỡng từ 1 đến 999. Ví dụ kho có 98 ván, một người mang về 
 - **Thân nhiệt** là thang giữ ấm 0–100 trong game. Ở dưới nước và gặp mưa lớn dễ lạnh. NPC lên bè hong khô khi lạnh nhiều. **Thương tích** tăng khi bơi quá sức, quá lạnh hoặc kiệt quệ vì thiếu ăn uống. Nghỉ và ăn uống đủ giúp hồi phục. Thiếu ăn, thiếu nước, mệt, lạnh, bị thương và tinh thần thấp làm chậm công việc. Người qua đời để lại đồ.
 - Từ bản lưu cũ, máy lọc, lưới và bàn nghiên cứu được tháo khi nâng định dạng. Giữ sàn và công trường sàn, hoàn phần đã lắp của công trình dở. Công trình hoàn thành dùng giá gốc vì bản lưu cũ không lưu giá riêng. Xem [API](api.md).
 
+### Ô dự trữ sinh tồn
+
+Kho chung dành chỗ cho chồng bình nước và chồng khẩu phần đầu tiên trên toàn bè. Dùng hết chồng nào thì ô đó chờ cùng loại hàng về. Hình mờ có khóa chỉ chỗ trống. Số lượng cùng bộ đếm ô đã dùng chỉ tính hàng thật. Chạm để xem chi tiết hoặc chỉnh thu gom.
+
+- Nếu thiếu cả hai và chỉ còn một ô trống, nước được giữ chỗ trước. Kho kín vẫn nhận thêm vào chồng dở. Không tự loại hàng cũ. Hãy dùng hết một chồng hoặc lắp kệ trước khi cạn nước.
+- Mẻ đã nhận nguyên liệu và hàng tháo dỡ cũng cần chỗ. Sản phẩm nước, khẩu phần đã được giữ chỗ không tốn thêm ô dự trữ. Lưới còn vật liệu đang chờ vẫn cho dỡ nước nếu vừa chỗ.
+- Quy tắc **Dự trữ** trong Thu gom đặt ngưỡng ưu tiên. Giữ ô không tăng ngưỡng, không đổi ưu tiên và không tự bật lại **Dừng gom**. Xem [kết quả thử trong Info](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/giu-cho).
+
 ### Sửa bè
 
 Vào **Xây dựng → Sửa bè**, chạm dấu trên công trình hoặc ô sàn ghép thêm. Chọn thao tác, xem lượng nguyên liệu, rồi mới xác nhận. Mỗi lần xử lý một lệnh cải tạo. Nhấn dấu thi công để phân công, tạm dừng hoặc hủy.

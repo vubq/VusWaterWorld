@@ -180,7 +180,8 @@ function facilities(id: number) {
           ? '<h4>Kệ kho · 36 công</h4>' +
             bill(rules.rackCost) +
             '<p>Chạm kho → Cải tạo → Lắp kệ. Sức chứa tăng từ 50 lên 75 ô khi lắp xong. Cả kho và kệ cần 16 ván tàu và 7 dây dù, đều có thể vớt. Chuyển kho giữ nguyên kệ. Tháo kho có kệ thu 8 ván và 3 dây.</p>' +
-            link('phat-trien/ke-hoach/cai-tao', 'Khi kho đầy và cạn nước')
+            '<h4>Ô dự trữ</h4><p>Kho chung giữ một chỗ cho chồng nước đầu tiên và một cho khẩu phần. Hình mờ có khóa là ô trống. Đã có chồng thì không giữ thêm ô. Thiếu cả hai mà còn một chỗ thì dành cho nước. Khi thiếu ô, dùng hết một chồng hoặc lắp kệ. Không tự bỏ hàng.</p>' +
+            link('phat-trien/ke-hoach/giu-cho', 'Thử kho chật và thiếu nước')
           : '') +
         '<h4>Thu hồi · ' +
         Math.ceil(b.work / 2) +
@@ -333,7 +334,10 @@ function sea() {
           'Giới hạn',
           'Ngừng khi đủ cả hàng trong lưới, đang về, đã có người nhận và đầu ra đã giữ chỗ.',
         ) +
-        line('Dự trữ', 'Ưu tiên dưới ngưỡng, vẫn có thể vớt khi đã đủ.') +
+        line(
+          'Dự trữ',
+          'Ưu tiên dưới ngưỡng, vẫn có thể vớt khi đã đủ. Việc giữ ô cho nước và khẩu phần độc lập với ngưỡng này. Dừng gom vẫn có hiệu lực.',
+        ) +
         line('Ưu tiên / Dừng', 'Đón trước hoặc bỏ qua. Ngưỡng chọn từ 1–999.'),
     ) +
     places.map((p, i) => card(p, rules.zones[i].map((k) => material(k)).join(''))).join('') +

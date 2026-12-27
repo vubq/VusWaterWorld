@@ -4,6 +4,25 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'giu-o',
+    milestone: '27.12.2026 · DEV',
+    icon: 'floor',
+    title: 'Ô dự trữ sinh tồn',
+    lead: 'Kho giữ chỗ cho bình nước và khẩu phần ngay cả khi vừa dùng hết chồng cuối.',
+    text: [
+      ['Trong kho', 'Hình mờ có khóa cho biết ô trống được giữ. Kho đã kín vẫn giữ hàng cũ.'],
+      [
+        'Khi làm việc',
+        'Gom, dỡ lưới, sản xuất và tháo công trình đều xét cùng giới hạn. Lệnh dừng gom vẫn có hiệu lực.',
+      ],
+    ],
+    check: 'So ba cách trên 768 lượt, chạy lại 384 lượt gián đoạn và so hai báo cáo cũ.',
+    links: [
+      ['phat-trien/ke-hoach/giu-cho', 'So ba cách'],
+      ['gameplay/tram/4', 'Kho đồ'],
+    ],
+  },
+  {
     id: 'doi-cho',
     milestone: '27.12.2026 · DEV',
     icon: 'build',

@@ -180,10 +180,15 @@ export const guides: Leaf[] = [
         'Hình và va chạm',
         'Tạo SVG và model riêng theo mã vật tư, dùng chung atlas. Kiểm tra phần nhô và chìm, khoảng cách, bóng nước, cảnh bơi và vật bị giữ chỗ.',
       ],
+      [
+        'Ô sinh tồn',
+        'Kiểm tra đủ chỗ sau khi trừ đầu vào và cộng mọi đầu ra, kể cả phụ phẩm và hàng tháo dỡ. Giữ chỗ cho chồng nước và khẩu phần đầu tiên trên toàn bè. Lưới, kiện và hàng chờ không được lấy mất ô này. Thử kho cũ đã đầy, ghép chồng dở và chỉ còn một ô. HUD chỉ dự báo theo luật Rust.',
+      ],
     ],
     check:
       'Thử hai NPC cùng lấy, đổi người khi còn hàng, đầy túi, giới hạn kho, vật trôi mất và tải lại dữ liệu cũ.',
     links: [
+      ['phat-trien/ke-hoach/giu-cho', 'Giữ chỗ'],
       ['gameplay/vat-lieu', 'Kho DEV'],
       ['vat-tu', 'Danh mục đề xuất'],
       ['phat-trien/ke-hoach/hau-can', 'Thử hậu cần'],

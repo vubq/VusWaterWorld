@@ -12,8 +12,11 @@ pub(crate) fn pay(stock: &mut [u16], cost: &[u16]) -> Result<(), &'static str> {
     }
     Ok(())
 }
-fn stacks_needed(k: usize, qty: u16) -> usize {
-    usize::from(qty).div_ceil(usize::from(stack_limit(k)))
+fn stacks_needed(k: usize, qty: usize) -> usize {
+    qty.div_ceil(usize::from(stack_limit(k)))
+}
+fn protected_stacks(k: usize, qty: usize) -> usize {
+    stacks_needed(k, qty).max(usize::from(matches!(k, 3 | 4)))
 }
 impl Game {
     // Recover overflow when a depot slot opens. No new loot or XP.
@@ -51,29 +54,46 @@ impl Game {
             .iter()
             .chain(&self.extra)
             .enumerate()
-            .map(|(k, &n)| stacks_needed(k, n))
+            .map(|(k, &n)| stacks_needed(k, usize::from(n)))
             .sum()
     }
     pub fn room_for(&self, k: usize) -> u16 {
         self.room_for_after(k, &[0; crate::ITEMS])
     }
     pub fn room_for_after(&self, k: usize, pending: &crate::Goods) -> u16 {
-        let reserved = self.reserved_outputs();
-        let mut used = 0usize;
-        for (j, &p) in pending.iter().enumerate() {
-            used += stacks_needed(j, self.qty(j).saturating_add(p).saturating_add(reserved[j]));
+        self.room_in(k, pending, &self.reserved_outputs())
+    }
+    pub(crate) fn room_in(&self, k: usize, pending: &crate::Goods, held: &crate::Goods) -> u16 {
+        let capacity = self.available_storage();
+        let committed = |j: usize| usize::from(self.qty(j)) + usize::from(held[j]);
+        let projected = |j: usize| committed(j) + usize::from(pending[j]);
+        let limit = usize::from(stack_limit(k));
+        // Keep existing stacks usable even when an older account is full.
+        // Charge other projected goods first, including promised outputs.
+        let others = Self::protected_slots(projected) - protected_stacks(k, projected(k));
+        let mut slots = capacity
+            .saturating_sub(others)
+            .max(stacks_needed(k, committed(k)));
+        if matches!(k, 3 | 4) && slots == 0 {
+            // Overflow at the temporary landing cannot consume an emergency
+            // slot. If only one slot remains and both stacks are gone, water wins.
+            let real: usize = (0..crate::ITEMS)
+                .map(|j| stacks_needed(j, committed(j)))
+                .sum();
+            let water_first = usize::from(k == 3 && committed(4) == 0);
+            slots = usize::from(real + water_first < capacity);
         }
-        let q = self
-            .qty(k)
-            .saturating_add(pending[k])
-            .saturating_add(reserved[k]);
-        let rem = q % stack_limit(k);
-        let partial = if rem == 0 { 0 } else { stack_limit(k) - rem };
-        let free_slots = self.available_storage().saturating_sub(used);
-        let extra = free_slots
-            .saturating_mul(usize::from(stack_limit(k)))
-            .min(usize::from(u16::MAX)) as u16;
-        partial.saturating_add(extra)
+        (slots * limit)
+            .saturating_sub(projected(k))
+            .min(usize::from(u16::MAX)) as u16
+    }
+
+    // Project input withdrawals and committed products before starting a
+    // batch or removing storage. Two first stacks shared across all depots.
+    pub(crate) fn protected_slots(count: impl Fn(usize) -> usize) -> usize {
+        (0..crate::ITEMS)
+            .map(|k| protected_stacks(k, count(k)))
+            .sum()
     }
     pub(crate) fn goods(&self) -> crate::Goods {
         std::array::from_fn(|k| self.qty(k))

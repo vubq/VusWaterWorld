@@ -34,6 +34,18 @@ export function goodsTile(c: C, r: Row, w: number, h: number, redraw: () => void
   }
   const size = Math.min(w, h)
   c.translate((w - size) / 2, (h - size) / 2)
+  if (r.reserved) {
+    itemSlot(c, size, redraw)
+    c.save()
+    c.globalAlpha = 0.5
+    glyph(c, r.icon!, size * 0.17, size * 0.1, size * 0.66, redraw, ink)
+    c.restore()
+    const radius = size * 0.168
+    dot(c, size - radius - 3, size - radius - 4, radius + 1, brass)
+    dot(c, size - radius - 3, size - radius - 4, radius, deep)
+    glyph(c, 'lock', size - radius * 1.76 - 3, size - radius * 1.76 - 4, radius * 1.52, redraw, pale)
+    return
+  }
   itemSlot(c, size, redraw, r.icon, r.value === undefined ? undefined : Number(r.value))
 }
 

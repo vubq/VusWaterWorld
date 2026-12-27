@@ -116,13 +116,8 @@ impl Game {
         self.storage_slots().saturating_sub(loss)
     }
     fn enough_storage(&self) -> bool {
-        self.reserved_outputs()
-            .iter()
-            .enumerate()
-            .map(|(k, &v)| {
-                (usize::from(self.qty(k)) + usize::from(v)).div_ceil(usize::from(stack_limit(k)))
-            })
-            .sum::<usize>()
+        let held = self.reserved_outputs();
+        Self::protected_slots(|k| usize::from(self.qty(k)) + usize::from(held[k]))
             <= self.available_storage()
     }
 

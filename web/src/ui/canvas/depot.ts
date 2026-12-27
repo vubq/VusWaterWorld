@@ -1,5 +1,5 @@
 import { storageSlotsPerDepot } from '../../game/catalog'
-import { depotCount, depotInventory } from '../../game/inventory'
+import { depotCount, depotPlan, depotInventory } from '../../game/inventory'
 import { storagePlan } from '../assets/storagePlan'
 import { notice } from './notice'
 import {
@@ -59,6 +59,7 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
   const rack = s.depot && g.racks.some(([x, z]) => x === s.depot![1] && z === s.depot![2])
   const depots = Math.max(1, depotCount(g))
   const { used: usedSlots, total: totalSlots, counts } = depotInventory(g)
+  const { blocked, protectedItems } = depotPlan(g)
   const totalUnits = counts.reduce((a, b) => a + b, 0)
   const fillPct = Math.min(100, Math.round((usedSlots / totalSlots) * 100))
 
@@ -80,7 +81,19 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
   f.region(
     'depot-sheet',
     { x, y, w, h },
-    [rack, depots, usedSlots, totalSlots, totalUnits, compact, closeSt, openSt, upgSt],
+    [
+      blocked,
+      protectedItems,
+      rack,
+      depots,
+      usedSlots,
+      totalSlots,
+      totalUnits,
+      compact,
+      closeSt,
+      openSt,
+      upgSt,
+    ],
     (c) => {
       woodFrame(c, 1, 1, w - 2, h - 2, 14, paper)
       const tierLabel = rack ? 'Có kệ' : 'Cấp 1'
@@ -157,7 +170,12 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
         'left',
         w * 0.5,
       )
-      text(c, 'Tổng ×' + totalUnits, w - pad - 12, subY, 12.5, sea, true, 'right', w * 0.44)
+      const note = blocked.length
+        ? 'Thiếu ' + blocked.length + ' ô dự trữ'
+        : protectedItems.length
+          ? 'Giữ ' + protectedItems.length + ' ô'
+          : 'Tổng ×' + totalUnits
+      text(c, note, w - pad - 12, subY, 12.5, blocked.length ? oxide : sea, true, 'right', w * 0.39)
       meter(
         c,
         pad + 12,

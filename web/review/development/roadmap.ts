@@ -21,6 +21,10 @@ export const roadmap: Milestone[] = [
     lead: 'Giữ nước, thức ăn và người trực bè khi thế giới liên tục trôi qua. Đây là nền tảng để thử các chuỗi sản xuất mới.',
     text: [
       [
+        'Kho dự trữ',
+        'Mỗi loại nước và khẩu phần được giữ chỗ cho chồng đầu tiên trên toàn bè. Nếu thiếu cả hai mà chỉ còn một ô thì nước được ưu tiên.',
+      ],
+      [
         'Bắt đầu từ chiếc bè đã ghép',
         'Minh, An và Hải sống trên sàn 5×5. Người chơi chọn việc và lượng cần làm. Từng người tự đi đến nơi, mang hàng và nghỉ theo tình trạng.',
       ],
@@ -36,6 +40,7 @@ export const roadmap: Milestone[] = [
     check:
       'Bắt đầu với kho mặc định, câu và nấu hai phần, uống rồi nạp lại bình. Theo dõi cả hàng trong túi khi đối chiếu với kho.',
     links: [
+      ['phat-trien/ke-hoach/giu-cho', 'Hiệu quả khi giữ chỗ'],
       ['phat-trien/ke-hoach/khoi-dau', 'So thứ tự dựng trạm'],
       ['phat-trien/ke-hoach/van-hanh', 'Thử 576 nhóm vận hành'],
       ['gameplay/bat-dau', 'Khởi đầu'],
@@ -267,6 +272,7 @@ export const roadmap: Milestone[] = [
     check:
       'Tính từ từng món gốc cho một tấm và cả bè. So nhánh ít may mắn với nhánh có kiện hiếm. Không cho nâng đồng loạt trong ngày đầu.',
     links: [
+      ['phat-trien/ke-hoach/sat', 'Hai cách tách ván đóng đinh'],
       ['gameplay/tram/5', 'Gia công nhôm'],
       ['cong-trinh/saw', 'Xẻ gỗ'],
       ['cong-trinh/forge', 'Lò luyện'],

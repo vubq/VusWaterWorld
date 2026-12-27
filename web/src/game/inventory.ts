@@ -1,4 +1,5 @@
-import { storageSlotsPerDepot, storageStackLimit as limitFor } from './catalog'
+import { siteKey } from './sites.ts'
+import { hasCell, storageSlotsPerDepot, storageStackLimit as limitFor } from './catalog'
 import type { Game, Person } from './types'
 
 export function depotCount(g: Game) {
@@ -9,6 +10,41 @@ export function depotCount(g: Game) {
 
 export function storageSlots(g: Game) {
   return Math.max(1, depotCount(g)) * storageSlotsPerDepot + (g.racks?.length ?? 0) * 25
+}
+
+export const provisions = [4, 3] as const
+export const occupiedSlots = (counts: number[]) =>
+  counts.reduce((n, v, k) => n + Math.ceil(v / limitFor(k)), 0)
+
+// Read-only forecast. Match the Rust reservations without counting a tray
+// and its delivery twice, or treating an unfinished shelf as extra capacity.
+export function depotPlan(g: Game) {
+  let capacity = storageSlots(g)
+  const counts = [...g.stock, ...g.extra]
+  const teardown = g.sites.find((s) => s.change?.mode === 'dismantle')
+  if (teardown?.change) {
+    if (teardown.kind === 4)
+      capacity -= storageSlotsPerDepot + (hasCell(g.racks, teardown.x, teardown.z) ? 25 : 0)
+    teardown.change.refund.forEach((n, k) => (counts[k] += n))
+  }
+  for (const order of g.production) {
+    if (
+      order.loaded ||
+      order.delivery !== null ||
+      (order.worker !== null && g.people[order.worker].haul === siteKey(order))
+    ) {
+      const size = Math.min(order.recipe.batch, order.quantity - order.completed)
+      counts[order.recipe.item] += size
+      if (order.recipe.byproduct != null) counts[order.recipe.byproduct] += size
+    }
+  }
+  const free = Math.max(0, capacity - occupiedSlots(counts))
+  const missing = provisions.filter((k) => !counts[k])
+  const protectedItems = missing.slice(0, free)
+  const blocked = missing.slice(free)
+  const canStore = (k: number) =>
+    counts[k] % limitFor(k) !== 0 || free > missing.length || protectedItems.some((i) => i === k)
+  return { counts, capacity, protectedItems, blocked, canStore }
 }
 
 export interface DepotStack {

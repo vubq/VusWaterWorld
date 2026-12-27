@@ -1,5 +1,13 @@
 import { crew, places, storageStackLimit } from '../../game/catalog'
-import { committed, depotInventory, descriptions, icons, inventory, items } from '../../game/inventory'
+import {
+  committed,
+  depotPlan,
+  depotInventory,
+  descriptions,
+  icons,
+  inventory,
+  items,
+} from '../../game/inventory'
 import { ink, sea, text, rule } from './paint'
 import { itemSlot } from './inventorySlots'
 import { detailWindow } from './detailWindow'
@@ -52,6 +60,22 @@ function details(s: HudState, layer: ItemWindow) {
     return { title: 'Vật trôi', n, summary: n ? 'Trên biển  ×' + n : 'Không còn trên biển', note: '' }
   }
   const { stacks, counts } = depotInventory(g)
+  if (!counts[k] && (k === 3 || k === 4)) {
+    const plan = depotPlan(g)
+    if (plan.blocked.includes(k))
+      return {
+        title: 'Kho đồ',
+        n: undefined,
+        summary: 'Thiếu ô dự trữ',
+        note: 'Dùng bớt hàng hoặc lắp kệ kho.',
+      }
+    return {
+      title: 'Kho đồ',
+      n: undefined,
+      summary: plan.counts[k] ? 'Đang chờ giao' : 'Ô dự trữ trống',
+      note: 'Giữ chỗ cho chồng đầu tiên khi hết hàng.',
+    }
+  }
   const total = counts[k]
   const n = stacks.find((a) => a.item === k && a.index === index)?.n ?? 0
   const slots = stacks.filter((a) => a.item === k).length

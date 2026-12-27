@@ -113,6 +113,7 @@ with (
                 ("--review",): "tests/review.py",
                 ("--scoop",): "tests/scoop.py",
                 ("--refit",): "tests/refit.py",
+                ("--reserves",): "tests/reserves.py",
             }.get(tuple(sys.argv[1:]), "tests/smoke.py")], cwd=ROOT, env=env, check=True
         )
     finally:

@@ -390,13 +390,12 @@ impl Game {
         }
         let mut held = self.reserved_outputs();
         o.recipe.outputs(&mut held, o.batch());
-        let used: usize = (0..ITEMS)
-            .map(|k| {
-                usize::from(self.qty(k) - inputs[k] + held[k])
-                    .div_ceil(usize::from(crate::stack_limit(k)))
-            })
-            .sum();
-        used <= self.available_storage()
+        let after = |k: usize| usize::from(self.qty(k) - inputs[k]) + usize::from(held[k]);
+        // If a legacy depot has just one vacancy for two missing stacks,
+        // the still gets the same first-water exception as a direct delivery.
+        let first_water =
+            o.recipe.item == 4 && self.qty(4) == 0 && held[4] == o.batch() && after(3) == 0;
+        Self::protected_slots(after) <= self.available_storage() + usize::from(first_water)
     }
     pub(crate) fn finish_delivery(&mut self, i: usize) {
         let Some(n) = self.production.iter().position(|o| o.delivery == Some(i)) else {
