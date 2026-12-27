@@ -256,7 +256,8 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     if (/^station\d+$/.test(key)) {
       const tile = s.g.buildings.find(
         ([k, x, z]) =>
-          s.setup.recipes.some((r) => r.station === k) && siteKey({ x, z }) === Number(key.slice(7)),
+          (k === 10 || s.setup.recipes.some((r) => r.station === k)) &&
+          siteKey({ x, z }) === Number(key.slice(7)),
       )
       if (!tile) return
       const [kind, x, z] = tile
@@ -349,20 +350,22 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
-    const inspect = /^(item|inspect|cargo|driftItem|regionItem)(\d+)(?:-(\d+))?$/.exec(key)
+    const inspect = /^(item|inspect|cargo|driftItem|netItem|regionItem)(\d+)(?:-(\d+))?$/.exec(key)
     if (inspect) {
       const [, prefix, id, ordinal] = inspect
       const item = Number(id)
       if (!items[item]) return
       if (prefix === 'item') show('bag', key)
       const source =
-        prefix === 'regionItem'
-          ? 'region'
-          : prefix === 'cargo'
-            ? 'pocket'
-            : prefix === 'driftItem'
-              ? 'float'
-              : 'stock'
+        prefix === 'netItem'
+          ? 'net'
+          : prefix === 'regionItem'
+            ? 'region'
+            : prefix === 'cargo'
+              ? 'pocket'
+              : prefix === 'driftItem'
+                ? 'float'
+                : 'stock'
       s.layers.push({
         kind: 'item',
         source,

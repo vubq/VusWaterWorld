@@ -335,7 +335,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Dữ liệu DEV',
-        'PostgreSQL dùng schema 1 và dữ liệu thế giới JSON phiên bản 9. Giữ ID cũ, nâng định dạng có phiên bản. Kiểm tra bản sao trước thay đổi, gồm kho, NPC, công trường, trạm và hàng đang trôi.',
+        'PostgreSQL dùng schema 1 và dữ liệu thế giới JSON phiên bản 10. Dữ liệu cũ mở rộng mảng hàng lên 21 loại và bắt đầu với danh sách lưới trống. Giữ ID cũ, nâng định dạng có phiên bản. Kiểm tra bản sao trước thay đổi, gồm kho, NPC, công trường, trạm và hàng đang trôi.',
       ],
     ],
     check:

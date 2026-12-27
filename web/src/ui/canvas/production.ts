@@ -1,6 +1,6 @@
 import { plans } from '../../game/buildCatalog'
 import { crew, structures, storageStackLimit } from '../../game/catalog'
-import { storageSlots } from '../../game/inventory'
+import { depotInventory, storageSlots } from '../../game/inventory'
 import { siteKey } from '../../game/sites'
 import { condition } from '../../game/condition'
 import { icons, items } from '../../game/materials'
@@ -112,9 +112,10 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
   const { s, redraw } = f
   const { kind } = s.station!
   const o = current(s)
+  const net = s.g.scoops.find((n) => n.x === s.station?.x && n.z === s.station?.z)
   const recipes = s.setup.recipes.filter((r) => r.station === kind)
   const w = Math.min(368, safe.w),
-    h = Math.min(o ? 218 : 186, safe.h)
+    h = Math.min(o || net ? 218 : 186, safe.h)
   const x = side ? safe.x + safe.w - w : Math.round(safe.x + (safe.w - w) / 2)
   f.frame.bottomAnchored = f.h > f.w || f.h < 480
   const y = f.frame.bottomAnchored ? safe.y + safe.h - h : Math.round(safe.y + (safe.h - h) / 2)
@@ -124,18 +125,67 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
   f.hit('close', 'Trở về bè', 0, 0, f.w, f.h, false, 'shield')
   f.hit('', name, x, y, w, h, false, 'shield')
   const a = new Panel(f, { x, y, w, h })
-  const msg = o
-    ? status(s, o)
-    : kind === 6
-      ? 'Tối đa 3 bình mỗi mẻ'
-      : kind === 8
-        ? 'Tối đa 2 cá mỗi mẻ'
-        : kind === 7
-          ? 'Chọn cá để đặt lệnh'
-          : 'Chọn món cần làm'
+  const recessed =
+    net && s.g.buildings.some(([k, , z]) => k === 0 && z * Math.sign(net.z) > Math.abs(net.z))
+  const unloading = net?.worker != null ? s.g.people[net.worker] : null
+  const store = net ? depotInventory(s.g) : null
+  const blocked =
+    net &&
+    store &&
+    store.used >= store.total &&
+    net.items.length > 0 &&
+    net.items.every(({ item }) => store.counts[item] % storageStackLimit(item) === 0)
+  const disabled = net && net.items.length > 0 && s.g.people.every((p) => !p.health || !p.priorities[0])
+  const msg = net
+    ? unloading
+      ? crew[unloading.id] + ' · ' + unloading.reason
+      : blocked
+        ? 'Kho hết chỗ'
+        : disabled
+          ? 'Chưa bật Thu gom'
+          : net.items.length === 4
+            ? 'Đầy · Chờ dỡ hàng'
+            : recessed
+              ? 'Ngoài dòng trôi · Mạn bị khuất'
+              : net.items.length
+                ? 'Chờ người thu gom'
+                : 'Đón vật nhẹ sát mạn'
+    : o
+      ? status(s, o)
+      : kind === 6
+        ? 'Tối đa 3 bình mỗi mẻ'
+        : kind === 8
+          ? 'Tối đa 2 cá mỗi mẻ'
+          : kind === 7
+            ? 'Chọn cá để đặt lệnh'
+            : 'Chọn món cần làm'
   a.paint((c) => {
     woodFrame(c, 1, 1, w - 2, h - 2, 14, paper)
     heading(c, w, 49, icon, name, w - 108, redraw)
+    if (net) {
+      const loading = net.items[0]?.work ?? 0
+      meter(
+        c,
+        20,
+        h - 54,
+        w - 94,
+        loading ? Math.floor(loading / 3) : net.items.length * 25,
+        '#93694c',
+        sea,
+        9,
+      )
+      text(
+        c,
+        loading ? Math.floor(loading / 3) + '%' : net.items.length + ' / 4',
+        w - 16,
+        h - 49,
+        15,
+        sea,
+        true,
+        'right',
+        52,
+      )
+    }
     if (o) {
       meter(c, 20, h - 54, w - 94, progress(o), '#93694c', sea, 9)
       text(c, progress(o) + '%', w - 16, h - 49, 15, sea, true, 'right', 52)
@@ -147,8 +197,26 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
     dot(c, 24, 23, 15, '#be482d')
     glyph(c, 'close', 13, 12, 22, redraw, pale)
   })
-  const sideLen = Math.min(78, (w - 50) / 3, h - 101)
-  const gap = sideLen + 12
+  const slots = net ? 4 : Math.max(3, recipes.length)
+  const spacing = slots > 3 ? 6 : 12
+  const sideLen = Math.min(78, (w - 24 - (slots - 1) * spacing) / slots, h - (o || net ? 129 : 101))
+  const gap = sideLen + spacing
+  if (net)
+    for (let i = 0; i < 4; i++) {
+      const bx = (w - sideLen) / 2 + (i - 1.5) * gap
+      const k = net.items[i]?.item
+      if (k == null)
+        a.paint((c) => {
+          c.save()
+          c.translate(bx, 61)
+          itemSlot(c, sideLen, redraw)
+          c.restore()
+        })
+      else
+        a.button('netItem' + k + '-' + i, items[k], bx, 61, sideLen, sideLen, (c) =>
+          itemSlot(c, sideLen, redraw, icons[k]),
+        )
+    }
   recipes.forEach((r, i) => {
     const active = o?.recipe.item === r.item
     const bx = (w - sideLen) / 2 + (i - (recipes.length - 1) / 2) * gap
@@ -167,7 +235,7 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
       !!o && !active,
     )
   })
-  a.finish('station', [kind, msg, o])
+  a.finish('station', [kind, msg, o, net])
   f.frame.tabKeys = f.frame.hits.filter((h) => !h.kind && !h.disabled).map((h) => h.key)
 }
 

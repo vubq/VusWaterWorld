@@ -60,7 +60,7 @@ def exercise(d):
     setup(d)
     d.p.wait_for_timeout(350)
     d.screen("stations")
-    for kind, item in [(7,15),(8,3),(9,0),(9,14)]:
+    for kind, item in [(7,15),(8,3),(9,0),(9,14),(9,18),(9,6)]:
         station(d, kind)
         d.key(f"recipe{item}")
         check_layout(d)

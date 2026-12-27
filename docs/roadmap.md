@@ -26,7 +26,7 @@ Trận đại hồng thủy tràn đến từ một chiều không gian khác v�
 
 ## Mốc đang chơi được
 
-Production vẫn ở 0.1.0. Trên DEV, ba người sáng lập tự thu gom, vận chuyển, thi công, chế tác và vận hành trạm. [Luật chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay) gồm vật rời, ván chằng, ba cỡ kiện, bảy mẫu xây và chín lệnh sản xuất. Thức ăn, nước và nhiên liệu chia sẻ thời gian lao động. Chưa áp dụng toàn bộ danh mục đề xuất.
+Production vẫn ở 0.1.0. Trên DEV, ba người sáng lập tự thu gom, vận chuyển, thi công, chế tác và vận hành trạm. [Luật chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay) gồm vật rời, vật liên kết, bốn loại kiện, tám mẫu xây và mười một công thức. [Lưới mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can) tự giữ hàng, NPC dỡ và giao kho. Thức ăn, nước và nhiên liệu chia sẻ thời gian lao động. Chưa áp dụng toàn bộ danh mục đề xuất.
 
 Dân số tương lai phụ thuộc chỗ ở trên bè. Cứu người ngẫu nhiên, hạng và sở trường, sinh sản và tuổi cần thiết kế riêng. Trước khi chỉnh cân bằng dài hạn, thử nhu cầu theo tuổi, số người đang làm, số người phụ thuộc, thời gian kéo hàng và giới hạn từng trạm. [Tính dự trữ](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/du-tru) hiện chỉ ước lượng nhóm người lớn.
 
@@ -38,7 +38,7 @@ Thứ tự phát triển chỉ dành cho đội dự án. [Đề xuất tài ngu
 
 | Giai đoạn | Trạng thái trên DEV |
 | --- | --- |
-| 1–3 | JSON 9, hồ sơ và túi, vật trôi, bơi, điều phối, vận chuyển và sàn theo tiến độ |
+| 1–3 | JSON 10, hồ sơ và túi, vật trôi, bơi, điều phối, vận chuyển và sàn theo tiến độ |
 | 4 | Tách bộ tính công, vật tư theo mốc và đóng góp. Trạm nhận lệnh theo số lượng, giữ chỗ đầu ra, giao hàng và cho phép đổi người |
 | 5 | Khẩu phần, tự tiếp tế và nghỉ. Vớt đồ, câu, nấu, ngưng tụ và chế nhiên liệu. Hộp dữ liệu phục vụ giải mã |
 | 6 | Tách riêng theo yêu cầu. Chưa thêm dân, hạng, LV và phân điểm |

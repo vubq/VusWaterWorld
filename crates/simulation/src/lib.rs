@@ -16,7 +16,9 @@ pub use parcels::PARCELS;
 mod policy;
 pub use policy::Collection;
 mod salvage;
+mod scoop;
 mod tasks;
+pub use scoop::Scoop;
 mod voyage;
 mod wellbeing;
 pub use catalog::{BUILDABLE, PROFESSIONS, Profession, STORAGE_SLOTS, footprint, stack_limit};
@@ -28,7 +30,7 @@ pub use balance::Balance;
 pub use construction::Site;
 pub use crew::Person;
 pub use economy::Stock;
-pub const ITEMS: usize = 18;
+pub const ITEMS: usize = 21;
 pub type Goods = [u16; ITEMS];
 use economy::pay;
 
@@ -131,6 +133,8 @@ pub struct Game {
     #[serde(default)]
     pub production: Vec<Production>,
     #[serde(default)]
+    pub scoops: Vec<Scoop>,
+    #[serde(default)]
     pub gear: Vec<Gear>,
     #[serde(default)]
     pub objects: Vec<Float>,
@@ -163,6 +167,7 @@ impl Default for Game {
             people: (0..3).map(Person::new).collect(),
             extra: [0; ITEMS - 6],
             production: vec![],
+            scoops: vec![],
             gear: vec![],
             objects: salvage::initial(),
             serial: 12,
@@ -301,6 +306,7 @@ impl Game {
                 person.branches.resize(catalog::SKILLS, 0)
             }
         }
+        self.validate_scoops()?;
         self.people.sort_by_key(|p| p.id);
         if self
             .people

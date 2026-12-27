@@ -22,6 +22,9 @@ const RESOURCES: [&str; simulation::ITEMS] = [
     "fish",
     "lashed",
     "twig",
+    "mesh",
+    "snag",
+    "reedbundle",
 ];
 
 fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {

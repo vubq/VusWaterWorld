@@ -21,25 +21,32 @@ export function availableCells(tiles: Tile[], kind: number, sites: Site[] = []) 
   for (const site of sites) markFootprint(occupied, site.kind, site.x, site.z)
   const floor = (x: number, z: number) => starter(x, z) || floors.has(cell(x, z))
   const [fw, fd] = footprint(kind)
-  const waterfront = (k: number) => k === 6 || k === 7
+  const waterfront = (k: number) => k === 6 || k === 7 || k === 10
   const inlets = (k: number, x: number, z: number, blocked?: number) =>
-    (k === 7
-      ? [
-          [x - 1, z],
-          [x + 1, z],
-          [x, z - 1],
-          [x, z + 1],
-        ]
-      : [
-          [x - 1, z],
-          [x + 2, z],
-          [x, z - 1],
-          [x + 1, z - 1],
-          [x, z + 1],
-          [x + 1, z + 1],
-        ]
-    ).some(([a, b]) => !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked)
-  const pots = [...tiles, ...sites.map(({ kind, x, z }) => [kind, x, z])].filter(([k]) => waterfront(k))
+    k === 10
+      ? Math.abs(z) >= 2 &&
+        [x, x + 1].every((a) => {
+          const b = z + Math.sign(z)
+          return !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked
+        })
+      : (k === 7
+          ? [
+              [x - 1, z],
+              [x + 1, z],
+              [x, z - 1],
+              [x, z + 1],
+            ]
+          : [
+              [x - 1, z],
+              [x + 2, z],
+              [x, z - 1],
+              [x + 1, z - 1],
+              [x, z + 1],
+              [x + 1, z + 1],
+            ]
+        ).some(([a, b]) => !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked)
+  const planned = [...tiles, ...sites.map(({ kind, x, z }) => [kind, x, z])]
+  const pots = planned.filter(([k]) => waterfront(k))
   const result: [number, number][] = []
   for (let x = -limit; x <= limit; x++)
     for (let z = -limit; z <= limit; z++) {
@@ -49,6 +56,7 @@ export function availableCells(tiles: Tile[], kind: number, sites: Site[] = []) 
           result.push([x, z])
         continue
       }
+      if (kind === 10 && planned.some(([k, , a]) => k === 0 && a * Math.sign(z) > Math.abs(z))) continue
       let fits = true
       for (let dx = 0; dx < fw && fits; dx++)
         for (let dz = 0; dz < fd && fits; dz++) {

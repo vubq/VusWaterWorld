@@ -118,6 +118,26 @@ pub const RECIPES: &[Recipe] = &[
         batch: 1,
         work: 5,
     },
+    Recipe {
+        station: SPLIT,
+        item: 18,
+        skill: CRAFT,
+        input: Some(19),
+        unit: None,
+        byproduct: Some(8),
+        batch: 1,
+        work: 8,
+    },
+    Recipe {
+        station: SPLIT,
+        item: 6,
+        skill: CRAFT,
+        input: Some(20),
+        unit: None,
+        byproduct: Some(1),
+        batch: 1,
+        work: 6,
+    },
 ];
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]

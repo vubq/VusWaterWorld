@@ -14,6 +14,7 @@ export const plans: Readonly<Record<number, Plan>> = {
   6: { icon: 'still', group: 'device' },
   7: { icon: 'rod', group: 'device' },
   8: { icon: 'stove', group: 'device' },
+  10: { icon: 'scoop', group: 'device' },
   9: { icon: 'split', group: 'device' },
 }
 export const inGroup = (kind: number, group: BuildGroup) =>

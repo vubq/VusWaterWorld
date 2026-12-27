@@ -9,6 +9,7 @@ export interface Person {
   water: [number, number]
   target: number | null
   packages: number
+  net_haul: boolean
   returning: boolean
   swimming: boolean
   resting: boolean
@@ -97,6 +98,7 @@ export interface Production {
   work: number
 }
 export interface Game {
+  scoops: { x: number; z: number; worker: number | null; items: { item: number; work: number }[] }[]
   production: Production[]
   collection: CollectionRule[]
   sites: Site[]

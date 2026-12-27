@@ -48,7 +48,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       const costH = Math.min(45, (h - 176) / rows)
       const top = h - 66 - costH * rows
       const cy = (top + 30) / 2
-      const size = Math.min(w * 0.36, (top - 73) / 0.8)
+      const size = Math.min(w * 0.36, (top - 82) / 0.8)
       illustration(c, icon, 12, cy - size * 0.4, size, redraw)
       const left = size + 23
       text(
@@ -64,8 +64,10 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
                 : kind === 8
                   ? 'Nấu cá thành khẩu phần.'
                   : kind === 9
-                    ? 'Tách ván, bện dây, bó cành.'
-                    : 'Đun nước biển thành nước uống.',
+                    ? 'Tách đồ buộc và lưới.'
+                    : kind === 10
+                      ? 'Hứng tối đa 4 món nhẹ.'
+                      : 'Đun nước biển thành nước uống.',
         left,
         cy - 11,
         16,
@@ -86,7 +88,9 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
                 ? '1 ô trống sát mặt biển.'
                 : kind === 8
                   ? 'Đặt trên 1 ô sàn trống.'
-                  : 'Đặt trên 2 ô sàn ngang.',
+                  : kind === 10
+                    ? '2 ô ngang sát mạn ngoài.'
+                    : 'Đặt trên 2 ô sàn ngang.',
         left,
         cy + 11,
         14,
@@ -98,7 +102,7 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       rule(c, 15, top - 28, w - 30, '#d3ae76')
       text(c, 'Nguyên liệu', 16, top - 12, 15, ink, true)
       text(c, 'Có / Cần', w - 16, top - 12, 13, sea, true, 'right')
-      const cols = Math.min(3, costs.length || 1)
+      const cols = Math.ceil(costs.length / rows) || 1
       const step = (w - 26) / cols
       costs.forEach(({ i, need, have }, j) => {
         const x = 13 + (j % cols) * step

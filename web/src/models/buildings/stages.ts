@@ -14,6 +14,7 @@ import { workbench } from './workbench'
 import { crafting } from './crafting'
 import { rod } from './rod'
 import { stove } from './stove'
+import { scoop } from './scoop'
 import { split } from './split'
 import { still } from './still'
 import { storage } from './storage'
@@ -31,6 +32,7 @@ export const plans = {
   'buildings/rod': rod,
   'buildings/stove': stove,
   'buildings/split': split,
+  'buildings/scoop': scoop,
 } satisfies Record<Exclude<Id, 'raft/floor'>, Assembly> & { 'raft/floor': typeof floorPlan }
 
 type Source = { mesh: T.Mesh; ends: number[] }
@@ -112,7 +114,9 @@ export function segment(kind: number, from: number, to: number, x = 0, z = 0) {
   const id = buildingIds[kind]
   const custom = imported(id, from, to)
   if (custom) return custom
-  return builtIn(id, from, to, x, z)
+  const group = builtIn(id, from, to, x, z)
+  if (kind === 10 && z < 0) group.scale.z = -1
+  return group
 }
 
 const guides = new Map<string, T.Mesh>()
@@ -125,7 +129,7 @@ export function siteGuides(kind: number, stocked = false) {
     const [hx, hz] =
       kind === 4
         ? [depotHalf[0] - 0.034, depotHalf[1] - 0.034]
-        : kind === 5 || kind === 6 || kind === 9
+        : kind === 5 || kind === 6 || kind === 9 || kind === 10
           ? [0.71, 0.29]
           : [span, span]
     guides.set(key, rigging(floating, hx, hz))

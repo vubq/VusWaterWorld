@@ -9,6 +9,16 @@ import type { HudState, ItemWindow, Rect } from './types'
 function details(s: HudState, layer: ItemWindow) {
   const { g } = s,
     { source, item: k, index } = layer
+  if (source === 'net') {
+    const net = g.scoops.find((n) => n.x === s.station?.x && n.z === s.station?.z)
+    const n = net?.items.filter((v) => v.item === k).length ?? 0
+    return {
+      title: 'Lưới đón vật trôi',
+      n,
+      summary: n ? 'Trong lưới  ×' + n : 'Đã dỡ khỏi lưới',
+      note: 'Hàng được chuyển về kho sau khi dỡ.',
+    }
+  }
   if (source === 'region') {
     return {
       title: places[g.zone],

@@ -567,7 +567,7 @@ test('each active plan has a single build group and a catalogue icon', () => {
   const select = (group) => kinds.filter((kind) => inGroup(kind, group))
   assert.deepEqual(select('all'), kinds)
   assert.deepEqual(select('structure'), [0, 4])
-  assert.deepEqual(select('device'), [5, 6, 7, 8, 9])
+  assert.deepEqual(select('device'), [5, 6, 7, 8, 9, 10])
   assert.deepEqual(select('decor'), [])
   for (const kind of kinds) {
     assert.ok(plans[kind].icon)
@@ -582,4 +582,21 @@ test('One-tile fishing station needs a free side even before it is complete', ()
   assert.equal(has(availableCells([], 0, [{ kind: 7, x: 0, z: 2 }]), 0, 3), false)
   assert.equal(has(availableCells([[7, 0, 2]], 0), 0, 3), false)
   assert.ok(has(availableCells([[8, 0, 2]], 0), 0, 3))
+})
+
+test('rail nets span two parallel rim cells and reserve both inlets through construction', () => {
+  const options = availableCells([], 10)
+  assert.equal(options.length, 8)
+  assert.ok(availableCells([[0, -2, 3]], 10).every(([, z]) => z < 0))
+  assert.ok(availableCells([], 10, [{ kind: 0, x: -2, z: -3 }]).every(([, z]) => z > 0))
+  assert.ok(options.every(([, z]) => Math.abs(z) === 2))
+  for (const z of [-2, 2]) {
+    const water = 3 * Math.sign(z)
+    for (const x of [0, 1]) {
+      const hasFloor = (list) => list.some(([a, b]) => a === x && b === water)
+      assert.ok(!hasFloor(availableCells([[10, 0, z]], 0)))
+      assert.ok(!hasFloor(availableCells([], 0, [{ kind: 10, x: 0, z }])))
+      assert.ok(!availableCells([[0, x, water]], 10).some(([a, b]) => a === 0 && b === z))
+    }
+  }
 })

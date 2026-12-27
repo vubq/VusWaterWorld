@@ -9,8 +9,9 @@ pub const STILL: usize = 6;
 pub const ROD: usize = 7;
 pub const STOVE: usize = 8;
 pub const SPLIT: usize = 9;
+pub const SCOOP: usize = 10;
 pub fn waterfront(k: usize) -> bool {
-    matches!(k, STILL | ROD)
+    matches!(k, STILL | ROD | SCOOP)
 }
 // Profile storage follows stable IDs, including gaps for retired professions.
 pub const SKILLS: usize = {
@@ -31,16 +32,16 @@ pub const STORAGE_SLOTS: usize = 50;
 pub const fn stack_limit(k: usize) -> u16 {
     match k {
         15 => 10,
-        16 => 5,
-        17 => 20,
+        16 | 19 | 20 => 5,
+        17 | 18 => 20,
         _ => 99,
     }
 }
-pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE, BENCH, STILL, ROD, STOVE, SPLIT];
+pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE, BENCH, STILL, ROD, STOVE, SPLIT, SCOOP];
 pub const fn footprint(kind: usize) -> (i16, i16) {
     match kind {
         STORAGE => (2, 2),
-        BENCH | STILL | SPLIT => (2, 1),
+        BENCH | STILL | SPLIT | SCOOP => (2, 1),
         _ => (1, 1),
     }
 }

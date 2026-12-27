@@ -57,7 +57,8 @@ impl Game {
         p.priorities[skill] = level;
         // Explicit site orders survive a change to automatic job selection.
         if level == 0
-            && ((skill == SALVAGE && p.target.is_some())
+            && ((skill == SALVAGE
+                && (p.target.is_some() || self.scoops.iter().any(|s| s.worker == Some(i))))
                 || self.production.iter().any(|o| {
                     o.recipe.skill == skill && o.worker == Some(i) && o.assigned != Some(i)
                 })
@@ -118,6 +119,7 @@ impl Game {
         let mut incoming = self
             .qty(item)
             .saturating_add(self.incoming(false)[item])
+            .saturating_add(self.netted(item))
             .saturating_add(self.reserved_outputs()[item]);
         for i in 0..self.people.len() {
             if let Some(slot) = self.people[i].target

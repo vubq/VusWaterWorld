@@ -13,7 +13,7 @@ pub struct Snapshot {
 }
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
-pub const FORMAT: i64 = 9;
+pub const FORMAT: i64 = 10;
 
 pub async fn open(role: &str, check: Option<&str>) -> Result<PgPool, Error> {
     if !matches!(role, "dev" | "production" | "local") {
@@ -64,7 +64,12 @@ pub async fn verify_environment(db: &PgPool, role: &str) -> Result<(), Error> {
 pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
     match format {
         1..=FORMAT => {
-            let mut game: Game = if format < 9 {
+            let mut game: Game = if format < 10 {
+                let width = match format {
+                    1..=7 => 12,
+                    8 => 15,
+                    _ => 18,
+                };
                 // Only widen the old inventory fields. Drift still has twelve slots.
                 let mut old: serde_json::Value = serde_json::from_str(data)?;
                 let widen = |v: &mut serde_json::Value, from: usize, to: usize| {
@@ -75,10 +80,10 @@ pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
                     }
                 };
                 if let Some(v) = old.get_mut("extra") {
-                    widen(v, if format < 8 { 6 } else { 9 }, simulation::ITEMS - 6);
+                    widen(v, width - 6, simulation::ITEMS - 6);
                 }
                 if let Some(a) = old.get_mut("collection").and_then(|v| v.as_array_mut())
-                    && a.len() == 12
+                    && a.len() == if format < 9 { 12 } else { 18 }
                 {
                     a.resize(simulation::ITEMS, serde_json::json!({"mode":"auto"}));
                 }
@@ -88,14 +93,18 @@ pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
                             match field {
                                 "objects" => {
                                     if let Some(v) = row.get_mut("goods") {
-                                        widen(v, 12, simulation::ITEMS);
+                                        widen(
+                                            v,
+                                            if format < 9 { 12 } else { 18 },
+                                            simulation::ITEMS,
+                                        );
                                     }
                                 }
                                 "production" => {
                                     if let Some(v) = row.get_mut("supplied") {
-                                        widen(v, 15, simulation::ITEMS);
+                                        widen(v, width, simulation::ITEMS);
                                     }
-                                    if row["recipe"]["station"] == 6 {
+                                    if format < 9 && row["recipe"]["station"] == 6 {
                                         row["recipe"]["unit"] = 7.into();
                                     }
                                 }
@@ -104,7 +113,7 @@ pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
                                         if let Some(v) = row.get_mut(k) {
                                             widen(
                                                 v,
-                                                if format < 8 { 6 } else { 15 },
+                                                if format < 8 { 6 } else { width },
                                                 simulation::ITEMS,
                                             );
                                         }
@@ -112,20 +121,12 @@ pub fn decode(format: i64, data: &str) -> Result<Game, Error> {
                                 }
                                 "people" => {
                                     if let Some(v) = row.get_mut("cargo") {
-                                        widen(
-                                            v,
-                                            if format < 8 { 12 } else { 15 },
-                                            simulation::ITEMS,
-                                        );
+                                        widen(v, width, simulation::ITEMS);
                                     }
                                 }
                                 _ => {
                                     if let Some(v) = row.get_mut(2) {
-                                        widen(
-                                            v,
-                                            if format < 8 { 12 } else { 15 },
-                                            simulation::ITEMS,
-                                        );
+                                        widen(v, width, simulation::ITEMS);
                                     }
                                 }
                             }
@@ -234,7 +235,7 @@ mod tests {
             p["xp"][4] = 47.into();
         }
         let g = decode(7, &v.to_string()).unwrap();
-        assert_eq!(g.extra, [3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(g.extra, [3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
         assert_eq!(g.people[0].cargo[11], 1);
         assert_eq!(g.drops[0].2, g.people[0].cargo);
         assert_eq!(&g.people[0].xp[4..], &[47, 0, 0]);
@@ -332,4 +333,41 @@ fn format_eight_preserves_inflight_batches_and_float_policies() {
     recipe.remove("unit");
     recipe.remove("byproduct");
     assert_eq!(decode(8, &old.to_string()).unwrap(), game);
+}
+
+#[cfg(test)]
+#[test]
+fn format_nine_retains_cargo_claims_orders_and_parcels() {
+    let mut g = Game::default();
+    let r = simulation::Balance::load("").unwrap();
+    g.apply(
+        simulation::Action::Build {
+            kind: 0,
+            x: 3,
+            z: 0,
+        },
+        &r,
+    )
+    .unwrap();
+    g.extra[11] = 7;
+    g.people[1].cargo[16] = 1;
+    g.objects[2].parcel = 2;
+    g.objects[2].goods[4] = 2;
+    g.drops.push((0, 2, g.objects[2].goods));
+    g.collection[16] = simulation::Collection::Limit(9);
+    let mut v = serde_json::to_value(&g).unwrap();
+    v.as_object_mut().unwrap().remove("scoops");
+    v["extra"].as_array_mut().unwrap().truncate(12);
+    v["collection"].as_array_mut().unwrap().truncate(18);
+    for p in v["people"].as_array_mut().unwrap() {
+        p["cargo"].as_array_mut().unwrap().truncate(18);
+    }
+    for p in v["objects"].as_array_mut().unwrap() {
+        p["goods"].as_array_mut().unwrap().truncate(18);
+    }
+    for key in ["cost", "spent", "supplied"] {
+        v["sites"][0][key].as_array_mut().unwrap().truncate(18);
+    }
+    v["drops"][0][2].as_array_mut().unwrap().truncate(18);
+    assert_eq!(decode(9, &v.to_string()).unwrap(), g);
 }

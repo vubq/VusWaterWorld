@@ -13,6 +13,30 @@ export function stationWork(deck: T.Group) {
   function sync(g: Game) {
     hot.length = 0
     const live = new Set<number>()
+    for (const net of g.scoops ?? []) {
+      if (!net.items.length) continue
+      const k = siteKey(net)
+      live.add(k)
+      const stamp = 'net:' + net.items.map((c) => c.item).join('.')
+      const prior = active.get(k)
+      if (prior?.stamp === stamp) continue
+      prior?.group.removeFromParent()
+      const group = new T.Group()
+      group.position.set(net.x + 0.5, 0, net.z)
+      net.items.forEach(({ item }, i) => {
+        const piece = driftModel(item)
+        piece.scale.setScalar(0.39)
+        piece.position.set(
+          (i % 2 ? 1 : -1) * 0.275,
+          i < 2 ? 0.09 : -0.02,
+          Math.sign(net.z) * (i < 2 ? 0.34 : 0.77),
+        )
+        piece.rotation.y = 0.45 + i * 1.45
+        group.add(piece)
+      })
+      deck.add(group)
+      active.set(k, { group, stamp })
+    }
     for (const o of g.production) {
       if (!o.loaded || o.recipe.station === 7) continue
       const k = siteKey(o)

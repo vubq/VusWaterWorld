@@ -44,37 +44,38 @@ export const plans: Plan[] = [
   {
     id: 'hau-can',
     date: '2026-12-27',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['kien', 'luoi', 'be'],
     icon: 'net',
-    title: 'Nên thử gì sau vòng sinh tồn?',
-    lead: 'Ưu tiên đề xuất là thử hậu cần và lưới mạn trên quy mô nhỏ trước khi tăng số dân hoặc thêm nhiều loại hàng nặng.',
+    title: 'Lưới mạn và hậu cần thu gom',
+    lead: 'Hai lưới giảm 21,8% thời gian bơi và 23% số lần xuống nước. Nhóm chỉ thu gom giao ít hơn 6,3% số món trong năm ngày.',
     text: [
       [
-        'Điểm nghẽn',
-        'Một người ở lại bè. Hai người còn lại vừa phải bơi vừa phải cấp vật tư cho trạm. Thêm nhiều hàng nổi có thể tăng số món bị bỏ lỡ mà không tăng hàng giao về.',
+        'Phạm vi đã triển khai',
+        'Mắt lưới rách nổi nhờ nút bấc. Phao vướng lưới và bó tre buộc cho cả vật liệu chính lẫn phụ phẩm. Hòm ngư cụ rút hàng một lần. Cả năm vùng đều có các nguồn này từ đầu. Lưới hứng theo vị trí. Hàng đi qua bốn nơi có thể kiểm tra riêng gồm biển, lưới, túi và kho.',
       ],
       [
-        'Hai lựa chọn',
-        'Mở rộng bảng hàng trước sẽ tăng độ đa dạng nhưng khó tách nguyên nhân tắc kho. Thử lưới trước giúp đo công được giải phóng, đổi lại cần giải quyết tranh chấp giữa lưới và người bơi.',
+        'Vì sao gom theo chuyến',
+        'Bản thử dỡ từng món với 6 công làm lượng nhập kho giảm 8,1% khi dùng hai lưới. Bản DEV giảm còn 3 công mỗi món, gom tối đa ba món tại cùng lưới nếu còn tải và kho còn chỗ. Công dỡ gắn với từng món khi đổi người.',
       ],
       [
-        'Thứ tự thử',
-        'Đo lượt giao và công bơi ở cùng hạt giống. Thử một lưới với giới hạn chứa, giao NPC dỡ hàng. Đo lại khi kho đầy, hai lưới liền nhau và người nhận hàng đổi ca. Sau đó thử nẹp kim loại, tời và nâng sàn.',
+        'Đo trên cùng 32 hạt giống',
+        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 55.716 và 50.036 bước người. Số lần xuống nước là 10.751, 9.346 và 8.280. Tổng số món giao kho là 16.327, 15.774 và 15.306. Không nhóm nào mất người.',
       ],
       [
-        'Cần duyệt',
-        'Chọn giới hạn chứa và cách dỡ lưới. Có cho nhiều người phối hợp kéo hàng nặng trước khi làm được tời? Chưa thêm lệnh hay thay đổi công thức DEV.',
+        'Giới hạn và bước tiếp',
+        'Các nhóm dùng cùng hạt giống khởi đầu. Thời điểm lấy hàng thay đổi các lượt sinh vật tư tiếp theo. Chưa tính công dựng lưới hoặc giao thêm việc ở trạm. Cần thử nhóm vừa câu, nấu, đun vừa thu gom, đo tồn nước và số mẻ hoàn tất trước khi cân lại nguồn ăn uống. Tời, máy và bảo trì còn chờ duyệt.',
       ],
     ],
     check:
-      'So lượng hàng thực nhập, phút lao động tiết kiệm, thời gian thiếu nước và số vật trôi mất. Đối chiếu từng ID để phát hiện trùng hàng.',
+      'Chạy paired_scoop_sweep ở chế độ release. Thử lưới đầy, hai lưới cùng dòng, đổi người và tải lại khi dỡ dở. Kiểm tra hàng đã rời biển chỉ được cộng một lần khi giao.',
     links: [
-      ['cong-trinh/scoop', 'Thiết kế lưới'],
-      ['cong-trinh/winch', 'Thiết kế tời'],
+      ['gameplay/tram/10', 'Cách đặt và dỡ lưới'],
+      ['gameplay/tram/9', 'Bàn tháo dỡ'],
       ['gameplay/bien', 'Luật thu gom'],
+      ['cong-trinh/winch', 'Thiết kế tời'],
     ],
-    sources: ['docs/design/so-tay.md'],
+    sources: ['crates/simulation/src/scoop.rs', 'crates/simulation/src/salvage.rs', 'tests/scoop.py'],
   },
   {
     id: 'sinh-ton',
@@ -83,11 +84,11 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'thi-cong'],
     icon: 'stove',
     title: 'Cá, nước và nhiên liệu dùng chung',
-    lead: 'Thử nghiệm DEV với 64 nhóm ba người trong 30 ngày, chỉ thu gom tự động. Không ghi nhận người mất. Trung bình còn 52 khẩu phần và 47 bình.',
+    lead: 'Thử nghiệm DEV với 64 nhóm ba người trong 30 ngày, chỉ thu gom tự động. Không ghi nhận người mất. Trung bình còn 85 khẩu phần và 87 bình.',
     text: [
       [
-        'Đo lại trên DEV ngày 27.12.2026',
-        'Trung bình mỗi nhóm thu 2.624 món. Tồn kho thấp nhất quan sát được là 4 khẩu phần và 5 bình, lấy mẫu mỗi 12 bước. Cả 64 nhóm từng gom đủ hộp dữ liệu cho nghiên cứu.',
+        'Đo lại khi có hòm ngư cụ, chưa xây lưới · 27.12.2026',
+        'Trung bình mỗi nhóm thu 2.058 món. Tồn kho thấp nhất quan sát được là 7 khẩu phần và 7 bình, lấy mẫu mỗi 12 bước. Cả 64 nhóm từng gom đủ hộp dữ liệu cho nghiên cứu.',
       ],
       [
         'Ý nghĩa',

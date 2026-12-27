@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Thu gom ở mạn bè trên DEV
+
+- Thêm mắt lưới rách, phao vướng lưới, bó tre buộc, hòm ngư cụ và hai công thức tháo dỡ.
+- Xây lưới 2×1 để hứng bốn vật nhẹ. Người thu gom dỡ và chuyển hàng về kho.
+- Info có hướng dẫn, chi phí và kết quả so sánh số chuyến bơi khi đặt lưới.
+
 ## 2026-12-27 · Tài khoản và PostgreSQL trên DEV
 
 - Chuyển 27 hành trình sang PostgreSQL, đối chiếu từng bản lưu và thử khôi phục từ bản sao.

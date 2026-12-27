@@ -221,7 +221,7 @@ fn short_v4_drift_is_extended_once_without_moving_the_raft() {
 #[test]
 fn regional_guide_only_lists_spawnable_item_ids() {
     let starter = RULES.drift_items(0);
-    assert_eq!(starter, [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17]);
+    assert_eq!(starter, [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17, 18, 19, 20]);
     for zone in 0..simulation::ZONES {
         let items = RULES.drift_items(zone);
         assert!(!items.contains(&7));
@@ -680,7 +680,9 @@ fn storage_depot_occupies_four_tiles_and_expands_capacity() {
     full.drops.push((
         0,
         0,
-        [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        [
+            50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        ],
     ));
     full.buildings.push((4, 1, 0));
     assert_eq!(full.storage_slots(), 100);
@@ -740,7 +742,9 @@ fn single_items_and_three_scoops_before_unloading() {
 #[test]
 fn raft_extensions_and_legacy_debris_keep_net_trips_valid() {
     let mut g = Game::default();
-    g.objects[0].goods = [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    g.objects[0].goods = [
+        4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ];
     g.people[0].cargo[0] = 2;
     g.people[0].returning = true;
     g.buildings

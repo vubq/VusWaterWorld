@@ -31,6 +31,7 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 | [Nồi ngưng tụ (2×1)](../web/src/models/buildings/still.ts) | Sleepers, Platform, Cradle, Lashing, TieDown, Boiler, Receiver, Lid, Condenser. Nắp dùng tấm nhôm, bộ ngưng dùng ống |
 | [Giá câu (1×1)](../web/src/models/buildings/rod.ts) | Shoes, Fork, Pole, Handline, Knots | 17, 36, 53, 84, 100 |
 | [Bếp kín (1×1)](../web/src/models/buildings/stove.ts) | Skids, Plinth, Firebox, Skillet, Vents | 17, 51, 84, 93, 100 |
+| [Lưới mạn (2×1)](../web/src/models/buildings/scoop.ts) | Hai dây chằng, hai cần tre, hai phao và ba phần lưới, đảo hướng theo mạn | 8, 18, 30, 41, 52, 64, 74, 85, 96 |
 | [Bàn tháo dỡ (2×1)](../web/src/models/buildings/split.ts) | Runners, Braces, Slats, Wedges, Lashings, Hank | 10, 28, 43, 61, 76, 94 |
 
 [Ba cỡ kiện](../web/src/models/props/parcel.ts) giữ ngoại hình riêng khi đổi số món bên trong. Chỉ hàng lấy ra xuất hiện trong lưới. [Cá](../web/src/models/props/salvage/fish.ts), [ván chằng](../web/src/models/props/salvage/lashed.ts) và [bó cành](../web/src/models/props/salvage/twig.ts) có model và icon riêng.

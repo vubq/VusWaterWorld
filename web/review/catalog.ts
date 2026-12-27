@@ -789,7 +789,7 @@ build(
       'Lưới thụ động',
       'netpiece*3 rope*2 bamboo*2 foam*2',
       32,
-      'Giữ 4 món nhỏ, 1 lần dỡ cần 6 công Thu gom và chuyến về kho.',
+      'Giữ 4 món nhẹ. Mỗi món cần 3 công Thu gom, mang tối đa 3 món vừa túi mỗi chuyến.',
     ),
     level(
       'Tang cuốn',

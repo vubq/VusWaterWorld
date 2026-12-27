@@ -64,6 +64,11 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
       hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
       if (kind !== 4) hit.scale.set(fw / 2, hit.position.y * 2, 1)
+      if (kind === 10) {
+        hit.position.z += Math.sign(z) * 0.43
+        hit.position.y = 0.12
+        hit.scale.set(1.1, 0.55, 2.55)
+      }
       hit.userData = { kind, x, z }
       pickables.add(hit)
     }

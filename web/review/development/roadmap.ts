@@ -60,7 +60,7 @@ export const roadmap: Milestone[] = [
       ],
       [
         'Kiện kín',
-        'Ba loại kiện cho nhiều món. Rút hàng một lần, lấy ngay tại biển và lưu phần còn lại. Khi kiện trôi mất, hàng chưa lấy cũng mất.',
+        'Bốn loại kiện cho nhiều món. Rút hàng một lần, lấy ngay tại biển và lưu phần còn lại. Khi kiện trôi mất, hàng chưa lấy cũng mất.',
       ],
     ],
     check:
@@ -81,11 +81,11 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Từ ô đặt đến công trường',
-        'Kết cấu gồm sàn và kho. Thiết bị gồm bàn ghép, nồi, giá câu, bếp và bàn tháo. Trang trí chưa có mẫu. Công trường có thể tạm dừng, đổi thợ, tăng ưu tiên hoặc hủy.',
+        'Kết cấu gồm sàn và kho. Thiết bị gồm bàn ghép, nồi, giá câu, bếp, bàn tháo và lưới mạn. Trang trí chưa có mẫu. Công trường có thể tạm dừng, đổi thợ, tăng ưu tiên hoặc hủy.',
       ],
       [
         'Từ đầu vào đến thành phẩm',
-        'Mỗi trạm nhận một lệnh 1–99 thành phẩm. Thiếu hàng thì đợi. Nguyên liệu trừ theo tiến độ, mẻ lẻ vẫn có thể tốn trọn bó. Đổi người giữ phần đã làm.',
+        'Lưới tự hứng theo dòng. Mỗi trạm sản xuất nhận một lệnh 1–99 thành phẩm. Thiếu hàng thì đợi. Nguyên liệu trừ theo tiến độ, mẻ lẻ vẫn có thể tốn trọn bó. Đổi người giữ phần đã làm.',
       ],
       [
         'Hậu cần',
@@ -138,7 +138,7 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Đã dùng được',
-        'Ván chằng dây tách được cả gỗ lẫn dây. Bó cành và vải buồm cho nguồn thay thế. Bốn ô túi dùng chung giữa đồ ăn, nước và hàng.',
+        'Ván chằng dây tách được cả gỗ lẫn dây. Hòm ngư cụ cho 3–5 món thuộc 3 loại. Phao vướng lưới và bó tre buộc đều cho hai đầu ra. Bốn ô túi dùng chung giữa đồ ăn, nước và hàng.',
       ],
       [
         'Chờ duyệt',
@@ -192,13 +192,13 @@ export const roadmap: Milestone[] = [
     id: 'luoi',
     title: 'Lưới mạn, tời và máy gom',
     icon: 'hook',
-    stage: 'Đề xuất',
+    stage: 'Một phần',
     needs: ['kien', 'be'],
     lead: 'Giảm thời gian bơi để dân làm những việc khác, đồng thời giữ quyết định về vị trí đặt lưới và ưu tiên dỡ hàng.',
     text: [
       [
-        'Thử lưới trước',
-        'Vật theo dòng trôi qua đúng cạnh lưới mới được giữ. Đầy thì bỏ lỡ vật tiếp theo. NPC vẫn phải dỡ, giao kho và bảo trì.',
+        'Đã có lưới cấp 1',
+        'Vật theo dòng trôi qua đúng cạnh lưới mới được giữ. Đầy thì bỏ lỡ vật tiếp theo. NPC dỡ hàng và giao kho. Chưa có hao mòn hay bảo trì.',
       ],
       [
         'Tời và máy',
@@ -208,7 +208,11 @@ export const roadmap: Milestone[] = [
     check:
       'Cho một món đi qua hai lưới khi có người bơi đuổi. Chỉ một bên được nhận. Đo công tiết kiệm và tổn thất khi kho đầy.',
     links: [
-      ['cong-trinh/scoop', 'Lưới mạn'],
+      ['gameplay/tram/10', 'Lưới đang chơi'],
+      ['gameplay/vat-lieu/18', 'Mắt lưới rách'],
+      ['gameplay/vat-lieu/19', 'Phao vướng lưới'],
+      ['gameplay/vat-lieu/20', 'Bó tre buộc'],
+      ['cong-trinh/scoop', 'Nâng lưới dự kiến'],
       ['cong-trinh/winch', 'Tời'],
       ['gameplay/bien', 'Dòng trôi'],
     ],

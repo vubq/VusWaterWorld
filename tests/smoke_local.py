@@ -111,6 +111,7 @@ with (
             [sys.executable, {
                 ("--production",): "tests/production.py",
                 ("--review",): "tests/review.py",
+                ("--scoop",): "tests/scoop.py",
             }.get(tuple(sys.argv[1:]), "tests/smoke.py")], cwd=ROOT, env=env, check=True
         )
     finally:

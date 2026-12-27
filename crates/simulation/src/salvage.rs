@@ -18,7 +18,7 @@ fn drift_speed(id: u32) -> i16 {
     30 + (id % 5) as i16
 }
 const MISSED_DELAY: u32 = 6;
-const NET_LIMIT: u16 = 3;
+pub(crate) const NET_LIMIT: u16 = 3;
 // Centimetres between centres. The longest rotating plank sweeps ~88 cm.
 // Leave room for swell and a visible strip of water between neighbours.
 const DRIFT_GAP: i32 = 110;
@@ -222,6 +222,9 @@ impl Game {
                 let gap = (DRIFT_GAP * DRIFT_GAP - dz * dz - 1).isqrt() + 1;
                 x = x.min(other.x.saturating_sub(gap as i16));
             }
+            if moving && !self.scoops.is_empty() && self.intercept(slot, x, rules.respawn_ticks) {
+                continue;
+            }
             let f = &mut self.objects[slot];
             f.x = x;
             if moving && x > limit {
@@ -311,6 +314,9 @@ impl Game {
                 {
                     return None;
                 }
+                if !self.scoops.is_empty() && !p.swimming && f.priority == 0 && self.due_at_net(f) {
+                    return None;
+                }
                 let k = self.pickup(p, f, &pending, &reserved)?;
                 let count = self
                     .qty(k)
@@ -365,11 +371,10 @@ impl Game {
                     360
                 } else if critical && count < 12 && !matches!(rule, crate::Collection::Reserve(_)) {
                     320
-                } else if k < 6
-                    && self
-                        .sites
-                        .iter()
-                        .any(|s| s.priority > 0 && s.order.remaining()[k] > count)
+                } else if self
+                    .sites
+                    .iter()
+                    .any(|s| s.priority > 0 && s.order.remaining()[k] > count)
                 {
                     235
                 } else {
@@ -518,11 +523,10 @@ impl Game {
         }
         .into();
         p.target = None;
-        let urgent = k < 6
-            && self
-                .sites
-                .iter()
-                .any(|s| s.priority > 0 && s.order.remaining()[k] > self.stock[k]);
+        let urgent = self
+            .sites
+            .iter()
+            .any(|s| s.priority > 0 && s.order.remaining()[k] > self.qty(k));
         let next = if urgent || self.people[i].returning {
             None
         } else {

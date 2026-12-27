@@ -87,11 +87,20 @@ export function inventory(p: Person) {
     3,
     2,
     4,
+    4,
+    2,
+    2,
   ]
   const stacks: { item: number; n: number; index: number }[] = []
   let weight = 0
   counts.forEach((n, item) => {
-    weight += n * (item === 0 || item === 4 || item === 6 ? 2 : item === 2 || item === 16 ? 3 : 1)
+    weight +=
+      n *
+      (item === 0 || item === 4 || item === 6
+        ? 2
+        : item === 2 || item === 16 || item === 19 || item === 20
+          ? 3
+          : 1)
     for (let index = 0; index * caps[item] < n; index++) {
       stacks.push({ item, index, n: Math.min(caps[item], n - index * caps[item]) })
     }

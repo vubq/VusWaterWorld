@@ -28,6 +28,12 @@ pub const PARCELS: &[Parcel] = &[
         kinds: 4,
         extra: 3,
     },
+    Parcel {
+        name: "Hòm ngư cụ",
+        pool: &[18, 19, 20, 1, 10],
+        kinds: 3,
+        extra: 2,
+    },
 ];
 impl Float {
     pub(crate) fn roll_parcel(&mut self, salt: u32) -> bool {
@@ -40,6 +46,7 @@ impl Float {
             0..=3 => 1,
             4..=5 => 2,
             6 => 3,
+            7..=8 => 4,
             _ => return false,
         };
         let spec = &PARCELS[usize::from(self.parcel) - 1];
@@ -79,7 +86,8 @@ impl Game {
                 let count = self
                     .qty(k)
                     .saturating_add(pending[k])
-                    .saturating_add(held[k]);
+                    .saturating_add(held[k])
+                    .saturating_add(self.netted(k));
                 let rule = self.collection[k];
                 if !rule.allows(count) || !p.can_add(k) || self.room_for_after(k, pending) == 0 {
                     return None;
@@ -108,7 +116,7 @@ mod tests {
     fn sealed_parcels_vary_and_survive_partial_pickup() {
         let rules = Balance::load("").unwrap();
         let mut g = Game::default();
-        let mut seen = [0; 3];
+        let mut seen = [0; 4];
         for id in 25..125 {
             let f = &mut g.objects[0];
             f.id = id;
@@ -121,7 +129,7 @@ mod tests {
                 assert!(f.goods.iter().sum::<u16>() <= spec.kinds as u16 + spec.extra);
             }
         }
-        assert_eq!(seen, [4, 2, 1]);
+        assert_eq!(seen, [4, 2, 1, 2]);
         g.drift.fill(500);
         g.drift[0] = 0;
         let f = &mut g.objects[0];

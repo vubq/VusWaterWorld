@@ -47,7 +47,8 @@ const info = [
   'Giữ một cạnh hở ra biển. Uống nước trả lại vỏ bình. Mẻ ngắn vẫn cần một bó nhiên liệu.',
   'Đặt ở mạn bè và giữ một cạnh hở. Dây câu và mồi gỗ đi cùng giá. Mỗi lần câu có người trực cho một cá tươi.',
   'Nấu cá thành khẩu phần ăn liền. Chọn số chẵn để tận dụng nhiên liệu. Không dùng cá sống khi đói.',
-  'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Muốn lấy riêng dây, chọn ô dây để tước vải buồm.',
+  'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Tước vải lấy dây, gỡ phao lấy lưới hoặc tháo tre lấy cả ống và dây.',
+  'Đặt ngang hai ô ở mạn ngoài cùng. Chừa hai ô nước phía trước miệng lưới. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
 ]
 type Job = (typeof rules.recipes)[number]
 function formula(r: Job) {
@@ -137,7 +138,7 @@ function materials(id: number) {
           : '') +
         (rules.research[k] ? line('Giải mã tín hiệu', 'Cần ' + rules.research[k] + ' đơn vị') : '') +
         uses.map((r) => '<h4>Chế biến ở ' + build(r.station) + '</h4>' + formula(r)).join('') +
-        ([6, 8, 9, 11].includes(k)
+        ([9, 11].includes(k)
           ? '<p>Hiện chỉ thu gom và lưu kho. Có thể tắt thu gom để dành chuyến cho vật tư khác.</p>'
           : '') +
         ([3, 4].includes(k) ? '<p>NPC tự dùng trong túi khi có nhu cầu.</p>' : '') +
@@ -177,6 +178,12 @@ function facilities(id: number) {
         bill(b.cost) +
         (b.id === 6
           ? '<p>Tính cả ép và uốn tại bàn có sẵn, nồi cần tổng cộng 3 ván, 2 dây, 4 can và 56 công. Chưa tính nhiên liệu vận hành.</p>'
+          : '') +
+        (b.id === 10
+          ? '<h4>Hai cách gom vật liệu</h4><p>Vớt trực tiếp các món trên hoặc dùng bàn tháo dỡ. Với 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới rách, cần 28 công tháo và 32 công xây. Nếu dựng cả bàn, cộng 4 ván, 2 dây và 24 công. Tổng 84 công chưa tính đi lại.</p>' +
+            build(9) +
+            '<h4>Hứng và giao hàng</h4><p>Chỉ giữ tối đa 4 vật đi qua miệng lưới, mỗi vật nặng tối đa 2. Can nhôm, ván chằng, phao vướng lưới, bó tre buộc và mọi kiện tiếp tục trôi. Vật đã có người nhận, bị bỏ qua, dừng gom hoặc đủ giới hạn cũng trôi qua.</p><p>Chạm lưới → chạm từng ô để xem món. Bật Thu gom cho ít nhất một người. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Đổi người giữ tiến độ. Khi kho đầy, hàng chưa dỡ vẫn trong lưới. Chỉ nhập kho sau khi giao.</p>' +
+            link('phat-trien/ke-hoach/hau-can', 'Hiệu quả của một và hai lưới')
           : '') +
         jobs.map((r) => '<h4>Mẻ ' + items[r.item].toLowerCase() + '</h4>' + formula(r)).join('') +
         (jobs.length
@@ -294,16 +301,24 @@ function sea() {
       '<p>Chạm vật để ưu tiên, bỏ qua hoặc giao tự động. NPC vớt sát mạn hoặc bơi giăng lưới, mỗi lần lấy 1 món và tối đa 3 món một chuyến. Luôn giữ người trên bè. Chỉ nối mục tiêu cùng phía, gần và đủ sức về.</p><p>Gọi về giữ người ở bè 30 bước. Vật vượt đuôi 1,5 ô sẽ mất. Chỉ giao đến kho mới tăng tồn.</p>',
     ) +
     card(
+      'Lưới đón vật trôi',
+      '<p>Giữ bốn vật nhẹ đi qua mạn. Người thu gom dỡ hàng trên sàn rồi mang về kho. Kiện cần người ra lấy tại chỗ.</p>' +
+        build(10),
+    ) +
+    card(
       'Chính sách theo vật tư',
       line('Tự động', 'Ưu tiên nước và thức ăn dưới 12 đơn vị dự kiến.') +
-        line('Giới hạn', 'Ngừng khi đủ cả hàng đang về và đã có người nhận.') +
+        line(
+          'Giới hạn',
+          'Ngừng khi đủ cả hàng trong lưới, đang về, đã có người nhận và đầu ra đã giữ chỗ.',
+        ) +
         line('Dự trữ', 'Ưu tiên dưới ngưỡng, vẫn có thể vớt khi đã đủ.') +
         line('Ưu tiên / Dừng', 'Đón trước hoặc bỏ qua. Ngưỡng chọn từ 1–999.'),
     ) +
     places.map((p, i) => card(p, rules.zones[i].map((k) => material(k)).join(''))).join('') +
     card(
       'Lấy hàng ngoài biển',
-      '<p>Cả năm vùng đều có ba cỡ kiện. Mỗi lần chỉ lấy một món vừa túi, theo chính sách từng loại. Hàng còn lại tiếp tục trôi. Đổi người hoặc tải lại giữ nguyên số còn lại. Không lấy vỏ kiện.</p>' +
+      '<p>Cả năm vùng đều có bốn loại kiện. Mỗi lần chỉ lấy một món vừa túi, theo chính sách từng loại. Hàng còn lại tiếp tục trôi. Đổi người hoặc tải lại giữ nguyên số còn lại. Không lấy vỏ kiện.</p>' +
         link('vat-tu/kien-kin', 'Thử các kiện đề xuất khác'),
     ) +
     rules.parcels
@@ -364,7 +379,7 @@ function budget() {
     ) +
     card(
       'Thử nguồn nổi · 27/12/2026',
-      '<p>64 hành trình × 30 ngày, 3 người, chỉ thu gom tự động. Cả 64 nhóm đều đủ người sau thử nghiệm. Cuối kỳ còn trung bình 52 khẩu phần và 47 bình nước. Mức thấp nhất ghi nhận riêng từng loại là 4 khẩu phần và 5 bình.</p>',
+      '<p>64 hành trình × 30 ngày, 3 người, chỉ thu gom tự động. Cả 64 nhóm đều đủ người sau thử nghiệm. Cuối kỳ còn trung bình 85 khẩu phần và 87 bình nước. Mức thấp nhất ghi nhận riêng từng loại là 7 khẩu phần và 7 bình, lấy mẫu mỗi 12 bước.</p>',
     ) +
     card(
       'Khi nào cần sản xuất?',

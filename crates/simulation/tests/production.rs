@@ -322,7 +322,7 @@ fn crew_build_catch_cook_and_split_after_reload() {
         before[3] + 3 + 9
     );
     assert_eq!(g.qty(10), 0);
-    assert_eq!(&g.extra[8..], &[0; 4]);
+    assert_eq!(&g.extra[8..], &[0; simulation::ITEMS - 14]);
 }
 #[test]
 fn kitchen_cancellation_keeps_done_food_and_uncooked_fish() {
@@ -424,4 +424,64 @@ fn first_kitchen_fits_starter_stock_without_admin_grants() {
     );
     until(&mut g, |g| g.production.is_empty());
     assert_eq!(g.qty(15), 2);
+}
+
+#[test]
+fn linked_materials_build_a_passive_net_only_after_completion() {
+    let mut g = base();
+    g.drift.fill(9999);
+    g.buildings.push((9, -2, 2));
+    g.extra[13] = 3;
+    g.extra[14] = 2;
+    for (item, quantity) in [(18, 3), (6, 2)] {
+        act(&mut g, make(item, quantity));
+        until(&mut g, |g| g.production.is_empty());
+    }
+    assert_eq!((g.qty(18), g.qty(8), g.qty(6), g.qty(1)), (3, 3, 2, 32));
+    assert!(
+        g.apply(
+            Build {
+                kind: 10,
+                x: 0,
+                z: 1
+            },
+            &RULES
+        )
+        .is_err()
+    );
+    act(
+        &mut g,
+        Build {
+            kind: 10,
+            x: 0,
+            z: -2,
+        },
+    );
+    assert_eq!((g.qty(18), g.qty(8), g.qty(6), g.qty(1)), (3, 3, 2, 32));
+    assert!(g.scoops.is_empty());
+    assert!(
+        g.apply(
+            Build {
+                kind: 0,
+                x: 0,
+                z: -3
+            },
+            &RULES
+        )
+        .is_err()
+    );
+    until(&mut g, |g| g.sites.is_empty());
+    assert_eq!(g.scoops.len(), 1);
+    assert_eq!((g.qty(18), g.qty(8), g.qty(6), g.qty(1)), (0, 1, 0, 30));
+    assert!(
+        g.apply(
+            Build {
+                kind: 0,
+                x: 1,
+                z: -3
+            },
+            &RULES
+        )
+        .is_err()
+    );
 }

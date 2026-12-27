@@ -50,7 +50,7 @@ export function colonyPage(s: HudState): Page | undefined {
     ] as const)
       rows.push({ key, title, icon, layout: 'order-grid', active: f.priority === mode })
     return panel(
-      ['Vật trôi', 'Hộp cứu sinh', 'Hòm tiếp tế', 'Kiện tàu buôn'][f.parcel] ?? 'Vật trôi',
+      ['Vật trôi', 'Hộp cứu sinh', 'Hòm tiếp tế', 'Kiện tàu buôn', 'Hòm ngư cụ'][f.parcel] ?? 'Vật trôi',
       'hook',
       rows,
       by ? crew[by.id] : 'Trên biển',

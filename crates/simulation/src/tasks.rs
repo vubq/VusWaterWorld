@@ -7,6 +7,7 @@ use crate::{
 enum Task {
     Site(usize),
     Produce(usize),
+    Unload(usize),
     Salvage(usize),
     Return,
     Idle,
@@ -46,6 +47,11 @@ impl Game {
     }
     pub(crate) fn release(&mut self, i: usize) {
         self.people[i].working = false;
+        for net in &mut self.scoops {
+            if net.worker == Some(i) {
+                net.worker = None;
+            }
+        }
         for s in &mut self.sites {
             if s.worker == Some(i) {
                 s.release()
@@ -85,6 +91,9 @@ impl Game {
         if let Some(n) = self.production.iter().position(|o| o.worker == Some(i)) {
             return Task::Produce(n);
         }
+        if let Some(n) = self.scoops.iter().position(|s| s.worker == Some(i)) {
+            return Task::Unload(n);
+        }
         if p.returning || p.swimming || p.haul.is_some() {
             return Task::Return;
         }
@@ -106,6 +115,21 @@ impl Game {
             } else {
                 best
             };
+        }
+        if p.priorities[SALVAGE] > 0 && !self.scoops.is_empty() {
+            let pending = self.incoming(true);
+            for (n, net) in self.scoops.iter().enumerate() {
+                if net.worker.is_some() || !self.can_unload(n, i, &pending) {
+                    continue;
+                }
+                let distance = (net.x - p.pos.0).abs() + (net.z - p.pos.1).abs();
+                let score = 125 + 25 * net.items.len() as i32 + p.job_score(SALVAGE)
+                    - 4 * i32::from(distance);
+                if score > top {
+                    top = score;
+                    best = Task::Unload(n);
+                }
+            }
         }
         let estimate = |job: usize, (x, z): Cell, prio: u8, pinned: bool| {
             160 * i32::from(prio) + p.job_score(job)
@@ -183,6 +207,7 @@ impl Game {
                 self.people[i].returning = true;
                 self.deliver(i)
             }
+            Task::Unload(n) => self.unload(n, i),
             Task::Produce(n) => {
                 self.production[n].worker = Some(i);
                 self.operate(n, i);
@@ -241,6 +266,7 @@ impl Game {
             self.people[i].reason = "Về kho".into()
         }
         let count = std::mem::take(&mut self.people[i].packages);
+        self.people[i].net_haul = false;
         if delivered && count > 0 {
             if self.collected < 3 && self.collected + u32::from(count) >= 3 {
                 self.record(
@@ -279,6 +305,7 @@ impl Game {
         }
         let p = &mut self.people[i];
         p.swimming = false;
+        p.net_haul = false;
         p.cargo[3] += std::mem::take(&mut p.meals);
         p.cargo[4] += std::mem::take(&mut p.bottles);
         p.cargo[7] += std::mem::take(&mut p.empty);

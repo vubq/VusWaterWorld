@@ -10,7 +10,7 @@ Ba người sống sót sau trận mưa lớn đã ghép xong chiếc bè đầu
 
 1. Chạm một món đang trôi để ưu tiên, bỏ qua hoặc trả về chế độ tự chọn. Một NPC vớt bằng tay ở mạn hoặc xuống nước giăng lưới. Luôn giữ ít nhất một người sống trên bè.
 2. Chạm NPC → **ⓘ → Túi** để xem hàng đang mang. Mỗi lần vơ được **1 món**, tối đa **3 món mỗi chuyến**. Bốn ô hành trang dùng chung cho hàng và khẩu phần. **Gọi về** ngắt chuyến, mang đồ đang có về và giữ người ở bè 30 bước. Kho chỉ tăng sau khi giao.
-3. Mở **Xây dựng**. Chọn **Tất cả**, **Kết cấu** (sàn bè, nhà kho), **Thiết bị** (bàn ghép, nồi, giá câu, bếp, bàn tháo dỡ) hoặc **Trang trí** (chưa có mẫu). Nhóm đang chọn lọc cả mẫu và công trường. Chạm hình sàn, kho, bàn hoặc nồi để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh (cho sàn) hoặc 4 ô sàn trống `2×2` (cho Kho đồ). Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Chạm trực tiếp vào **Kho đồ** trên bè để xem thông tin kho, sức chứa, nhấn **Mở kho** (mở bảng kho hiện tại) hoặc xem nút **Nâng cấp** (đang tạm khóa). Đặt bàn và nồi theo hướng dẫn bên dưới.
+3. Mở **Xây dựng**. Chọn **Tất cả**, **Kết cấu** (sàn bè, nhà kho), **Thiết bị** (bàn ghép, nồi, giá câu, bếp, bàn tháo dỡ, lưới đón vật trôi) hoặc **Trang trí** (chưa có mẫu). Nhóm đang chọn lọc cả mẫu và công trường. Chạm hình sàn, kho, bàn hoặc nồi để xem công dụng và nguyên liệu. Nhấn **Đặt xây** rồi chọn ô nước liền cạnh (cho sàn) hoặc 4 ô sàn trống `2×2` (cho Kho đồ). Có thể lên kế hoạch khi thiếu đồ. Giao cho thợ cụ thể hoặc để nhóm tự chọn, tăng ưu tiên, tạm dừng, tiếp tục hay hủy. Chạm trực tiếp vào **Kho đồ** trên bè để xem thông tin kho, sức chứa, nhấn **Mở kho** (mở bảng kho hiện tại) hoặc xem nút **Nâng cấp** (đang tạm khóa). Đặt bàn và nồi theo hướng dẫn bên dưới.
 4. Mở **Vùng biển** bằng biểu tượng sóng để xem tên, cảnh quan và các loại vật tư có thể trôi đến. Chạm từng ô để xem tên và công dụng. Mọi thông tin này có sẵn từ đầu. **Giải mã tín hiệu** dùng 3 hộp dữ liệu, 2 ván tàu và 1 can nhôm để khám phá nguồn gốc trận mưa.
 
 ### Câu và nấu trên bè
@@ -50,9 +50,9 @@ Bè tự trôi từ đầu hành trình. Màu nước chuyển dần qua hai m�
 
 ### Chuyến thu gom
 
-Vật rời và vật liên kết cho đúng một đơn vị. Có [13 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Sau đợt đầu gần bè, vật tư tới từ phía trước và lần lượt trôi dọc hai mạn. Vùng biển thay đổi tần suất xuất hiện từng loại.
+Vật rời và vật liên kết cho đúng một đơn vị. Có [16 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Sau đợt đầu gần bè, vật tư tới từ phía trước và lần lượt trôi dọc hai mạn. Vùng biển thay đổi tần suất xuất hiện từng loại.
 
-**Hộp cứu sinh, hòm tiếp tế, kiện tàu buôn** là điểm lấy hàng trên biển. Chạm để xem các ô hàng còn lại. Mỗi lần lấy một đơn vị theo ưu tiên và giới hạn của từng loại. Ngắt việc, đổi người và tải lại đều giữ phần dư. Không thu vỏ.
+**Hộp cứu sinh, hòm tiếp tế, kiện tàu buôn và hòm ngư cụ** là điểm lấy hàng trên biển. Chạm để xem các ô hàng còn lại. Mỗi lần lấy một đơn vị theo ưu tiên và giới hạn của từng loại. Ngắt việc, đổi người và tải lại đều giữ phần dư. Không thu vỏ.
 
 Một món vượt quá mép sau sàn 1,5 ô sẽ mất, kể cả khi đã ưu tiên hoặc có người đang đuổi theo. NPC bơi về với phần đã vớt. Xây thêm sàn ở đuôi bè giúp kéo dài đoạn có thể vớt. Dừng thời gian cũng dừng trôi.
 
@@ -64,7 +64,12 @@ Mở **Thành viên → chọn người → Kỹ năng hoặc Sinh hoạt → Ph
 
 NPC cân nhắc tay nghề, nhu cầu sinh tồn, mức gấp của công trường, đường đi, thời gian còn lại để đón vật và các mục tiêu đồng đội đã nhận. Khi hai món tương đương, nhóm thường chia hai mạn. Hải tò mò nên để ý hộp dữ liệu hơn. Người bơi về chỉ tiện vớt trong tầm lưới, vẫn tôn trọng giới hạn chuyến, lệnh gọi về và điều kiện an toàn.
 
-Chạm **Kho đồ → biểu tượng móc cạnh sức chứa** để chọn một trong 13 loại vật trôi, kể cả loại kho đang hết. Cũng có thể chạm thẳng một chồng trong kho rồi chọn **Thu gom**. Đóng cửa sổ sẽ bỏ thay đổi chưa áp dụng.
+[**Lưới đón vật trôi**](scoop.png) nằm trong Xây dựng → Thiết bị. Chọn hai ô ngang ngoài cùng cùng mạn, chừa hai ô nước trước lưới. Xây sàn nhô xa hơn ở cùng phía có thể khiến dòng trôi lệch ra ngoài. Chạm lưới xem bốn ô và tiến độ. Chạm một món để xem chi tiết.
+
+- Lưới giữ vật đi đúng cửa, tải tối đa 2 mỗi món. Kiện, can, ván chằng, phao vướng lưới và bó tre phải có người vớt. Vật đã có người nhận, bị bỏ qua, dừng gom hoặc đủ giới hạn trôi tiếp. Hàng mắc lưới đã chiếm hạn mức.
+- Bật **Thu gom** để NPC tự dỡ. Mỗi món cần 3 công, tối đa 3 món vừa túi một chuyến. Dừng giữa chừng giữ công riêng của từng món. Kho thiếu chỗ cho một loại vẫn có thể dỡ loại khác. Hàng chỉ dùng được sau khi giao kho.
+
+Chạm **Kho đồ → biểu tượng móc cạnh sức chứa** để chọn một trong 16 loại vật trôi, kể cả loại kho đang hết. Cũng có thể chạm thẳng một chồng trong kho rồi chọn **Thu gom**. Đóng cửa sổ sẽ bỏ thay đổi chưa áp dụng.
 
 | Chế độ | Tác dụng sau khi nhấn Áp dụng |
 | --- | --- |

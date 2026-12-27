@@ -4,6 +4,28 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'luoi-man',
+    milestone: '27.12.2026 · DEV',
+    title: 'Hòm ngư cụ và lưới mạn',
+    icon: 'net',
+    lead: 'Thêm ba vật tư, hai cách tháo dỡ và một công trình hứng vật nhẹ.',
+    text: [
+      [
+        'Chơi thử',
+        'Vào Xây dựng → Thiết bị → Lưới đón vật trôi. Chọn hai ô ngang ngoài cùng. Bật Thu gom và chạm lưới để xem bốn ô hàng.',
+      ],
+      [
+        'Dữ liệu',
+        'Giữ nguyên ID cũ. Lưu hàng và công dỡ từng món. Giới hạn thu gom tính cả phần mắc lưới.',
+      ],
+    ],
+    check: 'Xem chi tiết từng món, ngắt việc, tải lại và đối chiếu hàng đã giao.',
+    links: [
+      ['gameplay/tram/10', 'Đặt lưới'],
+      ['phat-trien/ke-hoach/hau-can', 'Đo hiệu quả'],
+    ],
+  },
+  {
     id: 'tai-lieu',
     milestone: '27.12.2026 · DEV',
     title: 'Tài liệu phát triển tích hợp',

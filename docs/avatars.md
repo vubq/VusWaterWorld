@@ -119,3 +119,7 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/avatars-blender.py 
 ```
 
 Lệnh đầu kiểm tra 12 diện mạo, 8 mẫu hình thể, 5 bộ mẫu cũ và 2 bộ khởi đầu, từng món riêng, dáng đi, tay trống, trọng số và vòng xuất rồi nạp GLB. Ba lệnh sau ghi đè các bản mẫu ở `assets/characters/`, hãy lưu bản chỉnh tay riêng. Blender đã được kiểm tra ở phiên bản 4.0.2. Các file này nằm ngoài gói tải của game. GLB do bạn thiết kế vẫn đặt trong [assets/inbox](../assets/inbox/) và chỉ tích hợp [theo yêu cầu](assets.md).
+
+### Dỡ lưới mạn
+
+Khi Rust giao dỡ tại lưới ID 10, dùng động tác `operate` kéo hai tay trên sàn. Tách khỏi lưới mềm bơi vớt. Khi `net_haul` và đang về kho, dùng hoạt ảnh mang hàng rồi đặt xuống. Hủy việc hoặc đổi người phải bỏ động tác kéo ngay, kể cả lúc tạm dừng.

@@ -45,6 +45,20 @@ impl Game {
             || self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell))
     }
     fn has_inlet(&self, kind: usize, (x, z): Cell, added: Option<Cell>) -> bool {
+        if kind == crate::catalog::SCOOP {
+            // The two anchors face the same cross-current lane. Reserve both
+            // water cells, including while the frame or a floor is unfinished.
+            return z.abs() >= 2
+                && (x..=x + 1).all(|a| {
+                    let b = z + z.signum();
+                    added != Some((a, b))
+                        && !self.floor(a, b)
+                        && !self
+                            .sites
+                            .iter()
+                            .any(|s| s.kind == 0 && (s.x, s.z) == (a, b))
+                });
+        }
         let w = crate::footprint(kind).0;
         [(x - 1, z), (x + w, z)]
             .into_iter()
@@ -76,6 +90,18 @@ impl Game {
             || !(-5..=5).contains(&(z + fd - 1))
         {
             return Err("Đã đến giới hạn bè");
+        }
+        if kind == crate::catalog::SCOOP
+            && (self
+                .buildings
+                .iter()
+                .any(|&(k, _, a)| k == 0 && a * z.signum() > z.abs())
+                || self
+                    .sites
+                    .iter()
+                    .any(|s| s.kind == 0 && s.z * z.signum() > z.abs()))
+        {
+            return Err("Hãy chọn mạn ngoài cùng đón dòng trôi");
         }
         for dx in 0..fw {
             for dz in 0..fd {
@@ -326,6 +352,9 @@ impl Game {
         if site.order.complete() {
             let finished = self.sites.remove(n);
             self.buildings.push((finished.kind, x, z));
+            if finished.kind == crate::catalog::SCOOP {
+                self.scoops.push(crate::Scoop::new(x, z));
+            }
             for (j, v) in finished.order.credit.iter().enumerate() {
                 if *v > 0 {
                     self.credit(j, crate::catalog::CONSTRUCTION, u32::from(*v))

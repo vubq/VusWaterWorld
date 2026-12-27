@@ -31,6 +31,10 @@ const facilityExtents: readonly (readonly [number, number] | undefined)[] = [
   depotHalf,
   [0.74, 0.31],
   [0.74, 0.31],
+  [0.28, 0.28],
+  [0.28, 0.28],
+  [0.74, 0.31],
+  [0.76, 0.29],
 ]
 
 export function facilityBox(kind: number, x: number, z: number): ObstacleBox | undefined {

@@ -19,7 +19,7 @@ fn read_build<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<crate::Goods
     Vec::<Vec<u16>>::deserialize(d)?
         .into_iter()
         .map(|mut row| {
-            if matches!(row.len(), 6 | 15) {
+            if matches!(row.len(), 6 | 15 | 18) {
                 row.resize(crate::ITEMS, 0);
             }
             row.try_into()
@@ -34,7 +34,7 @@ fn read_drift<'de, D: serde::Deserializer<'de>>(
     let rows = <[Vec<u16>; crate::ZONES]>::deserialize(d)?;
     if rows
         .iter()
-        .any(|r| r.len() != 12 && r.len() != crate::ITEMS)
+        .any(|r| !matches!(r.len(), 12 | 18) && r.len() != crate::ITEMS)
     {
         return Err(serde::de::Error::custom("invalid drift width"));
     }
@@ -53,7 +53,7 @@ impl Balance {
         local.remove("travel");
         for field in ["build", "build_ticks"] {
             if let Some(rows) = local.get_mut(field).and_then(toml::Value::as_array_mut)
-                && matches!(rows.len(), 5 | 7)
+                && matches!(rows.len(), 5 | 7 | 10)
                 && let Some(defaults) = config[field].as_array()
             {
                 rows.extend_from_slice(&defaults[rows.len()..]);

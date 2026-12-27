@@ -40,6 +40,7 @@ pub struct Person {
     pub empty: u16,
     pub found: Option<usize>,
     pub packages: u16,
+    pub net_haul: bool,
     pub haul: Option<usize>,
     pub reason: String,
     pub fatigue: u16,
@@ -60,7 +61,7 @@ pub struct Person {
 pub(crate) fn unit_weight(item: usize) -> u16 {
     match item {
         0 | 4 | 6 => 2,
-        2 | 16 => 3,
+        2 | 16 | 19 | 20 => 3,
         _ => 1,
     }
 }
@@ -164,7 +165,9 @@ impl Person {
                 _ => 4,
             }
         } else {
-            [4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3, 4, 3, 3, 3, 2, 4][i]
+            [
+                4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3, 4, 3, 3, 3, 2, 4, 4, 2, 2,
+            ][i]
         }
     }
     pub fn load(&self) -> u16 {

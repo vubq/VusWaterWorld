@@ -8,7 +8,7 @@ Mỗi vật rời hoặc liên kết là một món. Kiện kín là điểm l�
 
 ## Nguồn và công dụng hiện tại
 
-ID 0–5 nằm trong `stock`. ID 6–17 nằm trong `extra`. Cột mã dùng cho [CLI DEV](dev-admin.md) và khóa model `props/<mã>`. Tất cả các vùng đều có đủ nguyên liệu cho sàn, kho, ăn uống và giải mã.
+ID 0–5 nằm trong `stock`. ID 6–20 nằm trong `extra`. Cột mã dùng cho [CLI DEV](dev-admin.md) và khóa model `props/<mã>`. Tất cả các vùng đều có đủ nguyên liệu cho sàn, kho, ăn uống và giải mã.
 
 | ID | Món | Mã | Nguồn | Dùng ngay |
 | --- | --- | --- | --- | --- |
@@ -18,9 +18,9 @@ ID 0–5 nằm trong `stock`. ID 6–17 nằm trong `extra`. Cột mã dùng cho
 | 3 | Khẩu phần | `ration` | Gói kín mọi vùng hoặc cá đã nấu | Ăn hồi 50 độ no, tối đa 100 |
 | 4 | Bình nước | `canteen` | Bình nước ngọt còn niêm và khoảng khí, mọi vùng. Cũng có thể nạp lại ở nồi | Uống hồi 34 điểm nước, tối đa 100, trả 1 bình rỗng |
 | 5 | Hộp dữ liệu | `recorder` | Thiết bị ghi tín hiệu có vỏ nổi, mọi vùng | Giải mã |
-| 6 | Ống tre | `bamboo` | Đốt còn mắt kín ở Biển Lặng, Rừng Chìm, Vườn Rong | Dự trữ |
+| 6 | Ống tre | `bamboo` | Đốt còn mắt kín ở Biển Lặng, Rừng Chìm, Vườn Rong, hoặc tháo bó tre | Cần 2 ống làm khung lưới |
 | 7 | Bình rỗng | `empty` | Chỉ thu lại sau khi uống, chiếm chỗ trong túi tới khi trả kho | Nạp nước ở nồi |
-| 8 | Phao xốp | `foam` | Phao lưới cá ở Biển Lặng, Eo Thép | Dự trữ |
+| 8 | Phao xốp | `foam` | Phao lưới cá ở Biển Lặng, Eo Thép, hoặc gỡ phao vướng lưới | Giữ miệng lưới nổi |
 | 9 | Rong bẹ | `kelp` | Bẹ có túi khí ở Rừng Chìm, Vườn Rong, Rạn Hồng | Dự trữ |
 | 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Tước thành dây |
 | 11 | Đá bọt | `pumice` | Đá núi lửa xốp ở Rạn Hồng | Dự trữ |
@@ -30,20 +30,24 @@ ID 0–5 nằm trong `stock`. ID 6–17 nằm trong `extra`. Cột mã dùng cho
 | 15 | Cá tươi | `fish` | Câu ở mạn, mọi vùng | Nấu thành khẩu phần |
 | 16 | Ván chằng dây | `lashed` | Gỗ nhẹ còn dây buộc, mọi vùng | Tháo cả gỗ và dây |
 | 17 | Bó cành khô | `twig` | Cành rỗng mắc vào nhau, mọi vùng | Bó làm nhiên liệu |
+| 18 | Mắt lưới rách | `mesh` | Nút bấc giữ mảnh lưới nổi, mọi vùng | Ghép 3 mảnh vào lưới mạn |
+| 19 | Phao vướng lưới | `snag` | Phao xốp kéo theo mắt lưới, mọi vùng | Gỡ lấy cả hai |
+| 20 | Bó tre buộc | `reedbundle` | Đốt tre kín còn dây buộc, mọi vùng | Tháo lấy ống tre và dây |
 
 Kho khởi đầu có 8 ván tàu, 3 dây dù, 1 can nhôm, 18 khẩu phần và 25 bình nước. Sàn dùng 4 ván và 1 dây. [Kho cấp 1](depot.jpg) dùng 10 ván và 4 dây. NPC dựng khung gỗ, lợp ván và chằng dây dù trong 40 công xây kho. Giải mã tín hiệu dùng 2 ván, 1 can và 3 hộp dữ liệu. Xem [luật sinh tồn và thi công](gameplay.md). Hàng dự trữ chưa có lệnh chế tạo.
 
-Từng ô kho chứa tối đa 10 cá, 5 ván chằng, 20 bó cành hoặc 99 món cùng loại khác. Trong túi, các món mới xếp lần lượt 3, 2, 4 và có tải mỗi đơn vị 1, 3, 1.
+Từng ô kho chứa tối đa 10 cá, 5 ván chằng, phao vướng lưới hoặc bó tre, 20 bó cành hoặc mắt lưới hoặc 99 món cùng loại khác. Trong túi, cá, bó cành và mắt lưới xếp lần lượt 3, 4, 4 với tải mỗi đơn vị 1. Ván chằng, phao vướng lưới và bó tre xếp 2 với tải mỗi đơn vị 3.
 
 ### Kiện kín đang chạy
 
-Ba loại có khoang kín giữ khí, gặp được ở cả năm vùng. Mở tại biển bằng nghề Thu gom. Mỗi lượt vớt lấy một đơn vị vừa túi, không có đầu ra là vỏ kiện. [Rust](../crates/simulation/src/parcels.rs) rút các loại khác nhau rồi thêm ngẫu nhiên số lượng vào các loại đã rút. Chỉ rút khi sinh, giữ phần dư khi đổi người và tải lại. Hết hàng hoặc trôi quá đuôi mới nhường vị trí.
+Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. Mở tại biển bằng nghề Thu gom. Mỗi lượt vớt lấy một đơn vị vừa túi, không có đầu ra là vỏ kiện. [Rust](../crates/simulation/src/parcels.rs) rút các loại khác nhau rồi thêm ngẫu nhiên số lượng vào các loại đã rút. Chỉ rút khi sinh, giữ phần dư khi đổi người và tải lại. Hết hàng hoặc trôi quá đuôi mới nhường vị trí.
 
 | Điểm lấy hàng | Số loại | Tổng đơn vị | Nguồn hàng |
 | --- | ---: | ---: | --- |
 | Hộp cứu sinh | 2 | 2–3 | Dây, khẩu phần, nước |
 | Hòm tiếp tế | 3 | 3–5 | Như hộp cứu sinh, thêm ván và can |
 | Kiện tàu buôn | 4 | 4–7 | Như hòm tiếp tế, thêm hộp dữ liệu |
+| Hòm ngư cụ | 3 | 3–5 | Mắt lưới rách, phao vướng lưới, bó tre buộc, dây dù, vải buồm |
 
 ## Khoảng cách trên mặt biển
 
@@ -85,7 +89,12 @@ Ví dụ 5 bình cần 2 bó và 5 vỏ. NPC nhận đủ đầu vào của mẻ
 | 1 ván và 1 dây | 1 ván chằng dây | Bàn tháo dỡ · Chế tác | 8 |
 | 1 dây | 1 vải buồm | Bàn tháo dỡ · Chế tác | 12 |
 | 1 bó nhiên liệu | 1 bó cành | Bàn tháo dỡ · Chế tác | 5 |
+| 1 mắt lưới và 1 phao xốp | 1 phao vướng lưới | Bàn tháo dỡ · Chế tác | 8 |
+| 1 ống tre và 1 dây dù | 1 bó tre buộc | Bàn tháo dỡ · Chế tác | 6 |
+| Lưới đón vật trôi | 2 dây, 2 tre, 2 phao, 3 mắt lưới | 2×1 · Xây dựng | 32 |
 | 1–2 khẩu phần | 1 bó nhiên liệu + 1–2 cá | Bếp kín · Bếp nước | 9 mỗi cá |
+
+Có thể vớt thẳng từng nguyên liệu lắp lưới. Nếu đi đường tháo, lấy 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới. Cần 28 công tháo và 32 công xây, thêm 4 ván, 2 dây và 24 công nếu chưa có bàn. Xem [luật lưới mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/tram/10).
 
 Hai phần đầu tính từ đầu cần 8 ván, 3 dây, 1 can, 1 bó cành. Tổng 58 công dựng + 52 câu + 5 bó + 18 nấu = 133 công, chưa tính đi lại. Mẻ sau với trạm có sẵn mất 75 công và một bó cành, hoặc 76 công và một ván nếu dùng bàn ghép. Không phải chờ một vùng cụ thể.
 

@@ -418,17 +418,17 @@ def menus(d):
                 for r in d.hud()["page"]["rows"]
                 if r.get("key", "").startswith("plan")
             ]
-            assert len(plans) == 7 and [r["icon"] for r in plans] == [
+            assert len(plans) == 8 and [r["icon"] for r in plans] == [
                 "floor",
                 "storage",
                 "crafting",
-                "still", "rod", "stove", "split",
+                "still", "rod", "stove", "split", "scoop",
             ]
             assert all(r["layout"] == "build-grid" and "chips" not in r for r in plans)
             assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
             p.wait_for_timeout(230)
             d.screen("build")
-            for group, expected in [("device", ["plan5", "plan6", "plan7", "plan8", "plan9"]), ("decor", []), ("structure", ["plan0", "plan4"])]:
+            for group, expected in [("device", ["plan5", "plan6", "plan7", "plan8", "plan9", "plan10"]), ("decor", []), ("structure", ["plan0", "plan4"])]:
                 d.key("filter-" + group)
                 d.wait("s.sheet===0 && JSON.stringify(s.hits.filter(h=>h.key.startsWith('plan')).map(h=>h.key))===JSON.stringify(arg)", expected)
                 check_layout(d)
@@ -462,7 +462,7 @@ def menus(d):
             rows = d.hud()["page"]["rows"]
             assert rows[0]["title"] == "Biển Lặng"
             assert [r["key"] for r in rows if r.get("key")] == [
-                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17]
+                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17, 18, 19, 20]
             ]
             assert not any(r.get("value") or r.get("active") for r in rows)
             assert "leg" not in initial["voyage"]
@@ -514,7 +514,7 @@ def menus(d):
             d.key("policies")
             d.wait("s.layers[0]?.kind==='policies'")
             check_layout(d)
-            assert sum(h["key"].startswith("policy") for h in d.hud()["hits"]) == 13
+            assert sum(h["key"].startswith("policy") for h in d.hud()["hits"]) == 16
             d.screen("policies")
             d.key("policy5")
             d.key("mode-reserve")

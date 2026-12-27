@@ -120,4 +120,9 @@ Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python t
 
 ### Kiểm tra nguồn thực phẩm
 
-`node scripts/cargo.mjs test --release --locked -p simulation --test game salvage_balance_sweep -- --ignored --nocapture` chạy 64 hạt giống trong 30 ngày. Ngày 27/12/2026, với mặc định sau điều chỉnh, cả 64 nhóm giữ ba thành viên và thu đủ hộp cho giải mã. Tồn kho cuối kỳ trung bình lấy phần nguyên còn 52 khẩu phần, 47 bình, giảm từ 194 và 191 khi mới thêm kiện. Giá trị thấp nhất ghi nhận mỗi 12 bước là 4 và 5. Đây là kịch bản chỉ thu gom, chưa đo bài toán vừa xây vừa sản xuất cho nhóm đông.
+`node scripts/cargo.mjs test --release --locked -p simulation --test game salvage_balance_sweep -- --ignored --nocapture` chạy 64 hạt giống trong 30 ngày. Ngày 27/12/2026, với mặc định sau điều chỉnh, cả 64 nhóm giữ ba thành viên và thu đủ hộp cho giải mã. Tồn kho cuối kỳ trung bình lấy phần nguyên còn 85 khẩu phần, 87 bình khi có hòm ngư cụ và chưa dựng lưới. Giá trị thấp nhất ghi nhận mỗi 12 bước là 7 và 7. Đây là kịch bản chỉ thu gom, chưa đo bài toán vừa xây vừa sản xuất cho nhóm đông.
+
+### Lưới mạn
+
+- Sau khi build, chạy `python tests/smoke_local.py --scoop` trên PostgreSQL tạm. Thử PC và điện thoại hai hướng, mở mẫu, đón món thứ tư, chạm model và xem món, tải lại.
+- `node scripts/cargo.mjs test --release --locked -p simulation paired_scoop_sweep -- --ignored --nocapture` chạy cùng 32 hạt giống, mỗi nhóm ba người trong 5 ngày với 0, 1 và 2 lưới dựng sẵn. [Kết quả và giới hạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can). Kiểm thử Rust riêng cho mạn đối diện, giới hạn chung, hàng quá tải, lưới đầy, đổi người, ngắt và nạp lại, gom ba món một chuyến.

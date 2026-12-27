@@ -1,3 +1,5 @@
+import { mesh, snag } from './salvage/mesh'
+import { reedbundle } from './salvage/reedbundle'
 import { fish } from './salvage/fish'
 import { lashed } from './salvage/lashed'
 import { twig } from './salvage/twig'
@@ -39,6 +41,9 @@ const shapesByKey: Record<MaterialKey, (m: SalvageMesh) => void> = {
   fish,
   lashed,
   twig,
+  mesh,
+  snag,
+  reedbundle,
 }
 
 // Resource IDs match inventory.ts. The same geometry travels from sea to mesh basket.

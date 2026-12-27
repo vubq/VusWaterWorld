@@ -2,7 +2,7 @@ import type { BuildGroup } from '../../game/buildCatalog'
 import type { Game, Setup, CollectionRule } from '../../game/types'
 export interface ItemWindow {
   kind: 'item'
-  source: 'stock' | 'pocket' | 'float' | 'region'
+  source: 'stock' | 'pocket' | 'float' | 'region' | 'net'
   item: number
   index: number
   returnFocus: string

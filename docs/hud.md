@@ -95,3 +95,7 @@ Trên DEV, Cài đặt có nút mở [Sổ tay sinh tồn](https://vuswaterworld
 ## Trước khi duyệt một giao diện
 
 Ghi vào mô tả thay đổi một luồng cụ thể theo mẫu **đối tượng → hình chọn → chi tiết → lệnh → phản hồi → đường quay lại**. Kèm ảnh ở màn hẹp và màn ngang khi có thay đổi hiển thị. Đối chiếu [các tình huống kiểm thử](testing.md#kiểm-tra-hud-và-thao-tác). Nếu phải đọc nhiều dòng trước khi biết chạm vào đâu, hãy sửa cách nhóm và hình chọn trước khi thêm lời giải thích.
+
+### Lưới đón vật trôi
+
+Mẫu xây bốn nguyên liệu xếp 2×2. Chạm lưới đã lắp mở bốn ô lõm cùng thanh sức chứa hoặc tiến độ dỡ món hiện tại. Chạm ô có hàng xem chi tiết, đóng về đúng lưới. Trạng thái nhắc khi kho hết chỗ, chưa bật Thu gom hoặc dòng lệch. Không phát lệnh chế tạo trên lưới thụ động.

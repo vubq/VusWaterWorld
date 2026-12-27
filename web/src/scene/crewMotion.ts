@@ -11,7 +11,7 @@ import type { ActionMotion } from '../models/characters/animation/actions'
 
 // A preferred profession or generic cargo alone never implies a salvage trip.
 function salvageTrip(p: Person, g: Game) {
-  return (p.target != null && !!g.objects[p.target]) || (p.returning && p.packages > 0)
+  return (p.target != null && !!g.objects[p.target]) || (p.returning && !p.net_haul && p.packages > 0)
 }
 
 export function crewMotion(id: number, root: T.Object3D) {
@@ -47,15 +47,17 @@ export function crewMotion(id: number, root: T.Object3D) {
   function sync(g: Game, reset: boolean) {
     const next = g.people[id]
     const order = g.production?.find((o) => o.worker === id)
+    const net = g.scoops?.find((n) => n.worker === id)
     const work =
       g.sites.find((s) => s.worker === id) ??
+      (net ? { ...net, kind: 10 } : undefined) ??
       (order ? { kind: order.recipe.station, x: order.x, z: order.z } : undefined)
     const prevStation = action.station
-    action.station = order && next.working ? order.recipe.station : undefined
+    action.station = next.working ? (net ? 10 : order?.recipe.station) : undefined
     const hauling =
       next.haul != null ||
       !!g.production?.some((o) => o.delivery === id) ||
-      (next.returning && !next.packages && next.cargo.some(Boolean))
+      (next.returning && (next.net_haul || !next.packages) && next.cargo.some(Boolean))
     site = !!work
     working = site && next.working
     low = work?.kind === 0
@@ -116,7 +118,7 @@ export function crewMotion(id: number, root: T.Object3D) {
         const [fw, fd] = footprint(work.kind)
         wx = T.MathUtils.clamp(x, work.x, work.x + fw - 1)
         wz = T.MathUtils.clamp(z, work.z, work.z + fd - 1)
-        if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : order ? 0.38 : 0.28)
+        if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : order || net ? 0.38 : 0.28)
       }
     }
     from.copy(root.position).setY(0)

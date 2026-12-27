@@ -16,11 +16,13 @@ export const structures = [
   'Giá câu',
   'Bếp kín',
   'Bàn tháo dỡ',
+  'Lưới đón vật trôi',
 ]
 export const techs = ['', '', 'Giải mã tín hiệu']
 export const storageSlotsPerDepot = 50
-export const storageStackLimit = (k: number) => (k === 15 ? 10 : k === 16 ? 5 : k === 17 ? 20 : 99)
+export const storageStackLimit = (k: number) =>
+  k === 15 ? 10 : k === 16 || k === 19 || k === 20 ? 5 : k === 17 || k === 18 ? 20 : 99
 
 export function footprint(kind: number): readonly [number, number] {
-  return kind === 4 ? [2, 2] : kind === 5 || kind === 6 || kind === 9 ? [2, 1] : [1, 1]
+  return kind === 4 ? [2, 2] : kind === 5 || kind === 6 || kind === 9 || kind === 10 ? [2, 1] : [1, 1]
 }
