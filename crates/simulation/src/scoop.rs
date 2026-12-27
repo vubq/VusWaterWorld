@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 
 // Centimetres in deck space, measured after the building and debris scales.
 // The two-cell rail is centred 50 cm downstream of its first tile. Its
-// outer floats span ±92 cm along the flow and reach 142 cm from the tile.
+// outer floats span ±92 cm along the flow and reach 200 cm from the tile.
 const HALF_SPAN: i32 = 92;
-const OUTER: i32 = 142;
+const OUTER: i32 = 200;
 const RADIUS: [i32; crate::ITEMS] = [
     41, 34, 31, 32, 27, 25, 39, 27, 32, 42, 35, 33, 27, 22, 32, 33, 41, 41, 38, 38, 41,
 ];
@@ -222,10 +222,10 @@ mod tests {
             incoming(&mut g, 0);
             match case {
                 0 => g.objects[0].parcel = 1,
-                1 => g.objects[0].z = 400,
+                1 => g.objects[0].z = 452,
                 2 => g.objects[0].x = -330,
                 3 => g.objects[0].priority = -1,
-                4 => g.objects[0].z = 385,
+                4 => g.objects[0].z = 442,
                 5 => g.collection[0] = Collection::Stop,
                 _ => g.collection[0] = Collection::Limit(g.stock[0]),
             }
@@ -261,7 +261,7 @@ mod tests {
             }
             incoming(&mut g, 0);
             g.objects[0].x = -254;
-            g.objects[0].z = sign * 383;
+            g.objects[0].z = sign * 441;
             g.objects.swap(0, slot);
             g.drift.swap(0, slot);
             g.prepare(&r);
@@ -277,7 +277,7 @@ mod tests {
 
     #[test]
     fn no_catch_past_tip_or_when_only_a_smaller_object_is_nearby() {
-        for (item, z) in [(0, 384), (4, 375)] {
+        for (item, z) in [(0, 442), (4, 428)] {
             let (mut g, r) = fixture();
             incoming(&mut g, item);
             g.objects[0].z = z;

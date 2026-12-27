@@ -1,6 +1,7 @@
 import * as T from 'three'
 
 import { rackStage } from '../models/buildings/rack'
+import { followWaves } from './netMotion'
 import { workSites } from './sites'
 import { footprint, hasCell } from '../game/catalog'
 import type { Tile, Site, Cell } from '../game/types'
@@ -91,9 +92,9 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       if (kind !== 4) hit.scale.set(Math.max(fw, fd) / 2, hit.position.y * 2, 1)
       if (turned) hit.rotation.y = -Math.PI / 2
       if (kind === 10) {
-        hit.position.z += Math.sign(z) * 0.43
-        hit.position.y = 0.12
-        hit.scale.set(1.1, 0.55, 2.55)
+        hit.position.z += Math.sign(z) * 1.03
+        hit.position.y = 0.03
+        hit.scale.set(1.25, 0.82, 3.12)
       }
       hit.userData = { kind, x, z, turned }
       pickables.add(hit)
@@ -135,7 +136,34 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
         if (layout === key) rebuild()
       })
   }
+  function animateNets(
+    phases: Float32Array,
+    gain: number,
+    cargo: (x: number, z: number) => T.Group | undefined,
+  ) {
+    if (!batch) return
+    deck.updateMatrix()
+    for (const net of batch.root.children) {
+      if (net.name !== 'buildings/scoop') continue
+      const { x, z } = net.position
+      followWaves(deck, net, x, z, phases, gain, cargo(x - 0.5, z))
+    }
+    for (const site of sites.root.children) {
+      for (const part of site.children) {
+        if (part.name !== 'buildings/scoop') continue
+        followWaves(
+          deck,
+          part,
+          site.position.x + part.position.x,
+          site.position.z + part.position.z,
+          phases,
+          gain,
+        )
+      }
+    }
+  }
   return {
+    animateNets,
     preview,
     sync,
     markers,

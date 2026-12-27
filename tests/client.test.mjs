@@ -594,6 +594,14 @@ test('rail nets span two parallel rim cells and reserve both inlets through cons
     const water = 3 * Math.sign(z)
     for (const x of [0, 1]) {
       const hasFloor = (list) => list.some(([a, b]) => a === x && b === water)
+      const around = [
+        [0, -1, water],
+        [0, -1, water + Math.sign(z)],
+      ]
+      const front = (list) => list.some(([a, b]) => a === 0 && b === water + Math.sign(z))
+      assert.ok(front(availableCells(around, 0)))
+      assert.ok(!front(availableCells([...around, [10, 0, z]], 0)))
+      assert.ok(!front(availableCells(around, 0, [{ kind: 10, x: 0, z }])))
       assert.ok(!hasFloor(availableCells([[10, 0, z]], 0)))
       assert.ok(!hasFloor(availableCells([], 0, [{ kind: 10, x: 0, z }])))
       assert.ok(!availableCells([[0, x, water]], 10).some(([a, b]) => a === 0 && b === z))

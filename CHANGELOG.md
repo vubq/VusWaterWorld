@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Lưới chạm nước trên DEV
+
+- Kéo dài lưới, để phao nổi theo sóng và thả phần lưới chìm xuống biển. Khi mở sàn cần chừa vùng nước 2×2 phía trước.
+- Đồng bộ tầm bắt với phao và đo lại thu gom, sản xuất cùng quá trình mở bè.
+
 ## 2026-12-27 · Vật chạm lưới trên DEV
 
 - Bắt theo mép vật và đường trôi, kể cả vật liên kết. NPC ngừng đuổi khi lưới bắt được món, vẫn giữ hàng đã nhặt.

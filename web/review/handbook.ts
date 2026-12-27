@@ -48,7 +48,7 @@ const info = [
   'Đặt ở mạn bè và giữ một cạnh hở. Dây câu và mồi gỗ đi cùng giá. Mỗi lần câu có người trực cho một cá tươi.',
   'Nấu cá thành khẩu phần ăn liền. Chọn số chẵn để tận dụng nhiên liệu. Không dùng cá sống khi đói.',
   'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Tước vải lấy dây, gỡ phao lấy lưới hoặc tháo tre lấy cả ống và dây.',
-  'Đặt ngang hai ô ở mạn ngoài cùng. Chừa hai ô nước phía trước miệng lưới. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
+  'Đặt ngang hai ô ở mạn ngoài cùng. Chừa vùng nước 2×2 phía trước. Hai phao đi theo sóng, miệng lưới ngập nước. Mép bắt cách tâm ô neo 2 ô. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
 ]
 type Job = (typeof rules.recipes)[number]
 function formula(r: Job) {

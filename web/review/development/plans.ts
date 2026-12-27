@@ -17,11 +17,15 @@ export const plans: Plan[] = [
     lead: 'Dùng cả mép vật, mép phao và quãng đường mỗi bước để xác định tiếp xúc.',
     text: [
       [
-        'Khoảng hở với bè · 27.12.2026',
-        'Lưới võng xuống dưới sàn trước khi vượt phao gỗ. Hai món đầu hiện ngay trên ván. Đã dời điểm treo ra sát mạn, nâng cần tre và đặt hàng theo độ dốc của lưới. Dịch cả công trình sẽ làm lệch tầm bắt đã đo. Đã kiểm tra cả hai mạn, đủ chín phần lắp và bốn vị trí hàng. Mép ngoài vẫn ở 1,42 ô. Giữ nguyên luật thu gom.',
+        'Phao và mặt biển · 27.12.2026',
+        'Tâm phao trước đây cao hơn mặt nước phẳng 0,13 ô. Đã tăng tầm từ 1,42 lên 2 ô tính từ tâm ô neo. Phần vươn khỏi phao gỗ dài khoảng 1,30 ô. Từng phao lên xuống theo sóng, chân trụ giữ cố định. Mắt lưới ở giữa võng xuống và có hai hàng chìm dưới miệng. Giữ bốn chỗ chứa và chi phí cũ. Khi mở bè phải chừa vùng nước 2×2 trước lưới.',
       ],
       [
-        'Đính chính số đo',
+        'Khoảng hở với bè trước khi kéo dài · 27.12.2026',
+        'Lưới võng xuống dưới sàn trước khi vượt phao gỗ. Hai món đầu hiện ngay trên ván. Đã dời điểm treo ra sát mạn, nâng cần tre và đặt hàng theo độ dốc của lưới. Dịch cả công trình sẽ làm lệch tầm bắt đã đo. Đã kiểm tra cả hai mạn, đủ chín phần lắp và bốn vị trí hàng. Lúc đó mép ngoài ở 1,42 ô.',
+      ],
+      [
+        'Đính chính số đo bản ngắn',
         'Lần đầu đọc 1,91 ô từ tọa độ dựng hình, bỏ sót tỉ lệ 0,7. Đo trực tiếp hình học sau khi dựng cho mép ngoài phao ở 1,42 ô. Mốc 1,91 là tọa độ cục bộ. Các lượt đếm trong dải 0,90–1,91 trước đây không xác định chính xác số lần chạm thật.',
       ],
       [
@@ -38,15 +42,15 @@ export const plans: Plan[] = [
       ],
       [
         'Cách đo tiếp xúc',
-        'Máy chủ quét cả đoạn di chuyển của tâm vật trong một bước. Dùng bán kính theo hình từng món sau khi thu nhỏ, từ 0,22 đến 0,42 ô trong danh mục. Lấy biên ngoài phao làm giới hạn. Ví dụ ván tàu bán kính 0,41 ô chạm thẳng cạnh ngoài tới khoảng 1,83 ô tính từ tâm ô gắn lưới. Mô phỏng dùng hình tròn bao quanh món. Sóng và góc xoay trên màn hình có thể tạo sai khác nhỏ.',
+        'Máy chủ quét cả đoạn di chuyển của tâm vật trong một bước. Dùng bán kính theo hình từng món sau khi thu nhỏ, từ 0,22 đến 0,42 ô trong danh mục. Lấy biên ngoài phao làm giới hạn. Ví dụ ván tàu bán kính 0,41 ô chạm thẳng cạnh ngoài tới khoảng 2,41 ô tính từ tâm ô gắn lưới. Mô phỏng dùng hình tròn bao quanh món. Sóng và góc xoay trên màn hình có thể tạo sai khác nhỏ.',
       ],
       [
         'Đo lại với hai lưới',
-        '32 nhóm, mỗi nhóm 3 người tự gom trong 5 ngày. Vật vào lưới tăng từ 3.746 lên 7.307. Lượt xuống nước giảm từ 8.280 còn 6.371. Tổng hàng giao kho từ cả lưới và bơi vớt tăng từ 15.306 lên 16.035. Cùng hạt giống nhưng thời điểm thu khác nhau nên vật tiếp theo cũng thay đổi. Không phải mọi món vào lưới đều đã về kho khi phép đo kết thúc.',
+        '32 nhóm, mỗi nhóm 3 người tự gom trong 5 ngày. Vật vào lưới tăng từ 7.307 với lưới ngắn lên 12.265 với lưới dài. Lượt xuống nước giảm từ 6.371 còn 2.759. Tổng hàng giao kho từ cả lưới và bơi vớt tăng từ 16.035 lên 17.188. Công dỡ tăng nên vẫn cần bố trí người làm. Cùng hạt giống nhưng thời điểm thu khác nhau nên vật tiếp theo cũng thay đổi. Không phải mọi món vào lưới đều đã về kho khi phép đo kết thúc.',
       ],
     ],
     check:
-      'Đo hình học, thử chạm mép, hai mạn, quyền nhận, đầy lưới, hạn mức và tải lại. Chạy lại phép đo thu gom và vận hành.',
+      'Đã kiểm tra 360 mẫu sóng ở hai mạn, neo khi sóng xuống thấp, vật ở sát tầm và ngoài tầm. Đo lại 96 lượt thu gom và 960 lượt phối hợp.',
     links: [
       ['gameplay/tram/10', 'Lưới mạn'],
       ['phat-trien/ke-hoach/hau-can', 'Đo thu gom'],
@@ -57,6 +61,7 @@ export const plans: Plan[] = [
       'crates/simulation/src/salvage.rs',
       'web/src/models/buildings/scoop.ts',
       'web/src/scene/stationWork.ts',
+      'web/src/scene/netMotion.ts',
       'tests/models.py',
     ],
   },
@@ -281,19 +286,19 @@ export const plans: Plan[] = [
     tracks: ['sinh-ton', 'luoi'],
     title: 'Khi người thu gom còn phải lo bếp và nước',
     icon: 'stove',
-    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 32,9 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 11 ván trong 5 ngày, nhóm đun được 38,3 bình và nấu đủ 30 phần ăn.',
+    lead: 'Với hai lưới và ưu tiên nước, trung bình mỗi nhóm đun được 37,3 bình khi chỉ dùng cành. Nếu chẻ thêm khoảng 8 ván trong 5 ngày, nhóm đun được 38,3 bình và nấu đủ 30 phần ăn.',
     text: [
       [
         'Đặt lưới có lợi khi nào?',
-        'Khi làm nước trước và dùng cành, hai lưới giảm 49,0% số bước bơi so với không đặt lưới. Hàng vớt giao kho tăng 4,3%. Bình do nồi làm ra tăng từ 29,4 lên 32,9 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 48,5% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
+        'Khi làm nước trước và dùng cành, hai lưới giảm 76,0% số bước bơi so với không đặt lưới. Hàng vớt giao kho tăng 21,4%. Bình do nồi làm ra tăng từ 29,4 lên 37,3 mỗi nhóm. Nếu dùng thêm ván, hai lưới giảm 75,1% bước bơi và nhóm đun thêm trung bình một bình. Mức tăng thay đổi theo hạt giống.',
       ],
       [
         'Cạnh tranh với mở bè',
-        'Với hai lưới và nước trước, 32 nhóm đã chẻ 355 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó tương đương gần ba ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 51.397 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
+        'Với hai lưới và nước trước, 32 nhóm đã chẻ 249 ván thành nhiên liệu giao kho. Trung bình lượng gỗ đó tương đương gần hai ô sàn nếu có thêm dây. So với chỉ dùng cành, thời gian trạm chỉ thiếu nhiên liệu giảm từ 16.918 bước cộng dồn xuống 0. Nồi vẫn đợi vỏ bình sau khi uống.',
       ],
       [
         'Làm theo mẻ',
-        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 19,7 phần và 6,5 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
+        'Làm đủ 6 phần và 9 bình mỗi ngày cần 6 bó khi nấu 2 cá và đun 3 bình mỗi mẻ. Làm từng món cần tới 15 bó. Khi dùng cành và hai lưới, cách làm lẻ chỉ giao trung bình 21,6 phần và 9,8 bình trong 5 ngày. Khi đủ đầu vào, nên đặt bội số của 2 cho bếp, của 3 cho nồi.',
       ],
       [
         'Cách đọc số liệu',
@@ -367,7 +372,7 @@ export const plans: Plan[] = [
     tracks: ['kien', 'luoi', 'be'],
     icon: 'net',
     title: 'Lưới mạn và hậu cần thu gom',
-    lead: 'Hai lưới giảm 37,8% thời gian bơi và 40,7% số lần xuống nước. Nhóm chỉ thu gom giao ít hơn 1,8% số món trong năm ngày.',
+    lead: 'Hai lưới giảm 70,1% thời gian bơi và 74,3% số lần xuống nước so với khi không có lưới. Nhóm chỉ thu gom giao nhiều hơn 5,3% số món trong năm ngày.',
     text: [
       [
         'Phạm vi đã triển khai',
@@ -379,7 +384,7 @@ export const plans: Plan[] = [
       ],
       [
         'Đo trên cùng 32 hạt giống',
-        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 52.081 và 39.799 bước người. Số lần xuống nước là 10.751, 8.590 và 6.371. Tổng số món giao kho là 16.327, 16.345 và 16.035. Không nhóm nào mất người.',
+        'Mỗi nhóm ba người tự thu gom trong 5 ngày. Dựng sẵn lưới ở đầu dòng, lưới thứ hai đặt đối diện. Lần lượt với 0, 1 và 2 lưới, tổng thời gian bơi là 63.953, 46.780 và 19.121 bước người. Số lần xuống nước là 10.751, 7.374 và 2.759. Tổng số món giao kho là 16.327, 17.147 và 17.188. Không nhóm nào mất người.',
       ],
       [
         'Giới hạn và bước tiếp',

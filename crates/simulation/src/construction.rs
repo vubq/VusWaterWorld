@@ -53,12 +53,13 @@ impl Game {
     }
     fn has_inlet(&self, kind: usize, (x, z): Cell, turned: bool, added: Option<Cell>) -> bool {
         if kind == crate::catalog::SCOOP {
-            // The two anchors face the same cross-current lane. Reserve both
-            // water cells, including while the frame or a floor is unfinished.
+            // The two anchors face the same cross-current lane. Keep both
+            // rows free when extending a deck around the deployed floats.
             return z.abs() >= 2
                 && (x..=x + 1).all(|a| {
                     let b = z + z.signum();
                     added != Some((a, b))
+                        && added != Some((a, b + z.signum()))
                         && !self.floor(a, b)
                         && !self
                             .sites

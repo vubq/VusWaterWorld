@@ -128,6 +128,7 @@ export function createWorld(
     }
     shower(sky.rain, 2 * view.camera.right, view.w)
     building.sites.animate(t, impact)
+    building.animateNets(sea.phases, sky.gain, stations.cargo)
     chips.animate(t)
     stations.animate(t, speed())
     splashes.animate(t, sea.uniforms.day.value)

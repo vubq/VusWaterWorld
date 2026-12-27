@@ -26,7 +26,7 @@ def exercise(d):
     g["drift"][0] = 0
     g["objects"][0].update(
         x=-190,
-        z=365,
+        z=426,
         speed=30,
         parcel=0,
         priority=0,
@@ -60,7 +60,7 @@ def exercise(d):
     d.key("dismiss")
     d.close()
     d.p.wait_for_timeout(320)
-    d.viewport_tap(*projected_cell(d, -0.5, 2.55))
+    d.viewport_tap(*projected_cell(d, -0.5, 3.76))
     d.wait("s.panel==='station'")
     check_layout(d)
     d.p.wait_for_timeout(230)

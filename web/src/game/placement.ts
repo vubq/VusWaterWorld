@@ -39,7 +39,12 @@ export function availableCells(
       ? Math.abs(z) >= 2 &&
         [x, x + 1].every((a) => {
           const b = z + Math.sign(z)
-          return !floor(a, b) && !occupied.has(cell(a, b)) && cell(a, b) !== blocked
+          return (
+            !floor(a, b) &&
+            !occupied.has(cell(a, b)) &&
+            cell(a, b) !== blocked &&
+            cell(a, b + Math.sign(z)) !== blocked
+          )
         })
       : (k === 7
           ? [

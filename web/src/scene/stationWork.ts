@@ -3,7 +3,7 @@ import * as T from 'three'
 import type { Game } from '../game/types'
 import { siteKey } from '../game/sites'
 import { driftModel } from '../models/props/drift'
-import { catchPose } from '../models/buildings/scoop'
+import { catchPose, flex } from '../models/buildings/scoop'
 import { stationSteam } from '../vfx/stationSteam'
 
 // Display real goods already unloaded at the station. Never consume or mint items here.
@@ -29,6 +29,7 @@ export function stationWork(deck: T.Group) {
         const pose = catchPose(i, net.z)
         piece.scale.setScalar(0.36)
         piece.position.set(pose.x, pose.y, pose.z)
+        piece.userData = { rest: pose.y, left: flex(pose.x, pose.z, -1), right: flex(pose.x, pose.z, 1) }
         piece.rotation.set(pose.tilt, 0.45 + i * 1.45, 0)
         group.add(piece)
       })
@@ -83,5 +84,9 @@ export function stationWork(deck: T.Group) {
         active.delete(k)
       }
   }
-  return { sync, animate: (t: number, speed: number) => steam(t, speed, hot) }
+  return {
+    sync,
+    cargo: (x: number, z: number) => active.get(siteKey({ x, z }))?.group,
+    animate: (t: number, speed: number) => steam(t, speed, hot),
+  }
 }

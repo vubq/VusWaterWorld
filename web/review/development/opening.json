@@ -82,10 +82,10 @@
       "behind": 0,
       "both": {
         "median": 546,
-        "p90": 931,
+        "p90": 906,
         "reached": 32
       },
-      "bottles": 711,
+      "bottles": 915,
       "empty": 0,
       "floors": 384,
       "late": 0,
@@ -95,7 +95,7 @@
         "p90": 277,
         "reached": 32
       },
-      "meals": 930,
+      "meals": 940,
       "netReady": {
         "median": 588,
         "p90": 738,
@@ -111,7 +111,7 @@
       },
       "water": {
         "median": 546,
-        "p90": 931,
+        "p90": 906,
         "reached": 32
       }
     },
@@ -119,13 +119,13 @@
       "behind": 0,
       "both": {
         "median": 435,
-        "p90": 499,
+        "p90": 502,
         "reached": 32
       },
-      "bottles": 1203,
+      "bottles": 1221,
       "empty": 0,
       "floors": 384,
-      "late": 0,
+      "late": 4,
       "lost": 0,
       "meal": {
         "median": 169,
@@ -140,7 +140,7 @@
       },
       "nets": 1,
       "plan": "FishWithPlanks",
-      "planks": 431,
+      "planks": 404,
       "stations": {
         "median": 305,
         "p90": 443,
@@ -148,31 +148,31 @@
       },
       "water": {
         "median": 435,
-        "p90": 499,
+        "p90": 502,
         "reached": 32
       }
     },
     {
       "behind": 0,
       "both": {
-        "median": 544,
-        "p90": 946,
+        "median": 546,
+        "p90": 964,
         "reached": 32
       },
-      "bottles": 795,
+      "bottles": 1053,
       "empty": 0,
       "floors": 384,
-      "late": 0,
+      "late": 4,
       "lost": 0,
       "meal": {
         "median": 169,
         "p90": 277,
         "reached": 32
       },
-      "meals": 932,
+      "meals": 944,
       "netReady": {
-        "median": 911,
-        "p90": 1117,
+        "median": 918,
+        "p90": 1106,
         "reached": 32
       },
       "nets": 2,
@@ -184,8 +184,8 @@
         "reached": 32
       },
       "water": {
-        "median": 544,
-        "p90": 946,
+        "median": 546,
+        "p90": 964,
         "reached": 32
       }
     },
@@ -196,10 +196,10 @@
         "p90": 502,
         "reached": 32
       },
-      "bottles": 1215,
+      "bottles": 1206,
       "empty": 0,
       "floors": 384,
-      "late": 5,
+      "late": 19,
       "lost": 0,
       "meal": {
         "median": 169,
@@ -208,13 +208,13 @@
       },
       "meals": 960,
       "netReady": {
-        "median": 820,
-        "p90": 991,
+        "median": 822,
+        "p90": 1013,
         "reached": 32
       },
       "nets": 2,
       "plan": "FishWithPlanks",
-      "planks": 428,
+      "planks": 346,
       "stations": {
         "median": 305,
         "p90": 443,
@@ -304,10 +304,10 @@
       "behind": 0,
       "both": {
         "median": 349,
-        "p90": 522,
+        "p90": 529,
         "reached": 32
       },
-      "bottles": 744,
+      "bottles": 897,
       "empty": 0,
       "floors": 384,
       "late": 0,
@@ -317,7 +317,7 @@
         "p90": 516,
         "reached": 32
       },
-      "meals": 924,
+      "meals": 938,
       "netReady": {
         "median": 486,
         "p90": 678,
@@ -344,10 +344,10 @@
         "p90": 531,
         "reached": 32
       },
-      "bottles": 1212,
+      "bottles": 1209,
       "empty": 0,
       "floors": 384,
-      "late": 2,
+      "late": 3,
       "lost": 0,
       "meal": {
         "median": 342,
@@ -362,7 +362,7 @@
       },
       "nets": 1,
       "plan": "WaterWithPlanks",
-      "planks": 409,
+      "planks": 372,
       "stations": {
         "median": 272,
         "p90": 340,
@@ -381,20 +381,20 @@
         "p90": 531,
         "reached": 32
       },
-      "bottles": 786,
+      "bottles": 1032,
       "empty": 0,
       "floors": 384,
-      "late": 0,
+      "late": 1,
       "lost": 0,
       "meal": {
         "median": 349,
         "p90": 516,
         "reached": 32
       },
-      "meals": 928,
+      "meals": 954,
       "netReady": {
-        "median": 860,
-        "p90": 1064,
+        "median": 874,
+        "p90": 1073,
         "reached": 32
       },
       "nets": 2,
@@ -418,25 +418,25 @@
         "p90": 531,
         "reached": 32
       },
-      "bottles": 1197,
+      "bottles": 1218,
       "empty": 0,
       "floors": 384,
-      "late": 9,
+      "late": 20,
       "lost": 0,
       "meal": {
         "median": 342,
-        "p90": 499,
+        "p90": 504,
         "reached": 32
       },
       "meals": 960,
       "netReady": {
-        "median": 738,
-        "p90": 940,
+        "median": 737,
+        "p90": 931,
         "reached": 32
       },
       "nets": 2,
       "plan": "WaterWithPlanks",
-      "planks": 418,
+      "planks": 330,
       "stations": {
         "median": 272,
         "p90": 340,

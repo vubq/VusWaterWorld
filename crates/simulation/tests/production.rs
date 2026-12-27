@@ -471,6 +471,19 @@ fn linked_materials_build_a_passive_net_only_after_completion() {
         .is_err()
     );
     until(&mut g, |g| g.sites.is_empty());
+    // The rim can grow around the net but not across its outer floats.
+    g.buildings.extend([(0, -1, -3), (0, -1, -4)]);
+    assert!(
+        g.apply(
+            Build {
+                kind: 0,
+                x: 0,
+                z: -4
+            },
+            &RULES
+        )
+        .is_err()
+    );
     assert_eq!(g.scoops.len(), 1);
     assert_eq!((g.qty(18), g.qty(8), g.qty(6), g.qty(1)), (0, 1, 0, 30));
     assert!(

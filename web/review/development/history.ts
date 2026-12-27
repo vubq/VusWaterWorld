@@ -11,7 +11,11 @@ export const history: (Leaf & { milestone: string })[] = [
     lead: 'Lưới xét cả mép vật và đón được can, ván chằng, phao vướng lưới và bó tre.',
     text: [
       [
-        'Khoảng hở với bè',
+        'Độ sâu của lưới',
+        'Kéo phao ra cách tâm ô neo 2 ô, cho hai phao nhấp nhô theo sóng và thả phần lưới dưới nước. Tăng vùng bắt và cập nhật ba phép thử. Chừa hai hàng ô nước để mở bè không đè lên phao.',
+      ],
+      [
+        'Khoảng hở với bè trước đó',
         'Nâng cần tre và mặt lưới qua phao gỗ. Bốn vị trí giữ hàng nằm ngoài mạn. Tầm bắt và sức chứa giữ nguyên.',
       ],
       [

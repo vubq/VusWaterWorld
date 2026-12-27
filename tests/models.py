@@ -90,7 +90,10 @@ def check_deck(browser, url):
         for(const side of [-1,1]){
             const z=side*2
             const batch=deckModels([[10,0,z]])
-            const built=batch.root.children.at(-1).geometry.attributes.position
+            const net=batch.root.getObjectByName('buildings/scoop')
+            const built=net.children[0].geometry.attributes.position
+            if(net.position.x!==.5||net.position.z!==z||net.scale.z!==side)
+                throw Error('deployed net orientation')
             const ghost=previewModel(10,0,z)
             const errors=[]
             for(let part=0;part<9;part++){
@@ -99,7 +102,7 @@ def check_deck(browser, url):
                 if(ghost.scale.z!==side || piece.scale.z!==side)
                     throw Error('net preview or work site faces the wrong bank')
                 for(const points of [p,built]){
-                    const depth=i=>points===p?p.getZ(i):side*(built.getZ(i)-z)
+                    const depth=i=>points.getZ(i)
                     let outer=0
                     for(let i=r.start;i<r.start+r.count;i++){
                         const j=i%3===2?i-2:i+1
@@ -114,6 +117,54 @@ def check_deck(browser, url):
                     if(part===4 && Math.round(outer*100)!==contact.outer)
                         throw Error('net float misplaced')
                 }
+            }
+            const {buoyancy,wavePhases,floatOnWaves,freeboard}=await import('/src/terrain/ocean/waves.ts')
+            const {followWaves}=await import('/src/scene/netMotion.ts')
+            const {netTip,netFloatX,netFloatY}=await import('/src/models/buildings/scoop.ts')
+            const sea=new Float32Array(4),raft=buoyancy(),base=new Group()
+            const mesh=net.children[0],v=net.position.clone(),water=v.clone(),tilt={x:0,z:0}
+            const surface=(x,z,gain)=>{
+                let a=x,b=z
+                for(let step=0;step<8;step++){
+                    floatOnWaves(a,b,sea,water,tilt,gain)
+                    a+=x-water.x
+                    b+=z-water.z
+                }
+                return water.y
+            }
+            const start=segment(10,8,9,0,z).children[0].geometry.drawRange.start
+            const weights=mesh.morphTargetInfluences
+            if(!weights || weights.length!==2)throw Error('missing independent float motion')
+            for(const gain of [0,.84,1.21]){
+                for(let frame=0;frame<60;frame++){
+                    wavePhases(frame*.41,sea,frame*.13)
+                    const pose=raft.sample(sea,gain)
+                    base.position.y=freeboard+pose.y
+                    base.rotation.set(-pose.zSlope,0,pose.xSlope)
+                    base.updateMatrix()
+                    followWaves(base,net,.5,z,sea,gain)
+                    for(const [j,x] of [-netFloatX,netFloatX].entries()){
+                        v.set(.5+x,netFloatY+weights[j],z+side*netTip).applyMatrix4(base.matrix)
+                        if(Math.abs(surface(v.x,v.z,gain)-v.y)>.025)
+                            throw Error('foam float misses water')
+                    }
+                    let deepest=0
+                    for(let i=start;i<built.count;i+=5){
+                        mesh.getVertexPosition(i,v)
+                        if(v.z<1.75||Math.abs(v.x)>.15)continue
+                        v.set(.5+v.x,v.y,z+side*v.z).applyMatrix4(base.matrix)
+                        deepest=Math.max(deepest,surface(v.x,v.z,gain)-v.y)
+                    }
+                    if(deepest<.08)throw Error('net pocket dry '+deepest)
+                }
+            }
+            // The lowest possible swing must still keep long spars clear of the hull.
+            weights.fill(-.32)
+            for(let i=0;i<built.count;i++){
+                const a=mesh.getVertexPosition(i,v).z,y=v.y
+                const b=mesh.getVertexPosition(i%3===2?i-2:i+1,v).z
+                if((a<=rim && y<.0042) || ((a<rim)!==(b<rim) &&
+                    y+(v.y-y)*(rim-a)/(b-a)<.0042))throw Error('net flexes through hull '+i)
             }
             batch.dispose()
             const deck=new Group(), station=stationWork(deck)

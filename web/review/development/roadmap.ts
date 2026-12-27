@@ -208,7 +208,7 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Đã có lưới cấp 1',
-        'Lưới đón vật rời và vật liên kết ngay khi chạm, kể cả món đang có người đuổi. Hàng nằm ở phần lưới bên ngoài phao gỗ của bè. Bốn ô đầy thì chờ dỡ. Kiện chỉ mở tại biển. NPC dỡ hàng và giao kho. Chưa có hao mòn hay bảo trì.',
+        'Lưới đón vật rời và vật liên kết ngay khi chạm, kể cả món đang có người đuổi. Phao lưới theo sóng, miệng lưới chìm dưới nước. Hàng nằm ở phần lưới ngoài phao gỗ của bè. Bốn ô đầy thì chờ dỡ. Kiện chỉ mở tại biển. NPC dỡ hàng và giao kho. Chưa có hao mòn hay bảo trì.',
       ],
       [
         'Tời và máy',

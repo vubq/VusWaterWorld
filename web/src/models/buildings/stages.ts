@@ -14,7 +14,7 @@ import { workbench } from './workbench'
 import { crafting } from './crafting'
 import { rod } from './rod'
 import { stove } from './stove'
-import { scoop } from './scoop'
+import { scoop, netTargets } from './scoop'
 import { split } from './split'
 import { still } from './still'
 import { storage } from './storage'
@@ -71,6 +71,7 @@ function builtIn(id: Id, from: number, to: number, x: number, z: number) {
       const view = new T.BufferGeometry()
       for (const [name, attr] of Object.entries(mesh.geometry.attributes)) view.setAttribute(name, attr)
       view.setDrawRange(begin, end - begin)
+      if (id === 'buildings/scoop' && to >= 5) netTargets(view)
       const part = new T.Mesh(view, mesh.material)
       part.receiveShadow = true
       group.add(part)
@@ -115,7 +116,10 @@ export function segment(kind: number, from: number, to: number, x = 0, z = 0) {
   const custom = imported(id, from, to)
   if (custom) return custom
   const group = builtIn(id, from, to, x, z)
-  if (kind === 10 && z < 0) group.scale.z = -1
+  if (kind === 10) {
+    group.name = 'buildings/scoop'
+    if (z < 0) group.scale.z = -1
+  }
   return group
 }
 
