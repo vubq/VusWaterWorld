@@ -49,6 +49,7 @@ pub(crate) async fn start(
 ) -> Result<Json<Setup>, Error> {
     let id = crate::auth::require(&app, &headers).await?;
     let mut state = storage::load(&app.db, id).await.map_err(internal)?;
+    initial_currents(&mut state.game, id);
     state.game.prepare(&app.rules);
     Ok(Json(Setup {
         state: View::new(state, &app),
@@ -76,7 +77,7 @@ pub(crate) async fn update(
     state.game.prepare(&app.rules);
     let restart = matches!(req.action, Action::Restart);
     if !restart {
-        state.game.seed_currents(route_seed);
+        initial_currents(&mut state.game, id);
     }
     state
         .game
@@ -97,4 +98,19 @@ pub(crate) async fn update(
 fn route_seed() -> u32 {
     use std::hash::{BuildHasher, RandomState};
     RandomState::new().hash_one(0u8) as u32
+}
+
+// GET is read-only. Reuse the same per-account preview on the first write,
+// before the snapshot has a persisted voyage and supply seed.
+fn initial_currents(game: &mut simulation::Game, id: i64) {
+    use std::{
+        hash::{BuildHasher, RandomState},
+        sync::LazyLock,
+    };
+    static SEEDS: LazyLock<RandomState> = LazyLock::new(RandomState::new);
+    let mut n = 0;
+    game.seed_currents(|| {
+        n += 1;
+        SEEDS.hash_one((id, n)) as u32
+    });
 }

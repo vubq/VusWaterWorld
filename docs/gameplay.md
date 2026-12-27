@@ -50,7 +50,7 @@ Bè tự trôi từ đầu hành trình. Màu nước chuyển dần qua hai m�
 
 ### Chuyến thu gom
 
-Vật rời và vật liên kết cho đúng một đơn vị. Có [16 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Sau đợt đầu gần bè, vật tư có thể dạt chéo hoặc vượt bè từ đuôi, trượt dọc mép và lách nhau. Vùng biển thay đổi tần suất xuất hiện từng loại.
+Vật rời và vật liên kết cho đúng một đơn vị. Có [16 món có thể vớt](materials.md), mỗi món có model và biểu tượng riêng. Bình rỗng chỉ thu lại sau khi uống. Ngay khi bắt đầu có vật ở trước mũi và dọc hai mạn. Bè vượt qua các đám vật tư. Dòng ngang có thể đưa vật dạt vào mạn hoặc đi xa hẳn. Vật gặp mũi giảm đà rồi trượt sang bên, có thể rời bè sớm hoặc men đến đuôi. Vùng biển thay đổi tần suất xuất hiện từng loại.
 
 **Hộp cứu sinh, hòm tiếp tế, kiện tàu buôn và hòm ngư cụ** là điểm lấy hàng trên biển. Chạm để xem các ô hàng còn lại. Mỗi lần lấy một đơn vị theo ưu tiên và giới hạn của từng loại. Ngắt việc, đổi người và tải lại đều giữ phần dư. Không thu vỏ.
 
@@ -64,7 +64,7 @@ Mở **Thành viên → chọn người → Kỹ năng hoặc Sinh hoạt → Ph
 
 NPC cân nhắc tay nghề, nhu cầu sinh tồn, mức gấp của công trường, đường đi, thời gian còn lại để đón vật và các mục tiêu đồng đội đã nhận. Khi hai món tương đương, nhóm thường chia nhau các cạnh. NPC ước tính cả thời gian ra mép và bơi. Món sát sàn có thể với tới trong phạm vi 1,22 ô từ tâm ô đứng. Hải tò mò nên để ý hộp dữ liệu hơn. Người bơi về chỉ tiện vớt trong tầm lưới, vẫn tôn trọng giới hạn chuyến, lệnh gọi về và điều kiện an toàn.
 
-[**Lưới đón vật trôi**](scoop.png) nằm trong Xây dựng → Thiết bị. Chọn hai ô liền nhau ở bất kỳ cạnh ngoài cùng nào, chừa vùng nước 2×2 trước lưới. [Mũi và đuôi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/bon-canh) đều đón được hàng. Hướng lưới tự xác định theo cặp ô neo. Hai phao nổi theo sóng và giữ miệng lưới ngập nước. Mép ngoài cách tâm ô neo 2 ô. Xây sàn nhô xa hơn ở cùng phía có thể khiến dòng trôi lệch ra ngoài. Chạm lưới xem bốn ô và tiến độ. Chạm một món để xem chi tiết.
+[**Lưới đón vật trôi**](scoop.png) nằm trong Xây dựng → Thiết bị. Chọn hai ô liền nhau ở bất kỳ cạnh ngoài cùng nào, chừa vùng nước 2×2 trước lưới. [Mũi và hai mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/theo-dong) đón trực tiếp. Lưới ở góc đuôi có thể đón món lọt qua. Lưới gần giữa đuôi bị thân bè che khi dòng đi thẳng. Hướng lưới tự xác định theo cặp ô neo. Hai phao nổi theo sóng và giữ miệng lưới ngập nước. Mép ngoài cách tâm ô neo 2 ô. Xây sàn nhô xa hơn ở cùng phía có thể khiến dòng trôi lệch ra ngoài. Chạm lưới xem bốn ô và tiến độ. Chạm một món để xem chi tiết.
 
 - [Chạm lưới là bắt](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi). Cả mép vật rời hoặc vật liên kết có thể chạm lưới, kể cả can nhôm, ván chằng dây, phao vướng lưới và bó tre. Nếu có hai lưới cùng chạm, lưới còn chỗ ở đầu dòng nhận trước. NPC chưa kịp vớt sẽ nhả mục tiêu, người đang bơi mang hàng đã nhặt về. Hàng chỉ xuất hiện một lần.
 - Lưới đang cải tạo, đủ bốn món, lệnh bỏ qua, dừng gom hoặc đủ hạn mức đều ngăn nhận hàng mới. Nếu dỡ kịp trước lúc vật trôi khỏi vùng tiếp xúc, lưới vẫn đón được. Hàng đã mắc tính vào hạn mức. Kiện kín cần người ra mở lấy vật tư tại biển.

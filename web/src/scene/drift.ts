@@ -3,7 +3,7 @@ import * as T from 'three'
 
 import { driftModel } from '../models/props/drift'
 import { floatOnWaves } from '../terrain/ocean/waves'
-import { approach, leadIn, outside } from './driftEdge'
+import { outside } from './driftEdge'
 import type { Game, Approach } from '../game/types'
 
 // Rust keeps centres 1.10 tiles apart. The horizontal wave displacement
@@ -42,6 +42,15 @@ function separateOnWaves(targets: T.Group[]) {
   }
 }
 
+function piece(item: number) {
+  const mesh = item < 0 ? parcelModel(-item - 1) : driftModel(item)
+  mesh.traverse((node) => {
+    node.castShadow = false
+    node.layers.enable(1)
+  })
+  return mesh
+}
+
 function group() {
   const obj = new T.Group()
   obj.rotation.order = 'XZY'
@@ -62,7 +71,7 @@ function float(
   obj.children[0].rotation.z = 0.035 * Math.sin(t * 1.55 + i)
 }
 
-type Departure = { obj: T.Group; slot: number; at: number; x: number; z: number; dx: number; dz: number }
+type Departure = { obj: T.Group; id: number; at: number; x: number; z: number; dx: number; dz: number }
 
 export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
   const drifts = Array.from({ length: 12 }, () => {
@@ -77,13 +86,15 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
       z: 0,
       dx: 0,
       dz: 0,
-      path: undefined as ReturnType<typeof approach> | undefined,
     }
   })
   const targets = drifts.map((d) => d.obj)
   // Departures are independent of the 12 slots. On a wide screen the old
   // mesh may still be visible when its replacement arrives on another edge.
   const departures: Departure[] = []
+  // Future serials can share a slot. They have no pick target or wake until
+  // the server admits them, and never borrow time from the approach path.
+  const offshore = new Map<number, { hint: Approach; obj: T.Group; dx: number; dz: number }>()
   const visible: T.Group[] = []
   let ticks = 0,
     previousFrame = -Infinity
@@ -93,13 +104,15 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
     if (reset) {
       for (const d of departures) d.obj.removeFromParent()
       departures.length = 0
+      for (const { obj } of offshore.values()) obj.removeFromParent()
+      offshore.clear()
       previousFrame = -Infinity
     }
     drifts.forEach((entry, i) => {
       const { obj } = entry
       const f = g.objects[i]
       const active = g.drift[i] <= ticks
-      const incoming = active ? undefined : approaches.find((a) => a.slot === i)
+      const incoming = active ? offshore.get(f.id) : undefined
       if (!active && !reset && entry.id === f.id && obj.visible && f.speed > 0) {
         const x = f.x / 100,
           z = f.z / 100
@@ -109,71 +122,95 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
           dx = entry.dx
           dz = entry.dz
         }
-        // A deflection on the last step must not send a missed object back
-        // through the raft or leave it motionless in view.
-        if (Math.hypot(dx, dz) < 0.1 || x * dx + z * dz <= 0) {
-          const k = f.speed / 100 / Math.max(1, Math.hypot(x, z))
-          dx = x * k
-          dz = z * k
-        }
+        // Coast downstream even on a stale/zero final sample. Never
+        // replace a real glancing velocity with a radial kick.
+        if (dx <= 0) dx = f.speed / 100
         const tail = group()
         tail.userData.outOfReach = true
         tail.add(obj.children[0])
         scene.add(tail)
-        departures.push({ obj: tail, slot: i, at: ticks, x, z, dx, dz })
+        departures.push({ obj: tail, id: entry.id, at: ticks, x, z, dx, dz })
         entry.item = -1
       }
-      obj.visible = active || !!incoming
-      obj.userData.outOfReach = !!incoming
-      if (!obj.visible) {
+      obj.visible = active
+      if (!active) {
         entry.id = -1
-        entry.path = undefined
         return
       }
-      const id = incoming?.id ?? f.id
-      const same = !reset && entry.id === id
-      const parcel = incoming?.parcel ?? f.parcel
-      const item = parcel ? -1 - parcel : (incoming?.item ?? f.goods.findIndex((n) => n > 0))
-      if (item !== -1 && entry.item !== item) {
-        const piece = parcel ? parcelModel(parcel) : driftModel(item)
-        piece.traverse((node) => {
-          node.castShadow = false
-          node.layers.enable(1)
-        })
-        obj.clear().add(piece)
+      const same = !reset && entry.id === f.id
+      const item = f.parcel ? -1 - f.parcel : f.goods.findIndex((n) => n > 0)
+      if (incoming) {
+        const a = incoming.hint
+        entry.x = a.x / 100
+        entry.z = a.z / 100
+        if (incoming.obj.children.length) {
+          obj.clear().add(incoming.obj.children[0])
+          entry.item = item
+        }
+      }
+      if (item !== -1 && item !== entry.item) {
+        obj.clear().add(piece(item))
         entry.item = item
       }
-      entry.id = id
-      if (incoming) {
-        if (!same) {
-          entry.x = incoming.x / 100
-          entry.z = incoming.z / 100
-          entry.dx = incoming.dx / 100
-          entry.dz = incoming.dz / 100
-          entry.path = approach(camera, entry.x, entry.z, entry.dx, entry.dz, g.drift[i])
-        }
-        return
-      }
+      entry.id = f.id
       const x = f.x / 100,
         z = f.z / 100
-      const follow = same && (entry.path || Math.hypot(x - entry.x, z - entry.z) <= 2.5)
-      const elapsed = entry.path ? Math.max(1, ticks - entry.path.at + 1) : steps
+      const follow = incoming || (same && Math.hypot(x - entry.x, z - entry.z) <= 2.5)
+      const elapsed = incoming ? Math.max(1, ticks - incoming.hint.at + 1) : steps
       entry.dx = follow ? (x - entry.x) / elapsed : 0
       entry.dz = follow ? (z - entry.z) / elapsed : 0
       entry.x = x
       entry.z = z
-      entry.path = undefined
     })
+    const next = new Set(approaches.map((a) => a.id))
+    for (const [id, entry] of offshore) {
+      if (!next.has(id)) {
+        entry.obj.removeFromParent()
+        offshore.delete(id)
+      }
+    }
+    for (const hint of approaches) {
+      const entry = offshore.get(hint.id)
+      if (entry) {
+        if (entry.hint.item !== hint.item || entry.hint.parcel !== hint.parcel) entry.obj.clear()
+        // A crowded deck can delay admission. Preserve the wave-free
+        // position at the last rendered instant when a forecast changes.
+        if (hint.at !== entry.hint.at && Number.isFinite(previousFrame)) {
+          const remaining = Math.max(0, entry.hint.at - previousFrame)
+          const until = Math.max(1, hint.at - previousFrame)
+          entry.dx = (hint.x - entry.hint.x + entry.dx * remaining) / until
+          entry.dz = (hint.z - entry.hint.z + entry.dz * remaining) / until
+        }
+        entry.hint = hint
+      } else {
+        const obj = group()
+        obj.visible = false
+        obj.userData.outOfReach = true
+        offshore.set(hint.id, { hint, obj, dx: hint.dx, dz: hint.dz })
+      }
+    }
   }
   function animate(t: number, phases: Float32Array, gain: number, visualTick: number) {
     const offset = T.MathUtils.clamp(visualTick - ticks - 1, -1, 0.5)
     visible.length = 0
-    drifts.forEach(({ obj, x, z, dx, dz, path }, i) => {
+    drifts.forEach(({ obj, id, x, z, dx, dz }) => {
       if (!obj.visible || !obj.children.length) return
-      const travel = path ? leadIn(path, visualTick) : offset
-      float(obj, i, x + dx * travel, z + dz * travel, t, phases, gain)
+      float(obj, id, x + dx * offset, z + dz * offset, t, phases, gain)
       visible.push(obj)
     })
+    for (const { obj, hint: a, dx, dz } of offshore.values()) {
+      const travel = Math.min(visualTick - a.at, 0.5)
+      const x = (a.x + dx * travel) / 100,
+        z = (a.z + dz * travel) / 100
+      obj.visible = !outside(camera, x, z)
+      if (!obj.visible) continue
+      if (!obj.children.length) {
+        obj.add(piece(a.item ?? -1 - a.parcel))
+        scene.add(obj)
+      }
+      float(obj, a.id, x, z, t, phases, gain)
+      visible.push(obj)
+    }
     for (let i = departures.length - 1; i >= 0; i--) {
       const d = departures[i]
       const travel = visualTick - d.at - 1
@@ -185,7 +222,7 @@ export function createDrifts(scene: T.Scene, camera: T.OrthographicCamera) {
         departures.splice(i, 1)
         continue
       }
-      float(d.obj, d.slot, x, z, t, phases, gain)
+      float(d.obj, d.id, x, z, t, phases, gain)
       visible.push(d.obj)
     }
     previousFrame = visualTick

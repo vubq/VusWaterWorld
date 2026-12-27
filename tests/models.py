@@ -332,10 +332,6 @@ def check_deck(browser, url):
           const view=viewport(w,h),camera=view.camera
           const group=new Group(),test=createDrifts(group,camera),obj=test.targets[0]
           const picker=createPicker(view,{mode:-1,pickables:new Group(),sites:{root:new Group()}},[],test.targets)
-          const onScreen=()=>{
-            const c=obj.position.clone().project(camera)
-            return Math.abs(c.x)<1&&Math.abs(c.y)<1
-          }
           const picked=()=>{
             const c=obj.position.clone()
             c.y+=.119*.8
@@ -346,30 +342,39 @@ def check_deck(browser, url):
             view.changeZoom(.001);view.changeZoom(zoom/.56)
             for(let angle=0;angle<8;angle++){
               view.turn(Math.PI/4)
-              const dx=Math.round(32*Math.cos(angle*1.7)),dz=Math.round(32*Math.sin(angle*1.7))
-              const f={slot:0,id:42,x:-17*dx,z:-17*dz,dx,dz,item:angle%2?null:0,parcel:angle%2?1:0}
-              const g={ticks:90,drift:Array(12).fill(1000),objects:Array.from({length:12},()=>({id:25,goods:[0]}))}
-              test.sync(g,true)
+              const dx=32,dz=angle%2?8:-8
+              const f={slot:0,id:42,x:-700,z:45,dx,dz,item:angle%2?null:0,parcel:angle%2?1:0,at:324}
+              const g={ticks:100,drift:Array(12).fill(1000),objects:Array.from({length:12},()=>({id:25,goods:[0]}))}
+              g.drift[0]=324
+              test.sync(g,true,[f])
               const step=t=>test.animate(t,phases,0,t)
-              g.ticks=100;g.drift[0]=106
-              test.sync(g,false,[f])
-              step(100.5)
-              if(!obj.visible||onScreen())throw Error('arrival in frame '+[w,h,zoom,angle])
-              const piece=obj.children[0]
-              let last=obj.position.clone()
-              for(let frame=1;frame<=55;frame++){
-                step(100.5+frame/10)
-                if(obj.position.y!==0||obj.position.distanceTo(last)>1)
-                  throw Error('arrival submerged or jumped')
-                if(onScreen()&&picked())throw Error('early pickup')
-                last.copy(obj.position)
+              const offshore=()=>group.children.find(o=>o.visible&&o.userData.outOfReach)
+              step(100)
+              if(offshore()||obj.visible)throw Error('arrival in frame '+[w,h,zoom,angle])
+              let piece
+              for(let frame=0;frame<=448;frame++){
+                const t=100+frame/2
+                step(t)
+                const x=(f.x+dx*(t-f.at))/100,z=(f.z+dz*(t-f.at))/100
+                const ship=offshore()
+                if(obj.visible) throw Error('early pickup')
+                if(ship) {
+                  const p=ship.position
+                  if(p.y!==0||Math.hypot(p.x-x,p.z-z)>.0001)
+                    throw Error('speed changed with zoom or rotation')
+                  piece=ship.children[0]
+                } else {
+                  const c=obj.position.clone().set(x,0,z).project(camera)
+                  if(Math.max(Math.abs(c.x),Math.abs(c.y))<1)throw Error('missing approach')
+                }
               }
-              view.turn(.5);view.changeZoom(1.1);step(106)
-              if(!obj.position.equals(last))throw Error('camera towed the drift')
-              g.ticks=106;g.objects[0]={...f,x:f.x+dx,z:f.z+dz,goods:[1],speed:32}
-              test.sync(g,false);step(106)
-              if(obj.children[0]!==piece||obj.position.distanceTo(last)>.001)throw Error('handoff snapped')
-              step(107)
+              view.turn(.5);view.changeZoom(1.1);step(324)
+              piece=offshore()?.children[0]??piece
+              g.ticks=324;g.objects[0]={...f,x:f.x+dx,z:f.z+dz,goods:[1],speed:32}
+              test.sync(g,false);step(324)
+              if((piece&&obj.children[0]!==piece)||Math.hypot(obj.position.x+7,obj.position.z-.45)>.001)
+                throw Error('handoff snapped')
+              step(325)
               if(picked()?.slot!==0||obj.position.y!==0)throw Error('active item not selectable')
               view.turn(-.5)
             }
@@ -377,6 +382,21 @@ def check_deck(browser, url):
         }
         const wide=viewport(1600,900)
         wide.changeZoom(.56)
+        // All 12 places can be busy on a wide raft. A revised admission
+        // time must not snap a visible approach backwards or spin the mesh.
+        {
+          const sea=new Group(),stream=createDrifts(sea,wide.camera)
+          const g={ticks:100,drift:Array(12).fill(105),objects:Array.from({length:12},()=>({id:22,goods:[0]}))}
+          const a={slot:1,id:42,x:-700,z:45,dx:32,dz:7,item:0,parcel:0,at:105}
+          stream.sync(g,true,[a]);stream.animate(0,phases,0,100)
+          const obj=sea.children.find(o=>o.visible&&o.userData.outOfReach)
+          const p=obj.position.clone(),rot=obj.rotation.y
+          g.ticks++
+          stream.sync(g,false,[{...a,at:106,slot:2,dz:6}]);stream.animate(0,phases,0,100)
+          if(obj.position.distanceTo(p)>.0001||rot!==obj.rotation.y)throw Error('reassigned slot jerk')
+          stream.animate(0,phases,0,101)
+          if(obj.position.x<p.x||obj.position.x>p.x+.321)throw Error('late entry speed')
+        }
         const driftScene=new Group(),fleet=createDrifts(driftScene,wide.camera)
         const floats={ticks:0,drift:Array(12).fill(0),objects:models.map((_,i)=>({
           id:i+13,x:-275+110*(i>>1),z:i%2?-296:296,goods:[1]

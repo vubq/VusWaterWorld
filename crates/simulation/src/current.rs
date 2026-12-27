@@ -23,18 +23,25 @@ impl Face {
     }
 }
 #[derive(Clone, Copy)]
-pub(crate) struct Hull([i16; 4]);
+pub(crate) struct Hull([i16; 4], [(i16, i16); 11]);
 impl Hull {
     pub fn new(g: &Game) -> Self {
         let mut h = [2; 4];
+        let mut columns = [(600, -600); 11];
+        columns[3..8].fill((-200, 200));
         for &(k, x, z) in &g.buildings {
             if k == 0 {
+                let Some(col) = columns.get_mut((x + 5) as usize) else {
+                    continue;
+                };
+                col.0 = col.0.min(z * 100);
+                col.1 = col.1.max(z * 100);
                 for (a, b) in h.iter_mut().zip([z, -z, x, -x]) {
                     *a = (*a).max(b);
                 }
             }
         }
-        Self(h)
+        Self(h, columns)
     }
     pub fn edge(self, side: Face) -> i16 {
         self.0[side.index()]
@@ -55,55 +62,81 @@ impl Hull {
         self.face(pos)
             .offset(pos, (clearance - self.gap(pos)).max(0))
     }
-    pub fn entry(self, f: &Float, seed: u32, t: u32) -> Cell {
-        let key = mix(f.id, seed);
-        let (dx, dz) = velocity(f, seed, t, (0, 0));
-        let scale = f32::from(dx).hypot(f32::from(dz)).max(1.);
-        let (u, v) = (f32::from(dx) / scale, f32::from(dz) / scale);
-        let [s, n, e, w] = self.0;
-        let reach = 50. * (u.abs() * f32::from(e + w) + v.abs() * f32::from(s + n));
-        let width = 50. * (v.abs() * f32::from(e + w) + u.abs() * f32::from(s + n));
-        let offset = (width + 172.) * ((key >> 16) as f32 / 32768. - 1.);
-        let d = reach + 320. + (key % 120) as f32;
-        (
-            (50. * f32::from(e - w) - d * u - offset * v).round() as i16,
-            (50. * f32::from(s - n) - d * v + offset * u).round() as i16,
-        )
+    // Clearance from the actual floor columns. The broad box is still useful
+    // to keep swimmers outside recesses, but would deflect debris in open water.
+    pub fn clearance(&self, (x, z): Cell) -> i16 {
+        let mut gap = (x.abs().max(z.abs()) - 200).max(0);
+        if self.0 == [2; 4] {
+            return gap;
+        }
+        for (i, &(lo, hi)) in self.1.iter().enumerate() {
+            if lo > hi {
+                continue;
+            }
+            let dx = (x - (i as i16 - 5) * 100).abs();
+            gap = gap.min(dx.max((lo - z).max(z - hi)));
+        }
+        gap
     }
-    pub fn advance(self, pos: Cell, v: Cell, id: u32) -> Cell {
-        let next = (pos.0 + v.0, pos.1 + v.1);
-        if self.gap(next) >= 116 || v == (0, 0) || id <= 24 {
+
+    pub fn advance(&self, (x, z): Cell, (dx, dz): Cell, f: &Float) -> Cell {
+        if dx == 0 && dz == 0 {
+            return (x, z);
+        }
+        let next = (x + dx, z + dz);
+        let pad = f.hull_radius().min(self.clearance((x, z)).max(96));
+        if self.clearance(next) >= pad {
             return next;
         }
-        let face = self.face(pos);
-        let (along, normal) = face.axes(pos);
-        let (side, inward) = face.axes(v);
-        if face.sign * inward > 0 {
-            return next;
+        // At a rail retain downstream momentum. Release as soon as the
+        // current clears the last corner, even if the cargo misses every net.
+        if self.clearance((next.0, z)) >= pad {
+            let mut lat = dz;
+            while lat != 0 && self.clearance((next.0, z + lat)) < pad {
+                lat -= lat.signum()
+            }
+            return (next.0, z + lat);
         }
-        let slide = if side.abs() > 12 {
-            side.signum()
-        } else if along != 0 {
-            along.signum()
-        } else if id.is_multiple_of(2) {
+        // Split at a blocked bow. A stable side prevents alternating slips
+        // around the centreline when the cross-current changes sign.
+        let mut side = if z != 0 {
+            z.signum()
+        } else if dz != 0 {
+            dz.signum()
+        } else if f.id.is_multiple_of(2) {
             1
         } else {
             -1
         };
-        let step = side.abs().max(inward.abs() * 4 / 5);
-        face.axes((
-            along + slide * step,
-            face.sign * (face.sign * normal).min(self.edge(face) * 100 + 116),
-        ))
+        // At a re-entrant corner take the open side of the channel.
+        // A protruding arm can block the entire preferred half of the bow.
+        if self.0 != [2; 4] {
+            for (i, &(lo, hi)) in self.1.iter().enumerate() {
+                if lo > hi || (x - (i as i16 - 5) * 100).abs() >= pad {
+                    continue;
+                }
+                if z >= hi + pad {
+                    side = 1;
+                    break;
+                }
+                if z <= lo - pad {
+                    side = -1;
+                    break;
+                }
+            }
+        }
+        let slide = (dx.abs() * 4 / 5 + dz * side / 3).clamp(18, dx.abs().max(18));
+        let run = (self.clearance((x, z)) - pad).clamp(0, dx.max(0));
+        for s in [side, -side] {
+            let q = (x + run, z + s * (slide - run / 2).max(1));
+            if self.clearance(q) >= pad {
+                return q;
+            }
+        }
+        (x + run, z)
     }
-    pub fn passed(self, pos: Cell, v: Cell) -> bool {
-        let [s, n, e, w] = self.0;
-        let dx = pos.0 - 50 * (e - w);
-        let dz = pos.1 - 50 * (s - n);
-        let forward = i32::from(dx) * i32::from(v.0) + i32::from(dz) * i32::from(v.1);
-        let reach = 50
-            * (i32::from(e + w) * i32::from(v.0.abs()) + i32::from(s + n) * i32::from(v.1.abs()));
-        forward > reach + 200 * i32::from(v.0.abs().max(v.1.abs())) || self.gap(pos) > 1050
+    pub fn passed(self, pos: Cell) -> bool {
+        pos.0 > self.0[2] * 100 + 200
     }
 }
 
@@ -113,35 +146,32 @@ fn mix(id: u32, seed: u32) -> u32 {
 }
 
 pub(crate) fn velocity(f: &Float, seed: u32, t: u32, pos: Cell) -> Cell {
-    // Initial wreckage is already passing alongside the deck.
-    if f.id <= 24 || f.speed == 0 {
+    if f.speed == 0 || f.id <= 24 {
         return (f.speed, 0);
     }
-    let key = mix(f.id, seed);
-    let time = (t % 12288) as f32 * std::f32::consts::TAU / 12288.;
+    // +X is the water passing the raft from bow to stern. Neighbours
+    // experience the same cross-current. Only windage varies by material.
     let phase = (seed % 4096) as f32 * (std::f32::consts::TAU / 4096.);
-    // The local stream veers slowly. Even two opposing objects wedged
-    // together along a rail will separate as the flow changes.
-    let course = (key & 65535) as f32 * (std::f32::consts::TAU / 65536.) + time * 37.;
-    let (x, z) = (f32::from(pos.0), f32::from(pos.1));
-    // A broad rotating current plus shear, with extra windage on exposed cargo.
-    let water = phase + time * 9. + 0.12 * (time * 37. + x * 0.002 + z * 0.001).sin();
-    let wind = phase * 2. + time * 19.;
+    let time = (t % 12288) as f32 * std::f32::consts::TAU / 12288.;
+    let shear = phase + time * 31. + 0.15 * (time * 39. + f32::from(pos.0) * 0.003).sin();
+    let wind = phase * 2. + time * 17.;
     let drag = if f.parcel != 0 {
-        3.
+        2.
     } else if f.goods[8] > 0 || f.goods[10] > 0 || f.goods[19] > 0 {
-        9.
-    } else if f.goods[4] > 0 || f.goods[6] > 0 {
         6.
     } else {
-        2.
+        3.
     };
-    let (ss, cs) = course.sin_cos();
-    let (sw, cw) = water.sin_cos();
-    let (sg, cg) = wind.sin_cos();
-    let speed = f32::from(f.speed) * 0.94;
-    (
-        (cs * speed + cw * 8. + cg * drag).round() as i16,
-        (ss * speed + sw * 8. + sg * drag).round() as i16,
-    )
+    let (sw, cw) = wind.sin_cos();
+    let dx = f.speed + 2 + (cw * drag * 0.5).round() as i16;
+    let dz = (shear.sin() * 11. + sw * drag).round() as i16;
+    (dx, dz)
+}
+
+// The stream passes a fixed line upstream. A deck extension may change
+// the later contact point, but never the position of an approaching object.
+pub(crate) fn entry(id: u32, seed: u32) -> Cell {
+    let key = mix(id, seed);
+    let z = ((key >> 16) as i32 * 940 / 65536 - 470) as i16;
+    (-700, z)
 }

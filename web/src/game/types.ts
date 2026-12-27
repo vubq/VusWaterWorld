@@ -131,6 +131,7 @@ export interface Game {
   log: string[]
 }
 export interface Approach {
+  at: number
   slot: number
   id: number
   item: number | null

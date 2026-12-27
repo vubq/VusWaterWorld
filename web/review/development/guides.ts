@@ -192,7 +192,7 @@ export const guides: Leaf[] = [
     check:
       'Thử hai NPC cùng lấy, đổi người khi còn hàng, đầy túi, giới hạn kho, vật trôi mất và tải lại dữ liệu cũ.',
     links: [
-      ['phat-trien/ke-hoach/theo-dong', 'Đề xuất đường trôi từ mũi tới đuôi'],
+      ['phat-trien/ke-hoach/theo-dong', 'Đường trôi từ mũi tới đuôi'],
       ['phat-trien/ke-hoach/giu-cho', 'Giữ chỗ'],
       ['gameplay/vat-lieu', 'Kho DEV'],
       ['vat-tu', 'Danh mục đề xuất'],
@@ -451,7 +451,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hệ tọa độ',
-        'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Tính mép khung hình theo hướng chuyển động và góc máy. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
+        'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Chỉ dùng mép khung hình để giới hạn phần vẽ. Không bù tốc độ theo camera. Kiểm tra nhiều đợt báo trước trên cùng vị trí thu gom và giữ ID khi chuyển sang vật thật. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
       ],
       [
         'Chi phí',

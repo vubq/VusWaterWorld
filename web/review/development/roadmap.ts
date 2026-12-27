@@ -61,7 +61,7 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Dòng trôi',
-        'Vật trôi vào từ mép màn hình theo hướng gió và dòng nước, lách nhau và trượt quanh bè. Có tối đa 12 vị trí thu gom. Vật bị bỏ lỡ trôi tiếp ra ngoài khung. Chạm để ưu tiên, bỏ qua hoặc trả về tự chọn.',
+        'Vật trôi từ trước mũi và hai sườn, lách nhau và đi dọc mạn về phía đuôi. Có tối đa 12 vị trí thu gom. Vật bị bỏ lỡ trôi tiếp ra ngoài khung. Chạm để ưu tiên, bỏ qua hoặc trả về tự chọn.',
       ],
       [
         'Một chuyến',
@@ -211,8 +211,8 @@ export const roadmap: Milestone[] = [
         'Lưới tự quay theo cặp ô neo ở cả bốn cạnh. Lưới đón vật rời và vật liên kết ngay khi chạm, kể cả món đang có người đuổi. Phao lưới theo sóng, miệng lưới chìm dưới nước. Hàng nằm ở phần lưới ngoài phao gỗ của bè. Bốn ô đầy thì chờ dỡ. Kiện chỉ mở tại biển. NPC dỡ hàng và giao kho. Chưa có hao mòn hay bảo trì.',
       ],
       [
-        'Đường trôi đang chờ duyệt',
-        'Đo lại từng vị trí đón vật khi bè vượt qua hàng từ phía trước và hai bên. Lưới gần góc sau có thể đón món trượt dọc mạn. Vị trí giữa đuôi có thể ít hàng hơn.',
+        'Đường trôi đã kiểm tra',
+        'Bè vượt qua hàng từ phía trước và hai bên. Lưới gần góc sau có thể đón món trượt dọc mạn. Vị trí giữa đuôi có thể ít hàng hơn.',
       ],
       [
         'Tời và máy',

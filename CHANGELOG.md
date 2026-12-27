@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Bè vượt qua vật tư trên DEV
+
+- Vật tư từ phía trước và hai sườn trôi qua mũi, men theo mạn hoặc đi xa ngoài tầm. Lưới góc đuôi có thể đón món lọt qua.
+- Hiển thị nhiều đợt từ xa theo đồng hồ biển. Thu phóng không làm hàng lao nhanh về bè.
+- Cập nhật phép đo thu gom, vận hành trạm và mở bè trên Info.
+
 ## 2026-12-27 · Vật tư đi qua mép màn hình trên DEV
 
 - Vật tư mới trôi vào từ ngoài khung hình. Món bị bỏ lỡ vẫn nổi cho tới khi trôi khuất.

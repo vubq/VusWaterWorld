@@ -1116,23 +1116,23 @@ def accounts(browser):
     hb = active()
     assert api.post(world, headers=ha, data=cmd).status == 401
     state = api.get(world, headers=hb).json()
-    assert state["revision"] == 0 and state["approaches"] == []
-    for _ in range(60):
-        state = api.post(world, headers=hb, data={
-            "revision": state["revision"], "action": {"type":"tick", "steps":1}
-        }).json()
-        if state["approaches"]:
-            break
+    assert state["revision"] == 0 and len(state["approaches"]) > 12
     assert state["approaches"] and "approaches" not in state["game"]
     assert state["approaches"] == api.get(world, headers=hb).json()["approaches"]
     hint = state["approaches"][0]
-    assert set(hint) == {"id","slot","parcel","item","x","z","dx","dz"}
+    assert set(hint) == {"id","slot","at","parcel","item","x","z","dx","dz"}
     slot = hint["slot"]
-    eta = state["game"]["drift"][slot] - state["game"]["ticks"]
-    assert 0 < eta <= 6 and hint["id"] != state["game"]["objects"][slot]["id"]
+    eta = hint["at"] - state["game"]["ticks"]
+    assert 0 < eta <= 224 and hint["id"] != state["game"]["objects"][slot]["id"]
     assert api.post(world, headers=hb, data={
         "revision": state["revision"], "action": {"type":"target", "slot":slot, "id":hint["id"], "mode":1}
     }).status == 422
+    while eta > 12:
+        state = api.post(world, headers=hb, data={
+            "revision":state["revision"], "action":{"type":"tick", "steps":12}
+        }).json()
+        assert hint in state["approaches"]
+        eta -= 12
     arrived = api.post(world, headers=hb, data={
         "revision": state["revision"], "action": {"type":"tick", "steps":eta}
     }).json()["game"]["objects"][slot]

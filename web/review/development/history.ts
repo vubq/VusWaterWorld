@@ -4,6 +4,25 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'dong-qua-be',
+    milestone: '27.12.2026 · DEV',
+    icon: 'hook',
+    title: 'Bè vượt qua vật tư',
+    lead: 'Đã thay luồng đa hướng và bỏ tăng tốc từ mép màn hình.',
+    text: [
+      [
+        'Vật tư trôi qua',
+        'Có hàng ngay trước mũi. Vật có thể dạt sang mạn, sượt lưới góc sau hoặc đi qua đuôi. Không sinh thêm hàng lao tới từ sau bè.',
+      ],
+      [
+        'Kiểm tra sinh tồn',
+        'Đã thử 64 nhóm trong 30 ngày và cập nhật 96 lượt thu gom, 576 lượt vận hành cùng 384 lượt mở bè.',
+      ],
+    ],
+    check: 'Đo hướng, vận tốc, vật lọt qua, từng vị trí lưới và sản lượng giao kho.',
+    links: [['phat-trien/ke-hoach/theo-dong', 'Đường trôi đã kiểm tra']],
+  },
+  {
     id: 'do-duong-troi',
     milestone: '27.12.2026 · Phân tích',
     icon: 'hook',
@@ -16,7 +35,7 @@ export const history: (Leaf & { milestone: string })[] = [
       ],
     ],
     check: 'Kiểm tra riêng đường trôi trên biển và tốc độ vẽ ở cùng thời điểm.',
-    links: [['phat-trien/ke-hoach/theo-dong', 'Đề xuất đường trôi từ mũi tới đuôi']],
+    links: [['phat-trien/ke-hoach/theo-dong', 'Đường trôi từ mũi tới đuôi']],
   },
   {
     id: 'vi-tri-luoi',

@@ -38,6 +38,6 @@ npm run dev:balance -- config/examples/dev-overrides.toml
 npm run dev:balance -- reset
 ```
 
-Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu giảm hồi vật trôi từ 48 xuống 5 bước, kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
+Mỗi lệnh thay toàn bộ file ghi đè. Trường thiếu dùng [giá trị chuẩn](../config/balance/default.toml). File mẫu đặt `respawn_ticks` từ 48 xuống 5 (chu kỳ mỗi vị trí giảm từ 56 xuống mức sàn 52 bước, không ép hàng tới sớm khi còn đầy), kéo dài chu kỳ nhu cầu từ 20 lên 100 bước và tăng tốc bơi đón vật lên 5 lần.
 
 `build_ticks` nhận một giá trị 10–4800 cho mỗi dòng giá xây. Sàn ID 0 và Kho ID 4 đang mở. Giá và thời lượng đã chốt của công trường dở giữ nguyên. `respawn_ticks` và `needs_interval` nhận 1–4800. `work_speed` giữ bốn số 1–20, hiện chỉ dùng ô 0. Bảng `drift_tables` có 5 hàng theo vùng và 12 cột theo ID món. Mỗi hàng tổng 100, các ID 0–5 phải dương, ID 7 bằng 0. Bỏ khóa `loot` cũ nếu từng cấu hình riêng. Lượt đầu ở Biển Lặng dùng các món khởi đầu. Thay cả mảng khi chỉnh. Cấu hình này chỉ dùng cho DEV.

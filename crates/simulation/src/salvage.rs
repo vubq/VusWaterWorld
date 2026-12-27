@@ -20,7 +20,7 @@ pub struct Float {
 fn drift_speed(id: u32) -> i16 {
     30 + (id % 5) as i16
 }
-const MISSED_DELAY: u32 = 6;
+
 pub(crate) const NET_LIMIT: u16 = 3;
 // Centimetres between centres. The longest rotating plank sweeps ~88 cm.
 // Leave room for swell and a visible strip of water between neighbours.
@@ -33,6 +33,7 @@ const FIRST: [usize; 12] = [0, 1, 4, 3, 2, 6, 8, 10, 0, 4, 1, 3];
 /// A render-only lead-in, never another inventory or a valid target.
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Approach {
+    at: u32,
     slot: usize,
     id: u32,
     item: Option<usize>,
@@ -43,31 +44,86 @@ pub struct Approach {
     dz: i16,
 }
 
+// Each slot has an upstream supply line on the voyage clock. The next
+// arrival is known even while its predecessor can still be picked up.
+// Reusing the saved arrival tick keeps this deterministic across reloads.
+const HORIZON: u32 = 224;
+fn opening(slot: usize, period: u32) -> u32 {
+    // Start with the wreckage that is already furthest aft.
+    let order = [4, 5, 6, 7, 8, 9, 10, 11, 2, 3, 0, 1];
+    14 + order[slot] * period / 12
+}
+
+fn cycle(delay: u32) -> u32 {
+    (delay + 8).max(52)
+}
+
 impl Game {
-    pub fn approaches(&self, rules: &Balance) -> Vec<Approach> {
-        // An object missed or taken next tick cannot re-enter before this
-        // window ends. This fixes the future serials, including ties by slot.
-        let horizon = self
-            .ticks
-            .saturating_add(MISSED_DELAY.min(rules.respawn_ticks));
-        let mut due = [(0u32, 0usize); 12];
-        let mut count = 0;
-        for (slot, &at) in self.drift.iter().enumerate() {
-            if at > self.ticks && at <= horizon {
-                due[count] = (at, slot);
-                count += 1;
+    fn due(&self, slot: usize, period: u32) -> u32 {
+        match self.drift[slot] {
+            0 => opening(slot, period),
+            at => at.saturating_add(period),
+        }
+    }
+
+    pub(crate) fn next_arrival(&self, slot: usize, delay: u32) -> u32 {
+        let period = cycle(delay);
+        let first = self.due(slot, period);
+        // Keep a delayed replacement at the head of the same line,
+        // without skipping its serial or invalidating later forecasts.
+        first.max(self.ticks.saturating_add(1))
+    }
+
+    // If the old cargo is still passing the hull, borrow a vacant slot.
+    // Transfer only the arrival clock. Never move a live target or claim.
+    fn release_due(&mut self, delay: u32) {
+        let period = cycle(delay);
+        for i in 0..12 {
+            if self.drift[i] >= self.ticks || self.objects[i].goods == [0; crate::ITEMS] {
+                continue;
+            }
+            if self.due(i, period) > self.ticks {
+                continue;
+            }
+            if let Some((j, &later)) = self
+                .drift
+                .iter()
+                .enumerate()
+                .filter(|&(_, &t)| {
+                    t > self.ticks && t > period && t < self.ticks.saturating_add(period)
+                })
+                .max_by_key(|&(_, t)| t)
+            {
+                self.drift[i] = later - period;
+                self.drift[j] = self.ticks;
             }
         }
-        if count == 0 {
-            return Vec::new();
+    }
+
+    pub fn approaches(&self, rules: &Balance) -> Vec<Approach> {
+        let period = cycle(rules.respawn_ticks);
+        let horizon = self.ticks.saturating_add(HORIZON);
+        let mut due = Vec::with_capacity(48);
+        for (slot, &at) in self.drift.iter().enumerate() {
+            let mut date = if at > self.ticks {
+                at
+            } else {
+                self.next_arrival(slot, rules.respawn_ticks)
+            };
+            while date <= horizon {
+                due.push((date, slot));
+                let Some(next) = date.checked_add(period) else {
+                    break;
+                };
+                date = next;
+            }
         }
-        due[..count].sort_unstable();
-        let hull = Hull::new(self);
+        due.sort_unstable();
         let mut zone = self.zone;
         let mut voyage = self.voyage.clone();
         let mut time = self.ticks;
-        let mut result = Vec::with_capacity(count);
-        for (n, &(at, slot)) in due[..count].iter().enumerate() {
+        let mut result = Vec::with_capacity(due.len());
+        for (n, (at, slot)) in due.into_iter().enumerate() {
             while time < at {
                 voyage.advance(&mut zone);
                 time += 1;
@@ -85,10 +141,11 @@ impl Game {
             } else {
                 None
             };
-            let (x, z) = hull.entry(&f, self.drift_seed, at);
+            let (x, z) = crate::current::entry(id, self.drift_seed);
             let (dx, dz) = velocity(&f, self.drift_seed, at, (x, z));
             result.push(Approach {
                 slot,
+                at,
                 id,
                 item,
                 parcel: f.parcel,
@@ -103,8 +160,8 @@ impl Game {
 }
 
 impl Game {
-    pub fn seed_currents(&mut self, seed: impl Fn() -> u32) {
-        self.voyage.seed_once(&seed);
+    pub fn seed_currents(&mut self, mut seed: impl FnMut() -> u32) {
+        self.voyage.seed_once(&mut seed);
         if self.drift_seed == 0 {
             self.drift_seed = seed().max(1);
         }
@@ -204,6 +261,7 @@ impl Game {
         self.move_floats(rules, false)
     }
     pub(crate) fn tide(&mut self, rules: &Balance) {
+        self.release_due(rules.respawn_ticks);
         self.move_floats(rules, true)
     }
     fn move_floats(&mut self, rules: &Balance, moving: bool) {
@@ -241,7 +299,10 @@ impl Game {
                     f.goods[rules.material(self.zone, slot, f.id, self.drift_seed)] = 1;
                 }
                 f.speed = drift_speed(f.id);
-                if first {
+                if first && (4..8).contains(&slot) {
+                    f.x = [-455, -520, -586, -635][slot - 4];
+                    f.z = [-121, 89, 258, -265][slot - 4];
+                } else if first {
                     f.z = sign
                         * (min
                             + if slot >= 8 {
@@ -250,17 +311,17 @@ impl Game {
                                 [70, 105, 129, 64, 85, 143, 160, 55][slot]
                             });
                 } else {
-                    (f.x, f.z) = hull.entry(f, self.drift_seed, self.ticks);
+                    (f.x, f.z) = crate::current::entry(f.id, self.drift_seed);
                 }
             }
-            if f.id <= 24 && f.z.abs() >= 290 {
+            if f.id <= 24 && !(4..8).contains(&slot) && f.z.abs() >= 290 {
                 f.z = sign * f.z.abs().max(min);
             }
             order[count] = (spawn, std::cmp::Reverse(f.x), slot);
             count += 1;
         }
         // Move one centre at a time. Reserve the previous positions of the
-        // remaining items too, so opposing streams cannot swap through each other.
+        // remaining items too, so two objects cannot trade places at a corner.
         let mut active = [false; 12];
         for &(spawn, _, i) in &order[..count] {
             active[i] = !spawn;
@@ -271,13 +332,10 @@ impl Game {
             let f = &self.objects[slot];
             let old = (f.x, f.z);
             let v = velocity(f, self.drift_seed, self.ticks, old);
-            let proposed = if moving {
-                hull.advance(old, v, f.id)
-            } else {
-                old
-            };
+            let proposed = if moving { hull.advance(old, v, f) } else { old };
+            let pad = f.hull_radius().min(hull.clearance(old).max(96));
             let valid = |p: Cell, all: bool| {
-                if hull.gap(p) < 96 {
+                if hull.clearance(p) < pad {
                     return false;
                 }
                 for (i, b) in self.objects.iter().enumerate() {
@@ -299,13 +357,25 @@ impl Game {
                 let dx = proposed.0 - old.0;
                 let dz = proposed.1 - old.1;
                 let mut chosen = None;
-                if moving && !spawn && f.id <= 24 {
-                    chosen = (0..dx)
+                if moving && !spawn && f.id <= 24 && dz == 0 && old.1.abs() >= 296 {
+                    chosen = (1..dx)
                         .rev()
                         .map(|step| (old.0 + step, old.1))
                         .find(|&p| valid(p, true));
                 }
-                for (forward, s) in [(2, 3), (2, -3), (0, 4), (0, -4), (-2, 3), (-2, -3)] {
+                if moving && !spawn && old.0 < 0 && chosen.is_none() {
+                    // A following object can peel off around the outside of a
+                    // stopped bow contact instead of pinning it against the raft.
+                    let side = if old.1 < 0 { -1 } else { 1 };
+                    for run in [v.0 / 2, 0] {
+                        let p = (old.0 + run, old.1 + side * v.0 * 3 / 4);
+                        if valid(p, true) {
+                            chosen = Some(p);
+                            break;
+                        }
+                    }
+                }
+                for (forward, s) in [(3, 2), (3, -2), (2, 3), (2, -3), (0, 4), (0, -4)] {
                     if chosen.is_some() {
                         break;
                     }
@@ -313,7 +383,7 @@ impl Game {
                         old.0 + (dx * forward - s * dz) / 4,
                         old.1 + (dz * forward + s * dx) / 4,
                     );
-                    if moving && !spawn && valid(p, true) {
+                    if moving && !spawn && p.0 >= old.0 && valid(p, true) {
                         chosen = Some(p);
                         break;
                     }
@@ -355,7 +425,7 @@ impl Game {
             (f.x, f.z) = next;
             settled[slot] = true;
             active[slot] = true;
-            if moving && hull.passed(next, v) {
+            if moving && hull.passed(next) {
                 active[slot] = false;
                 // Claims and priority never keep a missed object afloat.
                 // Retain its last position and velocity for the trailing wake.
@@ -363,7 +433,7 @@ impl Game {
                 f.parcel = 0;
                 f.priority = 0;
                 f.equipment = None;
-                self.drift[slot] = self.ticks + MISSED_DELAY;
+                self.drift[slot] = self.next_arrival(slot, rules.respawn_ticks);
                 for p in &mut self.people {
                     if p.target == Some(slot) {
                         p.target = None;
@@ -437,8 +507,8 @@ impl Game {
                 let pos = (f.x, f.z);
                 let face = hull.face(pos);
                 let flow = velocity(f, self.drift_seed, self.ticks + 1, pos);
-                let ahead = hull.advance(pos, flow, f.id);
-                if hull.gap(pos) > 390 || (!p.returning && hull.passed(ahead, flow)) {
+                let ahead = hull.advance(pos, flow, f);
+                if hull.gap(pos) > 390 || (!p.returning && hull.passed(ahead)) {
                     return None;
                 }
                 let k = self.pickup(p, f, &pending, &reserved)?;
@@ -485,8 +555,8 @@ impl Game {
                 if !p.returning {
                     for step in 1..=launch + 12 {
                         let v = velocity(f, self.drift_seed, self.ticks + step as u32, end);
-                        end = hull.advance(end, v, f.id);
-                        if hull.passed(end, v) {
+                        end = hull.advance(end, v, f);
+                        if hull.passed(end) {
                             return None;
                         }
                         if step >= launch
@@ -600,7 +670,7 @@ impl Game {
         let hull = Hull::new(self);
         let face = hull.face(dest);
         let flow = velocity(f, self.drift_seed, self.ticks + 1, dest);
-        let ahead = hull.advance(dest, flow, f.id);
+        let ahead = hull.advance(dest, flow, f);
         let edge = self.shore(hull, face, ahead);
         let lane = hull.edge(face) * 100 + LANDING;
         let p = &self.people[i];
@@ -633,7 +703,7 @@ impl Game {
         if !p.swimming && d > BANK_REACH {
             if p.unsafe_to_swim()
                 || d > 370
-                || hull.passed(ahead, flow)
+                || hull.passed(ahead)
                 || !self
                     .people
                     .iter()
@@ -683,7 +753,7 @@ impl Game {
             self.objects[slot].parcel = 0;
             self.objects[slot].speed = 0;
             self.objects[slot].priority = 0;
-            self.drift[slot] = self.ticks + rules.respawn_ticks;
+            self.drift[slot] = self.next_arrival(slot, rules.respawn_ticks);
         }
         let p = &mut self.people[i];
         p.cargo[k] += 1;
@@ -714,6 +784,99 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn supplies_cross_the_bow_and_pass_the_stern_without_a_tow() {
+        let rules = Balance::load("").unwrap();
+        let mut g = Game::default();
+        g.seed_currents(|| 91);
+        g.prepare(&rules);
+        let hull = Hull::new(&g);
+        assert_eq!(
+            g.objects
+                .iter()
+                .filter(|f| f.x < -400 && f.z.abs() < 296)
+                .count(),
+            4
+        );
+        let mut route = [0; 12];
+        let (mut cleared, mut bypassed) = (0, 0);
+        for tick in 1..=2400 {
+            let old = g.objects.clone();
+            g.ticks = tick;
+            g.tide(&rules);
+            for (i, f) in g.objects.iter().enumerate() {
+                let b = &old[i];
+                if b.id != f.id {
+                    assert!(f.x < -600);
+                    route[i] = 0;
+                    continue;
+                }
+                if b.goods == [0; crate::ITEMS] {
+                    continue;
+                }
+                assert!(f.x >= b.x);
+                assert!(distance((f.x, f.z), (b.x, b.z)) <= 48);
+                if hull.clearance((f.x, f.z)) <= 119 {
+                    if f.x <= -296 && f.z.abs() < 296 {
+                        route[i] = 1
+                    }
+                    if route[i] == 1 && f.x.abs() < 250 && f.z.abs() >= 296 {
+                        route[i] = 2
+                    }
+                    if route[i] == 0 {
+                        route[i] = 3
+                    }
+                }
+                if g.drift[i] > tick {
+                    assert!(f.x > 400);
+                    cleared += usize::from(route[i] == 2);
+                    bypassed += usize::from(route[i] == 0);
+                }
+            }
+        }
+        assert!(cleared > 0 && bypassed > 0);
+    }
+
+    #[test]
+    fn a_recess_and_an_extended_stern_do_not_pin_supplies() {
+        let rules = Balance::load("").unwrap();
+        for full in [false, true] {
+            let mut g = Game::default();
+            for x in -5..=5 {
+                for z in -5..=5 {
+                    if !g.floor(x, z)
+                        && (full
+                            || (x == 0 && z >= 3)
+                            || (z == -2 && x < 0)
+                            || (x == 1 && z < 0)
+                            || (z == 0 && x > 0))
+                    {
+                        g.buildings.push((0, x, z));
+                    }
+                }
+            }
+            let h = Hull::new(&g);
+            g.seed_currents(|| 0x9e3779b9);
+            g.prepare(&rules);
+            let mut ages = [0; 12];
+            for tick in 1..=2400 {
+                let before = g.objects.clone();
+                g.ticks = tick;
+                g.tide(&rules);
+                for (i, f) in g.objects.iter().enumerate() {
+                    if f.id != before[i].id || g.drift[i] > tick {
+                        ages[i] = 0;
+                        continue;
+                    }
+                    ages[i] += 1;
+                    assert!(ages[i] < 180, "{f:?}");
+                    assert!(h.clearance((f.x, f.z)) >= 96);
+                    assert!(f.x >= before[i].x);
+                }
+            }
+        }
+    }
+
     #[test]
     fn old_overlap_and_new_arrivals_keep_the_claimed_slot() {
         let rules = Balance::load("").unwrap();
@@ -808,7 +971,7 @@ mod tests {
         for slot in 0..12 {
             game.target(slot, game.objects[slot].id, -1).unwrap();
         }
-        for tick in 1..=40 {
+        for tick in 1..=80 {
             game.ticks = tick;
             let positions: Vec<_> = game.objects.iter().map(|f| (f.x, f.z)).collect();
             game.tide(&rules);
@@ -844,7 +1007,7 @@ mod tests {
         }
         assert_eq!(game.people[0].packages, 1);
         assert_eq!(game.objects[0].speed, 0);
-        assert_eq!(game.drift[0], rules.respawn_ticks);
+        assert!(game.drift[0] > game.ticks);
     }
 
     #[test]
@@ -880,7 +1043,7 @@ mod tests {
             let expected = g.approaches(&rules);
             assert_eq!(expected, g.approaches(&rules));
             for a in &expected {
-                assert!(g.drift[a.slot] > g.ticks && g.drift[a.slot] <= g.ticks + MISSED_DELAY);
+                assert!(a.at > g.ticks && a.at <= g.ticks + HORIZON);
                 assert_eq!(a.item.is_none(), a.parcel != 0);
                 seen_parcel |= a.parcel != 0;
                 assert!(a.dx != 0 || a.dz != 0);
@@ -888,15 +1051,23 @@ mod tests {
             g.ticks += 1;
             g.voyage.advance(&mut g.zone);
             g.tide(&rules);
+            let updated = g.approaches(&rules);
             for a in expected {
-                if g.drift[a.slot] == g.ticks {
+                if a.at == g.ticks {
                     let f = &g.objects[a.slot];
-                    assert_eq!((a.id, a.parcel), (f.id, f.parcel));
+                    assert_eq!(
+                        (a.id, a.parcel),
+                        (f.id, f.parcel),
+                        "tick {} {:?} {:?}",
+                        g.ticks,
+                        a,
+                        f
+                    );
                     if let Some(k) = a.item {
                         assert_eq!(f.goods[k], 1);
                     }
                 } else {
-                    assert!(g.approaches(&rules).contains(&a));
+                    assert!(updated.contains(&a), "{a:?} tick {}", g.ticks);
                 }
             }
         }

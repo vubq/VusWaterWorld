@@ -53,7 +53,7 @@ Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. M�
 
 ## Khoảng cách trên mặt biển
 
-Mười hai vị trí thu gom độc lập với khung hình. Rust báo hình ngoài khơi trong khoảng ngắn hơn giữa thời gian chờ khi bỏ lỡ và khi đã vớt (tối đa 6 bước). Trong khoảng đó thứ tự ID theo bước và vị trí đã xác định. Dùng bản sao hải trình để tra đúng vùng lúc đến. Chưa rút hàng trong kiện. Các hình ở xa không làm đổi sức chứa, lượng hàng sinh, hạn mức, mục tiêu hay dữ liệu lưu.
+Mười hai vị trí thu gom độc lập với khung hình. Rust báo trước nhiều đợt trong 224 bước, kể cả khi vị trí chưa trống. Dùng bản sao hải trình để tra vùng dự kiến lúc đến. Không rút hàng bên trong kiện khi báo trước. Hình ở xa không thể nhận lệnh và không chiếm vị trí thu gom. Máy chủ gắn hạt giống ban đầu theo tài khoản trong tiến trình để GET đầu và lệnh ghi đầu dùng chung dự báo, rồi lưu trong hành trình như cũ.
 
 [Máy chủ](../crates/simulation/src/salvage.rs) giữ hai tâm cách nhau tối thiểu 1,10 ô. Khi hai vật tiến lại gần, chúng lách sang bên hoặc giảm tốc cho đến khi có chỗ. Món mới nhường vị trí cho vật đang trôi. Vật đã vớt không giữ chỗ trên biển.
 
@@ -62,8 +62,8 @@ Mười hai vị trí thu gom độc lập với khung hình. Rust báo hình ng
 ## Cân bằng và mở rộng
 
 - [Cấu hình Rust](../config/balance/default.toml) giữ bảng nguồn theo ID vùng và ID món. [Thu gom](../crates/simulation/src/salvage.rs) bố trí lượt đầu từ mảnh vỡ gần bè, sau đó xáo từng nhóm 100 lần sinh. Cùng mã vật và hạt giống cho cùng vị trí trong nhóm. Khi đổi vùng, áp bảng của vùng hiện tại cho lần sinh tiếp theo, giữ nguyên món cũ đến khi được vớt hoặc trôi qua. Hạt giống vật tư được lưu riêng với hải lưu.
-- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Món đã vớt nhường chỗ sau 48 bước theo cấu hình chuẩn. Món bị bỏ lỡ nhường chỗ sau 6 bước. Món tiếp theo có ID mới, đến từ phía ngược vận tốc tương đối ban đầu và không kế thừa ưu tiên hay người nhận việc.
-- [Dòng trôi](../crates/simulation/src/current.rs) giữ đợt mảnh vỡ mở đầu đi dọc mạn, sau đó phối hợp vận tốc riêng, dòng nước và độ dạt theo gió. Kiểm tra khoảng cách vượt sàn theo hình chiếu lên hướng đi và giới hạn xa khi vật đổi hướng. Lúc này chỉ bỏ mục tiêu, giữ nguyên số đồ đã nằm trong lưới và kho.
+- Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ hay độ hiếm. Mỗi chuyến tối đa 3 món. Lịch mới tính từ lúc vật vào tầm, độc lập với thời điểm lấy. Chu kỳ một vị trí là `max(52, respawn_ticks + 8)`, mặc định 56 bước, 12 vị trí lệch nhau. Nếu món cũ còn ở mặt biển, dùng vị trí trống khác hoặc chờ. Không chuyển mục tiêu và ưu tiên sang ID mới.
+- [Dòng trôi](../crates/simulation/src/current.rs) đi từ âm X sang dương X. Bốn món mở đầu phía trước, tám ở hai mạn. Dải vào ngoài khơi x = −7 ô, độ lệch từ −4,70 đến +4,69 ô. Gió và dòng xiên thay đổi chậm. Tính khoảng cách tới biên từng cột sàn, chừa khoảng theo loại vật tư và đường an toàn riêng cho người bơi. Dùng chung bước dự báo cho người và lưới, quét tiếp xúc trên đoạn đi thực. Qua mép đuôi 1,5 ô thì mất quyền thu.
 - Khi thêm món, ghi rõ nguồn, vùng, lý do nổi, chi phí cơ hội của ô kho, đầu ra dùng vào đâu và trường hợp thiếu nguyên liệu. Đối chiếu [danh mục](../web/src/game/materials.ts), [model](../web/src/models/props/salvage/), [icon](../web/src/ui/assets/icons/), kho, túi và CLI. Không đổi thứ tự ID đã phát hành. Nếu mở rộng mảng, kiểm tra chuyển đổi trên bản sao DB. Xây dựng chấp nhận ID 0–17. Nghiên cứu dùng ID 0–5. Vật tư chế tác không tham gia bảng trôi hay lệnh thu gom.
 - Chạy [kiểm thử](testing.md) trên nhiều hạt giống. Đo ngày thiếu nước, thức ăn, thời điểm đủ nguyên liệu, thời điểm kho đầy và số món chưa có công dụng. Kho đầy vẫn cần người chơi xây thêm kho.
 

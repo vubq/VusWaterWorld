@@ -32,6 +32,19 @@ pub struct Scoop {
     pub items: Vec<Catch>,
     pub worker: Option<usize>,
 }
+impl Float {
+    pub(crate) fn hull_radius(&self) -> i16 {
+        let r = if self.parcel != 0 {
+            45
+        } else {
+            self.goods
+                .iter()
+                .position(|&n| n > 0)
+                .map_or(42, |i| RADIUS[i])
+        };
+        (74 + r as i16).max(96)
+    }
+}
 impl Scoop {
     pub(crate) fn new(x: i16, z: i16) -> Self {
         Self {
@@ -199,11 +212,11 @@ impl Game {
         for dt in 1..=14 {
             let pos = (probe.x, probe.z);
             let v = velocity(f, self.drift_seed, self.ticks + dt, pos);
-            let next = hull.advance(pos, v, f.id);
+            let next = hull.advance(pos, v, f);
             if self.contact(&probe, next, item).is_some() {
                 return true;
             }
-            if hull.passed(next, v) {
+            if hull.passed(next) {
                 break;
             }
             (probe.x, probe.z) = next;
@@ -233,7 +246,7 @@ impl Game {
         (f.x, f.z) = next;
         f.speed = 0;
         f.priority = 0;
-        self.drift[slot] = self.ticks + delay;
+        self.drift[slot] = self.next_arrival(slot, delay);
         true
     }
     fn loadable(&self, n: usize, i: usize, pending: &Goods) -> Option<usize> {
@@ -289,14 +302,36 @@ mod tests {
     use super::*;
     use crate::{Action, Balance, Collection};
     #[test]
-    fn changing_currents_reach_every_net_and_never_pin_ignored_cargo() {
+    fn a_stern_corner_can_catch_passing_debris_but_the_centre_is_sheltered() {
+        let r = Balance::load("").unwrap();
+        let catches = |z| {
+            let mut g = Game::default();
+            g.seed_currents(|| 90263);
+            g.buildings.push((SCOOP, 2, z));
+            g.turned.push((2, z));
+            g.scoops.push(Scoop::new(2, z));
+            g.prepare(&r);
+            let mut hits = 0;
+            for tick in 1..=4800 {
+                g.ticks = tick;
+                g.tide(&r);
+                hits += g.scoops[0].items.len();
+                g.scoops[0].items.clear()
+            }
+            hits
+        };
+        assert!(catches(1) > catches(-1));
+    }
+
+    #[test]
+    fn upstream_nets_screen_the_stern_without_pinning_ignored_cargo() {
         let r = Balance::load("").unwrap();
         for nets in [true, false] {
             let mut g = Game::default();
             g.seed_currents(|| 90263);
             let mut hits = [0; 4];
             if nets {
-                for (x, z) in [(-1, 2), (-1, -2), (2, -1), (-2, -1)] {
+                for (x, z) in [(-1, 2), (-1, -2), (2, 1), (-2, -1)] {
                     g.buildings.push((SCOOP, x, z));
                     if x != -1 {
                         g.turned.push((x, z));
@@ -341,7 +376,9 @@ mod tests {
                 }
             }
             if nets {
-                assert!(hits.iter().all(|&n| n > 10), "{hits:?}");
+                // Upstream nets can screen the stern completely.
+                assert!([0, 1, 3].iter().all(|&i| hits[i] > 10), "{hits:?}");
+                assert!(hits[2] < hits[3]);
             }
         }
     }
