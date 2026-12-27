@@ -46,6 +46,8 @@ Khi qua mép, `crewMotion.ts` lấy trục từ vị trí trên sàn và điểm
 
 ## Thay diện mạo
 
+Từ phiên 112, [fitHead](../web/src/models/characters/rig.ts) dùng hệ số 0,875 thay cho 0,93 quanh cổ ở y = 0,79. Tóc, mũ, mặt, râu và điểm gắn phải theo cùng phép biến đổi với da đầu. Giữ chiều cao cấu hình và khớp động tác, không thu riêng xương lúc chạy.
+
 Mã nằm ở [web/src/models/characters](../web/src/models/characters/). Chỉnh cấu hình của [Minh](../web/src/models/characters/minh.ts), [An](../web/src/models/characters/an.ts) hoặc [Hải](../web/src/models/characters/hai.ts). [Bảng màu](../web/src/game/appearance.ts) có 8 màu da, 8 màu tóc và màu nhận diện dùng chung với chân dung SVG. Phụ kiện vẽ trên HUD giữ thiết kế cũ.
 
 | Trường | Giá trị |

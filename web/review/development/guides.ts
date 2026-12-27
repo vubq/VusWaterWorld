@@ -450,6 +450,10 @@ export const guides: Leaf[] = [
         'Thân cây, rạn và phế tích có đường cong tự nhiên, bóng mềm, vết ngập và phần chìm liền khối. Phản chiếu, khúc xạ và bọt phải bám đúng giao tuyến. Tránh mẫu lặp hoặc cành dạng ống.',
       ],
       [
+        'Bè và vật nổi',
+        'Giữ dáng khối dễ đọc. Chọn độ bạc, độ ẩm và sắc dây ở góc chơi thường trước khi thêm chi tiết nhỏ. Vệt ẩm theo mép tiếp biển của bố cục hiện tại. Bọt bám chiều và hướng món đồ, để hở mặt nước giữa các mảng. Dùng kích thước hình cho bọt, giữ nguyên tầm vớt của mô phỏng.',
+      ],
+      [
         'Hệ tọa độ',
         'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Chỉ dùng mép khung hình để giới hạn phần vẽ. Không bù tốc độ theo camera. Kiểm tra nhiều đợt báo trước trên cùng vị trí thu gom và giữ ID khi chuyển sang vật thật. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
       ],

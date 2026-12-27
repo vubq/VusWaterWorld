@@ -54,6 +54,7 @@ export function foamTrails() {
     windX: number,
     windZ: number,
     drifts: T.Object3D[],
+    washRadii: Float32Array,
     waterline: (x: number, z: number) => number,
     headway = 0,
   ) {
@@ -74,7 +75,10 @@ export function foamTrails() {
           const b = pixels[k + size] * (1 - dx) + pixels[k + size - 1] * dx
           pixels[k] = decay * (a * (1 - dz) + b * dz)
         }
-      for (const obj of drifts) if (obj.visible) stamp(obj.position.x, obj.position.z, 0.36, 18)
+      for (let i = 0; i < drifts.length; i++) {
+        const obj = drifts[i]
+        if (obj.visible) stamp(obj.position.x, obj.position.z, washRadii[i] * 0.85, 7)
+      }
       for (let k = 0; k < rim.length; k += 3) {
         const x = rim[k],
           z = rim[k + 1],

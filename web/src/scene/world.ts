@@ -138,6 +138,7 @@ export function createWorld(
     if (!bake) light.trackDeck(raft.deck, false)
     underwater.draw()
     mirror.draw(t)
+    building.contact(shadows.patch)
     shadows.flush()
     renderer.render(scene, view.camera)
     if (bake) light.trackDeck(raft.deck, true)

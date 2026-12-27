@@ -1,8 +1,8 @@
 import { footprint, hasCell, rotatable } from './catalog.ts'
 import type { Tile, Site, Cell, Game } from './types'
-const limit = 5
+export const deckLimit = 5
 const starter = (x: number, z: number) => Math.abs(x) <= 2 && Math.abs(z) <= 2
-const stride = (limit + 1) * 2 + 1
+const stride = (deckLimit + 1) * 2 + 1
 const cell = (x: number, z: number) => x * stride + z
 
 function markFootprint(occupied: Set<number>, kind: number, x: number, z: number, turned = false) {
@@ -77,8 +77,8 @@ export function availableCells(
     const clear = (a: number, b: number) =>
       floor(a, b) && !occupied.has(cell(a, b)) && !(a >= x && a < x + fw && b >= z && b < z + fd)
     const open = new Set<number>()
-    for (let a = -limit; a <= limit; a++)
-      for (let b = -limit; b <= limit; b++) if (clear(a, b)) open.add(cell(a, b))
+    for (let a = -deckLimit; a <= deckLimit; a++)
+      for (let b = -deckLimit; b <= deckLimit; b++) if (clear(a, b)) open.add(cell(a, b))
     if (!open.size) return false
     const neighbors = (i: number) => [i - stride, i + stride, i - 1, i + 1]
     const queue = [open.values().next().value!]
@@ -107,8 +107,8 @@ export function availableCells(
     )
   }
   const result: [number, number][] = []
-  for (let x = -limit; x <= limit; x++)
-    for (let z = -limit; z <= limit; z++) {
+  for (let x = -deckLimit; x <= deckLimit; x++)
+    for (let z = -deckLimit; z <= deckLimit; z++) {
       if (kind === 0) {
         if (occupied.has(cell(x, z)) || pots.some(([k, a, b]) => !inlets(k, a, b, cell(x, z)))) continue
         if (!floor(x, z) && (floor(x - 1, z) || floor(x + 1, z) || floor(x, z - 1) || floor(x, z + 1)))
@@ -127,8 +127,8 @@ export function availableCells(
           const cx = x + dx,
             cz = z + dz
           if (
-            Math.abs(cx) > limit ||
-            Math.abs(cz) > limit ||
+            Math.abs(cx) > deckLimit ||
+            Math.abs(cz) > deckLimit ||
             !floor(cx, cz) ||
             occupied.has(cell(cx, cz))
           )

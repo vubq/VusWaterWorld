@@ -48,6 +48,18 @@ export function development(main: HTMLElement, key: string, id: string) {
     reader.innerHTML = `<a class="docReturn" href="#${root}">${symbol('ChevronLeft')} ${shelf.name}</a>
   <div class="docHeading"><div class="docSeal">${image(page.icon)}</div><div>${badge(tag(page))} ${'date' in page ? '<time>' + page.date + '</time>' : ''}<h2>${page.title}</h2></div></div>
   <p class="docLead">${page.lead}</p>
+  ${
+    page.id === 'chat-lieu-be'
+      ? ['before', 'after']
+          .map((version, i) => {
+            const src = './art/raft-112-' + version + '.webp'
+            const label = i ? 'Sau hiệu chỉnh' : 'Trước hiệu chỉnh'
+            return `<figure class="raftComparison"><figcaption>${label}</figcaption>
+      <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="Bè khởi đầu · ${label}" src="${src}"></a></figure>`
+          })
+          .join('')
+      : ''
+  }
   ${['van-hanh', 'khoi-dau'].includes(page.id) ? '<div class="mixChart"></div>' : ''}
   <div class="docText ${page.id === 'lenh' ? 'docCommands' : ''}">${page.text.map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
   <div class="docCheck"><h3>${symbol('Shield')} Cách kiểm chứng</h3><p>${page.check}</p></div>

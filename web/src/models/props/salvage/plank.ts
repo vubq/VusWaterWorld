@@ -1,16 +1,22 @@
 import type { SalvageMesh } from './shapes'
 import { rust, tar } from './shapes'
 
-// Weathered salvaged ship hull plank: honey-cedar wood grain matching the raft & depot,
+// Weathered salvaged ship hull plank: sun-bleached wood grain matching the raft & depot,
 // concentric end-grain caps, worn marine teal hull paint bands, and rusted iron bolts.
 export function plank(m: SalvageMesh) {
   const len = 0.98,
     w = 0.29,
     h = 0.135
-  const base = m.roundedBox('#c9813f', 'wood', [0, 0.018, 0], [w, h, len], 0.024, 1, [0, 0, 0], (x, _y, z) => [
-    (z + len / 2) / len,
-    (x + w / 2) / w,
-  ])
+  const base = m.roundedBox(
+    '#b68859',
+    'wood',
+    [0, 0.018, 0],
+    [w, h, len],
+    0.024,
+    1,
+    [0, 0, 0],
+    (x, _y, z) => [(z + len / 2) / len, (x + w / 2) / w],
+  )
   // Brighten sunlit deck face slightly and darken lower immersed hull side.
   m.shade(base, (_x, y, z) => {
     const top = y > 0.06 ? 1.1 : y > 0.0 ? 0.92 : 0.72
@@ -21,7 +27,7 @@ export function plank(m: SalvageMesh) {
   // Concentric wood end-grain slices at both cut plank ends.
   for (const sign of [-1, 1]) {
     const ez = sign * (len * 0.5 - 0.004)
-    m.box('#a86a3a', 'endGrain', [0, 0.018, ez], [w * 0.84, h * 0.72, 0.012], [0, 0, 0], (x, y) => [
+    m.box('#946c48', 'endGrain', [0, 0.018, ez], [w * 0.84, h * 0.72, 0.012], [0, 0, 0], (x, y) => [
       0.5 + x / w,
       0.5 + (y - 0.018) / h,
     ])
@@ -37,14 +43,10 @@ export function plank(m: SalvageMesh) {
     [-0.34, 0.006],
     [0.33, -0.005],
   ] as const) {
-    m.box(
-      '#286d75',
-      'wood',
-      [drift, 0.084, z],
-      [w * 0.94, 0.012, 0.082],
-      [0, 0, 0],
-      (x, _y, pz) => [(pz + len / 2) / len, (x + w / 2) / w],
-    )
+    m.box('#286d75', 'wood', [drift, 0.084, z], [w * 0.94, 0.012, 0.082], [0, 0, 0], (x, _y, pz) => [
+      (pz + len / 2) / len,
+      (x + w / 2) / w,
+    ])
     m.box(
       '#6caea6',
       'wood',

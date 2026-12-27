@@ -3,7 +3,7 @@ import * as T from 'three'
 import { Model, type Point } from '../../render/geometry'
 
 // Tier-1 salvaged raft: four staggered planks per tile bound with chunky, off-beat hemp lashings (no iron nails).
-const palette = ['#dfab70', '#efc48a', '#d39964', '#e6b778', '#dbab7a', '#c8905b', '#e4b67e']
+const palette = ['#cfaa81', '#dcbf99', '#b38c68', '#cda57b', '#c4a586', '#ae815c', '#d7b38d']
 export const rows = [0, 1, 2, 3] as const
 export const laneCenters = [-0.375, -0.125, 0.125, 0.375] as const
 
@@ -22,7 +22,7 @@ export function finish(x: number, z: number, row: number) {
   const mode = unit(x + 11, z - 7, row + 3)
   const uLen = unit(x + 41, z + 19, row - 5)
   const uDx = unit(x - 3, z + 23, row + 31)
-  const w = 0.218 + unit(x - 19, z + 13, row + 17) * 0.014
+  const w = 0.211 + unit(x - 19, z + 13, row + 17) * 0.023
   // Three natural length/alignment regimes soften the 1×1 column seam while staying strictly inside [-0.5, +0.5].
   let len: number
   let yaw: number
@@ -30,7 +30,7 @@ export function finish(x: number, z: number, row: number) {
     len = 0.972 + uLen * 0.023
     yaw = (unit(x + 29, z + 5, row - 9) - 0.5) * 0.014
   } else {
-    len = 0.925 + uLen * 0.048
+    len = 0.918 + uLen * 0.061
     yaw = (unit(x + 29, z + 5, row - 9) - 0.5) * 0.015
   }
   const maxLen = ((0.498 - (w / 2) * Math.abs(Math.sin(yaw))) * 2) / Math.cos(yaw)
@@ -38,7 +38,7 @@ export function finish(x: number, z: number, row: number) {
   const extX = (len / 2) * Math.cos(yaw) + (w / 2) * Math.abs(Math.sin(yaw))
   const extZ = (w / 2) * Math.cos(yaw) + (len / 2) * Math.abs(Math.sin(yaw))
   const maxDx = Math.max(0, 0.498 - extX)
-  const maxDz = Math.max(0, Math.min(0.004, 0.118 - extZ))
+  const maxDz = Math.max(0, Math.min(0.006, 0.118 - extZ))
   let dx: number
   if (mode < 0.4) {
     dx = (uDx * 2 - 1) * maxDx
@@ -55,13 +55,13 @@ export function finish(x: number, z: number, row: number) {
   const xLeft = dx - len / 2
   const xRight = dx + len / 2
   const lMin = Math.max(-0.42, xLeft + 0.055)
-  const lMax = -0.295
-  const rMin = 0.295
+  const lMax = -0.303
+  const rMin = 0.303
   const rMax = Math.min(0.42, xRight - 0.055)
   const tieL = lMin + unit(x + 73, z - 37, row + 11) * Math.max(0, lMax - lMin)
   const tieR = rMin + unit(x - 53, z + 61, row + 23) * Math.max(0, rMax - rMin)
-  const tieYawL = (unit(x + 89, z + 17, row - 13) - 0.5) * 0.11
-  const tieYawR = (unit(x - 79, z - 41, row + 29) - 0.5) * 0.11
+  const tieYawL = (unit(x + 89, z + 17, row - 13) - 0.5) * 0.19
+  const tieYawR = (unit(x - 79, z - 41, row + 29) - 0.5) * 0.19
 
   return {
     color: palette[h % palette.length],
@@ -141,10 +141,10 @@ function quad(
 // Emits the flat +Y top face FIRST with unmodified color so InstancedMesh matches staged builds.
 function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0) {
   const first = m.vertexCount
-  const x00 = -0.491,
+  const x00 = -0.482,
     x01 = -0.5,
     x10 = 0.5,
-    x11 = 0.489
+    x11 = 0.478
   const ix00 = x00 + 0.012,
     ix01 = x01 + 0.012,
     ix10 = x10 - 0.012,
@@ -216,7 +216,7 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
 // Single chunky double-cord hemp lashing cluster at local X = 0 matching the edge float wraps.
 // Top crest stays at y = 0.0038 <= 0.0042 so contact shadows remain clean on deck.
 function drawTie(m: Model, mat: T.Matrix4 | undefined) {
-  const hw = 0.0085
+  const hw = 0.0072
   const yBase = -0.002,
     yCrest = 0.0038,
     yShoulder = -0.015,
@@ -224,8 +224,8 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
   const zIn = 0.435,
     zOut = 0.515
   for (const [ox, sl, topCol, sideCol, dropCol] of [
-    [-0.01, 0.0018, '#fff3cf', '#b29365', '#76513c'],
-    [0.01, -0.0018, '#f7e1af', '#b29466', '#76513c'],
+    [-0.01, 0.0018, '#e3c79b', '#816242', '#76513c'],
+    [0.01, -0.0018, '#c5a67a', '#785938', '#76513c'],
   ] as const) {
     const first = m.vertexCount
     const lx0 = ox - sl,
@@ -311,14 +311,14 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
 
 // Sculpted structural side runner reaching below the waterline even in a trough.
 function runner(m: Model, x: number) {
-  m.box('#754132', [x, -0.145, 0], [0.22, 0.134, 1])
+  m.box('#583c30', [x, -0.145, 0], [0.22, 0.134, 1])
   m.box('#533739', [x, -0.283, 0], [0.22 * 0.94, 0.144, 0.98])
 }
 
 // Recessed sub-deck infill + two raised transverse cross-battens visible through plank gaps.
 function joists(m: Model) {
   m.box('#4d3133', [0, -0.2165, 0], [0.56, 0.257, 1])
-  for (const bz of [-0.25, 0.25]) m.box('#744232', [0, -0.084, bz], [0.8, 0.02, 0.085])
+  for (const bz of [-0.25, 0.25]) m.box('#614130', [0, -0.084, bz], [0.8, 0.02, 0.085])
 }
 
 function template(draw: (m: Model) => void) {

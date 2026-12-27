@@ -202,7 +202,7 @@ test('foam moves downwind, decays at a fixed rate and clears on reset', async ()
   const { foamTrails } = await import('../web/src/terrain/ocean/trails.ts')
   function simulate(fps) {
     const field = foamTrails()
-    const advance = (t) => field.advance(t, 1, -0.48, [], () => 0)
+    const advance = (t) => field.advance(t, 1, -0.48, [], new Float32Array(0), () => 0)
     advance(0)
     field.splash(0, 0)
     const { data, width } = field.texture.image
@@ -669,4 +669,43 @@ test('a delayed poll drains the whole backlog without skipping the approach', as
     delete globalThis.window
     delete globalThis.document
   }
+})
+
+test('water stain follows floor edges, gaps and both build limits', async () => {
+  const { deckRows } = await import('../web/src/models/raft/weathering.ts')
+  const cells = [
+    [4, -1, -1],
+    [0, 3, 0],
+    [0, 3, 2],
+    [0, 4, 0],
+    [0, 5, 0],
+    [0, -5, -5],
+    [0, 5, 5],
+    [4, 3, 1],
+  ]
+  for (const tiles of [[], cells, []]) {
+    const rows = deckRows(tiles)
+    for (let z = -6; z <= 6; z++) {
+      for (let x = -6; x <= 6; x++) {
+        const occupied =
+          Math.max(Math.abs(x), Math.abs(z)) <= 2 ||
+          tiles.some(([kind, tx, tz]) => kind === 0 && tx === x && tz === z)
+        assert.equal(Boolean(rows[6 + z] & (1 << (6 + x))), occupied)
+      }
+    }
+  }
+})
+
+test('a broad cargo wake outlasts the smaller wash of a floating scrap', async () => {
+  const { foamTrails } = await import('../web/src/terrain/ocean/trails.ts')
+  const residue = (radius) => {
+    const field = foamTrails()
+    const drift = { visible: true, position: { x: 0, z: 0 } }
+    const radii = new Float32Array([radius])
+    field.advance(0, 0, 0, [drift], radii, () => 0)
+    drift.visible = false
+    field.advance(0.2, 0, 0, [drift], radii, () => 0)
+    return field.texture.image.data.reduce((a, b) => a + b, 0)
+  }
+  assert.ok(residue(0.39) > residue(0.18) && residue(0.18) > 0)
 })

@@ -12,7 +12,7 @@ export function contactShadows(deck: T.Group) {
       vertexShader,
       fragmentShader,
     }),
-    24,
+    48, // 30 possible 2×2 depots on an 11×11 deck, plus crew.
   )
   patches.frustumCulled = false
   deck.add(patches)

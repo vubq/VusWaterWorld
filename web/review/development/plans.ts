@@ -10,23 +10,31 @@ export const plans: Plan[] = [
   {
     id: 'chat-lieu-be',
     date: '2026-12-27',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['be', 'bien'],
     icon: 'wood',
-    title: 'Vì sao bè trông giống đồ chơi?',
-    lead: 'Ở góc chơi, dây sáng và mối ghép tạo thành những hàng thẳng dễ thấy hơn vân gỗ. Cạnh mặt biển nhiều sắc độ, bè cấp đầu trông như một bộ lắp ghép mới. Đây là nhận xét hình ảnh, chưa thay đổi game.',
+    title: 'Gỗ tận dụng, ánh sáng và bọt nước',
+    lead: 'Bè cấp đầu dùng gỗ bạc nắng, mép sàn ẩm và dây trầm màu. So hai ảnh chụp cùng thời điểm, góc nhìn và vị trí vật tư. Chạm vào ảnh để xem kích thước gốc.',
     text: [
       [
-        'Nhìn từ PC và điện thoại',
+        'Trước khi chỉnh',
         'Đối chiếu ảnh mở đầu ban ngày ở ba chiều rộng 1440, 390 và 844 px với mẫu cảnh quan. Sàn đã có biến thể về chiều dài, góc và vị trí dây. Khi thu nhỏ, mắt vẫn nối các cặp dây màu kem thành đường kẻ xuyên suốt 25 ô. Mái kho đỏ nâu có hai hàng gỗ chồng mí rất ngay ngắn, nhìn xa giống mái ngói của nhà mô hình.',
       ],
       [
-        'Chi tiết phụ',
+        'Bọt và nhân vật ở bản cũ',
         'Bọt trắng ôm gần kín nhiều món nhỏ khiến chúng có vẻ được khoanh riêng trên nước. Nhân vật đầu tròn cũng góp phần tạo cảm giác tí hon, nhưng dáng rõ giúp theo dõi người trên điện thoại. Ảnh tĩnh chỉ cho thấy hình dáng bọt tại thời điểm chụp.',
       ],
       [
-        'Mẫu thử đề xuất',
-        'Nếu được duyệt, giữ góc máy, hình dáng nhân vật, HUD, kích thước ô và vùng chọn. Thử riêng sàn 5×5 trước. Hạ độ sáng dây, phân biệt vùng gỗ bạc nắng ở giữa và gỗ sẫm ẩm sát nước. Sau đó thử mái kho bằng gỗ tận dụng, đầu tấm lệch nhẹ, bạc ở mặt hứng nắng và tối ở chỗ chồng mí. Cuối cùng so bọt đứt quãng quanh một món nhỏ với bọt quanh kiện lớn.',
+        'Hiệu chỉnh trên DEV',
+        'Đã thử riêng sàn rồi tới mái và nước. Sợi dây mảnh hơn, gỗ có mảng bạc và đường nứt ở đầu tấm. Mép ẩm bám biên sàn đã ghép, tự đổi khi mở rộng hoặc tháo ô. Mái dùng hai hàng gỗ rộng hẹp khác nhau, tối ở chỗ chồng mí. Ánh trời dịu hơn, bóng sát chân kho và người giúp thấy điểm tựa trên sàn.',
+      ],
+      [
+        'Vật nổi và người',
+        'Bọt đứt quãng theo kích thước và hướng xoay của vật trong tầm vớt. Giảm độ rực của vật liệu cùng mặt nước Biển Lặng và Rạn Hồng. Thu đầu nhân vật khoảng 6% so với bản trước, căn lại tóc, mũ và mặt cùng tỷ lệ. Giữ HUD, góc máy, kích thước ô, vùng chọn và luật vớt.',
+      ],
+      [
+        'Kết quả đo',
+        'Cảnh biển đầu ngày, cùng dữ liệu và nhịp mô phỏng, không vẽ HUD. Ở 1280×800, thời gian mỗi khung từ 12,38 lên 12,53 ms. Ở 390×844 từ 6,45 lên 6,58 ms. Ở 844×390 từ 6,88 xuống 6,87 ms. Lượt vẽ giữ nguyên lần lượt 54, 54 và 56. Đo trên cùng máy Intel UHD ở tỷ lệ điểm ảnh 1. Hai khổ điện thoại mô phỏng kích thước hiển thị, chưa đo trên thiết bị thật.',
       ],
       [
         'Điểm cần giữ',
@@ -42,6 +50,10 @@ export const plans: Plan[] = [
     sources: [
       'docs/assets.md',
       'web/src/models/raft/plankTile.ts',
+      'web/src/models/raft/weathering.ts',
+      'web/src/models/characters/rig.ts',
+      'web/src/render/lighting.ts',
+      'web/src/terrain/ocean/foam.glsl',
       'web/src/models/buildings/storageRoof.ts',
       'web/src/models/construction/timber.ts',
     ],

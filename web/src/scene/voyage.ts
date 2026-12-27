@@ -5,11 +5,11 @@ import { bankSlots as count, type ocean } from '../terrain/ocean/surface'
 
 // Shallow and deep linear RGB, then clarity, ripple strength and shoal tint.
 const palette = [
-  [0.002, 0.451, 0.561, 0.001, 0.135, 0.358, 0.83, 0.83, 0.23],
+  [0.018, 0.367, 0.415, 0.006, 0.103, 0.242, 0.83, 0.83, 0.23],
   [0.022, 0.335, 0.256, 0.002, 0.077, 0.091, 0.76, 0.67, 0.56],
   [0.055, 0.233, 0.353, 0.012, 0.05, 0.124, 0.85, 1.09, 0.27],
   [0.092, 0.436, 0.247, 0.004, 0.13, 0.138, 0.79, 0.86, 0.48],
-  [0.054, 0.689, 0.65, 0.006, 0.208, 0.415, 0.96, 0.74, 0.63],
+  [0.064, 0.586, 0.566, 0.012, 0.186, 0.37, 0.96, 0.74, 0.63],
 ]
 // Terrain starts outside the two reserved lanes. The outermost salvage
 // center is at most 2.57 cells past the deck, plus its radius and swell.

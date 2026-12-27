@@ -249,6 +249,17 @@
   border-bottom: 1px solid var(--line);
   color: #195456;
 }
+.raftComparison {
+  margin: 16px 0;
+  font-weight: 700;
+}
+.raftComparison img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  border-radius: 10px;
+}
 .docPage h3 {
   margin-bottom: 4px;
 }

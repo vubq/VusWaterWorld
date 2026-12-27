@@ -27,7 +27,7 @@ function logTemplate() {
     const a0 = (k / sides) * Math.PI * 2
     const a1 = ((k + 1) / sides) * Math.PI * 2
     const midY = Math.sin((a0 + a1) / 2)
-    const color = midY > 0.35 ? '#a7613d' : midY > -0.3 ? '#804636' : '#46404a'
+    const color = midY > 0.35 ? '#896246' : midY > -0.3 ? '#604638' : '#3d4241'
     const p0a: Point = [x0, Math.sin(a0) * radius, Math.cos(a0) * radius]
     const p0b: Point = [x0, Math.sin(a1) * radius, Math.cos(a1) * radius]
     const p1a: Point = [x1, Math.sin(a0) * radius, Math.cos(a0) * radius]
@@ -50,13 +50,13 @@ function capTemplate() {
   const sides = 16
   m.add(
     new T.CylinderGeometry(0.109, radius, capLen, sides, 1, true),
-    '#693b34',
+    '#594239',
     [capLen / 2, 0, 0],
     [1, 1, 1],
     [0, 0, -Math.PI / 2],
   )
   const first = m.vertexCount
-  m.add(new T.CircleGeometry(0.109, sides), '#efb875', [capLen, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0])
+  m.add(new T.CircleGeometry(0.109, sides), '#c69967', [capLen, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0])
   endGrain(m, first, (_x, y, z) => [y / 0.109, z / 0.109])
   return m.mesh()
 }
@@ -77,9 +77,9 @@ function edgeLashingTemplate() {
     )
   }
   for (const [x, color] of [
-    [-0.027, '#fff3cd'],
-    [0, '#ffe9bc'],
-    [0.027, '#f4ddb0'],
+    [-0.027, '#e3c797'],
+    [0, '#c5ab7d'],
+    [0.027, '#b79a6d'],
   ] as const) {
     const first = m.vertexCount
     band(x - 0.011, x - 0.006, radius, 0.136, color)
@@ -93,7 +93,7 @@ function edgeLashingTemplate() {
   for (const s of [-1, 1]) {
     // Upper diagonal anchor cords tucking from the float wrap beneath the deck rim.
     m.rod(
-      s < 0 ? '#d6ba8f' : '#f4ddb0',
+      s < 0 ? '#ab8a61' : '#b79a6d',
       [s * 0.024, -0.046, cz - 0.045],
       [s * 0.06, -0.028, 0.415],
       0.0155,
@@ -101,7 +101,7 @@ function edgeLashingTemplate() {
     )
     // Lower diagonal brace cords pulling inward to the runner underside.
     m.rod(
-      s < 0 ? '#f4ddb0' : '#865d46',
+      s < 0 ? '#b79a6d' : '#865d46',
       [s * 0.024, -0.165, cz - 0.105],
       [s * 0.06, -0.135, 0.41],
       0.0155,

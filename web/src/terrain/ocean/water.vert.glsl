@@ -3,6 +3,7 @@ uniform vec3 banks[BANK_COUNT];
 varying float bankDistance;
 uniform vec4 waveX, waveZ, amplitude, offset, phases;
 uniform vec2 wakes[WAKE_COUNT];
+uniform vec4 washAxes[WAKE_COUNT];
 
 varying vec3 waterPosition;
 varying vec3 normalAndFold;
@@ -45,9 +46,15 @@ void main() {
   float nearest = 4.0;
   for(int i = 0; i < WAKE_COUNT; i++) {
     vec2 delta = p.xz - wakes[i];
-    nearest = min(nearest, dot(delta,delta));
+    // Normalised elliptical footprint. Outside the contact area skip
+    // both projections, including for inactive slots parked off screen.
+    if(dot(delta,delta) < 1.21) {
+      vec4 axes = washAxes[i];
+      vec2 q = vec2(dot(axes.xy,delta),dot(axes.zw,delta));
+      nearest = min(nearest, dot(q,q));
+    }
   }
-  wakeDistance = sqrt(nearest);
+  wakeDistance = .32 * sqrt(nearest);
   vec4 flatClip = projectionMatrix * modelViewMatrix * vec4(p.x, 0.0, p.z, 1.0);
   mirrorUv = 0.5 + vec2(0.5, -0.5) * flatClip.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);

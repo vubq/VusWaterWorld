@@ -5,18 +5,18 @@ import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
     id: 'goc-nhin-be',
-    milestone: '27.12.2026 · Phân tích',
+    milestone: '27.12.2026 · DEV',
     icon: 'wood',
     title: 'Chất liệu bè ở góc chơi',
-    lead: 'Ghi nhận cảm giác đồ chơi ở sàn, kho và vật nổi. Hình ảnh trong game vẫn giữ nguyên.',
+    lead: 'Bè và kho có dấu bạc nắng, mối ghép lệch và bóng sát sàn. Bọt nước bám vật trôi theo dáng của từng món.',
     text: [
       [
-        'Chờ duyệt',
-        'Đề xuất so riêng từng thay đổi trên bè khởi đầu, bắt đầu với độ sáng của dây và sắc gỗ ở mép nước.',
+        'Mỹ thuật',
+        'Giảm độ sáng dây buộc, làm ẩm mép ván sát nước, đổi sắc mái và thu nhẹ tỷ lệ đầu nhân vật. Giữ nguyên vật tư, cách xây, chuyển động và HUD.',
       ],
     ],
     check: 'Đã đối chiếu ảnh mở đầu trên PC, điện thoại dọc và ngang với mẫu cảnh quan.',
-    links: [['phat-trien/ke-hoach/chat-lieu-be', 'Nhận xét và cách thử']],
+    links: [['phat-trien/ke-hoach/chat-lieu-be', 'Ảnh trước và sau']],
   },
   {
     id: 'noi-vi-tri',

@@ -34,6 +34,7 @@ export function parcelModel(kind: number) {
       model.ellipsoid('#ff8736', 'polymer', [x, h * 0.54, 0.05], [0.048, 0.052, 0.112])
       model.rod('#fff1c4', 'hemp', [x - 0.041, h * 0.575, 0.045], [x + 0.041, h * 0.575, 0.045], 0.02, 7)
     }
+  model.waterline(0.32)
   model.scale(driftScale)
   const mesh = model.mesh()
   mesh.name = 'parcel-' + kind

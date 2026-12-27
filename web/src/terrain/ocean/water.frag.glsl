@@ -84,8 +84,8 @@ void main() {
   float churning = 0.22*(chop.b-0.5) + 0.11*(fine.b-0.5);
   float relativeHeight = height-dot(deckPlane,vec3(p,1.0));
   float shore = 1.08*edge + churning - 0.72*relativeHeight;
-  float wake = wakeDistance + churning + 0.045*(swell.b-0.5);
-  float shade = max(1.0-smoothstep(0.0,0.86,shore), 1.0-smoothstep(0.17,0.61,wake));
+  float wake = wakeDistance + 0.55*churning + 0.037*(swell.b-0.5);
+  float shade = max(1.0-smoothstep(0.0,0.86,shore), 1.0-smoothstep(0.12,0.49,wake));
   float bankEdge = bankDistance + 0.64*(chop.b-0.5) + 0.76*(swell.b-0.5) - height;
   shade = max(shade,0.69*(1.0-smoothstep(0.32,1.98,bankEdge)));
   water *= mix(vec3(1.0),vec3(0.37,0.4,0.52),shade);

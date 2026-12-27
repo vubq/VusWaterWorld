@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-27 23:29 (+07)
-- **Trạng thái công việc**: `done` · Phiên 111, đánh giá mỹ thuật trên Info DEV. Giữ nguyên game.
+- **Cập nhật lần cuối**: 2026-12-27 23:38 (+07)
+- **Trạng thái công việc**: `in_progress` · Phiên 112, đã kiểm thử local, chuẩn bị phát hành DEV.
 - **Nhánh & Commit**: `dev` · `499ef85` là bản DEV của phiên 111, sau đó là commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-232845` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-27-111-art-review.md](sessions/2026-12-27-111-art-review.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-27-112-weathering.md](sessions/2026-12-27-112-weathering.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -47,7 +47,7 @@
 - **[Đạo cụ theo hành động](../avatars.md#đạo-cụ-theo-hành-động) & Thu gom (phiên 57–60)** · `animation/actions.ts` điều khiển từng tay, `setHandEquipment` cho trang bị tương lai, `gatheringNet.ts` chỉ hiện lưới khi xuống nước vớt đồ, `hammering.ts` chỉ hiện búa ở nhịp gõ khi thi công. Tối đa 3 món/chuyến.
 - **[Kho gọn & hệ ô chứa](../raft-timber.jpg) (phiên 55–56, 67–68, 73–74)** · Khởi đầu với 1 Kho đồ Cấp 1 (`id = 4`, `2×2` tại `(-1, -1)`), mái ván hai hàng chồng mí chằng dây đôi, 8 mốc lắp, `50 ô/kho`, `99/ô` (cá 10, ván chằng, phao vướng và bó tre 5, bó cành và mắt lưới 20) tự tràn sang ô trống, bảng Kho lưới 5×5 phân trang. `depotHalf` chừa lối đi mép 0,38 ô theo X và 0,45 ô theo Z.
 - **[Quy chuẩn HUD](../hud.md) & HUD DEV tối giản (phiên 47–56)** · Chọn bằng hình → chi tiết → ra lệnh. Màn hình chính chỉ giữ đồng hồ + tốc độ, thanh 5 tài nguyên, Cài đặt, la bàn và 5 biểu tượng đáy (`B/I/T/R/M`). Chạm NPC → `ⓘ` hoặc **Thành viên** mở khung RPG 3D (5 ô trang bị khóa, 4 tab).
-- **Tỷ lệ ô bè & Bè Cấp 1 (phiên 73–74)** · Lưới `1 ô = 1.0`, `entityScale = 0.7`, `driftScale = 0.8`. Bè dùng atlas `construction/timber.ts`, 3 lượt vẽ sàn (`4` ván so le vàng mật ong, `8` cụm dây kem `y <= 0.0038`, phao gỗ liền thân & dây neo dưới `y = 0`).
+- **Tỷ lệ ô bè & Bè Cấp 1 (phiên 73–74)** · Lưới `1 ô = 1.0`, `entityScale = 0.7`, `driftScale = 0.8`. Bè dùng atlas `construction/timber.ts`, 3 lượt vẽ sàn (`4` ván so le bạc nắng, `8` cụm dây nâu nhạt `y <= 0.0038`, phao gỗ liền thân & dây neo dưới `y = 0`).
 - **[Nhân vật DEV](../avatars.md)** · `createAvatar()` chuẩn `1.0m`: 2 base nam/nữ, 55 xương, 14 điểm gắn, 22 món trang phục, 3 clip `Idle`/`Walk`/`Build` + `swim.ts`. Bản xuất nằm ngoài Git (`assets/characters/`).
 - **Để sau** · Nâng cấp Kho Cấp 2+, dân mới, hạng/LV/phân điểm, chế/sửa đồ gắn công trình mới, Bè Cấp 2→3+, vòng đời tuổi tác & gacha RPG.
 
@@ -56,7 +56,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: [Đánh giá cảm giác đồ chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/chat-lieu-be) mới là phân tích. Mẫu thử sàn và kho chờ duyệt. Chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) trước khi thêm vật liệu liên kết và kim loại. Chưa triển khai hai công thức đề xuất.
+- **Đang dở**: [Đánh giá cảm giác đồ chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/chat-lieu-be) đã được duyệt hiệu chỉnh. Chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) trước khi thêm vật liệu liên kết và kim loại. Chưa triển khai hai công thức đề xuất.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

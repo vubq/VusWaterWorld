@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-// One shared 512x512 procedural atlas for all 12 salvage models.
+// One shared 512x512 procedural atlas for salvage and sealed parcels.
 // Tiles are high-key linear luminance multipliers so per-part vertex colours
 // control hue while the atlas supplies wood grain, braided cord, brushed alloy,
 // foil crinkles, matte polymer scuffs, botanical veins, woven sailcloth & pumice pores.
@@ -58,7 +58,9 @@ function buildAtlas() {
     return row(i) * (1 - v) + row(i + 127) * v
   }
   const fbm = (x: number, y: number) =>
-    field(x, y) * 0.55 + field(x * 2.1 + 17, y * 2.1 + 31) * 0.3 + field(x * 4.7 + 53, y * 4.7 + 7) * 0.15
+    field(x, y) * 0.55 +
+    field(x * 2.1 + 17, y * 2.1 + 31) * 0.3 +
+    field(x * 4.7 + 53, y * 4.7 + 7) * 0.15
   const clamp255 = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v)
 
   const paintRect = (
@@ -151,7 +153,7 @@ function buildAtlas() {
   paintRect(256, 128, 256, 128, (x, y) => {
     const n1 = fbm(x / 19, y / 19)
     const n2 = fbm(x / 9 + 7, y / 12 + 11)
-    const crease = abs(sin((x * 0.044 + y * 0.034) + n1 * 4.5))
+    const crease = abs(sin(x * 0.044 + y * 0.034 + n1 * 4.5))
     const ridge = Math.pow(crease, 0.55)
     const micro = field(x / 3, y / 3) * 14
     const v = 178 + 68 * ridge + 26 * n2 + micro

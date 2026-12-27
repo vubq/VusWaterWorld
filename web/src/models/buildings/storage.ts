@@ -5,17 +5,17 @@ import { crate } from '../props/crate'
 import { roof, post, end, peak, eave, pitch } from './storageRoof'
 
 const sides = [-1, 1]
-const teak = '#78412f',
-  cut = '#efb975',
-  shade = '#432831',
-  flax = '#ffe6b4'
+const teak = '#684d3b',
+  cut = '#c89e70',
+  shade = '#352926',
+  flax = '#d6bc8e'
 
 function cargo(m: Model, x: number, z: number) {
   const contents = m.vertexCount
   // Stored goods, separate from the structure. An open front and side
   // keep the raised floor, shelf and supplies legible at gameplay zoom.
   for (const s of sides) m.box(shade, [x + s * 0.52, 0.39, z - 0.395], [0.08, 0.5, 0.32])
-  m.box('#a9754a', [x, 0.65, z - 0.39], [1.38, 0.066, 0.37])
+  m.box('#956843', [x, 0.65, z - 0.39], [1.38, 0.066, 0.37])
   crate(m, x - 0.342, 0.683, z - 0.38, 0.355)
   crate(m, x - 0.37, 0.15, z + 0.277, 0.545)
   for (let i = 0; i < 3; i++)
@@ -32,7 +32,7 @@ function cargo(m: Model, x: number, z: number) {
   for (const s of sides) {
     const first = m.vertexCount
     m.cyl(
-      s < 0 ? '#704032' : '#ad5938',
+      s < 0 ? '#694736' : '#926344',
       [px, 0.472 + s * 0.157, pz],
       s < 0 ? 0.208 : 0.247,
       0.316,
@@ -50,22 +50,22 @@ function cargo(m: Model, x: number, z: number) {
       m.rod('#462731', point(0.247, 0.471), point(0.209, 0.471 + s * 0.313), 0.007, 4)
     }
     for (const dy of [0.176, 0.214])
-      m.cyl(dy === 0.176 ? '#be8b53' : flax, [px, 0.472 + s * dy, pz], 0.239, 0.036, 12)
+      m.cyl(dy === 0.176 ? '#ac855b' : flax, [px, 0.472 + s * dy, pz], 0.239, 0.036, 12)
   }
-  m.cyl('#f5c486', [px, 0.792, pz], 0.179, 0.02, 12)
+  m.cyl('#c49f75', [px, 0.792, pz], 0.179, 0.02, 12)
   m.cyl(teak, [px + 0.073, 0.808, pz + 0.035], 0.03, 0.015, 7)
   // Shade the back of the shelf and the feet of the crates inside the shed.
   m.shade(
     contents,
     (_x, y, pz) =>
-      (0.65 + 0.35 * Math.min(1, (pz - z + 0.65) / 1.12)) * Math.min(1, 0.53 + 1.4 * (y - 0.13)),
+      (0.44 + 0.56 * Math.min(1, (pz - z + 0.65) / 1.12)) * Math.min(1, 0.36 + 1.55 * (y - 0.13)),
   )
   // A spare coil hangs from the supported side rail.
   m.rod(teak, [x + 0.7, 0.84, z - 0.122], [x + 0.83, 0.84, z - 0.122], 0.038, 7)
   for (let j = 0; j < 4; j++) {
     const dx = 0.738 + j * 0.032
     const point = (i: number): Point => {
-      const angle = (i * Math.PI) / 3
+      const angle = (i * Math.PI) / 6
       const half = 0.104 + 0.02 * j - 0.022 * Math.cos(angle)
       return [
         x + dx + 0.007 * Math.sin(2 * angle + j),
@@ -75,7 +75,7 @@ function cargo(m: Model, x: number, z: number) {
     }
     m.rope(
       j % 2 ? flax : '#cd9e6b',
-      Array.from({ length: 6 }, (_, i) => point(i)),
+      Array.from({ length: 12 }, (_, i) => point(i)),
       0.019,
       true,
     )
@@ -122,7 +122,7 @@ export const storage: Assembly = {
       })
       for (const s of sides) {
         const first = m.vertexCount
-        m.box('#9e512b', [x, 0.137, z + s * 0.724], [1.72, 0.112, 0.052])
+        m.box('#865939', [x, 0.137, z + s * 0.724], [1.72, 0.112, 0.052])
         wood(m, first, 1, (px, y) => [0.5 + (px - x) / 1.72, 0.5 + (y - 0.137) / 0.112])
         m.box(cut, [x, 0.193, z + s * 0.724], [1.72, 0.016, 0.055])
       }
@@ -133,14 +133,14 @@ export const storage: Assembly = {
           const px = x + a * post,
             pz = z + b * end
           const first = m.vertexCount
-          m.cyl(a === b ? '#995331' : '#86412b', [px, 0.695, pz], 0.072, 1.1, 12, 0.062)
+          m.cyl(a === b ? '#906343' : '#724c34', [px, 0.695, pz], 0.072, 1.1, 12, 0.062)
           wood(m, first, 4, (u, y, v) => [(y - 0.145) / 1.1, 0.5 + (u - px - v + pz) * 5])
           m.cyl(shade, [px, 0.235, pz], 0.089, 0.16, 8, 0.08)
           m.cyl(cut, [px, 1.247, pz], 0.064, 0.022, 8)
         }
     }),
     part('Braces', 50, [0, 8], (m, x, z) => {
-      for (const [i, c] of ['#864b35', '#b96d3d', '#934e31', '#ac6941'].entries()) {
+      for (const [i, c] of ['#805738', '#a5774e', '#885f41', '#af8056'].entries()) {
         const y = 0.3 + i * 0.211
         const span = 1.52 + (i % 2) * 0.036
         const first = m.vertexCount
@@ -155,7 +155,7 @@ export const storage: Assembly = {
       }
       for (const s of sides) {
         const first = m.vertexCount
-        m.box('#e3a55d', [x + s * 0.348, 0.615, z - 0.708], [0.091, 0.999, 0.054], [0, 0, -s * 0.71])
+        m.box('#c59661', [x + s * 0.348, 0.615, z - 0.708], [0.091, 0.999, 0.054], [0, 0, -s * 0.71])
         wood(m, first, 3 + s, (u, h) => {
           const dx = u - x - s * 0.348,
             dy = h - 0.615
@@ -179,9 +179,9 @@ export const storage: Assembly = {
       for (const s of sides) {
         m.rod(teak, [x - 0.907, eave, z + s * end], [x + 0.907, eave, z + s * end], 0.068, 8)
         m.rod(teak, [x + s * post, eave, z - 0.677], [x + s * post, eave, z + 0.677], 0.061, 8)
-        m.rod('#864930', [x + s * post, eave, z], [x + s * post, peak, z], 0.045, 7)
+        m.rod('#75523a', [x + s * post, eave, z], [x + s * post, peak, z], 0.045, 7)
         for (const a of [-post, 0, post]) {
-          m.rod('#85472f', [x + a, peak, z], [x + a, peak - pitch * 0.765, z + s * 0.765], 0.054, 7)
+          m.rod('#704d34', [x + a, peak, z], [x + a, peak - pitch * 0.765, z + s * 0.765], 0.054, 7)
         }
       }
       m.rod(shade, [x - 1, peak, z], [x + 1, peak, z], 0.074, 9)
@@ -194,7 +194,7 @@ export const storage: Assembly = {
             pz = z + b * end
           for (const y of [0.31, 0.344, 1.105, 1.143, 1.181]) {
             const first = m.vertexCount
-            m.cyl('#fff0c8', [px, y, pz], 0.089, 0.035, 12)
+            m.cyl('#d9bc8a', [px, y, pz], 0.089, 0.035, 12)
             hemp(m, first, (u, h, v) => [0.5 + Math.atan2(u - px, v - pz) / 6.4, 0.5 + (h - y) / 0.035])
           }
           m.rod(flax, [px + 0.085 * a, 1.19, pz], [px + 0.048 * a, 1.086, pz + b * 0.08], 0.015)

@@ -37,7 +37,16 @@ export class SalvageMesh {
     const { r, g, b } = tint(color)
     const [tu, tv] = mapTileUv(tile, u, v)
     this.positions.push(x, y, z)
-    this.colors.push(r * light, g * light, b * light)
+    // Sun-bleached pigments keep their identifying hue. Bare fibre and wood
+    // lose more chroma than a painted metal stripe or a foil label.
+    const fade = tile === 'wood' || tile === 'hemp' ? 0.24 : tile === 'metal' ? 0.07 : 0.135
+    const neutral = (r * 0.27 + g * 0.64 + b * 0.09) * fade
+    const pigment = 1 - fade
+    this.colors.push(
+      (r * pigment + neutral) * light,
+      (g * pigment + neutral) * light,
+      (b * pigment + neutral) * light,
+    )
     this.uvs.push(tu, tv)
     return this.positions.length / 3 - 1
   }
@@ -378,7 +387,12 @@ export class SalvageMesh {
     geometry.setAttribute('uv', new T.Float32BufferAttribute(this.uvs, 2))
     geometry.setIndex(this.indices)
     geometry.computeVertexNormals()
+    geometry.computeBoundingBox()
+    const box = geometry.boundingBox!
     const m = new T.Mesh(geometry, salvageMaterial())
+    // Half spans at game scale, independent of the contact radius used by Rust.
+    m.userData.washX = (box.max.x - box.min.x) * 0.5
+    m.userData.washZ = (box.max.z - box.min.z) * 0.5
     m.castShadow = false
     m.receiveShadow = true
     return m

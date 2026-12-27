@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Patch } from '../render/contactShadows'
 
 import { rackStage } from '../models/buildings/rack'
 import { followWaves } from './netMotion'
@@ -82,7 +83,13 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     }
     deck.updateMatrixWorld(true)
   }
+  // Cache the footprint only while the completed skids are on deck.
+  const depots: Cell[] = []
+  function contact(patch: Patch) {
+    for (const [x, z] of depots) patch(x, 0.005, z, 1.82)
+  }
   function rebuild() {
+    depots.length = 0
     batch?.dispose()
     batch = deckModels(tiles, orient, racks, pending)
     additions.add(batch.root)
@@ -92,6 +99,15 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       const turned = hasCell(orient, x, z)
       const [fw, fd] = footprint(kind, turned)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
+      if (
+        kind === 4 &&
+        !pending.some(
+          ({ change }) =>
+            change && change.mode !== 'upgrade' && change.from[0] === x && change.from[1] === z,
+        )
+      ) {
+        depots.push([cx, cz])
+      }
       const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
       hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
       if (kind !== 4) hit.scale.set(Math.max(fw, fd) / 2, hit.position.y * 2, 1)
@@ -169,6 +185,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     }
   }
   return {
+    contact,
     animateNets,
     preview,
     sync,

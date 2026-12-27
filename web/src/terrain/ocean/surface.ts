@@ -17,6 +17,8 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
   const wake = wakeField(hull.texture.image.width, hull.span)
   const trails = foamTrails()
   const wakes = drifts.map(() => new T.Vector2())
+  const washAxes = drifts.map(() => new T.Vector4())
+  const washRadii = new Float32Array(drifts.length)
   const impacts = Array.from({ length: 4 }, () => new T.Vector4(0, 0, -10, 0))
   let nextImpact = 0
   const uniforms = {
@@ -43,6 +45,7 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
     offset: { value: waves.map((w) => w.offset) },
     phases: { value: phases },
     wakes: { value: wakes },
+    washAxes: { value: washAxes },
     impacts: { value: impacts },
     detail: { value: waterDetail() },
     spindrift: { value: spindrift() },
@@ -106,11 +109,31 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
   function updateWakes(pose: { xSlope: number; zSlope: number; y: number }) {
     plane.set(pose.xSlope, pose.zSlope, pose.y)
     drifts.forEach((obj, i) => {
-      if (obj.visible) wakes[i].set(obj.position.x, obj.position.z)
-      else wakes[i].set(100, 100)
+      if (!obj.visible) {
+        wakes[i].set(100, 100)
+        return
+      }
+      wakes[i].set(obj.position.x, obj.position.z)
+      // Rotate the water footprint with the cargo. Imported props without
+      // authored extents use a compact round footprint.
+      const data = obj.children[0]?.userData
+      const x = (data?.washX ?? 0.22) + 0.085
+      const z = (data?.washZ ?? 0.22) + 0.085
+      const c = Math.cos(obj.rotation.y),
+        s = Math.sin(obj.rotation.y)
+      washAxes[i].set(c / x, -s / x, s / z, c / z)
+      washRadii[i] = Math.sqrt(x * z)
     })
     const wind = uniforms.wind.value
-    trails.advance(uniforms.time.value, wind.x, wind.y, drifts, waterline, uniforms.headway.value)
+    trails.advance(
+      uniforms.time.value,
+      wind.x,
+      wind.y,
+      drifts,
+      washRadii,
+      waterline,
+      uniforms.headway.value,
+    )
   }
   function updateHull(floors: Parameters<typeof hull.update>[0]) {
     hull.update(floors)

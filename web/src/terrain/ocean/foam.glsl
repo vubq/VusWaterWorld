@@ -43,7 +43,7 @@ vec3 raftWake(vec2 p, float edge, vec2 waterP, float headway,
   if (edge < 1.0) {
     float forward = hullDist(p + vec2(0.13, 0.0));
     face = smoothstep(0.016,0.12,edge-forward);
-    float gap = edge - 0.27 - 0.16*(swell.b-0.5) - 0.11*(chop.b-0.5);
+    float gap = edge - 0.205 - 0.30*(swell.b-0.5) - 0.16*(chop.b-0.5);
     float ridge = 1.0-smoothstep(0.0,0.16,abs(gap));
     press = face*ridge*smoothstep(0.31,0.68,0.57*fine.a+0.43*chop.b);
     wakeSlope.x -= face*travel*(0.16*ridge-0.065*(1.0-smoothstep(0.0,0.23,abs(gap-0.18))));
@@ -59,7 +59,7 @@ vec3 raftWake(vec2 p, float edge, vec2 waterP, float headway,
   float spray = lane.y*(0.37+1.14*filaments) + lane.x*churn*(0.095+0.35*filaments);
   wakeSlope += travel*(0.30*lane.y + 0.09*lane.x)*(streak.rg-0.5);
   float slick = clamp(lane.x*0.88 + lane.y*0.62,0.0,1.0);
-  return vec3(travel*max(press*0.82,min(1.0,spray)),face,travel*slick);
+  return vec3(travel*max(press*0.61,min(1.0,spray)),face,travel*slick);
 }
 
 float foamCoverage(vec2 p, vec2 waterP, vec2 breeze, vec4 swell, vec4 chop,
@@ -73,12 +73,12 @@ float foamCoverage(vec2 p, vec2 waterP, vec2 breeze, vec4 swell, vec4 chop,
   float travel = smoothstep(0.0, 0.7, headway);
   float bowFace = raftHydro.y;
   // Soft directional bias strictly along the true hull perimeter (never in empty water).
-  float hullBias = mix(1.0, 0.63 + 0.58 * bowFace, travel);
+  float hullBias = mix(0.86, 0.57 + 0.44 * bowFace, travel);
   float width = (0.16 + 0.23*(swell.b-0.5) + 0.15*(chop.b-0.5) + 0.20*fold) * mix(1.0, 0.79 + 0.54 * bowFace, travel);
   float band = 1.0-smoothstep(0.0,0.072+aa,abs(shore-width));
   float wash = 1.0-smoothstep(0.0,0.44,shore);
-  float bubbles = smoothstep(0.46,0.65,lace+0.17*wash);
-  float foam = max(wash*bubbles,band*smoothstep(0.39,0.63,lace+0.20*chop.b)) * hullBias;
+  float bubbles = smoothstep(0.48,0.71,lace+0.12*wash);
+  float foam = max(wash*bubbles,band*smoothstep(0.46,0.71,lace+0.16*chop.b)) * hullBias;
 
   // Extra delicate broken froth tightly hugging real (-X facing) bow logs only.
   float tightBow = (1.0 - smoothstep(0.0, 0.36, max(0.0, edge))) * bowFace * travel;
@@ -86,14 +86,14 @@ float foamCoverage(vec2 p, vec2 waterP, vec2 breeze, vec4 swell, vec4 chop,
   foam = max(foam, raftHydro.x);
 
   // Soft broken foam pockets around floating salvage.
-  float ring = 0.35 + 0.045*sin(2.4*time+p.x+p.y);
-  float ripple = 1.0-smoothstep(0.0,0.056+aa,abs(wake-ring));
-  float trail = 1.0-smoothstep(0.14,0.48,wake);
-  float spray = smoothstep(0.47,0.68,lace+0.18*chop.b+0.15*(swell.b-0.5));
-  foam = max(foam,max(trail*bubbles*0.80,ripple*spray*0.68));
+  float ring = 0.27 + 0.048*(chop.a-0.5);
+  float ripple = 1.0-smoothstep(0.0,0.045+aa,abs(wake-ring));
+  float trail = 1.0-smoothstep(0.12,0.40,wake);
+  float spray = smoothstep(0.40,0.62,lace+0.28*(chop.b-0.5)+0.18*(swell.b-0.5));
+  foam = max(foam,spray*(trail*0.58+ripple*0.39));
 
   float crest = smoothstep(0.23,0.47,fold+0.23*(chop.b-0.5)+0.12*(swell.b-0.5));
   foam = max(foam,crest*smoothstep(0.37,0.65,lace)*0.84);
-  float lingering = history*smoothstep(0.42,0.70,lace+0.14*history);
+  float lingering = history*smoothstep(0.45,0.70,lace+0.095*history);
   return min(1.0,max(foam,lingering*0.78));
 }

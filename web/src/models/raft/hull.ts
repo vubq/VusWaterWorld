@@ -14,5 +14,10 @@ export function hull(batch: ModelBatch, tiles: Tile[]) {
     if (kind === 0) batch.add('raft/floor', [x, 0, z], () => cells.push([x, z]))
   }
   if (cells.length)
-    batch.root.add(floor(cells), floats(cells, tiles), floatCaps(cells, tiles), lashings(cells, tiles))
+    batch.root.add(
+      floor(cells, tiles),
+      floats(cells, tiles),
+      floatCaps(cells, tiles),
+      lashings(cells, tiles),
+    )
 }

@@ -68,7 +68,9 @@ Chạy [kiểm thử model](../tests/models.py) để kiểm tra các mốc củ
 
 ### Sàn ván low-poly Bè Cấp 1 trên DEV
 
-[Ô sàn](../web/src/models/raft/plankTile.ts) có 4 ván tàu và 1 dây dù, giữ 8 khóa bộ phận của `floorPlan`. Tâm làn ở `[-0.375, -0.125, 0.125, 0.375]`. Mỗi ván dài 0,925–0,995 ô và rộng 0,218–0,232 ô, lệch nhẹ theo từng ô. Giữ mặt trên đầu tiên theo màu gốc, đỉnh dây đôi ≤ 0,0038 ô, hai đà ở ±0,39 và toàn bộ hình trong ô. [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba `InstancedMesh` cho khung, ván và dây.
+[Ô sàn](../web/src/models/raft/plankTile.ts) có 4 ván tàu và 1 dây dù, giữ 8 khóa bộ phận của `floorPlan`. Tâm làn ở `[-0.375, -0.125, 0.125, 0.375]`. Mỗi ván dài 0,918–0,995 ô và rộng 0,211–0,234 ô, lệch nhẹ theo từng ô. Giữ mặt trên đầu tiên theo màu gốc, đỉnh dây đôi ≤ 0,0038 ô, hai đà ở ±0,39 và toàn bộ hình trong ô. [Ghép sàn](../web/src/models/raft/floor.ts) dùng ba `InstancedMesh` cho khung, ván và dây.
+
+**Phiên 112** · [Trước](../web/review/public/art/raft-112-before.webp) và [sau hiệu chỉnh](../web/review/public/art/raft-112-after.webp) cùng góc, không HUD. Thớ có mảng bạc lớn xen sợi nhỏ và vết nứt ở đầu tấm. [Mép ẩm](../web/src/models/raft/weathering.ts) dùng mặt nạ ô đã ghép, kể cả ô có GLB, để xác định bốn phía tiếp biển. Nội suy riêng khoảng cách từng cạnh tới điểm ảnh để tránh phủ đen dải sàn rộng một ô. Chỉ tô trên ván và dây đã ghép. Giữ màu và thớ gốc giống nhau giữa các mốc. Mỗi bố cục mượn atlas chung và giải phóng bản vật liệu riêng cùng lô ván. Mái kho dùng hai hàng gỗ tận dụng lệch mối. Đế kho hoàn thiện nhận bóng tiếp xúc trong cùng lượt vẽ với nhân vật.
 
 [So sánh màu gỗ](raft-colors.jpg) ở cùng góc máy. Bên trái là phiên 73. Bên phải là phiên 74, với sàn vàng mật ong, gỗ mạn sẫm hơn, mái nâu đỏ và dây kem. Màu nằm trên model, giữ nguyên ánh sáng chung của vùng biển.
 
@@ -119,6 +121,7 @@ Các model cũ được giữ trong mã nguồn để tham khảo, gồm [cần 
 - Chép tam giác có thể tiếp xúc nước vào phần khúc xạ trước khi đóng gói. UV ngang từ 0 đến 1 cho lá, −1 cho phần đặc. Lớp chìm cộng 4 khi đóng gói và giải mã trong shader. Hiển thị phần ngập của cùng lưới ở cùng vị trí. [Khúc xạ](../web/src/terrain/ocean/optics.glsl) giảm độ lệch gần giao tuyến với nước và cung cấp khoảng tiếp xúc cho lớp bọt. Kiểm tra cả hai lớp khi thay loại vật liệu.
 - Mỗi vùng định nghĩa ba biến thể trong [thư viện cảnh](../web/src/models/props/seascape/). Có thể để trống một lớp hoặc cả cụm để giữ khoảng nước mở. Dùng hàm ngẫu nhiên có hạt giống trong [patch.ts](../web/src/models/props/seascape/patch.ts). Gộp các bộ phận tĩnh theo cụm và tái sử dụng hình học. Giữ lớp trên `land` tham gia phản chiếu, lớp chìm `bed` đi qua khúc xạ và suy giảm ánh sáng theo độ sâu.
 - Gốc cây, san hô, trụ cầu đứng theo tọa độ thế giới. Để sóng che và lộ đường nước. Chỉ áp dụng chuyển động cục bộ cho phần mềm như ngọn rong. Tránh đặt chi tiết có dáng giống vật phẩm vớt được. Cảnh trang trí không tham gia chọn đích, tính kho, va chạm hay bản đồ bóng của bè.
+- [Bọt vật nổi](../web/src/terrain/ocean/surface.ts) lấy hai nửa kích thước ngang của hình đã thu theo tỷ lệ, xoay theo món đang vớt được và tính khoảng cách elip ở đỉnh mặt biển. Vệt bọt lưu ngắn theo trung bình nhân hai bán trục. GLB chưa khai kích thước dùng vệt tròn nhỏ. Tách độc lập với bán kính bắt hàng, chọn đích và vùng va chạm.
 - [Cảnh trôi](../web/src/scene/voyage.ts) đo phần nhô theo hướng xoay khi đổi cụm, chừa luồng cho NPC và vật tư cả khi bè mở rộng lệch một bên. Khi thêm vùng, kiểm tra màu nước nông và sâu, độ trong, độ gợn, độ sáng ở bãi cạn, mật độ phần nổi, độ ngập và bọt quanh chân cụm.
 
 ## Tùy biến giao diện và âm thanh

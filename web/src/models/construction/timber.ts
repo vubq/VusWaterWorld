@@ -41,14 +41,16 @@ function atlas() {
         const rings = t * 0.48 + j + 2.8 * field(x / 170, t / 23)
         const vein = Math.max(0, cos(rings))
         let v =
-          204 +
-          48 * field(x / 170, t / 11) +
-          43 * field(x / 65, t / 3) +
+          202 +
+          58 * field(x / 170, t / 11) +
+          72 * field(x / 97 + j * 17, t / 39) +
+          31 * field(x / 53, t / 17 + j * 7) +
+          50 * field(x / 65, t / 3) +
           52 * field(x / 24, t) +
           37 * field(x / 5, t * 1.8) +
           random() * 22 -
           11 -
-          44 * vein ** 8 +
+          56 * vein ** 8 +
           10 * sin(rings)
         if (knot && r2 < 500) {
           const r = Math.sqrt(r2) + field(x / 10, y / 6) * 1.7
@@ -56,11 +58,14 @@ function atlas() {
         }
         // Worn arrises catch sun, then fall away into the darker join.
         const edge = Math.min(x, 511 - x, y, 111 - y)
-        v += 30 * exp(-((edge - 7) ** 2) / 12) - 99 * exp(-edge / 3.7)
+        v +=
+          30 * exp(-((edge - 7) ** 2) / 12) -
+          110 * exp(-edge / 4.6) -
+          38 * exp(-Math.min(x, 511 - x) / 26)
         const i = (x + y * 512) * 4
         cut.data[i] = v
         cut.data[i + 1] = v + (v - 194) * 0.18
-        cut.data[i + 2] = v + (v - 194) * 0.36
+        cut.data[i + 2] = v + (v - 180) * 0.49
         cut.data[i + 3] = 255
       }
     }
@@ -68,14 +73,14 @@ function atlas() {
     for (let i = 0; i < 7; i++) {
       const x = i % 2 ? 512 : 0,
         y = top + 12 + random() * 88
-      const w = (i % 2 ? -1 : 1) * (21 + random() ** 2 * 134)
+      const w = (i % 2 ? -1 : 1) * (33 + random() ** 2 * 152)
       const d = random() * 8 - 4
       c.fillStyle = 'rgba(62,39,28,.7)'
       c.beginPath()
-      c.moveTo(x, y - 1.8)
-      c.lineTo(x + w * 0.41, y + d - 0.7)
+      c.moveTo(x, y - 2.9)
+      c.lineTo(x + w * 0.41, y + d - 1.25)
       c.lineTo(x + w, y + d * 0.6)
-      c.lineTo(x + w * 0.38, y + d + 0.8)
+      c.lineTo(x + w * 0.38, y + d + 1.15)
       c.lineTo(x, y + 1.6)
       c.fill()
     }
