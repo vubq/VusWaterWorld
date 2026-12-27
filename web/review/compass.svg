@@ -1,0 +1,3 @@
+<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+<circle cx="40" cy="40" r="31" fill="#0c505a" stroke="#fbcd77" stroke-width="4"/><circle cx="40" cy="40" r="25" fill="none" stroke="#98e3d8" stroke-dasharray="2 6" stroke-width="4"/>
+<g transform="rotate(26 40 40)" stroke="#08343d" stroke-width="2"><path fill="#ffcc63" d="M40 0L49 32 68 40 49 48 40 80 31 48 12 40 31 32Z"/><path d="M40 2V40L32 32M40 78V40L48 48" fill="#fff6cc" stroke="none"/><circle cx="40" cy="40" r="5" fill="#f47b3d"/></g></svg>

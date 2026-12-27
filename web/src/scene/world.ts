@@ -1,3 +1,4 @@
+import { stationWork } from './stationWork'
 import { characterStage } from './characterStage'
 import * as T from 'three'
 
@@ -50,6 +51,7 @@ export function createWorld(
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
+  const stations = stationWork(raft.deck)
   const chips = woodChips(raft.deck)
   function onSplash(x: number, z: number) {
     sea.splash(x, z, 0.64)
@@ -127,6 +129,7 @@ export function createWorld(
     shower(sky.rain, 2 * view.camera.right, view.w)
     building.sites.animate(t, impact)
     chips.animate(t)
+    stations.animate(t, speed())
     splashes.animate(t, sea.uniforms.day.value)
     raft.deck.updateMatrixWorld()
     building.sites.project(view, project)
@@ -175,6 +178,7 @@ export function createWorld(
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
     building.sync(next.buildings, next.sites, action?.type === 'tick' ? time : undefined)
+    stations.sync(next)
     if (oldFloors !== building.floors) {
       if (action?.type === 'tick')
         for (const [, x, z] of building.floors.slice(oldFloors.length)) {

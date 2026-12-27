@@ -27,7 +27,7 @@ import {
   sea,
 } from './paint'
 
-const art = ['floor', '', '', '', 'bag']
+const art = ['floor', '', '', '', 'bag', 'crafting', 'still', 'rod', 'stove', 'split']
 
 export function workCard(f: PaperFrame, safe: Rect) {
   const { s, redraw } = f,
@@ -167,7 +167,10 @@ export function workCard(f: PaperFrame, safe: Rect) {
           text(c, 'vật tư đã dùng.', summaryW / 2, 87, 14, oxide, true, 'center')
         } else text(c, 'Hủy xây sẽ mất vật tư đã dùng.', w / 2, 70, 15, oxide, true, 'center', w - 26)
       } else {
-        const step = Math.min(67, (compact ? summaryW - 24 : w * 0.46) / Math.max(1, used.length))
+        const step = Math.min(
+          67,
+          (compact ? summaryW - 24 : w * (used.length > 3 ? 0.62 : 0.46)) / Math.max(1, used.length),
+        )
         const start = compact ? 15 : w - 10 - step * used.length
         const cy = compact ? 89 : 69
         text(

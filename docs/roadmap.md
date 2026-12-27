@@ -2,6 +2,10 @@
 
 [Trang chính](../README.md) · [Bối cảnh và thế giới](world.md) · [Luật chơi hiện tại](gameplay.md) · [Kiến trúc](development.md)
 
+**[Lộ trình chuẩn trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien)** · [Kế hoạch và phân tích](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach) · [Nhật ký](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/nhat-ky)
+
+Tệp này lưu tầm nhìn và thiết kế gốc. Trước khi lập kế hoạch, tra trạng thái, phụ thuộc và quyết định mới trên Info. Cập nhật Info trong cùng đợt theo [quy trình](development.md#info-là-tài-liệu-phát-triển-chính).
+
 ## Trải nghiệm hướng tới
 
 Người chơi dẫn dắt một cộng đồng sống sót từ những mảnh gỗ đầu tiên đến một căn cứ di động có thể đối đầu với các phe khác. Ba quyết định xuyên suốt là ai làm việc gì, dùng tài nguyên cho nhu cầu nào và lúc nào nên rời vùng an toàn.
@@ -22,20 +26,24 @@ Trận đại hồng thủy tràn đến từ một chiều không gian khác v�
 
 ## Mốc đang chơi được
 
-Production vẫn ở 0.1.0. Trên DEV, ba thành viên tự thu hồi hàng, tiếp tế và thi công. Bản hiện tại có hai nghề là **thu gom** và **xây dựng**. Chỉ sàn bè được đặt mới. Máy lọc, lưới và bàn nghiên cứu đã được gỡ khỏi hành trình chơi.
+Production vẫn ở 0.1.0. Trên DEV, ba người sáng lập tự thu gom, vận chuyển, thi công, chế tác và vận hành trạm. [Luật chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay) gồm vật rời, ván chằng, ba cỡ kiện, bảy mẫu xây và chín lệnh sản xuất. Thức ăn, nước và nhiên liệu chia sẻ thời gian lao động. Chưa áp dụng toàn bộ danh mục đề xuất.
+
+Dân số tương lai phụ thuộc chỗ ở trên bè. Cứu người ngẫu nhiên, hạng và sở trường, sinh sản và tuổi cần thiết kế riêng. Trước khi chỉnh cân bằng dài hạn, thử nhu cầu theo tuổi, số người đang làm, số người phụ thuộc, thời gian kéo hàng và giới hạn từng trạm. [Tính dự trữ](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/du-tru) hiện chỉ ước lượng nhóm người lớn.
 
 ## Các mốc đề xuất
+
+Thứ tự phát triển chỉ dành cho đội dự án. [Đề xuất tài nguyên và xây dựng](design/so-tay.md) ưu tiên vật trôi, tháo dỡ, mở hàng tại chỗ, sinh hoạt và nâng cấp sàn. Lưới và cơ giới hóa thay đổi phân công. Lặn, đảo, khai thác, phòng vệ và sửa chữa được thiết kế độc lập, có thể gặp sớm khi đã được tích hợp vào thế giới.
 
 **Phạm vi đã chốt lại cho DEV.** Bảng phía dưới là thiết kế ban đầu, kể cả các ví dụ cho công trình chưa duyệt. [Luật hiện hành](gameplay.md) và [hướng dẫn tích hợp](development.md#thêm-tính-năng-theo-từng-lớp) mô tả phần đã chạy.
 
 | Giai đoạn | Trạng thái trên DEV |
 | --- | --- |
-| 1–3 | JSON 3, hồ sơ và túi, vật trôi, bơi, điều phối, vận chuyển và sàn theo tiến độ |
-| 4 | Tách bộ tính công, vật tư theo mốc và đóng góp. Lệnh theo số lượng, công thức, đầu ra và HUD vận hành chờ công trình cụ thể |
-| 5 | Khẩu phần, tự tiếp tế và nghỉ. Thức ăn, nước và tri thức đến từ đồ trôi. Chưa mở nghề sản xuất |
+| 1–3 | JSON 9, hồ sơ và túi, vật trôi, bơi, điều phối, vận chuyển và sàn theo tiến độ |
+| 4 | Tách bộ tính công, vật tư theo mốc và đóng góp. Trạm nhận lệnh theo số lượng, giữ chỗ đầu ra, giao hàng và cho phép đổi người |
+| 5 | Khẩu phần, tự tiếp tế và nghỉ. Vớt đồ, câu, nấu, ngưng tụ và chế nhiên liệu. Hộp dữ liệu phục vụ giải mã |
 | 6 | Tách riêng theo yêu cầu. Chưa thêm dân, hạng, LV và phân điểm |
-| 7 | Kho, bãi tạm, túi, ba lô, trang bị thu hồi. Chế tạo và sửa đồ chờ xưởng |
-| 8 | Hai cây nghề, học việc, tín nhiệm, ghi nhớ và ca trực cho ba người sáng lập. Kỹ năng gắn với nghề mới chờ duyệt |
+| 7 | Kho, bãi tạm và túi dùng chung chỗ với hàng tiêu dùng. Trang bị, ba lô và sửa đồ chưa mở |
+| 8 | Bốn nghề, học việc, tín nhiệm, ghi nhớ và ca trực cho ba người sáng lập. Kỹ năng gắn với nghề mới chờ duyệt |
 | Sau 8 | Tham khảo, chưa chốt |
 
 ### Thiết kế gốc để tham khảo
@@ -135,6 +143,6 @@ Có thể bổ sung đoạn mở đầu tự ghép chiếc bè đầu tiên khi 
 
 - Hình dạng bè nào được phép sau khi tháo sàn, đặc biệt với các phần bị tách rời?
 - Thời gian của các phe và đảo có tiếp tục khi người chơi đóng trang không? Hiện đồng hồ do tab đang hoạt động yêu cầu.
-- Khi mở rộng từ chế độ chơi đơn sang thế giới chung, cần xác định quyền sở hữu hành trình, định danh người chơi, mô phỏng vùng xa và giới hạn tải ghi. Hiện chưa có quyết định chuyển cơ sở dữ liệu hoặc hỗ trợ nhiều người chơi.
+- Khi mở rộng từ chế độ chơi đơn sang thế giới chung, cần xác định quyền sở hữu hành trình, định danh người chơi, mô phỏng vùng xa và giới hạn tải ghi. DEV đã dùng PostgreSQL cho các tài khoản độc lập. Chưa chốt mô phỏng nhiều người cùng thế giới.
 - Tỷ lệ nén cụ thể của một "năm biển" so với `480` bước/ngày (sao cho trẻ em lớn kịp trong vài phiên chơi mà không gây chết già dồn dập).
 - Ngưỡng dân số tối đa hiển thị mượt trên điện thoại WebGL2 (kèm cơ chế phân trang thẻ Thành viên và gộp/instance nhân vật khi bè đông).

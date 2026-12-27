@@ -48,3 +48,7 @@ DEV dùng PostgreSQL 16. Cần `postgresql-16`, `postgresql-client-16`, `python3
 ## Dừng hoặc bật lại công khai
 
 Đặt biến `unit` như ở phần kiểm tra. Dừng riêng tuyến bằng `sudo systemctl disable --now "$unit-serve.timer"` và `sudo systemctl stop "$unit-serve.service"`. Kiểm tra Funnel trên đúng socket. Nếu còn tuyến, chạy `sudo tailscale --socket="/run/$unit-tailscale/tailscaled.sock" funnel --https=443 off`. Bật lại bằng `sudo systemctl enable --now "$unit-serve.timer"`. Script phát hành cũng bật timer và thử khởi động tuyến của môi trường đích.
+
+## Sổ tay thiết kế DEV
+
+`npm run deploy` dựng riêng `web/review/dist`, chỉ chép vào release DEV và kiểm tra `/test/info/` với HTML vừa build. Axum chỉ gắn tuyến và bật nút khi role là `dev`. Địa chỉ [sổ tay](https://vuswaterworld-dev.tail52a635.ts.net/test/info/) công khai, chỉ đọc và không cần phiên đăng nhập. Không đưa bí mật, mã đăng nhập, dữ liệu tài khoản hay cấu hình thật vào danh mục. Production không đóng gói sổ tay.

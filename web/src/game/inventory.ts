@@ -1,4 +1,4 @@
-import { storageSlotsPerDepot, storageStackLimit } from './catalog'
+import { storageSlotsPerDepot, storageStackLimit as limitFor } from './catalog'
 import type { Game, Person } from './types'
 
 export function depotCount(g: Game) {
@@ -23,6 +23,7 @@ export function depotInventory(g: Game) {
   const counts = [...g.stock, ...g.extra]
   const stacks: DepotStack[] = []
   counts.forEach((total, item) => {
+    const storageStackLimit = limitFor(item)
     for (let index = 0; index * storageStackLimit < total; index++) {
       stacks.push({
         item,
@@ -53,6 +54,7 @@ export const equipment = [
 export function committed(g: Game, k: number) {
   return (
     g.sites.reduce((n, a) => n + (a.supplied[k] ?? 0), 0) +
+    (g.production ?? []).reduce((n, o) => n + o.supplied[k], 0) +
     g.people.reduce((n, p) => (p.haul != null ? n + p.cargo[k] : n), 0)
   )
 }
@@ -66,11 +68,30 @@ export function inventory(p: Person) {
   counts[3] += p.meals
   counts[4] += p.bottles
   counts[7] += p.empty
-  const caps = [p.branches[4] === 5 ? 8 : p.branches[4] === 3 ? 6 : 4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3]
+  const caps = [
+    p.branches[4] === 5 ? 8 : p.branches[4] === 3 ? 6 : 4,
+    2,
+    3,
+    3,
+    2,
+    1,
+    3,
+    4,
+    4,
+    4,
+    4,
+    3,
+    4,
+    3,
+    3,
+    3,
+    2,
+    4,
+  ]
   const stacks: { item: number; n: number; index: number }[] = []
   let weight = 0
   counts.forEach((n, item) => {
-    weight += n * (item === 0 || item === 4 || item === 6 ? 2 : item === 2 ? 3 : 1)
+    weight += n * (item === 0 || item === 4 || item === 6 ? 2 : item === 2 || item === 16 ? 3 : 1)
     for (let index = 0; index * caps[item] < n; index++) {
       stacks.push({ item, index, n: Math.min(caps[item], n - index * caps[item]) })
     }

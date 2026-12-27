@@ -10,6 +10,7 @@ use tower_http::services::ServeDir;
 struct App {
     db: sqlx::PgPool,
     local: bool,
+    review: bool,
     budget: Arc<auth::Budget>,
     rules: Arc<Balance>,
 }
@@ -67,6 +68,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         http::{HeaderValue, header},
         routing::post,
     };
+    let review = role == "dev";
     let api = Router::new()
         .route("/session", get(auth::current))
         .route("/login", post(auth::login))
@@ -80,12 +82,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         .with_state(App {
             db,
             rules,
+            review,
             local: role == "local",
             budget: Arc::new(auth::Budget::new()),
         });
     let app = Router::new()
         .nest("/api", api)
         .fallback_service(ServeDir::new("web/dist").precompressed_gzip());
+    let app = if review {
+        app.nest_service(
+            "/test/info",
+            ServeDir::new("web/review/dist").precompressed_gzip(),
+        )
+    } else {
+        app
+    };
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     println!("Thế giới nước vô tận của Vũ {role} http://{addr}");
     axum::serve(listener, app).await?;

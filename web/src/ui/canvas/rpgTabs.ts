@@ -162,7 +162,7 @@ export function skills(a: Panel) {
     a.button('skill' + id, name, i * cw, 0, cw, 44, (c) => {
       tileFace(c, 2, 2, cw - 4, 39, { active: k === id })
       a.icon(c, icon, 20, 21, 26)
-      text(c, name, 37, 22, 14, ink, true, 'left', cw - 66)
+      if (cw >= 118) text(c, name, 37, 22, 14, ink, true, 'left', cw - 66)
       text(c, String(level(p, id)), cw - 12, 22, 16, sea, true, 'right')
     })
   })
@@ -175,7 +175,20 @@ export function skills(a: Panel) {
     )
   if (!compact)
     a.paint((c) => {
-      text(c, 'Cấp ' + l + '  ·  +' + Math.floor((80 * l) / (l + 10)) + '%', 6, 56, 15, sea, true)
+      text(
+        c,
+        (w / count < 118 ? spec.name + '  ·  ' : '') +
+          'Cấp ' +
+          l +
+          '  ·  +' +
+          Math.floor((80 * l) / (l + 10)) +
+          '%',
+        6,
+        56,
+        15,
+        sea,
+        true,
+      )
       text(c, p.xp[k] + ' / ' + target + ' XP', w - 6, 56, 13, ink, true, 'right')
       meter(c, 6, 68, w - 12, (100 * (p.xp[k] - base)) / (target - base), '#dec597', sea, 6)
     })

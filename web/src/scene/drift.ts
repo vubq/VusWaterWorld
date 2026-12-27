@@ -1,3 +1,4 @@
+import { parcelModel } from '../models/props/parcel'
 import * as T from 'three'
 
 import { driftModel } from '../models/props/drift'
@@ -74,9 +75,9 @@ export function createDrifts(scene: T.Scene) {
         entry.x = f.x / 100
         return
       }
-      const item = f.goods.findIndex((n) => n > 0)
-      if (item >= 0 && entry.item !== item) {
-        const piece = driftModel(item)
+      const item = f.parcel ? -1 - f.parcel : f.goods.findIndex((n) => n > 0)
+      if (item !== -1 && entry.item !== item) {
+        const piece = f.parcel ? parcelModel(f.parcel) : driftModel(item)
         piece.traverse((node) => {
           node.castShadow = false
           node.layers.enable(1)

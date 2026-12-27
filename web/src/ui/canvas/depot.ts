@@ -1,4 +1,4 @@
-import { storageSlotsPerDepot, storageStackLimit } from '../../game/catalog'
+import { storageSlotsPerDepot } from '../../game/catalog'
 import { depotCount, depotInventory } from '../../game/inventory'
 import { storagePlan } from '../assets/storagePlan'
 import { notice } from './notice'
@@ -109,13 +109,19 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
       const tx = pad + artW + 12
       const tw = w - tx - pad
       text(c, 'Kho ván sơ khai', tx, heroY + 12, 16, ink, true, 'left', tw)
-      const introLines = wrap(
-        'Kho lợp ván gỗ, chằng dây dù để giữ hàng.',
-        tw,
-        compact ? 12.5 : 13,
-      )
+      const introLines = wrap('Kho lợp ván gỗ, chằng dây dù để giữ hàng.', tw, compact ? 12.5 : 13)
       introLines.slice(0, 3).forEach((line, idx) => {
-        text(c, line, tx, heroY + 31 + idx * (compact ? 15 : 16.5), compact ? 12.5 : 13, '#523a2c', false, 'left', tw)
+        text(
+          c,
+          line,
+          tx,
+          heroY + 31 + idx * (compact ? 15 : 16.5),
+          compact ? 12.5 : 13,
+          '#523a2c',
+          false,
+          'left',
+          tw,
+        )
       })
       const pillY = heroY + artH - 22
       const sizeText = '4 ô bè (2×2)'
@@ -150,17 +156,7 @@ export function depotPanel(f: PaperFrame, safe: Rect, side: boolean, left: numbe
         'left',
         w * 0.5,
       )
-      text(
-        c,
-        storageStackLimit + ' / ô · ×' + totalUnits,
-        w - pad - 12,
-        subY,
-        12.5,
-        sea,
-        true,
-        'right',
-        w * 0.44,
-      )
+      text(c, 'Tổng ×' + totalUnits, w - pad - 12, subY, 12.5, sea, true, 'right', w * 0.44)
       meter(
         c,
         pad + 12,

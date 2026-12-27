@@ -221,7 +221,7 @@ fn short_v4_drift_is_extended_once_without_moving_the_raft() {
 #[test]
 fn regional_guide_only_lists_spawnable_item_ids() {
     let starter = RULES.drift_items(0);
-    assert_eq!(starter, [0, 1, 2, 3, 4, 5, 6, 8, 10]);
+    assert_eq!(starter, [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17]);
     for zone in 0..simulation::ZONES {
         let items = RULES.drift_items(zone);
         assert!(!items.contains(&7));
@@ -257,7 +257,7 @@ fn loose_legacy_bottles_leave_the_sea_without_losing_a_claim() {
     g.people[0].empty = 1;
     g.people[0].target = Some(0);
     let id = g.objects[0].id;
-    g.objects[0].goods = [0; 12];
+    g.objects[0].goods = [0; simulation::ITEMS];
     g.objects[0].goods[7] = 1;
     g.objects[0].priority = 1;
     let mut json = serde_json::to_value(&g).unwrap();
@@ -393,7 +393,7 @@ fn survival_from_drift() {
 }
 
 #[test]
-fn only_two_professions_and_no_legacy_output() {
+fn active_professions_and_no_legacy_output() {
     let mut g = asleep_sea();
     g.buildings
         .extend([(0, 3, 0), (1, 3, 0), (0, -3, 0), (2, -3, 0)]);
@@ -402,7 +402,7 @@ fn only_two_professions_and_no_legacy_output() {
             .iter()
             .map(|j| j.id)
             .collect::<Vec<_>>(),
-        [0, 4]
+        [0, 4, 5, 6]
     );
     for skill in [1, 2, 3, usize::MAX] {
         assert!(g.apply(Preference { person: 0, skill }, &RULES).is_err());
@@ -677,8 +677,11 @@ fn storage_depot_occupies_four_tiles_and_expands_capacity() {
     full.stock[0] = 46 * 99;
     assert_eq!(full.used_slots(), 50);
     assert_eq!(full.room_for(0), 0);
-    full.drops
-        .push((0, 0, [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    full.drops.push((
+        0,
+        0,
+        [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    ));
     full.buildings.push((4, 1, 0));
     assert_eq!(full.storage_slots(), 100);
     advance(&mut full, 1);
@@ -695,7 +698,7 @@ fn single_items_and_three_scoops_before_unloading() {
     }
     g.prepare(&RULES);
     for (i, f) in g.objects.iter_mut().step_by(2).take(3).enumerate() {
-        f.goods = [0; 12];
+        f.goods = [0; simulation::ITEMS];
         f.goods[i] = 1;
         f.x = 100;
         f.z = 387 + 8 * i as i16;
@@ -737,7 +740,7 @@ fn single_items_and_three_scoops_before_unloading() {
 #[test]
 fn raft_extensions_and_legacy_debris_keep_net_trips_valid() {
     let mut g = Game::default();
-    g.objects[0].goods = [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    g.objects[0].goods = [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     g.people[0].cargo[0] = 2;
     g.people[0].returning = true;
     g.buildings
@@ -747,10 +750,9 @@ fn raft_extensions_and_legacy_debris_keep_net_trips_valid() {
     for _ in 0..960 {
         advance(&mut g, 1);
         for (i, f) in g.objects.iter().enumerate() {
-            assert_eq!(
-                f.goods.iter().sum::<u16>(),
-                u16::from(g.drift[i] <= g.ticks)
-            );
+            let n = f.goods.iter().sum::<u16>();
+            assert_eq!(n > 0, g.drift[i] <= g.ticks);
+            assert!(n <= 1 || f.parcel > 0 && n <= 7);
         }
         for p in &g.people {
             assert!(p.packages <= 3);

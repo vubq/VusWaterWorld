@@ -46,7 +46,16 @@ export function crewMotion(id: number, root: T.Object3D) {
 
   function sync(g: Game, reset: boolean) {
     const next = g.people[id]
-    const work = g.sites.find((s) => s.worker === id)
+    const order = g.production?.find((o) => o.worker === id)
+    const work =
+      g.sites.find((s) => s.worker === id) ??
+      (order ? { kind: order.recipe.station, x: order.x, z: order.z } : undefined)
+    const prevStation = action.station
+    action.station = order && next.working ? order.recipe.station : undefined
+    const hauling =
+      next.haul != null ||
+      !!g.production?.some((o) => o.delivery === id) ||
+      (next.returning && !next.packages && next.cargo.some(Boolean))
     site = !!work
     working = site && next.working
     low = work?.kind === 0
@@ -54,13 +63,14 @@ export function crewMotion(id: number, root: T.Object3D) {
     // Update intent without restarting an in-flight crossing or replaying a catch.
     if (!reset && g.ticks === tick) {
       const changed =
+        prevStation !== action.station ||
         next.target !== person.target ||
         next.returning !== person.returning ||
         next.haul !== person.haul ||
         next.packages !== person.packages
       if (changed) {
         action.salvaging = salvageTrip(next, g)
-        action.hauling = next.haul != null
+        action.hauling = hauling
         action.catchAt = null
         action.unload = false
         person = next
@@ -70,14 +80,17 @@ export function crewMotion(id: number, root: T.Object3D) {
     const old = reset ? undefined : person
     person = next
     action.crossing = old ? Number(person.swimming) - Number(old.swimming) : 0
-    action.unload = !!old?.packages && !next.packages && !next.cargo.some(Boolean)
+    action.unload =
+      (!!old?.packages || (!!old?.cargo.some(Boolean) && old.returning)) &&
+      !next.packages &&
+      !next.cargo.some(Boolean)
     action.catchAt = null
     action.splashed = false
     const added =
       old && next.packages > old.packages ? next.cargo.findIndex((n, k) => n > old.cargo[k]) : -1
     const caughtSlot = added >= 0 ? (old?.target ?? null) : null
     action.salvaging = salvageTrip(next, g) || caughtSlot != null
-    action.hauling = next.haul != null
+    action.hauling = hauling
     const load = next.cargo
     if (!old || (added < 0 && next.packages !== old.packages) || !next.packages) action.items = []
     // Retain the stacking order across strokes. A restored trip only has counts.
@@ -103,7 +116,7 @@ export function crewMotion(id: number, root: T.Object3D) {
         const [fw, fd] = footprint(work.kind)
         wx = T.MathUtils.clamp(x, work.x, work.x + fw - 1)
         wz = T.MathUtils.clamp(z, work.z, work.z + fd - 1)
-        if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : 0.28)
+        if (working) dest.lerp(new T.Vector3(wx, 0, wz), low ? 0.22 : order ? 0.38 : 0.28)
       }
     }
     from.copy(root.position).setY(0)
@@ -212,7 +225,7 @@ export function crewMotion(id: number, root: T.Object3D) {
       yaw,
       strike: 0,
       stride: walking && water < 0.3 ? distance / (strideLength * root.scale.y) : undefined,
-      working,
+      working: working && !action.station,
       workCycle: (clock / buildSeconds + id * 0.2) % 1,
       low: low ? 1 : 0,
     }

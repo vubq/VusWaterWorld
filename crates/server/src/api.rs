@@ -22,7 +22,9 @@ pub(crate) fn internal(_err: impl std::fmt::Display) -> Error {
 pub(crate) struct Setup {
     #[serde(flatten)]
     state: Snapshot,
-    build: Vec<Stock>,
+    review: bool,
+    build: Vec<simulation::Goods>,
+    recipes: &'static [simulation::Recipe],
     professions: &'static [simulation::Profession],
     buildable: &'static [usize],
     research: [Stock; 3],
@@ -37,7 +39,9 @@ pub(crate) async fn start(
     state.game.prepare(&app.rules);
     Ok(Json(Setup {
         state,
+        review: app.review,
         build: app.rules.build.clone(),
+        recipes: simulation::RECIPES,
         professions: simulation::PROFESSIONS,
         buildable: simulation::BUILDABLE,
         research: app.rules.research,

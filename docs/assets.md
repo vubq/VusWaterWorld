@@ -27,6 +27,15 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 | [Lưới cá](../web/src/models/buildings/net.ts) | Đế, hai cột, chống, xà, dây dọc, hai phần lưới, chì. Hoàn thành mới được tính sản lượng | 10, 20, 30, 40, 50, 60, 70, 82, 95, 100 |
 | [Bàn nghiên cứu](../web/src/models/buildings/workbench.ts) | Chân đế, trụ, khung, hai phần mặt bàn, kệ, chốt, dụng cụ, tinh thể | 10, 20, 35, 50, 55, 70, 80, 90, 100 |
 | [Kho đồ cấp 1 (2×2)](../web/src/models/buildings/storage.ts) | Đà kê `Skids`, sàn ván `Pallet`, cột gỗ `Posts`, vách và giằng `Braces`, xà mái `Rafters`, dây buộc `Lashings`, mái ván hai dốc chằng dây `Roof`, kệ và hàng `Racks` | 10, 22, 36, 50, 64, 74, 86, 96 |
+| [Bàn ghép tay (2×1)](../web/src/models/buildings/crafting.ts) | Feet, Trestles, Rails, Worktop, PressFrame, Hitches, Spool, Rollers. Ván tạo chân và mặt, dây buộc, nhôm làm trục |
+| [Nồi ngưng tụ (2×1)](../web/src/models/buildings/still.ts) | Sleepers, Platform, Cradle, Lashing, TieDown, Boiler, Receiver, Lid, Condenser. Nắp dùng tấm nhôm, bộ ngưng dùng ống |
+| [Giá câu (1×1)](../web/src/models/buildings/rod.ts) | Shoes, Fork, Pole, Handline, Knots | 17, 36, 53, 84, 100 |
+| [Bếp kín (1×1)](../web/src/models/buildings/stove.ts) | Skids, Plinth, Firebox, Skillet, Vents | 17, 51, 84, 93, 100 |
+| [Bàn tháo dỡ (2×1)](../web/src/models/buildings/split.ts) | Runners, Braces, Slats, Wedges, Lashings, Hank | 10, 28, 43, 61, 76, 94 |
+
+[Ba cỡ kiện](../web/src/models/props/parcel.ts) giữ ngoại hình riêng khi đổi số món bên trong. Chỉ hàng lấy ra xuất hiện trong lưới. [Cá](../web/src/models/props/salvage/fish.ts), [ván chằng](../web/src/models/props/salvage/lashed.ts) và [bó cành](../web/src/models/props/salvage/twig.ts) có model và icon riêng.
+
+[Hàng trên trạm](../web/src/scene/stationWork.ts) theo vật tư đã giao và số bình thực trên khay. [Hơi nước](../web/src/vfx/stationSteam.ts) dùng một nhóm instance chung khi có người vận hành nồi đã đốt nhiên liệu. Trạm cũ ID 1–3 chỉ giữ vị trí theo lịch sử.
 
 **Thêm công trình.** Nối ID vào cuối `buildingIds` trong [catalog.ts](../web/src/models/library/catalog.ts). Tạo [Assembly](../web/src/models/construction/parts.ts) và thêm vào [plans](../web/src/models/buildings/stages.ts). Mỗi `part(name, at, needs, draw)` có tên duy nhất, phần trăm tăng dần, yêu cầu vật tư tích lũy và hàm vẽ. Ví dụ `[0, 3]` cần ba gỗ đã trừ. Mốc thực tế là bước mô phỏng đầu tiên đủ cả tiến độ lẫn lượng đã dùng do Rust xác nhận. Với công thức thử nghiệm rẻ hơn, yêu cầu tối đa bằng chi phí đã chốt của loại vật tư ấy.
 

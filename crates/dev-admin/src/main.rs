@@ -3,7 +3,7 @@ use simulation::Game;
 use sqlx::PgPool;
 use storage::Error;
 
-const RESOURCES: [&str; 12] = [
+const RESOURCES: [&str; simulation::ITEMS] = [
     "plank",
     "cord",
     "can",
@@ -16,6 +16,12 @@ const RESOURCES: [&str; 12] = [
     "kelp",
     "sailcloth",
     "pumice",
+    "sheet",
+    "coil",
+    "fuel",
+    "fish",
+    "lashed",
+    "twig",
 ];
 
 fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {

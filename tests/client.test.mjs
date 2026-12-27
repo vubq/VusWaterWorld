@@ -1,3 +1,4 @@
+import { buildGroups, inGroup, plans } from '../web/src/game/buildCatalog.ts'
 import { hudMotion } from '../web/src/ui/canvas/motion.ts'
 import { paginate } from '../web/src/ui/canvas/pagination.ts'
 import { test } from 'node:test'
@@ -543,4 +544,42 @@ test('crew status distinguishes cooling, wounds, a short break and sleep', async
   assert.equal(condition({ ...p, fatigue: 80 }), 'Buồn ngủ')
   assert.equal(urgent({ ...p, cold: 75 }), true)
   assert.equal(urgent({ ...p, injury: 50 }), true)
+})
+
+test('bench and still occupy two cells and the last inlet stays open during construction', () => {
+  const has = (cells, x, z) => cells.some(([a, b]) => a === x && b === z)
+  assert.equal(availableCells([], 5).length, 20)
+  assert.equal(availableCells([], 6).length, 14)
+  assert.ok(has(availableCells([], 5), 0, 0))
+  assert.ok(!has(availableCells([], 6), 0, 0))
+  const station = [6, 0, -2]
+  const open = [0, 0, -3]
+  const blocked = [0, 1, -3]
+  assert.ok(has(availableCells([station], 0), 0, -3))
+  assert.ok(!has(availableCells([station, open], 0), 1, -3))
+  assert.ok(!has(availableCells([open], 0, [{ kind: 6, x: 0, z: -2 }]), 1, -3))
+  assert.ok(!has(availableCells([open, blocked], 6), 0, -2))
+  assert.ok(!has(availableCells([station], 5), 1, -2))
+})
+
+test('each active plan has a single build group and a catalogue icon', () => {
+  const kinds = structures.flatMap((name, kind) => (name ? [kind] : []))
+  const select = (group) => kinds.filter((kind) => inGroup(kind, group))
+  assert.deepEqual(select('all'), kinds)
+  assert.deepEqual(select('structure'), [0, 4])
+  assert.deepEqual(select('device'), [5, 6, 7, 8, 9])
+  assert.deepEqual(select('decor'), [])
+  for (const kind of kinds) {
+    assert.ok(plans[kind].icon)
+    assert.equal(buildGroups.filter(({ id }) => id !== 'all' && inGroup(kind, id)).length, 1)
+  }
+})
+
+test('One-tile fishing station needs a free side even before it is complete', () => {
+  const has = (cells, x, z) => cells.some(([a, b]) => a === x && b === z)
+  assert.equal(has(availableCells([], 7), 0, 1), false)
+  assert.ok(has(availableCells([], 7), 0, 2))
+  assert.equal(has(availableCells([], 0, [{ kind: 7, x: 0, z: 2 }]), 0, 3), false)
+  assert.equal(has(availableCells([[7, 0, 2]], 0), 0, 3), false)
+  assert.ok(has(availableCells([[8, 0, 2]], 0), 0, 3))
 })

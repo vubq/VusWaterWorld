@@ -1,0 +1,516 @@
+{
+  "buildings": [
+    {
+      "cost": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 0,
+      "size": [
+        1,
+        1
+      ],
+      "work": 20
+    },
+    {
+      "cost": [
+        10,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 4,
+      "size": [
+        2,
+        2
+      ],
+      "work": 40
+    },
+    {
+      "cost": [
+        6,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 5,
+      "size": [
+        2,
+        1
+      ],
+      "work": 28
+    },
+    {
+      "cost": [
+        3,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 6,
+      "size": [
+        2,
+        1
+      ],
+      "work": 34
+    },
+    {
+      "cost": [
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 7,
+      "size": [
+        1,
+        1
+      ],
+      "work": 16
+    },
+    {
+      "cost": [
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 8,
+      "size": [
+        1,
+        1
+      ],
+      "work": 18
+    },
+    {
+      "cost": [
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": 9,
+      "size": [
+        2,
+        1
+      ],
+      "work": 24
+    }
+  ],
+  "crew": 3,
+  "jobs": [
+    {
+      "aptitude": 1,
+      "benefits": [
+        "Tăng tốc bơi",
+        "Bơi nhanh hơn khi có tải",
+        "Giảm sức tiêu hao mỗi nhịp bơi"
+      ],
+      "icon": "hook",
+      "id": 0,
+      "name": "Thu gom",
+      "talents": [
+        "Đọc sóng",
+        "Kình ngư",
+        "Dai sức"
+      ],
+      "tool": 0
+    },
+    {
+      "aptitude": 2,
+      "benefits": [
+        "Tăng tốc thao tác",
+        "Thi công nhanh hơn",
+        "Tăng lượng gỗ mang mỗi chuyến"
+      ],
+      "icon": "build",
+      "id": 4,
+      "name": "Xây dựng",
+      "talents": [
+        "Đo cắt",
+        "Đóng bè",
+        "Lắp ghép"
+      ],
+      "tool": 1
+    },
+    {
+      "aptitude": 2,
+      "benefits": [
+        "+5% thao tác",
+        "+15% tốc độ, thành thạo +25%",
+        "Tiết kiệm 1 công mỗi mẻ, thành thạo 2 công"
+      ],
+      "icon": "crafting",
+      "id": 5,
+      "name": "Chế tác",
+      "talents": [
+        "Khéo tay",
+        "Ép nhanh",
+        "Gọn động tác"
+      ],
+      "tool": 1
+    },
+    {
+      "aptitude": 4,
+      "benefits": [
+        "+5% thao tác",
+        "+15% tốc độ, thành thạo +25%",
+        "+10% tốc độ sau món đầu, thành thạo +20%"
+      ],
+      "icon": "salvage-canteen",
+      "id": 6,
+      "name": "Bếp nước",
+      "talents": [
+        "Canh nhiệt",
+        "Giữ lửa",
+        "Rót đều"
+      ],
+      "tool": 0
+    }
+  ],
+  "limits": [
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    10,
+    5,
+    20
+  ],
+  "needsInterval": 20,
+  "parcels": [
+    {
+      "extra": 1,
+      "kinds": 2,
+      "name": "Hộp cứu sinh",
+      "pool": [
+        3,
+        4,
+        1
+      ]
+    },
+    {
+      "extra": 2,
+      "kinds": 3,
+      "name": "Hòm tiếp tế",
+      "pool": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "extra": 3,
+      "kinds": 4,
+      "name": "Kiện tàu buôn",
+      "pool": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": 2,
+      "item": 12,
+      "skill": 5,
+      "station": 5,
+      "unit": null,
+      "work": 6
+    },
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": 12,
+      "item": 13,
+      "skill": 5,
+      "station": 5,
+      "unit": null,
+      "work": 10
+    },
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": 0,
+      "item": 14,
+      "skill": 5,
+      "station": 5,
+      "unit": null,
+      "work": 6
+    },
+    {
+      "batch": 3,
+      "byproduct": null,
+      "input": 14,
+      "item": 4,
+      "skill": 6,
+      "station": 6,
+      "unit": 7,
+      "work": 8
+    },
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": null,
+      "item": 15,
+      "skill": 0,
+      "station": 7,
+      "unit": null,
+      "work": 26
+    },
+    {
+      "batch": 2,
+      "byproduct": null,
+      "input": 14,
+      "item": 3,
+      "skill": 6,
+      "station": 8,
+      "unit": 15,
+      "work": 9
+    },
+    {
+      "batch": 1,
+      "byproduct": 1,
+      "input": 16,
+      "item": 0,
+      "skill": 5,
+      "station": 9,
+      "unit": null,
+      "work": 8
+    },
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": 10,
+      "item": 1,
+      "skill": 5,
+      "station": 9,
+      "unit": null,
+      "work": 12
+    },
+    {
+      "batch": 1,
+      "byproduct": null,
+      "input": 17,
+      "item": 14,
+      "skill": 5,
+      "station": 9,
+      "unit": null,
+      "work": 5
+    }
+  ],
+  "research": [
+    2,
+    0,
+    1,
+    0,
+    0,
+    3
+  ],
+  "slots": 50,
+  "start": [
+    8,
+    3,
+    1,
+    18,
+    25,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "zones": [
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      16,
+      17
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      16,
+      17
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      10,
+      16,
+      17
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      16,
+      17
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      10,
+      11,
+      16,
+      17
+    ]
+  ]
+}

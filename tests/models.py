@@ -65,9 +65,11 @@ def check_deck(browser, url):
         const {floatReach}=await import('/src/models/raft/floats.ts')
         const {driftModel}=await import('/src/models/props/drift.ts')
         const {board}=await import('/src/scene/boarding.ts')
-        const models=Array.from({length:12},(_,i)=>driftModel(i))
-        if(new Set(models.map(m=>m.name)).size!==12)throw Error('resource silhouettes')
+        const {parcelModel}=await import('/src/models/props/parcel.ts')
+        const models=Array.from({length:18},(_,i)=>driftModel(i))
+        if(new Set(models.map(m=>m.name)).size!==18)throw Error('resource silhouettes')
         const driftMaterial=models[0].material
+        models.push(...[1,2,3].map(parcelModel))
         for (const [i,mesh] of models.entries()) {
           const geo=mesh.geometry
           geo.computeBoundingBox()
@@ -82,7 +84,7 @@ def check_deck(browser, url):
             ||mesh.material!==driftMaterial||mesh.material.flatShading||!mesh.material.map
             ||min.y>=0||max.y<=.04
             ||max.z-min.z>.92||max.x-min.x>.92||vertices.count>4800
-            ||driftModel(i).geometry!==geo) throw Error('bad drift geometry '+mesh.name)
+            ||(i < 18 ? driftModel(i):parcelModel(i-17)).geometry!==geo) throw Error('bad drift geometry '+mesh.name)
         }
         // World-space terrain survives a zone boundary and leaves room for
         // the outermost salvage lane even on a deck extended on just one side.
@@ -354,6 +356,10 @@ def check_deck(browser, url):
             draw(0,undefined,0,{...motion,catchAt:root.position.clone(),items:[0]});check(false,'AnimatedCargo')
             draw(0,undefined,0,{...motion,unload:true});check(false)
             draw(0,undefined,0,{...motion,hauling:true,items:[0]});check(false,'AnimatedCargo')
+            for(const station of [5,6]){
+                draw(0,undefined,0,{...motion,station});check(false)
+                draw(0);check(true)
+            }
             draw(5,working);check(false,'BuildHammer')
             draw(5,{...working,workCycle:.32});check(false)
             draw(5,{...working,working:false});check(true)
@@ -366,7 +372,7 @@ def check_deck(browser, url):
             if(next.parent || !left.parent.visible)throw Error('restored removed item')
         }
         const {installed}=await import('/src/game/sites.ts')
-        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0]]
+        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0],[6,2,1],[3,2,2,...Array(9).fill(0),1,1,0],[2,1,0],[2,0,1],[4,2,0]]
         for (const [kind,id] of buildingIds.entries()) {
             const parts=plans[id].parts
             const ghost=previewModel(kind,3,0).children[0].material
@@ -388,7 +394,7 @@ def check_deck(browser, url):
                 if(count<=previous) throw Error('missing part '+part.name)
                 previous=count
             }
-            const cost=costs[kind],total=[20,32,28,40,40][kind]
+            const cost=costs[kind],total=[20,32,28,40,40,28,34,16,18,24][kind]
             const sites=workSites(new Group())
             let seen=0,impacts=0
             for(let work=0;work<total;work++){
@@ -643,16 +649,18 @@ def check(browser, url):
             thirst=100,
             job=0,
             progress=0,
-            xp=[0] * 5,
+            xp=[0] * 7,
             stamina=100,
             pos=[i - 1, 1],
-            cargo=[0] * 12,
+            cargo=[0] * 15,
             gear=[None] * 5,
         )
         for i in range(3)
     ]
     game = dict(
         sites=[],
+        extra=[0] * 9,
+        production=[],
         ticks=0,
         stock=[1] * 6,
         people=people,
@@ -674,8 +682,9 @@ def check(browser, url):
                 "revision": 0,
                 "game": game,
                 "professions": [dict(id=0, name="Thu gom", icon="hook")],
-                "buildable": [0, 4],
-                "build": [[0] * 6 for _ in range(5)],
+                "recipes": [],
+                "buildable": [0, 4, 5, 6],
+                "build": [[0] * 15 for _ in range(7)],
                 "research": [[0] * 6 for _ in range(3)],
                 "drift_items": [[0, 1, 2, 3, 4, 5, 6, 8, 10] for _ in range(5)],
             }

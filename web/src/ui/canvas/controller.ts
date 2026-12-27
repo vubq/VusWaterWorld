@@ -1,3 +1,5 @@
+import { buildGroups, inGroup } from '../../game/buildCatalog'
+import { stationInput } from './production'
 import { orderInput } from './orderWindow'
 import { items } from '../../game/inventory'
 import { shortcut } from './commandBar'
@@ -38,6 +40,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     setup,
     g: setup.game,
     panel: '',
+    buildGroup: 'all',
     selectedNpc: null,
     fromTeam: false,
     characterTab: 'stats',
@@ -165,6 +168,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   }
   function action(key: string) {
     if (!key) return
+    if (s.panel === 'station' && stationInput(s, key, h.send)) {
+      s.hover = s.pressed = ''
+      h.sound.play('click')
+      changed()
+      return
+    }
     const order = orderInput(s, key, h.send)
     if (order) {
       if (order === 'open') {
@@ -244,6 +253,19 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
+    if (/^station\d+$/.test(key)) {
+      const tile = s.g.buildings.find(
+        ([k, x, z]) =>
+          s.setup.recipes.some((r) => r.station === k) && siteKey({ x, z }) === Number(key.slice(7)),
+      )
+      if (!tile) return
+      const [kind, x, z] = tile
+      s.station = { kind, x, z }
+      cancelPlacement()
+      h.sound.play('open')
+      show('station')
+      return
+    }
     if (/^depot\d+$/.test(key)) {
       const id = Number(key.slice(5))
       if (!s.g.buildings.some(([k, x, z]) => k === 4 && siteKey({ x, z }) === id)) return
@@ -288,6 +310,10 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
+    if (key === 'review' && s.panel === 'settings' && s.setup.review) {
+      window.open('/test/info/', '_blank', 'noopener,noreferrer')
+      return
+    }
     if (key.startsWith('license:')) {
       const url = key.slice(8)
       if (credits.includes(url)) window.open(url, '_blank', 'noopener,noreferrer')
@@ -297,7 +323,24 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       window.location.reload()
       return
     }
-    if (s.panel === 'build' && /^plan\d+$/.test(key) && s.setup.buildable.includes(i)) {
+    if (s.panel === 'build' && key.startsWith('filter-')) {
+      const group = buildGroups.find((b) => key === 'filter-' + b.id)
+      if (!group || group.id === s.buildGroup) return
+      s.buildGroup = group.id
+      s.sheet = 0
+      s.pressed = s.hover = ''
+      if (s.focus) s.focus = key
+      h.sound.play('page')
+      announce(group.title)
+      changed()
+      return
+    }
+    if (
+      s.panel === 'build' &&
+      /^plan\d+$/.test(key) &&
+      s.setup.buildable.includes(i) &&
+      inGroup(i, s.buildGroup)
+    ) {
       s.layers.push({ kind: 'build', building: i, returnFocus: key })
       s.pressed = s.hover = ''
       if (s.focus) s.focus = 'dismiss'
@@ -434,6 +477,16 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   function sync(next: Game, a?: Action) {
     const prior = s.g
     s.g = next
+    if (s.panel === 'station' && s.station) {
+      const station = s.station
+      const here = (o: { x: number; z: number }) => o.x === station.x && o.z === station.z
+      if (!next.buildings.some(([k, x, z]) => station.kind === k && here({ x, z }))) show('')
+      else if (prior.production.some(here) && !next.production.some(here)) {
+        s.layers.length = 0
+        if (s.focus) s.focus = 'close'
+        announce(a?.type === 'cancel_production' ? 'Đã hủy lệnh' : 'Đã giao hàng')
+      }
+    }
     if (s.selectedNpc !== null && !next.people[s.selectedNpc]?.health) s.selectedNpc = null
     if (a?.type === 'restart') pending = false
     if (s.site !== null && !next.sites.some((t) => siteKey(t) === s.site)) {
@@ -490,7 +543,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       Math.floor(next.ticks / 20) !== Math.floor(prior.ticks / 20) &&
       next.people.some((p) => p.health && (p.thirst < 30 || p.hunger < 30))
     )
-      toast('Thiếu khẩu phần · Ưu tiên lương khô và bình nước')
+      toast('Thiếu dự trữ · Ưu tiên khẩu phần và bình nước')
     if (!next.people.some((p) => p.health)) {
       speed(0)
       show('end')

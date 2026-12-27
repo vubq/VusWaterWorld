@@ -55,56 +55,76 @@ function option(
   )
 }
 
-function jobs(a: Panel) {
+function jobs(a: Panel, page = 0) {
   const { s, w, person: p, h } = a
+  const short = h < 350
   const cell = (w - 24) / 3
   shifts.forEach((name, i) =>
     option(a, 'schedule' + i, name, 12 + i * cell, 53, cell, 44, p.shift === i, undefined, !p.health),
   )
-  a.paint((c) => {
-    text(
-      c,
-      ['Tự nghỉ khi mệt', '06:00 – 22:00', '16:00 – 08:00'][p.shift],
-      w / 2,
-      109,
-      14,
-      sea,
-      true,
-      'center',
-    )
-    rule(c, 16, 122, w - 32)
-  })
+  if (!short)
+    a.paint((c) => {
+      text(
+        c,
+        ['Tự nghỉ khi mệt', '06:00 – 22:00', '16:00 – 08:00'][p.shift],
+        w / 2,
+        109,
+        14,
+        sea,
+        true,
+        'center',
+      )
+      rule(c, 16, 122, w - 32)
+    })
   const start = Math.min(106, w - 12 - 4 * 45)
   const cw = (w - start - 12) / 4
-  s.setup.professions.forEach(({ id, name, icon }, i) => {
-    const y = 128 + i * 50
-    a.paint((c) => {
-      a.icon(c, icon, 28, y + 22, 24)
-      text(c, name, 44, y + 23, 14, ink, true, 'left', start - 46)
-    })
-    levels.forEach((label, level) =>
-      option(
-        a,
-        'priority-' + id + '-' + level,
-        label,
-        start + cw * level,
-        y,
-        cw,
-        46,
-        p.priorities[id] === level,
-        undefined,
-        !p.health,
-      ),
+  const split = h < 284
+  const startAt = split ? page * 2 : 0
+  if (split) {
+    option(
+      a,
+      'jobs-page',
+      page ? '‹  Thu gom · Xây dựng' : 'Chế tác · Bếp nước  ›',
+      12,
+      h - 51,
+      w - 24,
+      44,
+      false,
     )
-  })
-  a.paint((c) =>
-    text(c, 'Giao đích danh được ưu tiên hơn', w / 2, h - 20, 13, sea, false, 'center', w - 29),
-  )
+  }
+  s.setup.professions
+    .slice(startAt, split ? startAt + 2 : undefined)
+    .forEach(({ id, name, icon }, i) => {
+      const y = short ? 98 + i * 44 : 128 + i * 48
+      a.paint((c) => {
+        a.icon(c, icon, 28, y + 22, 24)
+        text(c, name, 44, y + 23, 14, ink, true, 'left', start - 46)
+      })
+      levels.forEach((label, level) =>
+        option(
+          a,
+          'priority-' + id + '-' + level,
+          label,
+          start + cw * level,
+          y,
+          cw,
+          44,
+          p.priorities[id] === level,
+          undefined,
+          !p.health,
+        ),
+      )
+    })
+  if (!short)
+    a.paint((c) =>
+      text(c, 'Giao đích danh được ưu tiên hơn', w / 2, h - 20, 13, sea, false, 'center', w - 29),
+    )
 }
 
 function catalog(a: Panel) {
   const { s, w, h } = a
-  const cw = (w - 24) / 4,
+  const cols = Math.max(4, Math.ceil(new Set(s.setup.drift_items.flat()).size / 3)),
+    cw = (w - 24) / cols,
     ch = (h - 68) / 3
   const available = new Set(s.setup.drift_items.flat())
   Array.from(available)
@@ -114,8 +134,8 @@ function catalog(a: Panel) {
       a.button(
         'policy' + k,
         items[k] + ' · ' + names[modes.indexOf(mode)],
-        12 + (i % 4) * cw,
-        55 + Math.floor(i / 4) * ch,
+        12 + (i % cols) * cw,
+        55 + Math.floor(i / cols) * ch,
         cw,
         ch,
         (c) => {
@@ -194,14 +214,14 @@ export function orderWindow(base: PaperFrame, safe: Rect, layer: OrderWindow) {
     title: edit ? items[layer.item] : work ? 'Phân việc · ' + crew[s.person] : 'Thu gom',
     icon: work ? 'team' : 'hook',
     width: work ? 380 : 348,
-    height: Math.min(safe.h, work ? 254 : edit ? 292 : 278),
+    height: Math.min(safe.h, work ? 356 : edit ? 292 : 278),
     stamp: work
-      ? [person.priorities, person.shift, person.health]
+      ? [layer, person.priorities, person.shift, person.health]
       : [layer, s.g.collection, s.g.stock, s.g.extra],
     draw() {},
     controls(a) {
       if (edit) editor(a, layer)
-      else if (work) jobs(a)
+      else if (work) jobs(a, layer.page)
       else catalog(a)
     },
   })
@@ -218,6 +238,10 @@ export function orderInput(s: HudState, key: string, send: (a: Action) => void) 
     return 'open'
   }
   if (top?.kind === 'jobs') {
+    if (key === 'jobs-page') {
+      top.page = top.page ? 0 : 1
+      return 'click'
+    }
     const priority = /^priority-(\d+)-([0-3])$/.exec(key)
     if (priority)
       send({ type: 'job_priority', person: s.person, skill: +priority[1], level: +priority[2] })

@@ -10,7 +10,7 @@ impl Game {
         p.empty -= returned;
         self.extra[1] += returned;
         if p.empty > 0 {
-            let mut overflow = [0; 12];
+            let mut overflow = [0; crate::ITEMS];
             overflow[7] = std::mem::take(&mut p.empty);
             self.drops.push((p.pos.0, p.pos.1, overflow));
         }
@@ -104,12 +104,21 @@ impl Game {
         ids.sort_by_key(|&i| {
             let p = &self.people[i];
             let k = if let Some(s) = self.sites.iter().find(|s| {
-                s.priority > 0 && s.worker.is_none() && s.order.missing(&self.stock).is_none()
+                s.priority > 0 && s.worker.is_none() && s.order.missing(&self.goods()).is_none()
             }) {
                 if s.assigned == Some(i) {
                     return 0;
                 }
                 CONSTRUCTION
+            } else if let Some(o) = self
+                .production
+                .iter()
+                .find(|o| o.worker.is_none() && self.batch_ready(o))
+            {
+                if o.assigned == Some(i) {
+                    return 0;
+                }
+                o.recipe.skill
             } else {
                 SALVAGE
             };
@@ -119,6 +128,10 @@ impl Game {
             if self.people[i].health > 0 {
                 self.act(i, rules)
             } else if self.people[i].swimming
+                || self
+                    .production
+                    .iter()
+                    .any(|o| o.worker == Some(i) || o.assigned == Some(i))
                 || self.people[i].load() > 0
                 || self.sites.iter().any(|s| s.worker == Some(i))
             {

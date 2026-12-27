@@ -34,7 +34,7 @@ pub struct Person {
     pub swimming: bool,
     pub target: Option<usize>,
     pub returning: bool,
-    pub cargo: [u16; 12],
+    pub cargo: crate::Goods,
     pub bottles: u16,
     pub meals: u16,
     pub empty: u16,
@@ -60,7 +60,7 @@ pub struct Person {
 pub(crate) fn unit_weight(item: usize) -> u16 {
     match item {
         0 | 4 | 6 => 2,
-        2 => 3,
+        2 | 16 => 3,
         _ => 1,
     }
 }
@@ -164,7 +164,7 @@ impl Person {
                 _ => 4,
             }
         } else {
-            [4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3][i]
+            [4, 2, 3, 3, 2, 1, 3, 4, 4, 4, 4, 3, 4, 3, 3, 3, 2, 4][i]
         }
     }
     pub fn load(&self) -> u16 {

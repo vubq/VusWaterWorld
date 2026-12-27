@@ -16,6 +16,7 @@ if [[ $role == production ]]; then
   npm run check
 else
   node scripts/cargo.mjs build --release -p dev-admin --locked
+  npm run build:review
 fi
 npm run build
 base=/opt/vuswaterworld-$role
@@ -27,10 +28,13 @@ sudo install -d -m 755 "$release/web/dist"
 sudo install -m 755 target/release/server "$release/server"
 if [[ $role == dev ]]; then
   sudo install -m 755 target/release/dev-admin "$release/dev-admin"
+  sudo install -d -m 755 "$release/web/review/dist"
+  sudo cp -r --no-preserve=ownership web/review/dist/. "$release/web/review/dist/"
+  sudo test -s "$release/web/review/dist/index.html"
 fi
 sudo cp -r --no-preserve=ownership web/dist/. "$release/web/dist/"
-sudo find "$release/web/dist" -type d -exec chmod 755 '{}' +
-sudo find "$release/web/dist" -type f -exec chmod 644 '{}' +
+sudo find "$release/web" -type d -exec chmod 755 '{}' +
+sudo find "$release/web" -type f -exec chmod 644 '{}' +
 sudo test -s "$release/web/dist/index.html"
 if [[ -n $(git status --porcelain) || $(git rev-parse HEAD) != "$commit" ]]; then
   [[ $role == dev ]] || { echo "Checkout changed during build" >&2; exit 1; }
@@ -55,6 +59,9 @@ sudo mv -Tf "$base/current.next" "$base/current"
 sudo systemctl restart "$unit.service"
 curl --noproxy '*' -fsS --retry 6 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" | cmp - web/dist/index.html
 curl --noproxy '*' -fsS "http://127.0.0.1:$port/api/session" | grep -qx null
+if [[ $role == dev ]]; then
+  curl --noproxy '*' -fsS "http://127.0.0.1:$port/test/info/" | cmp - web/review/dist/index.html
+fi
 sudo systemctl enable --now "$unit-serve.timer"
 sudo systemctl start "$unit-serve.service"
 if ! systemctl is-active --quiet "$unit-serve.service"; then

@@ -112,6 +112,10 @@ NPC tự lo nhu cầu từ vật tư hiện có và thực thi lệnh của ngư
 
 ## 4. Thế giới mở rộng theo từng lớp
 
+Các lớp dưới đây là thứ tự xây dựng dự án. Thế giới liên tục, không có khóa theo ngày hoặc nhiệm vụ cốt truyện. Có thể thấy đảo có mỏ, xác tàu hay sinh vật ngay từ buổi đầu. Hái thứ trong tầm, lặn nông, trục vớt ở độ sâu và vận chuyển quặng cần những năng lực khác nhau. Cơ hội đi qua cùng dòng biển.
+
+Theo [thiết kế tài nguyên để duyệt](design/so-tay.md), người bơi vớt món lẻ, đem vật liên kết về tách và mở thùng ngay tại biển. Lưới, tời rồi cơ giới hóa giúp chuyển người sang chế tạo, chăm sóc hoặc phòng vệ. Hư hại, thương vong và sửa chữa tạo nhu cầu vật tư lâu dài. Hiện chỉ thiết kế sâu phần tài nguyên nổi và xây dựng ban đầu.
+
 ### Các vùng biển trên DEV
 
 Đại dương liên tục. Bè trôi qua mỗi vùng trong 2–5 ngày game, có thể quay lại bất kỳ vùng nào khác. Người trên bè vẫn giữ việc và hàng mang theo. Vùng biển cung cấp thông tin tại chỗ. Giải mã tín hiệu hé lộ nguồn gốc trận mưa. Các vùng đóng băng, nhiễm độc và hiệu ứng bất lợi thuộc hướng phát triển sau.

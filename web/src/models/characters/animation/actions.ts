@@ -4,6 +4,7 @@ import { transfer } from './boarding'
 import { netAnimation } from './net'
 import { animateCargo } from './cargo'
 import { collectOnDeck, deliver, haul } from './deckWork'
+import { operate } from './operate'
 import { hammering } from './hammering'
 
 export interface ActionMotion {
@@ -11,6 +12,7 @@ export interface ActionMotion {
   progress: number
   crossing: number
   salvaging: boolean
+  station?: number
   hauling: boolean
   unload: boolean
   items: number[]
@@ -34,6 +36,7 @@ const equipmentVisible = {
   unload: neither,
   haul: neither,
   build: neither,
+  operate: neither,
 }
 type Action = keyof typeof equipmentVisible
 
@@ -49,6 +52,7 @@ function selectAction(
   if (motion?.unload && motion.progress < 1) return 'unload'
   if (motion?.catchAt && motion.progress < 1) return 'pickup'
   if (motion?.hauling && motion.items.length) return 'haul'
+  if (motion?.station) return 'operate'
   if (building) return 'build'
   return resting ? 'rest' : 'normal'
 }
@@ -105,6 +109,9 @@ export function actionLayer(rig: Rig) {
       case 'pickup':
         collectOnDeck(rig, motion.progress)
         cargo.show(motion, 'pickup')
+        break
+      case 'operate':
+        operate(rig, motion.station!, motion.time)
         break
       case 'haul':
         haul(rig)

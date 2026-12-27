@@ -326,7 +326,11 @@ export function builder(id: number, home: readonly [number, number, number], roo
     }
     if (next) {
       confirmed = duration - (next.arrival - game.ticks)
-      blocked = shortage(next, game.stock) >= 0
+      blocked =
+        shortage(
+          next,
+          [...game.stock, ...(game.extra ?? [])].map((v, i) => v + (next.supplied?.[i] ?? 0)),
+        ) >= 0
     }
     previousTick = game.ticks
     site = next

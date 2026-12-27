@@ -49,7 +49,12 @@ export function colonyPage(s: HudState): Page | undefined {
       ['skip', 'Bỏ qua', 'close', -1],
     ] as const)
       rows.push({ key, title, icon, layout: 'order-grid', active: f.priority === mode })
-    return panel('Vật trôi', 'hook', rows, by ? crew[by.id] : 'Trên biển')
+    return panel(
+      ['Vật trôi', 'Hộp cứu sinh', 'Hòm tiếp tế', 'Kiện tàu buôn'][f.parcel] ?? 'Vật trôi',
+      'hook',
+      rows,
+      by ? crew[by.id] : 'Trên biển',
+    )
   }
 }
 export function colonyIntent(

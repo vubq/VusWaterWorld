@@ -55,18 +55,19 @@ export function createPicker(
       check(o, o.userData.height * 0.4, { type: 'site', key: o.userData.id }),
     )
     people.forEach((p, i) => check(p, 0.5 * entityScale, { type: 'person', person: i }))
-    if (result) return result
     if (pickables.children.length) {
       ray.setFromCamera(ndc, camera)
       const hit = ray.intersectObjects(pickables.children, false)[0]?.object
-      if (hit)
-        return {
-          type: 'building',
-          kind: hit.userData.kind,
-          x: hit.userData.x,
-          z: hit.userData.z,
-        }
+      if (hit) {
+        const { kind, x, z } = hit.userData
+        const building: Pick = { type: 'building', kind, x, z }
+        if (!result) return building
+        // A worker's enlarged tap radius may cover the whole station on a phone.
+        // Compare actual projected centres within their overlapping touch targets.
+        if (kind >= 5) check(hit, 0, building)
+      }
     }
+    if (result) return result
     drifts.forEach((p, i) => check(p, 0.119 * driftScale, { type: 'float', slot: i }))
     return result
   }

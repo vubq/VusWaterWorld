@@ -9,13 +9,17 @@ mod economy;
 mod orders;
 pub use orders::WorkOrder;
 mod lifecycle;
+mod production;
+pub use production::{Production, RECIPES, Recipe};
+mod parcels;
+pub use parcels::PARCELS;
 mod policy;
 pub use policy::Collection;
 mod salvage;
 mod tasks;
 mod voyage;
 mod wellbeing;
-pub use catalog::{BUILDABLE, PROFESSIONS, Profession};
+pub use catalog::{BUILDABLE, PROFESSIONS, Profession, STORAGE_SLOTS, footprint, stack_limit};
 pub use crew::Gear;
 pub use salvage::Float;
 pub use voyage::{Voyage, ZONES};
@@ -24,6 +28,8 @@ pub use balance::Balance;
 pub use construction::Site;
 pub use crew::Person;
 pub use economy::Stock;
+pub const ITEMS: usize = 18;
+pub type Goods = [u16; ITEMS];
 use economy::pay;
 
 #[derive(Deserialize)]
@@ -36,6 +42,27 @@ pub enum Action {
         slot: usize,
         id: u32,
         mode: i8,
+    },
+    Produce {
+        x: i16,
+        z: i16,
+        item: usize,
+        quantity: u16,
+        person: Option<usize>,
+    },
+    AssignProduction {
+        x: i16,
+        z: i16,
+        person: Option<usize>,
+    },
+    PauseProduction {
+        x: i16,
+        z: i16,
+        paused: bool,
+    },
+    CancelProduction {
+        x: i16,
+        z: i16,
     },
     Recall {
         person: usize,
@@ -100,7 +127,9 @@ pub struct Game {
     pub stock: Stock,
     pub people: Vec<Person>,
     #[serde(default)]
-    pub extra: [u16; 6],
+    pub extra: [u16; ITEMS - 6],
+    #[serde(default)]
+    pub production: Vec<Production>,
     #[serde(default)]
     pub gear: Vec<Gear>,
     #[serde(default)]
@@ -110,7 +139,7 @@ pub struct Game {
     #[serde(default)]
     pub drift_seed: u32,
     #[serde(default)]
-    pub drops: Vec<(i16, i16, [u16; 12])>,
+    pub drops: Vec<(i16, i16, Goods)>,
     /// Extra floors and production facilities as (type, x, z).
     pub buildings: Vec<(usize, i16, i16)>,
     #[serde(default)]
@@ -121,7 +150,7 @@ pub struct Game {
     pub voyage: Voyage,
     pub drift: [u32; 12],
     #[serde(default)]
-    pub collection: [Collection; 12],
+    pub collection: [Collection; ITEMS],
     pub collected: u32,
     pub log: Vec<String>,
 }
@@ -130,9 +159,10 @@ impl Default for Game {
         let intro = "Mưa cuối cùng đã tạnh. Ba người sống sót ghép những mảnh gỗ của căn nhà cuối cùng thành một chiếc bè. Không còn đất liền trong tầm mắt.";
         Self {
             ticks: 0,
-            stock: [8, 3, 1, 8, 10, 0],
+            stock: [8, 3, 1, 18, 25, 0],
             people: (0..3).map(Person::new).collect(),
-            extra: [0; 6],
+            extra: [0; ITEMS - 6],
+            production: vec![],
             gear: vec![],
             objects: salvage::initial(),
             serial: 12,
@@ -148,7 +178,7 @@ impl Default for Game {
             zone: 0,
             voyage: Voyage::default(),
             drift: [0; 12],
-            collection: [Collection::Auto; 12],
+            collection: [Collection::Auto; ITEMS],
             collected: 0,
             log: vec![intro.into()],
         }
@@ -159,15 +189,15 @@ impl Game {
     // Keep their floor. Unfinished stations return only what was actually paid.
     fn retire_stations(&mut self) {
         const PRICES: [Stock; 3] = [[6, 2, 3, 0, 0, 0], [5, 3, 1, 0, 0, 0], [8, 2, 4, 0, 0, 0]];
-        let mut refund = [0u16; 12];
-        let mut add = |items: Stock| {
+        let mut refund = [0u16; ITEMS];
+        let mut add = |items: &[u16]| {
             for (n, v) in refund.iter_mut().zip(items) {
                 *n += v
             }
         };
         self.buildings.retain(|&(kind, _, _)| {
             if (1..=3).contains(&kind) {
-                add(PRICES[kind - 1]);
+                add(&PRICES[kind - 1]);
                 false
             } else {
                 true
@@ -175,7 +205,7 @@ impl Game {
         });
         self.sites.retain(|site| {
             if (1..=3).contains(&site.kind) {
-                add(site.order.spent);
+                add(&site.order.spent);
                 false
             } else {
                 true
@@ -200,7 +230,7 @@ impl Game {
         if format < 3 && self.objects.is_empty() {
             self.objects = salvage::initial();
             self.serial = 12;
-            self.extra = [0; 6];
+            self.extra = [0; ITEMS - 6];
             for (id, p) in self.people.iter_mut().enumerate() {
                 let mut next = Person::new(id);
                 next.health = p.health;
@@ -297,7 +327,26 @@ impl Game {
                 }
             }
         }
-        Ok(())
+        // The ledger follows the roster rather than a constant crew size.
+        for credit in self
+            .sites
+            .iter_mut()
+            .map(|s| &mut s.order.credit)
+            .chain(self.production.iter_mut().map(|o| &mut o.credit))
+        {
+            if credit.len() > self.people.len() {
+                return Err("Unknown worker in order");
+            }
+            credit.resize(self.people.len(), 0);
+        }
+        if self
+            .objects
+            .iter()
+            .any(|f| usize::from(f.parcel) > PARCELS.len())
+        {
+            return Err("Unknown parcel");
+        }
+        self.validate_production()
     }
     fn record(&mut self, message: &str) {
         self.log.insert(
@@ -364,6 +413,16 @@ impl Game {
                     self.release(old);
                 }
             }
+            Action::Produce {
+                x,
+                z,
+                item,
+                quantity,
+                person,
+            } => self.produce((x, z), item, quantity, person)?,
+            Action::AssignProduction { x, z, person } => self.assign_production((x, z), person)?,
+            Action::PauseProduction { x, z, paused } => self.pause_production((x, z), paused)?,
+            Action::CancelProduction { x, z } => self.cancel_production((x, z))?,
             Action::Build { kind, x, z } => self.build(kind, x, z, rules)?,
             Action::Staff { x, z, person } => self.staff(x, z, person)?,
             Action::CancelBuild { x, z } => self.cancel_build(x, z)?,

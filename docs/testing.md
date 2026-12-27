@@ -100,3 +100,24 @@ Dùng tài khoản thử cục bộ. Chạm NPC trên bè, xác nhận chỉ hi�
 Cài PostgreSQL 16, bộ công cụ dòng lệnh và `pg_config`. Chạy smoke bằng người dùng thường. Trình chạy tạo thư mục riêng trong /tmp, không lắng nghe TCP, dừng cụm sau thử nghiệm. `accounts` trong [smoke.py](../tests/smoke.py) tạo hai tài khoản tạm, kiểm tra khung không đổi khi chọn, con trỏ ngang, ẩn và hiện mã đúng vị trí, dấu phân nhóm, từ chối mã lạ, chuyển mã cũ, giữ phiên sau reload, đăng xuất, đổi tài khoản khi còn tab cũ và hết hạn. `postgres_account_isolation` kiểm tra CLI trên bảng tạm chỉ tồn tại trong kết nối thử nghiệm.
 
 Để thử khôi phục DEV trên máy triển khai, dùng `sudo /usr/bin/python3 deploy/shared/postgres.py preflight dev /opt/vuswaterworld-dev/current/server`. Lệnh tạo dump rồi kiểm tra trong DB tạm và dọn DB đó. Xem [sao lưu và khôi phục](../deploy/README.md#sao-lưu).
+
+## Lệnh tại trạm trên DEV
+
+Sau `npm run build`, chạy `python tests/smoke_local.py --production` để thử **sản xuất vật tư** trên PostgreSQL dùng một lần ở localhost. Tùy chọn này chỉ chọn bộ kiểm thử [production.py](../tests/production.py), hoàn toàn độc lập máy chủ chính thức. Chạy riêng `python tests/smoke_local.py` cho luồng tổng quát.
+
+- Kiểm thử trình duyệt tạo tài khoản giả lập có hai trạm và vật tư. Dùng con trỏ hoặc chạm chọn trạm 3D, ép tấm, đặt 5 bình, tạm dừng sau bình đầu, tải lại, đổi người, tiếp tục, kiểm đếm và hủy lệnh mới. Thử thêm đặt bàn từ ô mẫu và lắp thật trên PC.
+- [Kiểm thử Rust](../crates/simulation/tests/production.rs) dựng trạm từ nguyên liệu gốc, kiểm tra lưu sau từng bước, vỏ trong túi, hao hụt, cạnh lấy nước, chỗ trống của kho và tranh vật tư. Kiểm tra thêm `tests/models.py` và `tests/avatars.py` khi sửa động tác.
+
+## Sổ tay sinh tồn DEV
+
+- [Phát triển](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien) cần đủ lộ trình, kế hoạch và phân tích, tài liệu kỹ thuật, nhật ký. Đối chiếu quyết định gần nhất, trạng thái, phạm vi áp dụng và liên kết theo hai chiều. Thử tải lại URL sâu, quay lại danh mục, gõ không dấu và tìm cùng tên trong luật DEV và thiết kế.
+- `tests/review.test.mjs` kiểm tra liên kết, ID, tệp nguồn, phụ thuộc vòng, chỉ mục tìm kiếm và lệnh API. `tests/review.py` kiểm tra từ HUD qua bốn mục Phát triển đến vật tư thật và đề xuất trên ba cỡ màn hình. Không đưa dữ liệu riêng hoặc lệnh quản trị vào trang công khai.
+
+`npm run build:review` kết xuất `web/review/rules.json` từ `crates/simulation/examples/handbook.rs` với cấu hình chuẩn, không dùng DB, thông số riêng, trọng số hay tài khoản. Khi sửa luật, tạo lại tệp này cùng thay đổi và kiểm tra `npm run check`. Dữ liệu đề xuất độc lập trong `catalog.ts`. Test trang Luật chơi chọn ván chằng → bàn tháo, thay số cư dân và xem kiện hàng. Dùng `python tests/smoke_local.py --production` để kiểm tra trạm sản xuất trên DB tạm cục bộ.
+
+Chạy `npm run check`, `npm run build`, `npm run build:review`, rồi `python tests/smoke_local.py --review` trong môi trường Playwright. Test xác nhận local trả 404 và ẩn nút mặc định, sau đó giả lập cờ DEV cùng tệp build để kiểm tra mở tab mới từ HUD, tìm kiếm, mở thùng, tra cứu hai chiều và tính chi phí trên PC, dọc, ngang. Kiểm tra HTTPS riêng sau deploy. Thử lại mô hình cung ứng theo [ghi chú thiết kế](design/so-tay.md).
+
+
+### Kiểm tra nguồn thực phẩm
+
+`node scripts/cargo.mjs test --release --locked -p simulation --test game salvage_balance_sweep -- --ignored --nocapture` chạy 64 hạt giống trong 30 ngày. Ngày 27/12/2026, với mặc định sau điều chỉnh, cả 64 nhóm giữ ba thành viên và thu đủ hộp cho giải mã. Tồn kho cuối kỳ trung bình lấy phần nguyên còn 52 khẩu phần, 47 bình, giảm từ 194 và 191 khi mới thêm kiện. Giá trị thấp nhất ghi nhận mỗi 12 bước là 4 và 5. Đây là kịch bản chỉ thu gom, chưa đo bài toán vừa xây vừa sản xuất cho nhóm đông.

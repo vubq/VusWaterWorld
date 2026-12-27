@@ -4,15 +4,46 @@ use serde::Deserialize;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Balance {
-    pub build: Vec<Stock>,
-    pub(crate) build_ticks: Vec<u16>,
+    #[serde(deserialize_with = "read_build")]
+    pub build: Vec<crate::Goods>,
+    pub build_ticks: Vec<u16>,
     pub research: [Stock; 3],
-    pub(crate) drift_tables: [[u16; 12]; crate::ZONES],
+    #[serde(deserialize_with = "read_drift")]
+    pub(crate) drift_tables: [crate::Goods; crate::ZONES],
     pub(crate) respawn_ticks: u32,
-    pub(crate) needs_interval: u32,
+    pub needs_interval: u32,
     pub(crate) work_speed: [u16; 4],
 }
 
+fn read_build<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<crate::Goods>, D::Error> {
+    Vec::<Vec<u16>>::deserialize(d)?
+        .into_iter()
+        .map(|mut row| {
+            if matches!(row.len(), 6 | 15) {
+                row.resize(crate::ITEMS, 0);
+            }
+            row.try_into()
+                .map_err(|_| serde::de::Error::custom("invalid bill width"))
+        })
+        .collect()
+}
+
+fn read_drift<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<[crate::Goods; crate::ZONES], D::Error> {
+    let rows = <[Vec<u16>; crate::ZONES]>::deserialize(d)?;
+    if rows
+        .iter()
+        .any(|r| r.len() != 12 && r.len() != crate::ITEMS)
+    {
+        return Err(serde::de::Error::custom("invalid drift width"));
+    }
+    Ok(rows.map(|r| {
+        let mut row = [0; crate::ITEMS];
+        row[..r.len()].copy_from_slice(&r);
+        row
+    }))
+}
 impl Balance {
     pub fn load(overrides: &str) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         let mut config: toml::Table =
@@ -20,11 +51,20 @@ impl Balance {
         let mut local = toml::from_str::<toml::Table>(overrides)?;
         // Older private balance files may still have the retired travel fee.
         local.remove("travel");
+        for field in ["build", "build_ticks"] {
+            if let Some(rows) = local.get_mut(field).and_then(toml::Value::as_array_mut)
+                && matches!(rows.len(), 5 | 7)
+                && let Some(defaults) = config[field].as_array()
+            {
+                rows.extend_from_slice(&defaults[rows.len()..]);
+            }
+        }
         config.extend(local);
         let result: Self = config.try_into()?;
         if result.drift_tables.iter().any(|row| {
             row.iter().map(|&v| u32::from(v)).sum::<u32>() != 100
                 || row[7] != 0
+                || row[12..=15].iter().any(|&n| n != 0)
                 || row[..6].contains(&0)
         }) || !(1..=4800).contains(&result.respawn_ticks)
             || !(1..=4800).contains(&result.needs_interval)
@@ -37,8 +77,8 @@ impl Balance {
             || result
                 .build
                 .iter()
-                .chain(&result.research)
                 .flatten()
+                .chain(result.research.iter().flatten())
                 .any(|&n| n > 99)
         {
             return Err("Balance outside allowed bounds".into());

@@ -1,0 +1,114 @@
+import { art, symbol } from '../art'
+import { iconUrl } from '../../src/ui/assets/art'
+import { connections, entry, search, shelves, tag, type Result } from './library'
+import './style.css'
+
+const states = new Map(shelves.map((s) => [s.key, { filter: '', offset: 0, query: '' }]))
+const image = (icon: string, proposal = false) =>
+  proposal || !iconUrl(icon) ? art(icon) : '<img src="' + iconUrl(icon) + '" alt="">'
+const badge = (title: string) => '<span class="docTag" data-tag="' + title + '">' + title + '</span>'
+const links = (list: [string, string][]) =>
+  '<div class="docLinks">' +
+  list
+    .map(([path, label]) => '<a href="#' + path + '">' + label + ' ' + symbol('ArrowRight', 16) + '</a>')
+    .join('') +
+  '</div>'
+
+export function development(main: HTMLElement, key: string, id: string) {
+  const shelf = shelves.find((s) => s.key === key) ?? shelves[0]
+  const root = 'phat-trien/' + shelf.key
+  const state = states.get(shelf.key)!
+  let selected = shelf.pages.find((p) => p.id === id)
+  const filters = shelf.filters.length ? ['', ...shelf.filters] : []
+  const base = shelf.pages.map((p) => entry(shelf.key, p))
+  const heading = selected?.title ?? shelf.name
+  document.title = heading + ' · Phát triển · Sổ tay sinh tồn'
+  main.innerHTML = `<div class="docs ${selected ? 'reading' : ''}">
+ <div class="docTabs">${shelves.map((s) => `<a href="#phat-trien/${s.key}" ${s === shelf ? 'aria-current="page"' : ''}>${symbol(s.icon)}${s.name}</a>`).join('')}</div>
+ <div class="docIndex">
+ <div class="docFind">${symbol('Search', 20)}<input id="docSearch" type="search" autocomplete="off" aria-label="Tìm trong toàn bộ Info" placeholder="Tìm trong toàn bộ Info…"><button aria-label="Xóa tìm kiếm" id="docClear">${symbol('X')}</button></div>
+ <div class="docFilters">${filters.map((v) => `<button data-status="${v}">${v || 'Tất cả'}</button>`).join('')}</div>
+ <div class="docSummary" role="status"></div>
+ <div class="docRows"></div></div>
+ <div class="docPage"></div></div>`
+  const box = main.querySelector<HTMLInputElement>('#docSearch')!
+  const rows = main.querySelector<HTMLElement>('.docRows')!
+  const filterBar = main.querySelector<HTMLElement>('.docFilters')!
+  const reader = main.querySelector<HTMLElement>('.docPage')!
+  const reset = main.querySelector<HTMLButtonElement>('#docClear')!
+  function read(row?: Result) {
+    const page = selected ?? shelf.pages.find((p) => root + '/' + p.id === row?.path)
+    if (!page) {
+      reader.innerHTML = `<div class="docEmpty">${symbol('Search', 32)}<h2>${row ? 'Chọn một kết quả' : 'Chưa tìm thấy mục phù hợp'}</h2><p>${row ? 'Mở từng kết quả để xem luật chơi, tài liệu hoặc thiết kế tương ứng.' : 'Thử một từ ngắn hơn hoặc xóa tìm kiếm.'}</p></div>`
+      return
+    }
+    const more = connections(page)
+    reader.innerHTML = `<a class="docReturn" href="#${root}">${symbol('ChevronLeft')} ${shelf.name}</a>
+  <div class="docHeading"><div class="docSeal">${image(page.icon)}</div><div>${badge(tag(page))} ${'date' in page ? '<time>' + page.date + '</time>' : ''}<h2>${page.title}</h2></div></div>
+  <p class="docLead">${page.lead}</p>
+  <div class="docText ${page.id === 'lenh' ? 'docCommands' : ''}">${page.text.map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
+  <div class="docCheck"><h3>${symbol('Shield')} Cách kiểm chứng</h3><p>${page.check}</p></div>
+  ${links(page.links)}
+  ${more.length ? '<h3>Liên kết phát triển</h3>' + links(more) : ''}
+  ${page.sources?.length ? '<details><summary>Tệp đối chiếu trong dự án</summary>' + page.sources.map((f) => '<code>' + f + '</code>').join('') + '</details>' : ''}`
+  }
+  function show(restore = false) {
+    const query = state.query.trim()
+    const results = query ? search(query) : base.filter((r) => !state.filter || r.label === state.filter)
+    filterBar.hidden = !!query || !filters.length
+    reset.hidden = !state.query
+    filterBar
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === state.filter)))
+    main.querySelector('.docSummary')!.textContent = query
+      ? results.length + ' kết quả trong Info'
+      : results.length + ' mục · ' + shelf.intro
+    const current = selected ? root + '/' + selected.id : results[0]?.path
+    rows.innerHTML =
+      results
+        .map(
+          (
+            r,
+          ) => `<a href="#${r.path}" ${r.path === current && r.path.startsWith(root + '/') ? 'aria-current="page"' : ''}>
+  <span class="docPin">${image(r.icon, r.proposal)}</span>
+  <span>${badge(r.label)}<strong>${r.title}</strong></span>${symbol('ChevronRight', 17)}</a>`,
+        )
+        .join('') || '<p>Không có kết quả. Hãy thử từ khác hoặc xóa tìm kiếm.</p>'
+    read(results[0])
+    rows.scrollTop = restore ? state.offset : 0
+    const active = rows.querySelector<HTMLElement>('[aria-current]')
+    if (selected && active && rows.clientHeight) {
+      const diff = active.getBoundingClientRect().top - rows.getBoundingClientRect().top
+      if (diff < 0 || diff + active.offsetHeight > rows.clientHeight)
+        rows.scrollTop += diff - rows.clientHeight / 3
+    }
+  }
+  function update() {
+    state.query = box.value
+    if (selected) {
+      history.replaceState(null, '', '#' + root)
+      selected = undefined
+      main.querySelector('.docs')!.classList.remove('reading')
+      document.title = shelf.name + ' · Phát triển · Sổ tay sinh tồn'
+    }
+    show()
+  }
+  box.value = state.query
+  box.oninput = update
+  reset.onclick = () => {
+    box.value = ''
+    box.focus()
+    update()
+  }
+  filterBar.onclick = (e) => {
+    const b = (e.target as Element).closest('button')
+    if (b) {
+      state.filter = b.dataset.status ?? ''
+      update()
+    }
+  }
+  rows.onscroll = () => {
+    state.offset = rows.scrollTop
+  }
+  show(true)
+}

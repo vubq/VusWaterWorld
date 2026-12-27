@@ -2,6 +2,15 @@
 
 [Trang chính](../README.md) · [Luật chơi](gameplay.md) · [API và bản lưu](api.md) · [Asset](assets.md) · [Lộ trình](roadmap.md)
 
+## Info là tài liệu phát triển chính
+
+Kiểm tra [Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien) trước khi phân tích. Cùng đợt thực hiện, cập nhật các mục tương ứng trong [web/review/development](../web/review/development/). Dữ liệu dùng chung có kiểu TypeScript. Mỗi mục có ID bền vững, liên kết, tiêu chí kiểm chứng và đường dẫn đối chiếu khi cần.
+
+- [Kế hoạch & phân tích](../web/review/development/plans.ts) lưu cả công việc chỉ nhằm đánh giá, quyết định của chủ game, căn cứ, đánh đổi, việc chưa duyệt và kết quả. Dùng `tracks` để liên kết hai chiều với [lộ trình](../web/review/development/roadmap.ts). Quan hệ `needs` là thứ tự kỹ thuật.
+- [Tài liệu kỹ thuật](../web/review/development/guides.ts) gồm quy chuẩn và danh mục lệnh bao phủ kiểu `Action`. [Nhật ký](../web/review/development/history.ts) ghi mốc thay đổi có ý nghĩa với người đọc. Giữ thông tin vận hành riêng trong kho mã.
+- [Tra cứu](../web/review/development/library.ts) lấy danh mục hiện hành từ bản xuất mặc định và TypeScript, tách khỏi thiết kế trong `catalog.ts`. Khi sửa luật, tạo lại `rules.json` bằng `npm run build:review` và đối chiếu lại giải thích ở `handbook.ts`.
+- Thử [luồng Info](testing.md#sổ-tay-sinh-tồn-dev) và báo đường dẫn cụ thể. Xem [quy trình trên Info](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/tai-lieu/quy-trinh).
+
 ## Luồng một thao tác
 
 ```mermaid
@@ -35,7 +44,7 @@ Khi xây sàn, [placement.ts](../web/src/game/placement.ts) hiển thị ô hợ
 - `crates/simulation` chứa trạng thái, chi phí và luật mô phỏng thuần Rust. Một bước là 3 phút trong thế giới. Một ngày đủ 480 bước kéo dài 8 phút ở tốc độ 1×. Hành trình bắt đầu lúc 08 giờ. Thanh tiến độ nghề được đặt lại khi đổi việc, kinh nghiệm từng nghề được giữ.
 - `crates/server` dùng Axum, Tokio và SQLx với PostgreSQL qua Unix socket. [Đăng nhập bằng mã](accounts.md). GET `/api/world` trả trạng thái và bảng chi phí. POST nhận `{revision, action}`. Máy chủ chạy luật rồi cập nhật khi phiên bản lưu trùng khớp. HTTP 409 báo xung đột, HTTP 422 báo lệnh không hợp lệ. Dữ liệu mới được ghi ở lệnh thành công đầu tiên.
 - `web/src/app/` tách kết nối API, hàng đợi lệnh và đồng hồ. Trình duyệt chủ động yêu cầu bước mới khi tab đang hoạt động. Không dùng cơ chế này làm đồng hồ chung cho nhiều người chơi.
-- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự [12 vật tư](materials.md) phải khớp giữa `stock`, `extra`, `cargo` và `goods`. Mỗi ô kho tối đa 99 món cùng loại. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần tăng phiên bản định dạng và chuyển đổi dữ liệu cũ.
+- `web/src/game/types.ts` mô tả hợp đồng dữ liệu. Thứ tự [18 vật tư](materials.md) phải khớp giữa `stock`, `extra`, `cargo` và `goods`. Mỗi ô kho chứa 10 cá, 5 ván chằng dây, 20 bó cành hoặc 99 món cùng loại khác. Trước khi thay đổi thứ tự hoặc kiểu của trường đã lưu, cần tăng phiên bản định dạng và chuyển đổi dữ liệu cũ.
 - `web/src/scene` dựng hình bằng Three.js WebGL2. Các ô sàn dùng chung hình học và vật liệu. Ba nhóm khung, tấm gỗ có vân và dây buộc được cập nhật khi thay đổi bố cục. Bè lấy mẫu sóng tại các ô sàn để tính độ nhô và nghiêng. Nhân vật, công trình, bóng tiếp xúc và ô xem trước đi cùng bè. Camera trực giao giữ hướng nhìn ổn định. Ma trận bóng đổ được lưu theo hệ tọa độ của bè.
 - `web/src/terrain/ocean` dùng bốn sóng Gerstner chung cho shader, bè, mưa và vật trôi. Đường viền bè cập nhật khi bố cục đổi. Vệt bọt trôi theo gió rồi tan dần trên lưới 224×224 cập nhật 15 lần mỗi giây. Vớt đồ và xây sàn tạo sóng lan và nước bắn sau khi máy chủ xác nhận.
 - Phản chiếu dùng ảnh có cạnh dài 384 px, cập nhật khoảng 8 lần mỗi giây và khi thay đổi góc nhìn. Đàn cá 3D dùng một lệnh vẽ vào lớp dưới nước với cạnh dài 768 px. Shader lấy màu và độ sâu từ lớp này để tính khúc xạ và hấp thụ ánh sáng. Vệt sáng dưới nước được mô phỏng bằng hai lớp hoa văn chuyển động. Cường độ lóe sáng, bọt mảnh và mưa thay đổi theo kích thước hiển thị.

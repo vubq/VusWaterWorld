@@ -31,7 +31,8 @@
 | Đứng, đi bình thường, chờ vật tư | Hiện món đang gắn | Tay trống nếu chưa gắn đồ |
 | Nghỉ, bơi thông thường, qua mạn | Ẩn đồ hai tay | [Bơi](../web/src/models/characters/animation/swim.ts), [chống tay và co chân](../web/src/models/characters/animation/boarding.ts) |
 | Bơi vớt vật trôi | Ẩn đồ hai tay | [Giăng và túm lưới](../web/src/models/characters/animation/net.ts) theo độ ngập, gồm lúc bơi về có hàng. Khi gọi về tay trắng, thu lưới ngay |
-| Nhặt sát mạn, vận chuyển vật tư xây dựng, giao hàng | Ẩn đồ hai tay | [Động tác trên sàn](../web/src/models/characters/animation/deckWork.ts) dùng [model hàng](../web/src/models/characters/animation/cargo.ts) lúc nhặt hoặc vận chuyển. Người thu gom lên sàn đi về kho tay không |
+| Nhặt sát mạn, vận chuyển vật tư xây dựng, đầu vào trạm, thành phẩm, giao hàng | Ẩn đồ hai tay | [Động tác trên sàn](../web/src/models/characters/animation/deckWork.ts) dùng [model hàng](../web/src/models/characters/animation/cargo.ts) lúc nhặt hoặc vận chuyển. Người thu gom lên sàn đi về kho tay không |
+| Chế tác hoặc ngưng tụ tại trạm | Ẩn đồ hai tay | [Tì tay, quay trục hoặc canh vòi](../web/src/models/characters/animation/operate.ts) khi có lệnh với đúng thợ đang làm. Cất búa và lưới, khôi phục đồ khi hết động tác |
 | Đang thi công | Ẩn đồ hai tay | Clip nền giữ và siết dây bằng tay. [Búa](../web/src/models/characters/animation/hammering.ts) gắn tay phải ở nhịp gõ cuối chu kỳ, đồng bộ với tốc độ mô phỏng |
 
 ### Thêm động tác hoặc trang bị

@@ -1,9 +1,9 @@
 use crate::{
     Game,
-    catalog::{STORAGE, STORAGE_SLOTS, STORAGE_STACK},
+    catalog::{STORAGE, STORAGE_SLOTS, stack_limit},
 };
 pub type Stock = [u16; 6];
-pub(crate) fn pay(stock: &mut Stock, cost: &Stock) -> Result<(), &'static str> {
+pub(crate) fn pay(stock: &mut [u16], cost: &[u16]) -> Result<(), &'static str> {
     if stock.iter().zip(cost).any(|(a, b)| a < b) {
         return Err("Chưa đủ tài nguyên");
     }
@@ -12,8 +12,8 @@ pub(crate) fn pay(stock: &mut Stock, cost: &Stock) -> Result<(), &'static str> {
     }
     Ok(())
 }
-fn stacks_needed(qty: u16) -> usize {
-    usize::from(qty).div_ceil(usize::from(STORAGE_STACK))
+fn stacks_needed(k: usize, qty: u16) -> usize {
+    usize::from(qty).div_ceil(usize::from(stack_limit(k)))
 }
 impl Game {
     // Recover overflow when a depot slot opens. No new loot or XP.
@@ -50,25 +50,33 @@ impl Game {
         self.stock
             .iter()
             .chain(&self.extra)
-            .map(|&n| stacks_needed(n))
+            .enumerate()
+            .map(|(k, &n)| stacks_needed(k, n))
             .sum()
     }
     pub fn room_for(&self, k: usize) -> u16 {
-        self.room_for_after(k, &[0; 12])
+        self.room_for_after(k, &[0; crate::ITEMS])
     }
-    pub fn room_for_after(&self, k: usize, pending: &[u16; 12]) -> u16 {
+    pub fn room_for_after(&self, k: usize, pending: &crate::Goods) -> u16 {
+        let reserved = self.reserved_outputs();
         let mut used = 0usize;
         for (j, &p) in pending.iter().enumerate() {
-            used += stacks_needed(self.qty(j).saturating_add(p));
+            used += stacks_needed(j, self.qty(j).saturating_add(p).saturating_add(reserved[j]));
         }
-        let q = self.qty(k).saturating_add(pending[k]);
-        let rem = q % STORAGE_STACK;
-        let partial = if rem == 0 { 0 } else { STORAGE_STACK - rem };
+        let q = self
+            .qty(k)
+            .saturating_add(pending[k])
+            .saturating_add(reserved[k]);
+        let rem = q % stack_limit(k);
+        let partial = if rem == 0 { 0 } else { stack_limit(k) - rem };
         let free_slots = self.storage_slots().saturating_sub(used);
         let extra = free_slots
-            .saturating_mul(usize::from(STORAGE_STACK))
+            .saturating_mul(usize::from(stack_limit(k)))
             .min(usize::from(u16::MAX)) as u16;
         partial.saturating_add(extra)
+    }
+    pub(crate) fn goods(&self) -> crate::Goods {
+        std::array::from_fn(|k| self.qty(k))
     }
     pub fn qty(&self, k: usize) -> u16 {
         if k < 6 {

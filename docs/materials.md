@@ -1,29 +1,49 @@
 # Vật tư sau Đại Hồng Thủy · DEV
 
+**Đang chạy** được mô tả dưới đây. **Đề xuất mới để duyệt** có [sổ tay DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/) và [phân tích](design/so-tay.md), độc lập với ID, công thức hiện hành và các thử nghiệm trong `design/economy/`. Khi thiết kế tiếp, ưu tiên quy tắc mới về kiện kín. Chỉ lấy các món bên trong, không vận chuyển hoặc tháo vỏ thùng.
+
 ![Mười hai model trong game và biểu tượng HUD tương ứng](materials.png)
 
-Mỗi vật trôi là một món. Nhìn hình trên mặt nước, trong lưới hoặc trên ô hành trang đều nhận ra cùng một món. Chạm ô trong **Vùng biển** để xem chi tiết. Mở bảng này không làm đổi vật đang trôi hay dừng đồng hồ.
+Mỗi vật rời hoặc liên kết là một món. Kiện kín là điểm lấy hàng ngoài biển. Nhìn hình trên mặt nước, trong lưới hoặc trên ô hành trang đều nhận ra cùng một món. Chạm ô trong **Vùng biển** để xem chi tiết. Mở bảng này không làm đổi vật đang trôi hay dừng đồng hồ.
 
 ## Nguồn và công dụng hiện tại
 
-ID 0–5 nằm trong `stock`. ID 6–11 nằm trong `extra`. Cột mã dùng cho [CLI DEV](dev-admin.md) và khóa model `props/<mã>`. Tất cả các vùng đều có đủ nguyên liệu cho sàn, kho, ăn uống và giải mã.
+ID 0–5 nằm trong `stock`. ID 6–17 nằm trong `extra`. Cột mã dùng cho [CLI DEV](dev-admin.md) và khóa model `props/<mã>`. Tất cả các vùng đều có đủ nguyên liệu cho sàn, kho, ăn uống và giải mã.
 
 | ID | Món | Mã | Nguồn | Dùng ngay |
 | --- | --- | --- | --- | --- |
-| 0 | Ván tàu | `plank` | Gỗ còn sơn từ xác tàu, mọi vùng | Sàn, kho, giải mã |
-| 1 | Dây dù | `cord` | Cuộn dây nhẹ buộc gọn, mọi vùng | Sàn, kho |
-| 2 | Can nhôm | `can` | Can kín còn không khí, mọi vùng | Giải mã |
-| 3 | Lương khô | `ration` | Gói cứu sinh kín, mọi vùng | Ăn hồi 50 độ no, tối đa 100 |
-| 4 | Bình nước | `canteen` | Bình nước ngọt còn niêm và khoảng khí, mọi vùng | Uống hồi 34 điểm nước, tối đa 100, trả 1 bình rỗng |
+| 0 | Ván tàu | `plank` | Gỗ còn sơn từ xác tàu, mọi vùng | Sàn, kho, bàn, nồi, bó nhiên liệu, giải mã |
+| 1 | Dây dù | `cord` | Cuộn dây nhẹ buộc gọn, mọi vùng | Sàn, kho, bàn, nồi |
+| 2 | Can nhôm | `can` | Can kín còn không khí, mọi vùng | Bàn, nồi, ép tấm nhôm, giải mã |
+| 3 | Khẩu phần | `ration` | Gói kín mọi vùng hoặc cá đã nấu | Ăn hồi 50 độ no, tối đa 100 |
+| 4 | Bình nước | `canteen` | Bình nước ngọt còn niêm và khoảng khí, mọi vùng. Cũng có thể nạp lại ở nồi | Uống hồi 34 điểm nước, tối đa 100, trả 1 bình rỗng |
 | 5 | Hộp dữ liệu | `recorder` | Thiết bị ghi tín hiệu có vỏ nổi, mọi vùng | Giải mã |
 | 6 | Ống tre | `bamboo` | Đốt còn mắt kín ở Biển Lặng, Rừng Chìm, Vườn Rong | Dự trữ |
-| 7 | Bình rỗng | `empty` | Chỉ thu lại sau khi uống, chiếm chỗ trong túi tới khi trả kho | Dự trữ |
+| 7 | Bình rỗng | `empty` | Chỉ thu lại sau khi uống, chiếm chỗ trong túi tới khi trả kho | Nạp nước ở nồi |
 | 8 | Phao xốp | `foam` | Phao lưới cá ở Biển Lặng, Eo Thép | Dự trữ |
 | 9 | Rong bẹ | `kelp` | Bẹ có túi khí ở Rừng Chìm, Vườn Rong, Rạn Hồng | Dự trữ |
-| 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Dự trữ |
+| 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Tước thành dây |
 | 11 | Đá bọt | `pumice` | Đá núi lửa xốp ở Rạn Hồng | Dự trữ |
+| 12 | Tấm nhôm | `sheet` | Bàn ghép tay, không trôi | Nắp nồi, uốn ống |
+| 13 | Ống ngưng | `coil` | Bàn ghép tay, không trôi | Dẫn hơi ở nồi |
+| 14 | Bó nhiên liệu | `fuel` | Bàn ghép hoặc bàn tháo dỡ | Cấp nhiệt cho một mẻ |
+| 15 | Cá tươi | `fish` | Câu ở mạn, mọi vùng | Nấu thành khẩu phần |
+| 16 | Ván chằng dây | `lashed` | Gỗ nhẹ còn dây buộc, mọi vùng | Tháo cả gỗ và dây |
+| 17 | Bó cành khô | `twig` | Cành rỗng mắc vào nhau, mọi vùng | Bó làm nhiên liệu |
 
-Ván mới có 8 ván tàu, 3 dây dù, 1 can nhôm, 8 gói lương khô và 10 bình nước trong kho. Sàn dùng 4 ván và 1 dây. [Kho cấp 1](depot.jpg) dùng 10 ván và 4 dây. NPC dựng khung gỗ, lợp ván và chằng dây dù trong 40 công xây kho. Giải mã tín hiệu dùng 2 ván, 1 can và 3 hộp dữ liệu. Xem [luật sinh tồn và thi công](gameplay.md). Hàng dự trữ chưa có lệnh chế tạo.
+Kho khởi đầu có 8 ván tàu, 3 dây dù, 1 can nhôm, 18 khẩu phần và 25 bình nước. Sàn dùng 4 ván và 1 dây. [Kho cấp 1](depot.jpg) dùng 10 ván và 4 dây. NPC dựng khung gỗ, lợp ván và chằng dây dù trong 40 công xây kho. Giải mã tín hiệu dùng 2 ván, 1 can và 3 hộp dữ liệu. Xem [luật sinh tồn và thi công](gameplay.md). Hàng dự trữ chưa có lệnh chế tạo.
+
+Từng ô kho chứa tối đa 10 cá, 5 ván chằng, 20 bó cành hoặc 99 món cùng loại khác. Trong túi, các món mới xếp lần lượt 3, 2, 4 và có tải mỗi đơn vị 1, 3, 1.
+
+### Kiện kín đang chạy
+
+Ba loại có khoang kín giữ khí, gặp được ở cả năm vùng. Mở tại biển bằng nghề Thu gom. Mỗi lượt vớt lấy một đơn vị vừa túi, không có đầu ra là vỏ kiện. [Rust](../crates/simulation/src/parcels.rs) rút các loại khác nhau rồi thêm ngẫu nhiên số lượng vào các loại đã rút. Chỉ rút khi sinh, giữ phần dư khi đổi người và tải lại. Hết hàng hoặc trôi quá đuôi mới nhường vị trí.
+
+| Điểm lấy hàng | Số loại | Tổng đơn vị | Nguồn hàng |
+| --- | ---: | ---: | --- |
+| Hộp cứu sinh | 2 | 2–3 | Dây, khẩu phần, nước |
+| Hòm tiếp tế | 3 | 3–5 | Như hộp cứu sinh, thêm ván và can |
+| Kiện tàu buôn | 4 | 4–7 | Như hòm tiếp tế, thêm hộp dữ liệu |
 
 ## Khoảng cách trên mặt biển
 
@@ -36,10 +56,46 @@ Ván mới có 8 ván tàu, 3 dây dù, 1 can nhôm, 8 gói lương khô và 10 
 - [Cấu hình Rust](../config/balance/default.toml) giữ bảng nguồn theo ID vùng và ID món. [Thu gom](../crates/simulation/src/salvage.rs) bố trí lượt đầu từ mảnh vỡ gần bè, sau đó xáo từng nhóm 100 lần sinh. Cùng mã vật và hạt giống cho cùng vị trí trong nhóm. Khi đổi vùng, áp bảng của vùng hiện tại cho lần sinh tiếp theo, giữ nguyên món cũ đến khi được vớt hoặc trôi qua. Hạt giống vật tư được lưu riêng với hải lưu.
 - Bảng vùng chỉ trả các ID được phép sinh. Không hiện tỉ lệ, độ hiếm hay dự báo, kể cả sau giải mã. Mỗi chuyến tối đa 3 món. Món đã vớt nhường chỗ sau 48 bước theo cấu hình chuẩn. Món bị bỏ lỡ nhường chỗ sau 6 bước. Món tiếp theo có ID mới, đến từ trước mũi bè và không kế thừa ưu tiên hay người nhận việc.
 - Vận tốc tương đối theo +X là 30–34 cm/bước, có thể chậm theo vật phía trước để giữ khoảng cách tâm 110 cm. Vượt mép sau của sàn hoàn thành 1,5 ô thì hết hạn vớt. Lúc này chỉ bỏ mục tiêu, giữ nguyên số đồ đã nằm trong lưới và kho.
-- Khi thêm món, ghi rõ nguồn, vùng, lý do nổi, chi phí cơ hội của ô kho, đầu ra dùng vào đâu và trường hợp thiếu nguyên liệu. Đối chiếu [danh mục](../web/src/game/materials.ts), [model](../web/src/models/props/salvage/), [icon](../web/src/ui/assets/icons/), kho, túi và CLI. Không đổi thứ tự ID đã phát hành. Nếu mở rộng mảng, kiểm tra chuyển đổi trên bản sao DB. Công thức xây và nghiên cứu hiện chỉ nhận ID 0–5. Cần mở rộng cả chi phí, vận chuyển, tiêu hao, hoàn vật tư, HUD và kiểm thử trước khi dùng ID khác.
+- Khi thêm món, ghi rõ nguồn, vùng, lý do nổi, chi phí cơ hội của ô kho, đầu ra dùng vào đâu và trường hợp thiếu nguyên liệu. Đối chiếu [danh mục](../web/src/game/materials.ts), [model](../web/src/models/props/salvage/), [icon](../web/src/ui/assets/icons/), kho, túi và CLI. Không đổi thứ tự ID đã phát hành. Nếu mở rộng mảng, kiểm tra chuyển đổi trên bản sao DB. Xây dựng chấp nhận ID 0–17. Nghiên cứu dùng ID 0–5. Vật tư chế tác không tham gia bảng trôi hay lệnh thu gom.
 - Chạy [kiểm thử](testing.md) trên nhiều hạt giống. Đo ngày thiếu nước, thức ăn, thời điểm đủ nguyên liệu, thời điểm kho đầy và số món chưa có công dụng. Kho đầy vẫn cần người chơi xây thêm kho.
 
+## Chế tác và ngưng tụ trên DEV
+
+| Thành phẩm | Đầu vào cho một mẻ | Nơi làm · nghề | Công cơ bản | Tổng gốc riêng cho mẻ |
+| --- | --- | --- | ---: | --- |
+| Bàn ghép tay | 6 ván + 2 dây + 1 can | Sàn trống 2×1 · Xây dựng | 28 | 6 ván + 2 dây + 1 can |
+| Tấm nhôm | 1 can | Ngàm bàn · Chế tác | 6 | 1 can |
+| Ống ngưng | 1 tấm nhôm | Trục uốn trên bàn · Chế tác | 10 | 1 can, 16 công gồm ép |
+| Bó nhiên liệu | 1 ván | Bàn ghép · Chế tác | 6 | 1 ván |
+| Nồi ngưng tụ | 3 ván + 2 dây + 2 can + 1 tấm + 1 ống | Sàn trống 2×1 cạnh biển · Xây dựng | 34 | 3 ván + 2 dây + 4 can, 56 công gồm chế tác |
+| n bình nước, n từ 1 đến 3 | 1 bó + n bình rỗng + nước biển từ mạn | Nồi · Bếp nước | 8 × n | 1 ván + n vỏ, 6 + 8 × n công gồm chẻ |
+
+Các mẫu mở sẵn. Dụng cụ là bộ phận của trạm, không cần trang bị. Một mẻ chỉ cho thành phẩm trong bảng, không sinh phụ phẩm. Vỏ quay lại sau khi uống. Tổng cho **hai trạm và 3 bình đầu tiên** trên sàn sẵn có là **10 ván + 4 dây + 5 can + 3 vỏ**, **114 công** chưa tính đi lại và tay nghề. Kho ban đầu còn thiếu 2 ván, 1 dây và 4 can nếu chưa dùng gì khác. Ưu tiên can khi có dịp. Không cần đợi một vùng cụ thể.
+
+Ví dụ 5 bình cần 2 bó và 5 vỏ. NPC nhận đủ đầu vào của mẻ đầu, làm 3 bình, giao kho rồi mới nhận đầu vào cho 2 bình còn lại. Nếu chỉ có 1 vỏ, hãy chọn 1 bình để có nước sớm. Giá nhiên liệu mỗi bình thấp nhất khi dùng đủ mẻ.
+
+## Thức ăn và tháo dỡ trên DEV
+
+| Mẫu / sản phẩm | Đầu vào gốc | Nơi làm · nghề | Công cơ bản |
+| --- | --- | --- | ---: |
+| Giá câu | 2 ván + 1 dây | 1 ô sát mạn · Xây dựng | 16 |
+| Bếp kín | 2 ván + 1 can | 1 ô · Xây dựng | 18 |
+| Bàn tháo dỡ | 4 ván + 2 dây | 2×1 · Xây dựng | 24 |
+| 1 cá | Mồi gỗ dùng lại trên giá | Giá câu · Thu gom | 26 |
+| 1 ván và 1 dây | 1 ván chằng dây | Bàn tháo dỡ · Chế tác | 8 |
+| 1 dây | 1 vải buồm | Bàn tháo dỡ · Chế tác | 12 |
+| 1 bó nhiên liệu | 1 bó cành | Bàn tháo dỡ · Chế tác | 5 |
+| 1–2 khẩu phần | 1 bó nhiên liệu + 1–2 cá | Bếp kín · Bếp nước | 9 mỗi cá |
+
+Hai phần đầu tính từ đầu cần 8 ván, 3 dây, 1 can, 1 bó cành. Tổng 58 công dựng + 52 câu + 5 bó + 18 nấu = 133 công, chưa tính đi lại. Mẻ sau với trạm có sẵn mất 75 công và một bó cành, hoặc 76 công và một ván nếu dùng bàn ghép. Không phải chờ một vùng cụ thể.
+
+## Thu hồi kim loại · phương án chưa triển khai
+
+[Xem chuỗi tháo dỡ, rèn, cán, trục vớt và cơ điện](design/economy/kim-loai.md). Đề xuất tận dụng cả phần nổi và chi tiết nặng gắn trên đó. Có bảng quy gốc, mô phỏng nguồn và ước tính thời gian theo số người. Ván chằng dây là mẫu liên kết đầu tiên. Chưa đưa quặng hoặc chuỗi luyện thép vào game.
+
 ## Ví dụ đề xuất cho lần thiết kế tới
+
+[Báo cáo kinh tế sinh tồn](design/economy/README.md) và [danh mục định lượng](design/economy/danh-muc.md) phân tích đường chế tạo, quy đổi vật tư gốc và chi phí mỗi mẻ. Phương án thử trong báo cáo dùng can nguyên làm bầu hứng, gập và buộc mép vải để dựng được giàn trước khi có kim, sau đó xử lý nước mưa ở bếp. Các phương án này đang chờ duyệt.
 
 **Giàn hứng mưa** mới là đề xuất. Chưa có thời tiết tạo sản lượng, dụng cụ, trạm hay lệnh sản xuất này trong game.
 

@@ -8,7 +8,9 @@ pub struct Float {
     pub speed: i16,
     pub equipment: Option<usize>,
     pub priority: i8,
-    pub goods: [u16; 12],
+    #[serde(default)]
+    pub parcel: u8,
+    pub goods: crate::Goods,
 }
 // The raft passes terrain at 39 cm/tick. Floating goods travel a little
 // slower than the surface (35 cm/tick), with the same current on both sides.
@@ -61,7 +63,7 @@ impl Balance {
 
 // Shuffle each group of 100 consecutive spawns. Rebuild the requested prefix
 // from the saved salt and ID, so reloads and batch sizes cannot reroll an item.
-fn shuffled_ticket(index: u32, seed: u32) -> u16 {
+pub(crate) fn shuffled_ticket(index: u32, seed: u32) -> u16 {
     let mut state = (seed ^ (index / 100).wrapping_mul(0x9e3779b9)).max(1);
     let mut tickets: [u16; 100] = std::array::from_fn(|i| i as u16);
     let end = (index % 100) as usize;
@@ -85,8 +87,9 @@ pub fn initial() -> Vec<Float> {
             z: (315 + (i % 3) as i16 * 72) * if i % 2 == 0 { 1 } else { -1 },
             speed: drift_speed(i + 1),
             priority: 0,
+            parcel: 0,
             equipment: None,
-            goods: [0; 12],
+            goods: [0; crate::ITEMS],
         })
         .collect()
 }
@@ -163,9 +166,9 @@ impl Game {
             let min = edge[slot % 2] * 100 + 96;
             // A pre-net save may still show an unclaimed mixed crate. Keep its
             // identity, priority and one visible resource. Never edit owned cargo.
-            if f.goods.iter().map(|&v| u32::from(v)).sum::<u32>() > 1 {
+            if f.parcel == 0 && f.goods.iter().map(|&v| u32::from(v)).sum::<u32>() > 1 {
                 let k = f.goods.iter().position(|&n| n > 0).unwrap();
-                f.goods = [0; 12];
+                f.goods = [0; crate::ITEMS];
                 f.goods[k] = 1;
             }
             // Upgrade the old 5–9 cm/tick drift in place. Preserve the ID,
@@ -173,7 +176,7 @@ impl Game {
             if (5..=9).contains(&f.speed) {
                 f.speed = drift_speed(f.id);
             }
-            let spawn = f.goods == [0; 12];
+            let spawn = f.goods == [0; crate::ITEMS];
             if spawn {
                 let first = f.id <= 12;
                 self.serial += 1;
@@ -181,8 +184,10 @@ impl Game {
                 f.priority = 0;
                 let seed = f.id.wrapping_mul(2654435761).rotate_left(13);
                 f.equipment = None;
-                f.goods = [0; 12];
-                f.goods[rules.material(self.zone, slot, f.id, self.drift_seed)] = 1;
+                f.goods = [0; crate::ITEMS];
+                if !f.roll_parcel(self.drift_seed) {
+                    f.goods[rules.material(self.zone, slot, f.id, self.drift_seed)] = 1;
+                }
                 if !first {
                     f.x = bow * 100 - 370 - (seed % 170) as i16;
                 }
@@ -223,6 +228,7 @@ impl Game {
                 // Claims and priority never keep a missed object afloat.
                 // Retain its last position and velocity for the trailing wake.
                 f.goods.fill(0);
+                f.parcel = 0;
                 f.priority = 0;
                 f.equipment = None;
                 self.drift[slot] = self.ticks + MISSED_DELAY;
@@ -282,6 +288,7 @@ impl Game {
         }
         let limit = self.salvage_limit();
         let pending = self.incoming(true);
+        let reserved = self.reserved_outputs();
         let mut busy = [false; 2];
         for other in &self.people {
             if let Some(slot) = other.target {
@@ -304,12 +311,12 @@ impl Game {
                 {
                     return None;
                 }
-                let k = f.goods.iter().position(|&v| v > 0)?;
-                let count = self.qty(k).saturating_add(pending[k]);
+                let k = self.pickup(p, f, &pending, &reserved)?;
+                let count = self
+                    .qty(k)
+                    .saturating_add(pending[k])
+                    .saturating_add(reserved[k]);
                 let rule = self.collection[k];
-                if !rule.allows(count) || !p.can_add(k) || self.room_for_after(k, &pending) == 0 {
-                    return None;
-                }
                 let (d, walk, start) = if p.swimming {
                     let d = distance(p.water, (f.x, f.z));
                     if p.water.1.signum() != f.z.signum()
@@ -487,26 +494,24 @@ impl Game {
             p.reason = "Bơi đón vật tư".into();
             return;
         }
-        let Some(k) = f.goods.iter().position(|&n| n > 0) else {
+        let Some(k) = self.pickup(p, f, &self.incoming(false), &self.reserved_outputs()) else {
             self.release(i);
             return;
         };
-        let count = self.qty(k).saturating_add(self.incoming(false)[k]);
-        if !self.collection[k].allows(count)
-            || !p.can_add(k)
-            || self.room_for_after(k, &p.cargo) == 0
-        {
-            self.release(i);
-            return;
+        let parcel = f.parcel != 0;
+        self.objects[slot].goods[k] -= 1;
+        if self.objects[slot].goods.iter().all(|&n| n == 0) {
+            self.objects[slot].parcel = 0;
+            self.objects[slot].speed = 0;
+            self.objects[slot].priority = 0;
+            self.drift[slot] = self.ticks + rules.respawn_ticks;
         }
-        self.objects[slot].goods[k] = 0;
-        self.objects[slot].speed = 0;
-        self.objects[slot].priority = 0;
-        self.drift[slot] = self.ticks + rules.respawn_ticks;
         let p = &mut self.people[i];
         p.cargo[k] += 1;
         p.packages += 1;
-        p.reason = if p.swimming {
+        p.reason = if parcel {
+            "Lấy hàng trong kiện"
+        } else if p.swimming {
             "Vơ vào lưới"
         } else {
             "Vớt sát mạn"
@@ -550,7 +555,7 @@ mod tests {
         assert_eq!(game.objects[10].x, -710);
         game.tide(&rules);
         assert_eq!(game.objects[10].x, -680);
-        game.objects[10].goods = [0; 12];
+        game.objects[10].goods = [0; crate::ITEMS];
         game.tide(&rules);
         assert_eq!(game.objects[8].x, -540);
         assert!(game.objects[10].x <= -650);
@@ -591,7 +596,7 @@ mod tests {
         }
         assert!(game.objects[0].x > 500);
         assert_eq!(game.objects[0].priority, 0);
-        assert_eq!(game.objects[0].goods, [0; 12]);
+        assert_eq!(game.objects[0].goods, [0; crate::ITEMS]);
         assert_eq!(game.people[0].target, None);
         assert!(game.people[0].returning);
         assert_eq!(game.people[0].cargo[2], 1);
@@ -682,7 +687,7 @@ mod tests {
         for zone in 0..crate::ZONES {
             for seed in [0, 1, 0x4813a38f, u32::MAX] {
                 for batch in 0..10 {
-                    let mut counts = [0u16; 12];
+                    let mut counts = [0u16; crate::ITEMS];
                     for i in 0..100 {
                         let id = 25 + 100 * batch + i;
                         counts[rules.material(zone, 0, id, seed)] += 1;

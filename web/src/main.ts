@@ -39,7 +39,7 @@ async function start() {
       if (!hit) ui?.selectNpc(null)
       else if (hit.type === 'site') ui?.handle('site' + hit.key)
       else if (hit.type === 'person') ui?.selectNpc(hit.person, world.locate(hit.person))
-      else if (hit.type === 'building') ui?.handle('depot' + siteKey(hit))
+      else if (hit.type === 'building') ui?.handle((hit.kind === 4 ? 'depot' : 'station') + siteKey(hit))
       else if (hit.type === 'float') ui?.handle('float' + hit.slot)
       else void send(hit)
     },

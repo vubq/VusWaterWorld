@@ -1,3 +1,4 @@
+import { inGroup, plans } from '../../game/buildCatalog'
 import { places, structures, techs } from '../../game/catalog'
 import { canAfford } from '../../game/placement'
 import { percent, siteKey } from '../../game/sites'
@@ -8,11 +9,11 @@ import { colonyPage } from './colony'
 import { depotInventory, items, icons } from '../../game/inventory'
 import { workStatus, cellName } from './worksite'
 
-const buildingIcons = ['floor', '', '', '', 'storage']
 const technologyIcons = ['', '', 'science']
 const titles: Record<string, [string, string]> = {
   build: ['Xây dựng', 'build'],
   bag: ['Kho đồ', 'bag'],
+  station: ['Sản xuất', 'crafting'],
   depot: ['Kho đồ', 'bag'],
   team: ['Thành viên', 'team'],
   science: ['Nghiên cứu', 'science'],
@@ -44,24 +45,27 @@ function costChips(g: Game, cost: number[]): Chip[] {
   )
 }
 
-function build({ g, setup }: HudState): Page {
-  const rows: Row[] = setup.buildable.map((i) => ({
-    title: structures[i],
-    key: 'plan' + i,
-    icon: buildingIcons[i],
-    layout: 'build-grid',
-  }))
+function build({ g, setup, buildGroup }: HudState): Page {
+  const rows: Row[] = setup.buildable
+    .filter((i) => inGroup(i, buildGroup))
+    .map((i) => ({
+      title: structures[i],
+      key: 'plan' + i,
+      icon: plans[i]?.icon ?? 'build',
+      layout: 'build-grid',
+    }))
   while (rows.length % 4) rows.push({ title: '', layout: 'build-grid' })
-  if (g.sites.length) {
-    for (const s of g.sites)
+  const sites = g.sites.filter((site) => inGroup(site.kind, buildGroup))
+  if (sites.length) {
+    for (const s of sites)
       rows.push({
-        title: g.sites.length > 1 ? cellName(s) : structures[s.kind],
+        title: sites.length > 1 ? cellName(s) : structures[s.kind],
         layout: 'site-grid',
         cell: [s.x, s.z],
         active: s.priority === 2,
         detail: workStatus(s, g),
         key: 'site' + siteKey(s),
-        icon: buildingIcons[s.kind],
+        icon: plans[s.kind]?.icon ?? 'build',
         value: percent(s) + '%',
         progress: percent(s),
       })
@@ -129,7 +133,7 @@ function region({ g, setup }: HudState): Page {
   return card('region', rows)
 }
 
-function settings({ sound, volume }: HudState): Page {
+function settings({ sound, volume, setup }: HudState): Page {
   return card(
     'settings',
     [
@@ -150,6 +154,9 @@ function settings({ sound, volume }: HudState): Page {
         disabled: !sound,
       },
 
+      ...(setup.review
+        ? [{ title: 'Sổ tay sinh tồn', icon: 'map', key: 'review', value: 'DEV ↗' }]
+        : []),
       {
         title: 'Trên biển',
         keepNext: true,
@@ -219,6 +226,7 @@ function end({ g }: HudState): Page {
 const pages: Record<string, (state: HudState, compact: boolean) => Page> = {
   build,
   bag,
+  station: () => card('station', []),
   depot: () => card('depot', []),
   science,
   region,

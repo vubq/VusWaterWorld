@@ -44,6 +44,7 @@ export interface Gear {
   pinned: boolean
 }
 export interface CargoFloat {
+  parcel: number
   id: number
   x: number
   z: number
@@ -70,7 +71,33 @@ export interface Site {
 }
 export type CollectionRule =
   { mode: 'auto' | 'stop' | 'always' } | { mode: 'reserve' | 'limit'; amount: number }
+export interface Recipe {
+  station: number
+  skill: number
+  item: number
+  input: number | null
+  unit: number | null
+  byproduct: number | null
+  batch: number
+  work: number
+}
+export interface Production {
+  x: number
+  z: number
+  recipe: Recipe
+  quantity: number
+  completed: number
+  assigned: number | null
+  worker: number | null
+  delivery: number | null
+  paused: boolean
+  loaded: boolean
+  supplied: number[]
+  tray: number
+  work: number
+}
 export interface Game {
+  production: Production[]
   collection: CollectionRule[]
   sites: Site[]
   ticks: number
@@ -100,13 +127,19 @@ export interface Snapshot {
   revision: number
 }
 export interface Setup extends Snapshot {
+  review: boolean
   professions: { id: number; name: string; icon: string; talents: string[]; benefits: string[] }[]
+  recipes: Recipe[]
   buildable: number[]
   build: number[][]
   research: number[][]
   drift_items: number[][]
 }
 export type Action =
+  | { type: 'produce'; x: number; z: number; item: number; quantity: number; person: number | null }
+  | { type: 'assign_production'; x: number; z: number; person: number | null }
+  | { type: 'pause_production'; x: number; z: number; paused: boolean }
+  | { type: 'cancel_production'; x: number; z: number }
   | { type: 'tick'; steps: number }
   | { type: 'target'; slot: number; id: number; mode: number }
   | { type: 'recall'; person: number }

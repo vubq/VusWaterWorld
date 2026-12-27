@@ -1,3 +1,4 @@
+import { buildFilters, filterKeys, filterHeight, emptyGroup } from './buildFilters'
 import { regionBanner } from '../assets/regionBanner'
 import { planSlot } from './buildPlan'
 import { goodsTile, planTile, siteTile } from './cargoTiles'
@@ -92,7 +93,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     pad = w < 360 ? 12 : 16,
     compact = safe.h < 390,
     head = compact ? 50 : 54,
-    top = head + (compact ? 6 : 10)
+    building = s.panel === 'build',
+    top = head + (building ? filterHeight : 0) + (compact ? 6 : 10)
   const p = page(s, compact)
   f.frame.page = p
   const rowW = w - 2 * pad,
@@ -103,6 +105,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     bagPageMax = Infinity
 
   const rows = p.rows
+  if (building && !rows.length) bands.push({ y: 0, h: (rowW - 3 * (compact ? 5 : 8)) / 4 })
   for (let i = 0; i < rows.length;) {
     const row = rows[i]
     if (row.kind === 'seascape') {
@@ -246,6 +249,8 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     tabs.push('back')
     p.icon = 'back'
   }
+  const paintFilters = building ? buildFilters(f, x, y, w, pad, head) : undefined
+  if (building) tabs.push(...filterKeys)
   const policies = s.panel === 'bag'
   if (policies) {
     f.hit('policies', 'Quy tắc thu gom', x + w - 101, y + head / 2 - 20, 46, 44)
@@ -295,6 +300,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       f.state('close'),
       f.state('back'),
       f.state('policies'),
+      building ? [s.buildGroup, f.states(filterKeys)] : null,
       capacity,
     ],
     (c) => {
@@ -302,6 +308,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
       const chipW = p.headerChip ? chipWidth(p.headerChip, 24, 12) : 0
       const chipX = w - (closable ? 57 : 15) - chipW - (policies ? 45 : 0)
       heading(c, w, head, p.icon ?? 'map', p.title, chipX - 69, redraw)
+      paintFilters?.(c)
       if (policies) {
         const state = f.state('policies'),
           cy = head / 2 + 2
@@ -331,7 +338,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
     { x, y: y + bodyY, w, h: h - bodyY - footerH },
     [
       s.panel,
-      s.panel === 'build' ? [s.g.buildings, s.g.sites.map((site) => [site.x, site.z])] : null,
+      building ? [s.buildGroup, s.g.buildings, s.g.sites.map((site) => [site.x, site.z])] : null,
       visible,
       compact,
       off,
@@ -349,6 +356,7 @@ export function modal(f: PaperFrame, safe: Rect, side: boolean, left: number) {
 
       c.translate(inset, top * (1 - scale))
       c.scale(scale, scale)
+      if (building && !rows.length) emptyGroup(c, f, w, top, end - off)
       for (const e of visible) {
         const ry = top + e.y - off,
           r = e.row

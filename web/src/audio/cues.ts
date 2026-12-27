@@ -2,6 +2,10 @@ import type { Action } from '../game/types'
 
 // Only committed, player-driven actions produce a cue.
 const cues = {
+  produce: 'assignment',
+  assign_production: 'assignment',
+  pause_production: 'assignment',
+  cancel_production: 'assignment',
   target: 'salvage',
   build: 'construction',
   recall: 'assignment',

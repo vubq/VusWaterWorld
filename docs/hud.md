@@ -38,13 +38,15 @@ Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi
 | --- | --- |
 | <img src="build.png" width="235" alt="Bốn ô lõm trong bảng Xây dựng, ô đầu có hình sàn bè"> | <img src="plan.png" width="235" alt="Chi tiết sàn bè với hình, gỗ, dây, số có và cần, nút Đặt xây"> |
 
+**Lọc mẫu xây.** [Hàng tab cố định](build-filters.png) có Tất cả, Kết cấu (nhà cửa và sàn), Thiết bị (trạm và máy), Trang trí. Dùng icon kèm nhãn ngắn. Tab chọn có nền xanh và vạch đồng. Giữ 4 nút trên mọi trang, cả màn dọc và ngang. Đổi nhóm đưa về trang đầu trong khung, lọc cả công trường. Đóng chi tiết trở lại đúng tab và ô. Nhóm chưa có mẫu hiện trạng thái trống, không có lệnh giả. Ghi nhớ nhóm trong phiên chơi. Khi có mẫu mới, gán một nhóm và icon trong [buildCatalog.ts](../web/src/game/buildCatalog.ts). Chỉ dùng mẫu có trong danh sách do Rust cho phép.
+
 **Xây dựng.** Chạm hình sàn → xem công dụng, cách đặt, nguyên liệu **Có / Cần** → **Đặt xây** → ngắm và chọn ô hợp lệ. Mở hình, đọc, đóng hoặc hủy ngắm đều giữ nguyên kho. Thiếu nguyên liệu vẫn được lập kế hoạch theo luật hiện tại. Hết vị trí thì khóa nút và ghi lý do. Tách công trường đã đặt khỏi lưới mẫu. Dùng sơ đồ ô, tiến độ và chân dung thợ để điều phối. Chi phí dự toán và vật tư đã lắp phải phân biệt rõ.
 
 **Kho tổng, túi, vật trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống một bình nước trả lại một bình rỗng. Dùng cùng [biểu tượng vật tư](materials.md) khi hiển thị món trong chi phí, trên thanh tài nguyên và ở Vùng biển. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
 
 **Vùng biển.** Nút hình sóng và phím M mở minh họa, tên, mô tả ngắn của vùng hiện tại và các ô vật tư có thể trôi đến. Chạm ô để xem tên, công dụng và vùng. Đóng chi tiết trở lại đúng lưới. Không hiển thị tỉ lệ, độ hiếm, mũi tên, số lượng, lộ trình, số chặng, thời gian còn lại hoặc vùng sắp tới. Không xếp thứ tự theo tần suất. Khi đổi vùng, cập nhật tại chỗ. Nghiên cứu không làm thay đổi thông tin trên bảng này.
 
-**Khi có xưởng sản xuất.** Dùng lưới hình thành phẩm → chọn công thức → chỉnh số lượng bằng − / + → xem vật tư, đầu ra và thời gian → duyệt lệnh. Hàng đợi dùng ô sản phẩm có số và vòng tiến độ. Chạm ô để chỉnh lệnh đó. Đây là mẫu thiết kế cho công trình được duyệt sau này.
+**Bàn ghép tay và Nồi ngưng tụ.** Chạm model → chọn ô hình thành phẩm → chỉnh số lượng bằng − / + → xem vật tư, số công và chọn chân dung hoặc Tự chọn → duyệt lệnh. Mở lại ô đang làm để đổi người, theo dõi thanh tiến độ, tạm dừng hoặc tiếp tục. Các ô khác khóa đến khi trạm trống. Hủy phải qua xác nhận, đóng khung không hủy lệnh. Chỉ hiển thị các ô chế tác ở trạm phù hợp.
 
 ## Khung nhân vật RPG
 
@@ -72,7 +74,7 @@ Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi
 
 ### Cấp, thay đồ và cây kỹ năng khi được triển khai
 
-**Giới hạn hiện nay.** DEV có hai nghề thu gom và xây dựng, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.
+**Giới hạn hiện nay.** DEV có bốn nghề thu gom, xây dựng, chế tác và bếp nước, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.
 
 - **Lên cấp.** Cấp nhân vật và thanh XP chung ở cạnh tên. Cấp nghề và XP nghề ở nhánh nghề. Hạng bẩm sinh có huy hiệu riêng. Khi còn điểm, đánh dấu nhỏ ở tab liên quan. Chạm dấu cộng trên thuộc tính để xem giá trị sau nâng và số điểm còn lại, cho sửa trước khi áp dụng. Không bật cửa sổ ép phân điểm khi đang điều quân.
 - **Thay đồ.** Chọn ô trên người → hiện lưới món phù hợp. Hoặc chọn món trong túi → chỉ ra ô đích. Cửa sổ so sánh cho thấy món đang mặc và món mới, chỉ số thay đổi bằng dấu +/−, hình xem thử và nơi nhận món cũ. Nút **Mặc**, **Đổi** hoặc **Tháo** phải nêu đúng kết quả. Khi thay ba lô, xem số ô và tải sau đổi. Chặn tháo nếu hàng không còn chỗ, chỉ rõ số ô cần giải phóng.
@@ -80,6 +82,8 @@ Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi
 - **Tính cách và trạng thái.** Dùng huy hiệu hoặc biểu cảm cạnh chân dung. Mở huy hiệu để biết tác động lên công việc, nguyên nhân và thời lượng nếu có. Gộp cảnh báo trùng nguyên nhân. Giữ các phép tính và tiểu sử trong lớp chi tiết.
 
 ## Cửa sổ, phản hồi và thiết bị
+
+Trên DEV, Cài đặt có nút mở [Sổ tay sinh tồn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/) ở tab riêng. Máy chủ quyết định hiển thị qua `review`. Luật chơi ghi rõ cấu hình mặc định DEV. Các trang thiết kế và dự toán được đánh dấu riêng. Sổ dùng ô hình, liên kết chi tiết và công cụ ước lượng cục bộ. Không gửi lệnh vào game. Không công khai trọng số trong HUD vùng biển.
 
 1. **Lớp mở sau nhận thao tác trước.** Cửa sổ con nằm cạnh, trên hoặc phủ khung cha tùy khoảng trống. Làm dịu khung cha khi cần. Chặn bấm xuyên, vuốt trang bên dưới và chọn nhầm vật trên biển. Giữ cụm tốc độ hoạt động ở vị trí riêng. Mở bảng không tự dừng thời gian. Dữ liệu vẫn thay đổi khi người chơi xem chi tiết.
 2. **Quay lại có đích rõ.** Với chi tiết vật phẩm và mẫu xây, ×, chạm ngoài hoặc Esc chỉ đóng lớp trên. Khôi phục người, tab, trang và tiêu điểm bàn phím nếu ô còn tồn tại. Nếu ô đã mất, chọn điểm an toàn trong khung cha. Mũi tên ở góc về nơi vừa chọn. Trên khung chính nhân vật, × về bè. Lệnh hủy có hậu quả phải tách khỏi nút đóng cửa sổ.

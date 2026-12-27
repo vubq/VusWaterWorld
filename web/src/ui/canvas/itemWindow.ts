@@ -50,11 +50,11 @@ function details(s: HudState, layer: ItemWindow) {
   return {
     title: 'Kho đồ',
     n,
-    summary: n ? 'Trong ô  ' + n + ' / ' + storageStackLimit : 'Ô đã trống',
+    summary: n ? 'Trong ô  ' + n + ' / ' + storageStackLimit(k) : 'Ô đã trống',
     note: [
       slots > 1 ? 'Tổng kho  ×' + total + ' (' + slots + ' ô)' : '',
       extra ? 'Bãi tạm  ×' + extra : '',
-      used ? 'Đã chuyển đi xây  ×' + used : '',
+      used ? 'Đã chuyển đến trạm hoặc công trường  ×' + used : '',
     ]
       .filter(Boolean)
       .join('   ·   '),

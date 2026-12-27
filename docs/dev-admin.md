@@ -23,7 +23,7 @@ npm run dev:admin -- time set-day 100
 npm run dev:admin -- snapshot restore before-build
 ```
 
-- Kho có [12 mã vật tư](materials.md) theo thứ tự `plank cord can ration canteen recorder bamboo empty foam kelp sailcloth pumice`. `give` cộng tới sức chứa còn lại, `take` trừ tới 0, `set` đặt chính xác trong giới hạn kho. Mỗi ô tối đa 99 món.
+- Kho có [18 mã vật tư](materials.md) theo thứ tự `plank cord can ration canteen recorder bamboo empty foam kelp sailcloth pumice sheet coil fuel fish lashed twig`. `give` cộng tới sức chứa còn lại, `take` trừ tới 0, `set` đặt chính xác trong giới hạn kho. Mỗi ô tối đa 99 món, riêng cá 10, ván chằng 5, bó cành 20. Không có mã vỏ kiện.
 - `unlock signal` giải mã tín hiệu. Hai nâng cấp máy cũ đã gỡ.
 - `person` nhận `minh an hai`, chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.

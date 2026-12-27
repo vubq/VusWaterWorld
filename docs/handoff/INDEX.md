@@ -4,6 +4,13 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-27-92` | `done` | `b8e2948` + thay đổi DEV | Info là tài liệu chính, lộ trình, phân tích, quy chuẩn, tìm kiếm và nghĩa vụ cập nhật của AI | [2026-12-27-92-info-development.md](sessions/2026-12-27-92-info-development.md) |
+| `2026-12-27-91` | `done` | `b8e2948` + thay đổi DEV | Luật chơi trong Info, 3 trạm, 3 cỡ kiện, JSON 9 và cân bằng nguồn nổi | [2026-12-27-91-gameplay.md](sessions/2026-12-27-91-gameplay.md) |
+| `2026-12-27-90` | `done` | `b8e2948` + thay đổi DEV | Vườn bè, đất, giống, 6 kiện mới và tính nguồn gỗ trên Info DEV | [2026-12-27-90-farm.md](sessions/2026-12-27-90-farm.md) |
+| `2026-12-27-89` | `done` | `b8e2948` + thay đổi DEV | Sổ thiết kế DEV, 11 loại kiện kín, chuỗi xây dựng và thử cung ứng | [2026-12-27-89-review.md](sessions/2026-12-27-89-review.md) |
+| `2026-12-27-88` | `done` | `b8e2948` + thay đổi DEV | Lọc nhóm Xây dựng, đo 384 lượt thu gom, thiết kế kim loại và triển khai HUD DEV | [2026-12-27-88-build-filters.md](sessions/2026-12-27-88-build-filters.md) |
+| `2026-12-27-87` | `done` | `b8e2948` + thay đổi DEV | Bàn ghép tay, nồi ngưng tụ, hai nghề, giao hàng theo mẻ, JSON 8 và deploy DEV | [2026-12-27-87-production-orders.md](sessions/2026-12-27-87-production-orders.md) |
+| `2026-12-27-86` | `done` | `b8e2948` + tài liệu chưa commit | Chốt PostgreSQL và đăng nhập, đo 640 lượt, thiết kế công trình, vật tư và trang bị | [2026-12-27-86-economy.md](sessions/2026-12-27-86-economy.md) |
 | `2026-12-27-85` | `done` | `d32fbcc` + thay đổi DEV | Ô nhập mã, con trỏ ngang, bỏ nút sao chép và viền khi chạm | [2026-12-27-85-code-field.md](sessions/2026-12-27-85-code-field.md) |
 | `2026-12-27-84` | `done` | `d32fbcc` + thay đổi DEV | Đẩy mốc màn mở, PostgreSQL, đăng nhập bằng mã, phiên và 27 tài khoản | [2026-12-27-84-accounts.md](sessions/2026-12-27-84-accounts.md) |
 | `2026-12-27-83` | `done` | `36daa7d` + thay đổi DEV | Đổi tên game, vẽ màn mở hải trình, ổn định font trước khi vào ván, triển khai DEV | [2026-12-27-83-embark.md](sessions/2026-12-27-83-embark.md) |

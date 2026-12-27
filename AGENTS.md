@@ -6,6 +6,13 @@
 2. Chỉ đọc **duy nhất 1 tệp phiên gần nhất** được trỏ trong `STATE.md` nếu cần chi tiết kỹ thuật hoặc cần làm tiếp việc đang dở. Không đọc hàng loạt thư mục `docs/handoff/sessions/`; khi cần tra lịch sử cũ, xem [docs/handoff/INDEX.md](docs/handoff/INDEX.md) hoặc tìm theo từ khóa.
 3. Chỉ mở thêm đúng tài liệu chuyên môn liên quan tới nhiệm vụ hiện tại (`docs/world.md`, `docs/hud.md`, `docs/crew-design.md`, `docs/development.md`, `docs/assets.md`, `docs/api.md`, `docs/gameplay.md`, `docs/testing.md`, `deploy/README.md`).
 
+## Info là tài liệu phát triển chính (bắt buộc với mọi AI)
+
+- Sau STATE, trước khi phân tích, lập kế hoạch hay làm việc, kiểm tra [Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien), nhất là kế hoạch, lộ trình, luật và mục liên quan. Đối chiếu nguồn trong `web/review/` với mã dev. Nếu trang chưa truy cập được, dựng bản local bằng `npm run build:review` và kiểm tra tại `/test/info/`.
+- Ghi mọi kế hoạch, kết luận phân tích và phương án phát triển vào [Kế hoạch & phân tích](web/review/development/plans.ts), kể cả khi chỉ được yêu cầu phân tích. Ghi ngày, căn cứ, lựa chọn và đánh đổi, kiến nghị, điểm chờ duyệt, thứ tự làm, cách kiểm chứng và kết quả. Cập nhật mục liên quan nếu đã có. Liên kết với [lộ trình](web/review/development/roadmap.ts). Giữ ID ổn định.
+- Cập nhật Info ngay trong đợt làm việc, khi thay đổi phạm vi và khi kết thúc. Đồng bộ luật chơi, thiết kế, [quy chuẩn](web/review/development/guides.ts) và [nhật ký](web/review/development/history.ts) theo phần bị ảnh hưởng. Chỉ ghi đã có khi kiểm chứng được. Tách đề xuất, quyết định đã duyệt, phần còn thiếu và trạng thái phát hành. Không chỉ ghi trong chat, Markdown hay log phiên.
+- Kiểm tra build, liên kết và nội dung trang thực tế, báo đường dẫn mục đã bổ sung cùng trạng thái triển khai. Giữ Info chỉ đọc trên DEV. Không công khai dữ liệu riêng, mã truy cập, cấu hình nhạy cảm, trọng số thật hoặc nhật ký nội bộ. Các tài liệu kỹ thuật gốc và log phiên vẫn phải cập nhật theo quy định.
+
 ## Quy tắc ghi log phiên và báo cáo (bắt buộc sau khi sửa dự án)
 
 - **Ghi log chi tiết theo từng phiên**: mỗi phiên có thay đổi mã nguồn, tài liệu hoặc cấu hình phải ghi một tệp riêng tại `docs/handoff/sessions/YYYY-MM-DD-NN-<slug>.md` theo [docs/handoff/TEMPLATE.md](docs/handoff/TEMPLATE.md) (nêu rõ mục tiêu, các tệp đã tạo/sửa/xóa, quyết định kỹ thuật, lệnh kiểm thử cùng kết quả thực tế, và phần còn dở).
@@ -18,7 +25,7 @@
 
 - Chỉ phát triển trên `dev`. Mặc định commit, push và deploy đều là DEV. Giữ `main` làm mốc cũ. Không sửa trực tiếp trên `production`.
 - Chỉ chuyển phiên bản cụ thể từ dev sang production khi chủ dự án yêu cầu rõ. Deploy production cũng cần yêu cầu rõ. Không tự động merge hoặc deploy theo push. Sau thao tác trở về dev. Xem [quy trình](docs/release.md).
-- Hai bản cùng chức năng và giao diện. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng tài khoản. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
+- Hai bản cùng chức năng và giao diện chơi. Ngoại lệ được duyệt là đường dẫn sổ tra cứu thiết kế và nút mở trong Cài đặt dành riêng cho DEV. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng tài khoản. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
 - Giữ [DB và backup](docs/environments.md) độc lập. Không sao chép dữ liệu DEV sang production. Trước khi thay schema/JSON phải kiểm tra migration và dữ liệu cũ trên bản sao. Không ghi mã đăng nhập hoặc token phiên vào log.
 
 ## Quy ước dự án
@@ -60,8 +67,11 @@
 
 ## Khi đề xuất công trình, dụng cụ, trang bị, công nghệ hoặc vật tư
 
+- Các giai đoạn chỉ phục vụ phát triển dự án. Thế giới vô tận có thể cho gặp mọi nguồn từ đầu. Xét dụng cụ, con người, năng lực vận chuyển và điều kiện thực tế. Không khóa theo ngày, chương hay cốt truyện. Dự liệu chuyển từ bơi vớt sang lưới, tời và máy để giải phóng lao động.
+- Đọc [đề xuất nguồn nổi](docs/design/so-tay.md) khi phát triển các chuỗi này. Đưa thêm phương án và đánh đổi để chủ game duyệt trước khi thay luật. Không đồng bộ dữ liệu từ sổ tay vào game tự động.
+
 - Đọc [vật tư và chuỗi chế tạo](docs/materials.md). Mỗi ý tưởng phải kèm công thức định lượng, công dụng, cách kiếm từng đầu vào và tổng số nguyên liệu gốc. Phân biệt rõ luật đã có với phương án đề xuất.
-- Chỉ cho vớt trực tiếp món có lý do nổi hợp lý, nêu vùng xuất hiện. Mỗi vật trôi đúng một đơn vị. Vật nặng, linh kiện và thành phẩm có thể thu qua tháo dỡ, tái sử dụng, ghép hoặc chế tạo nhiều bước. Nêu đầu vào, đầu ra, phụ phẩm, trạm, dụng cụ, nghề, thời gian và điều kiện mở từng bước. Kiểm tra người chơi có đường kiếm dụng cụ đầu tiên, tránh vòng phụ thuộc và kẹt vì trôi ngẫu nhiên.
+- Chỉ cho vớt trực tiếp món có lý do nổi hợp lý, nêu vùng xuất hiện. Mỗi vật thường hoặc vật liên kết đúng một đơn vị. Kiện kín là điểm lấy hàng tại biển, tuyệt đối không thu vỏ hoặc đưa cả thùng vào kho. Mỗi cỡ và loại có bảng hàng riêng, rút nhiều loại và số lượng một lần, giữ phần dư khi đổi người, ngắt việc hoặc tải lại. Vật nặng, linh kiện và thành phẩm có thể thu qua tháo dỡ, tái sử dụng, ghép hoặc chế tạo nhiều bước. Nêu đầu vào, đầu ra, phụ phẩm, trạm, dụng cụ, nghề, thời gian và điều kiện mở từng bước. Kiểm tra người chơi có đường kiếm dụng cụ đầu tiên, tránh vòng phụ thuộc và kẹt vì trôi ngẫu nhiên.
 - Người chơi đặt số lượng, NPC thực hiện, trừ dần theo tiến độ. Giữ tỉ lệ và trọng số ở máy chủ. Giao diện vùng biển chỉ có thông tin vùng và ô hình vật tư mở chi tiết. Chưa duyệt cơ chế thì không thêm lệnh hay công dụng giả vào HUD.
 
 ## Khi cần tạo ảnh mới cho game

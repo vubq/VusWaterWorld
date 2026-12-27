@@ -8,7 +8,7 @@ export function workStatus(site: Site, g: Game) {
   if (site.worker === null) {
     const k = shortage(
       site,
-      g.stock.map((n, i) => n + site.supplied[i]),
+      [...g.stock, ...g.extra].map((n, i) => n + site.supplied[i]),
     )
     return k >= 0 ? 'Chờ ' + units[k] : 'Đang phân công'
   }
@@ -16,7 +16,7 @@ export function workStatus(site: Site, g: Game) {
   if (g.ticks < site.arrival) return crew[site.worker] + ' đang đến'
   const missing = shortage(
     site,
-    g.stock.map((n, i) => n + site.supplied[i]),
+    [...g.stock, ...g.extra].map((n, i) => n + site.supplied[i]),
   )
   return missing >= 0
     ? 'Chờ ' + units[missing].toLowerCase()

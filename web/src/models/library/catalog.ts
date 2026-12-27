@@ -9,6 +9,11 @@ export const buildingIds = [
   'buildings/net',
   'buildings/workbench',
   'buildings/storage',
+  'buildings/crafting',
+  'buildings/still',
+  'buildings/rod',
+  'buildings/stove',
+  'buildings/split',
 ] as const
 export const characterIds = ['characters/minh', 'characters/an', 'characters/hai'] as const
 export const salvageIds = materials.map(([key]) => `props/${key}` as const)

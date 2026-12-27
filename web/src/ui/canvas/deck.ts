@@ -1,4 +1,5 @@
 import { buildWindow } from './buildPlan'
+import { stationPanel, recipeWindow } from './production'
 import { orderWindow } from './orderWindow'
 import { itemWindow } from './itemWindow'
 import { contextualHint, delivery } from './feedback'
@@ -98,6 +99,7 @@ export function deck(
     const top = side ? t : t + hh + 6
     if (s.panel === 'team' || s.panel === 'character')
       character(f, { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 })
+    else if (s.panel === 'station') stationPanel(f, { x: left, y: top, w: r - left, h: b - top }, side)
     else if (s.panel === 'depot') depotPanel(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     else modal(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     if (s.panel === 'end') return f.frame
@@ -149,6 +151,7 @@ export function deck(
     const bounds = { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 }
     if (layer?.kind === 'build') buildWindow(f, bounds, layer)
     else if (layer?.kind === 'item') itemWindow(f, bounds, layer)
+    else if (layer?.kind === 'recipe') recipeWindow(f, bounds, layer)
     else if (layer) orderWindow(f, bounds, layer)
     else contextualHint(f, safe)
     return f.frame
@@ -286,7 +289,13 @@ export function deck(
           ? 'Chọn ô xanh cạnh bè'
           : s.placing === 4
             ? 'Chọn 4 ô sàn (2×2)'
-            : 'Chọn vị trí đặt',
+            : s.placing === 6
+              ? 'Chọn 2 ô sát biển'
+              : s.placing === 7
+                ? 'Chọn 1 ô sát biển'
+                : s.placing === 8
+                  ? 'Chọn 1 ô sàn'
+                  : 'Chọn 2 ô sàn ngang',
         cw / 2,
         25,
         16,

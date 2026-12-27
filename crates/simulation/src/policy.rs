@@ -58,6 +58,9 @@ impl Game {
         // Explicit site orders survive a change to automatic job selection.
         if level == 0
             && ((skill == SALVAGE && p.target.is_some())
+                || self.production.iter().any(|o| {
+                    o.recipe.skill == skill && o.worker == Some(i) && o.assigned != Some(i)
+                })
                 || (skill == CONSTRUCTION
                     && self
                         .sites
@@ -71,16 +74,11 @@ impl Game {
 
     // Count only goods headed to the depot. Personal rations and construction
     // deliveries do not occupy a quota. Claims reserve a unit before pickup.
-    pub(crate) fn incoming(&self, claims: bool) -> [u16; 12] {
-        let mut pending = [0u16; 12];
+    pub(crate) fn incoming(&self, claims: bool) -> crate::Goods {
+        let mut pending = [0u16; crate::ITEMS];
         for p in &self.people {
-            if p.haul.is_none() {
+            if p.haul.is_none() && !self.production.iter().any(|o| o.delivery == Some(p.id)) {
                 for (n, &qty) in pending.iter_mut().zip(&p.cargo) {
-                    *n = n.saturating_add(qty);
-                }
-            }
-            if claims && let Some(slot) = p.target {
-                for (n, &qty) in pending.iter_mut().zip(&self.objects[slot].goods) {
                     *n = n.saturating_add(qty);
                 }
             }
@@ -88,6 +86,16 @@ impl Game {
         for (_, _, goods) in &self.drops {
             for (n, &qty) in pending.iter_mut().zip(goods) {
                 *n = n.saturating_add(qty);
+            }
+        }
+        if claims {
+            let held = self.reserved_outputs();
+            for p in &self.people {
+                if let Some(slot) = p.target
+                    && let Some(k) = self.pickup(p, &self.objects[slot], &pending, &held)
+                {
+                    pending[k] = pending[k].saturating_add(1);
+                }
             }
         }
         pending
@@ -107,7 +115,10 @@ impl Game {
             return Err("Quy tắc thu gom không hợp lệ");
         }
         self.collection[item] = rule;
-        let mut incoming = self.qty(item).saturating_add(self.incoming(false)[item]);
+        let mut incoming = self
+            .qty(item)
+            .saturating_add(self.incoming(false)[item])
+            .saturating_add(self.reserved_outputs()[item]);
         for i in 0..self.people.len() {
             if let Some(slot) = self.people[i].target
                 && self.objects[slot].goods[item] > 0

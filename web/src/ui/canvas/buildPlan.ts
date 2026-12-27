@@ -1,4 +1,4 @@
-import { storageSlotsPerDepot, storageStackLimit, structures, units } from '../../game/catalog'
+import { storageSlotsPerDepot, structures, units } from '../../game/catalog'
 import { availableCells } from '../../game/placement'
 import { icons } from '../../game/inventory'
 import { floorPlan } from '../assets/floorPlan'
@@ -29,7 +29,9 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
   const name = structures[kind]
   const icon = base.frame.page?.rows.find((r) => r.key === layer.returnFocus)?.icon ?? 'build'
   const free = availableCells(g.buildings, kind, g.sites).length
-  const costs = setup.build[kind].flatMap((need, i) => (need ? [{ i, need, have: g.stock[i] }] : []))
+  const costs = setup.build[kind].flatMap((need, i) =>
+    need ? [{ i, need, have: [...g.stock, ...g.extra][i] }] : [],
+  )
   const label = free ? 'Đặt xây' : 'Hết vị trí đặt'
   const rows = Math.max(1, Math.ceil(costs.length / 3))
   const height = Math.min(safe.h, 266 + (rows - 1) * 48)
@@ -54,8 +56,16 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
         kind === 0
           ? 'Mở rộng bè thêm 1 ô.'
           : kind === 4
-            ? 'Kho cấp 1 · +' + storageSlotsPerDepot + ' ô (' + storageStackLimit + '/ô).'
-            : name,
+            ? 'Kho cấp 1 · +' + storageSlotsPerDepot + ' ô.'
+            : kind === 5
+              ? 'Ép, uốn nhôm và chẻ gỗ.'
+              : kind === 7
+                ? 'Câu cá tươi theo lệnh.'
+                : kind === 8
+                  ? 'Nấu cá thành khẩu phần.'
+                  : kind === 9
+                    ? 'Tách ván, bện dây, bó cành.'
+                    : 'Đun nước biển thành nước uống.',
         left,
         cy - 11,
         16,
@@ -70,7 +80,13 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
           ? 'Đặt sát một cạnh sàn.'
           : kind === 4
             ? 'Đặt trên 4 ô sàn trống (2×2).'
-            : 'Đặt trên sàn bè.',
+            : kind === 6
+              ? '2 ô sát biển · Cần bàn ghép.'
+              : kind === 7
+                ? '1 ô trống sát mặt biển.'
+                : kind === 8
+                  ? 'Đặt trên 1 ô sàn trống.'
+                  : 'Đặt trên 2 ô sàn ngang.',
         left,
         cy + 11,
         14,

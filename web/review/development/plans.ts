@@ -1,0 +1,277 @@
+import type { Leaf } from './roadmap.ts'
+
+// Newest first. Keep the ID stable so the owner can bookmark a decision.
+export type Plan = Leaf & {
+  date: string
+  status: 'Đang làm' | 'Chờ duyệt' | 'Đã chốt' | 'Đã kiểm chứng' | 'Để sau'
+  tracks: string[]
+}
+export const plans: Plan[] = [
+  {
+    id: 'info',
+    date: '2026-12-27',
+    status: 'Đã chốt',
+    tracks: [],
+    icon: 'plans',
+    title: 'Info là tài liệu phát triển chính',
+    lead: 'Mỗi yêu cầu, kể cả chỉ phân tích hoặc lập kế hoạch, đều cần có kết quả tra được ngay trong Info. Các đường dẫn của từng mục dùng được khi tải lại hoặc gửi cho người khác.',
+    text: [
+      [
+        'Trước khi làm',
+        'Đọc lộ trình, kế hoạch và luật liên quan. So với mã trên dev và kiểm tra bản Info đang chạy. Ghi nhận sai lệch, phần đã làm và quyết định còn mở.',
+      ],
+      [
+        'Khi phân tích',
+        'Tạo hoặc cập nhật một mục có ngày, trạng thái và liên kết lộ trình. Nêu vấn đề, dữ liệu, lựa chọn, đánh đổi, đề xuất, thứ tự thực hiện và tiêu chí kiểm tra. Ghi rõ điều chủ game đã duyệt.',
+      ],
+      [
+        'Khi triển khai',
+        'Cập nhật luật, bảng thiết kế, quy chuẩn và nhật ký cùng thay đổi. Đổi trạng thái theo kết quả thật. Ghi lại phần còn thiếu và cách kiểm tra lại. Giữ đường dẫn cũ khi bổ sung kết quả.',
+      ],
+      [
+        'Ranh giới công khai',
+        'Chỉ xuất bản tài liệu dùng chung. Tách thông tin vận hành riêng, dữ liệu tài khoản, bí mật truy cập và nhật ký nội bộ. Trang tra cứu chỉ đọc, không tự áp thiết kế vào game.',
+      ],
+    ],
+    check:
+      'Mở đường dẫn từ DEV trên PC và điện thoại. Tìm bằng từ khóa, đối chiếu liên kết, tải lại chi tiết và kiểm tra game không cấp quyền truy cập trang khi tắt chế độ DEV.',
+    links: [
+      ['phat-trien/tai-lieu/quy-trinh', 'Quy trình cập nhật'],
+      ['phat-trien/nhat-ky', 'Nhật ký thay đổi'],
+    ],
+    sources: ['AGENTS.md', 'web/review/development/plans.ts', 'web/review/development/roadmap.ts'],
+  },
+  {
+    id: 'hau-can',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['kien', 'luoi', 'be'],
+    icon: 'net',
+    title: 'Nên thử gì sau vòng sinh tồn?',
+    lead: 'Ưu tiên đề xuất là thử hậu cần và lưới mạn trên quy mô nhỏ trước khi tăng số dân hoặc thêm nhiều loại hàng nặng.',
+    text: [
+      [
+        'Điểm nghẽn',
+        'Một người ở lại bè. Hai người còn lại vừa phải bơi vừa phải cấp vật tư cho trạm. Thêm nhiều hàng nổi có thể tăng số món bị bỏ lỡ mà không tăng hàng giao về.',
+      ],
+      [
+        'Hai lựa chọn',
+        'Mở rộng bảng hàng trước sẽ tăng độ đa dạng nhưng khó tách nguyên nhân tắc kho. Thử lưới trước giúp đo công được giải phóng, đổi lại cần giải quyết tranh chấp giữa lưới và người bơi.',
+      ],
+      [
+        'Thứ tự thử',
+        'Đo lượt giao và công bơi ở cùng hạt giống. Thử một lưới với giới hạn chứa, giao NPC dỡ hàng. Đo lại khi kho đầy, hai lưới liền nhau và người nhận hàng đổi ca. Sau đó thử nẹp kim loại, tời và nâng sàn.',
+      ],
+      [
+        'Cần duyệt',
+        'Chọn giới hạn chứa và cách dỡ lưới. Có cho nhiều người phối hợp kéo hàng nặng trước khi làm được tời? Chưa thêm lệnh hay thay đổi công thức DEV.',
+      ],
+    ],
+    check:
+      'So lượng hàng thực nhập, phút lao động tiết kiệm, thời gian thiếu nước và số vật trôi mất. Đối chiếu từng ID để phát hiện trùng hàng.',
+    links: [
+      ['cong-trinh/scoop', 'Thiết kế lưới'],
+      ['cong-trinh/winch', 'Thiết kế tời'],
+      ['gameplay/bien', 'Luật thu gom'],
+    ],
+    sources: ['docs/design/so-tay.md'],
+  },
+  {
+    id: 'sinh-ton',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton', 'thi-cong'],
+    icon: 'stove',
+    title: 'Cá, nước và nhiên liệu dùng chung',
+    lead: 'Thử nghiệm DEV với 64 nhóm ba người trong 30 ngày, chỉ thu gom tự động. Không ghi nhận người mất. Trung bình còn 52 khẩu phần và 47 bình.',
+    text: [
+      [
+        'Đo lại trên DEV ngày 27.12.2026',
+        'Trung bình mỗi nhóm thu 2.624 món. Tồn kho thấp nhất quan sát được là 4 khẩu phần và 5 bình, lấy mẫu mỗi 12 bước. Cả 64 nhóm từng gom đủ hộp dữ liệu cho nghiên cứu.',
+      ],
+      [
+        'Ý nghĩa',
+        'Thử nghiệm kiểm tra khả năng sống nhờ vật trôi trong điều kiện mặc định. Chưa chứng minh người chơi có động lực tự sản xuất hoặc đủ nuôi dân số lớn.',
+      ],
+      [
+        'Lựa chọn hiện tại',
+        'Giá câu, bếp và bàn tháo cần tổng 8 ván, 3 dây, 1 can và 58 công. Dựng cả ba sẽ dùng hết vật liệu xây ban đầu. Dựng bàn ghép trước có thể mở đường làm nước sớm hơn.',
+      ],
+      [
+        'Phép thử kế tiếp',
+        'Giữ cùng vùng và hạt giống khi so nhóm chỉ gom, nhóm lo nước trước và nhóm lo cá trước. Đo ngày thiếu đầu vào, thời gian chờ và lượng nhiên liệu mất cho mẻ lẻ.',
+      ],
+    ],
+    check:
+      'Kiểm tra mẻ một và hai cá, một đến ba bình. So chênh lệch tồn kho với lượng đã dùng và phần trên đường về. Đo lại trước khi điều chỉnh nguồn nổi.',
+    links: [
+      ['gameplay/tram/7', 'Giá câu'],
+      ['gameplay/tram/6', 'Nồi ngưng tụ'],
+      ['gameplay/du-tru', 'Ước tính nhu cầu'],
+    ],
+    sources: ['docs/materials.md', 'web/review/provisions.ts', 'crates/simulation/tests/game.rs'],
+  },
+  {
+    id: 'nguon',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['kien', 'luoi', 'kim-loai'],
+    icon: 'reserve',
+    title: 'Dự toán tích lũy khi bỏ lỡ kiện',
+    lead: 'Mô phỏng riêng cho thiết kế đề xuất. Có thể gom đủ bộ xưởng và tời kể cả khi bỏ qua mọi thùng trong mô hình thử.',
+    text: [
+      [
+        'Cách thử',
+        'Mỗi kịch bản chạy 2.048 lần, tối đa 60 ngày. Giả định có 6 ván và 2 dây ban đầu. So hai cách lấy hàng ở 15, 30 và 45 cơ hội mỗi ngày. Chỉ dùng tập nguồn thử tại Biển Lặng.',
+      ],
+      [
+        'Khi có 30 cơ hội mỗi ngày',
+        'Trung vị đủ vật liệu cho bàn tháo và nồi ở ngày 2, thêm câu và bếp ở ngày 3. Bộ xưởng và tời cần 10 ngày nếu lấy hàng trong kiện, 11 ngày khi bỏ qua. Nhóm chậm ở phân vị 90 cần 14 và 15 ngày tương ứng.',
+      ],
+      [
+        'Ảnh hưởng của nhịp tiếp cận',
+        'Với 15 cơ hội, trung vị cho bộ xưởng và tời là 19 ngày nếu lấy kiện và 21 ngày nếu bỏ qua. Với 45 cơ hội, cả hai cùng đạt trung vị 7 ngày.',
+      ],
+      [
+        'Giới hạn',
+        'Mới tính nguyên liệu cộng dồn. Chưa tính AI, nhu cầu, công xây, kho, đổi vùng hay chuyến bơi hụt. Chưa dùng các khoang lớn và kiện nông nghiệp trong ước tính thời gian. Các con số không đặt hạn cho người chơi.',
+      ],
+    ],
+    check:
+      'Chạy lại mô hình nguồn nổi và kiểm tra riêng từng loại kiện. Trước khi chốt, đo số món nộp kho và số nhóm hết nước trước mẻ đun đầu trên mô phỏng thật.',
+    links: [
+      ['vat-tu/kien-kin', 'Thử mở kiện'],
+      ['phat-trien/ke-hoach/sat', 'Chi phí tấm sắt'],
+      ['phat-trien/ke-hoach/hau-can', 'Thử trong game'],
+    ],
+    sources: ['docs/design/so-tay.md', 'docs/design/nguon-noi.mjs'],
+  },
+  {
+    id: 'doi-chieu',
+    date: '2026-12-27',
+    status: 'Để sau',
+    tracks: ['dieu-phoi', 'kim-loai'],
+    icon: 'log',
+    title: 'Đối chiếu các thử nghiệm kinh tế cũ',
+    lead: 'Hai báo cáo trước đây dùng luật và công thức cũ. Giữ lại giả thuyết để thử lại với trạm hiện hành.',
+    text: [
+      [
+        '640 lượt thử chính sách thu gom',
+        'Mỗi cấu hình có 64 lượt tối đa 60 ngày, chưa vận hành trạm. Khi cả ba được tự nhận thu gom, cả 64 lượt từng đầy kho. Với giới hạn từng loại, không lượt nào đầy. Khi chỉ An tự động gom, 55 lượt có người mất tính tới ngày 60.',
+      ],
+      [
+        '384 hành trình nguồn kim loại',
+        'Phương án cũ giả định hai người thu gom, người còn lại có 120 công hiệu dụng mỗi ngày. Ở mức cung vừa, trung vị đủ vật tư gốc vào ngày 11 và hoàn thành tấm sắt vào ngày 13. Đây là ước tính của chuỗi cũ.',
+      ],
+      [
+        'Cần thử lại',
+        'So lượng hàng bị bỏ lỡ do đầy kho với số công tiết kiệm khi đặt giới hạn. Đo lại nhu cầu, ca nghỉ và công vận chuyển với vật tư mới trước khi chốt nguồn sắt. Không gộp hai bộ kết quả với thử nghiệm 30 ngày hiện tại.',
+      ],
+    ],
+    check:
+      'Giữ cùng nhóm hạt giống giữa các chính sách. Báo riêng số lần mất người, thiếu nước, đầy kho và thời gian hoàn thành sản phẩm.',
+    links: [
+      ['phat-trien/ke-hoach/sinh-ton', 'Phép đo hiện tại'],
+      ['phat-trien/ke-hoach/nguon', 'Mô hình nguồn đề xuất'],
+    ],
+    sources: [
+      'docs/design/economy/README.md',
+      'docs/design/economy/kiem-chung.md',
+      'docs/design/economy/kim-loai.md',
+      'docs/design/economy/danh-muc.md',
+    ],
+  },
+  {
+    id: 'sat',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['kim-loai', 'be'],
+    icon: 'metal',
+    title: 'Chi phí thật của một tấm sắt',
+    lead: 'Phương án thu hồi kim loại qua đồ nổi có liên kết, hòm hàng và tháo dỡ. Sắt rời không tự nổi.',
+    text: [
+      [
+        'Từ nguồn đến tấm',
+        'Theo phương án cơ bản, 3 vụn và 1 than tạo 1 phôi. Cán 2 phôi với 1 than thành 1 tấm. Tổng là 6 vụn và 6 ván qua 3 mẻ than, chưa kể chi phí dựng xưởng.',
+      ],
+      [
+        'Tránh vòng phụ thuộc',
+        'Bàn tháo có nêm. Lò có dụng cụ cố định. Búa đầu dùng 1 ván, 1 dây và 1 phôi, quy đổi 3 ván, 1 dây và 3 vụn. Làm búa trước khi dựng giá cán.',
+      ],
+      [
+        'Hai nguồn',
+        'Ván nẹp cho cả gỗ và vụn, cần khấu trừ gỗ thu lại. Kiện có thể rút ngắn thời gian tích lũy. Giữ đường tháo dỡ khi không gặp hàng hiếm.',
+      ],
+    ],
+    check:
+      'Đối chiếu một ô với 25 ô ở từng cấp, cộng chi phí xưởng một lần. Thử chuỗi không có kiện hiếm và tính thời gian cạnh tranh với nấu ăn.',
+    links: [
+      ['vat-tu/plate', 'Tấm sắt'],
+      ['vat-tu/hammer', 'Búa'],
+      ['cong-trinh/floor', 'Nâng sàn'],
+      ['can-bang', 'So sánh tích lũy'],
+    ],
+    sources: ['docs/design/so-tay.md', 'docs/design/economy/kim-loai.md'],
+  },
+  {
+    id: 'go',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['vuon'],
+    icon: 'wood',
+    title: 'Trồng cây có đủ bù gỗ đun nước?',
+    lead: 'Vườn bè là mô hình dự toán. Muốn biết có thể tự cung hay chưa phải trừ chi phí sản xuất nước, phân và giống.',
+    text: [
+      [
+        'Vốn ban đầu',
+        'Một bồn lớn cần 8 ván, 4 dây, 3 tấm lót tương đương 9 túi nhựa và 58 công. Nạp 4 đất một lần. Tính riêng sàn đỡ và trạm dùng chung.',
+      ],
+      [
+        'Một vụ đề xuất',
+        'Một cây con, 1 phân và 12 nước trong 12 ngày cho 2 khúc gỗ, 6 cành, 2 lá, trả 12 vỏ và giữ 1 cây con. Xẻ hai khúc được 4 ván.',
+      ],
+      [
+        'Lựa chọn',
+        'Ưu tiên cành làm nhiên liệu, dùng nước mưa giảm tải nồi. Tăng số bồn cho thêm gỗ nhưng chiếm sàn và thời gian chăm. Chưa chốt tốc độ tăng trưởng.',
+      ],
+    ],
+    check:
+      'Thử 10 bồn, đổi từ không mưa sang 50% nước mưa. So cùng cấp nồi, lượng nước dùng và phần gỗ còn lại sau mỗi vụ.',
+    links: [
+      ['nong-nghiep/sapling', 'Tính gỗ ròng'],
+      ['nong-nghiep/grove', 'Bồn cây'],
+      ['nong-nghiep/soil', 'Đất trồng'],
+    ],
+    sources: ['docs/design/so-tay.md', 'web/review/farmBudget.ts'],
+  },
+  {
+    id: 'quy-mo',
+    date: '2026-12-27',
+    status: 'Để sau',
+    tracks: ['dan-cu', 'rpg'],
+    icon: 'team',
+    title: 'Cân bằng khi dân số thay đổi',
+    lead: 'Giữ mô hình ba người hiện tại để thử vật tư và xây dựng. Chỉ cân bằng dài hạn khi đã xác định sức chứa nơi ở và cách tiếp nhận người.',
+    text: [
+      [
+        'Giả định',
+        'Nhu cầu theo đầu người có thể tính thử, còn lao động phụ thuộc tuổi, ca nghỉ, kỹ năng, lối đi và số trạm hoạt động. Không nhân thẳng mọi sản lượng theo dân số.',
+      ],
+      [
+        'Kế hoạch đo',
+        'So nhóm nhỏ, nhóm có người phụ thuộc và nhóm đông. Đo thời gian xếp hàng trước kho, năng suất mỗi ca, số giường còn trống và tốc độ hiển thị trên điện thoại.',
+      ],
+      [
+        'Quyết định mở',
+        'Chốt điều kiện cứu người khi thiếu chỗ, cách mất chỗ ở, tốc độ lớn lên, giới hạn mô phỏng và khoảng điểm hạng. Tách các quyết định đó khỏi nhịp tích lũy vật tư.',
+      ],
+    ],
+    check:
+      'Thử thiếu một giường, kho đầy và người trực duy nhất bị thương. Đảm bảo vẫn có đường phục hồi trước khi mở thêm dân.',
+    links: [
+      ['gameplay/du-tru', 'Thay số người'],
+      ['cong-trinh/bunk', 'Nơi ở'],
+    ],
+    sources: ['docs/crew-design.md', 'docs/roadmap.md'],
+  },
+]

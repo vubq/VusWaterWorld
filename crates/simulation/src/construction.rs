@@ -44,6 +44,20 @@ impl Game {
             .any(|&(k, a, b)| k != 0 && covers((a, b), k, cell))
             || self.sites.iter().any(|s| covers((s.x, s.z), s.kind, cell))
     }
+    fn has_inlet(&self, kind: usize, (x, z): Cell, added: Option<Cell>) -> bool {
+        let w = crate::footprint(kind).0;
+        [(x - 1, z), (x + w, z)]
+            .into_iter()
+            .chain((x..x + w).flat_map(|a| [(a, z - 1), (a, z + 1)]))
+            .any(|(a, b)| {
+                !self.floor(a, b)
+                    && added != Some((a, b))
+                    && !self
+                        .sites
+                        .iter()
+                        .any(|s| s.kind == 0 && (s.x, s.z) == (a, b))
+            })
+    }
     pub(crate) fn build(
         &mut self,
         kind: usize,
@@ -85,11 +99,26 @@ impl Game {
                 }
             }
         }
+        if crate::catalog::waterfront(kind) && !self.has_inlet(kind, (x, z), None) {
+            return Err("Đặt trạm sát mạn bè");
+        }
+        if kind == 0
+            && self
+                .buildings
+                .iter()
+                .copied()
+                .chain(self.sites.iter().map(|s| (s.kind, s.x, s.z)))
+                .any(|(k, a, b)| {
+                    crate::catalog::waterfront(k) && !self.has_inlet(k, (a, b), Some((x, z)))
+                })
+        {
+            return Err("Cần chừa mặt nước bên trạm");
+        }
         self.sites.push(Site {
             kind,
             x,
             z,
-            order: crate::WorkOrder::new(rules.build_ticks[kind], *cost),
+            order: crate::WorkOrder::new(rules.build_ticks[kind], *cost, self.people.len()),
             worker: None,
             route: vec![],
             arrival: 0,
@@ -120,9 +149,9 @@ impl Game {
         }
         for (k, v) in site.order.supplied.into_iter().enumerate() {
             let count = self.room_for(k).min(v);
-            self.stock[k] += count;
+            self.change(k, count as i16);
             if count < v {
-                let mut overflow = [0; 12];
+                let mut overflow = [0; crate::ITEMS];
                 overflow[k] = v - count;
                 self.drops.push((x, z, overflow));
             }
@@ -146,6 +175,7 @@ impl Game {
                 .route_area(self.people[id].pos, (x, z), area)
                 .ok_or("Không có lối đến")?;
             self.release(id);
+            self.unpin_production(id);
             self.people[id].recall_until = 0;
             for site in &mut self.sites {
                 if site.assigned == Some(id) {
@@ -235,26 +265,28 @@ impl Game {
             && need
                 .iter()
                 .enumerate()
-                .any(|(k, &v)| v > 0 && self.stock[k] > 0)
-            && (order.supplied.iter().all(|&v| v == 0) || order.missing(&[0; 6]).is_some())
+                .any(|(k, &v)| v > 0 && self.qty(k) > 0)
+            && (order.supplied.iter().all(|&v| v == 0)
+                || order.missing(&[0; crate::ITEMS]).is_some())
         {
             let (store, area) = self.nearest_store(i);
             if !self.walk_area(i, store, area, "Đến kho lấy vật tư") {
                 return;
             }
             for (k, &v) in need.iter().enumerate() {
+                let free = self.qty(k);
                 let p = &mut self.people[i];
                 let unit_weight = crate::crew::unit_weight(k);
                 let amount = v
-                    .min(self.stock[k])
+                    .min(free)
                     .min(p.stack(k))
                     .min((p.capacity().saturating_sub(p.weight())) / unit_weight);
                 if amount == 0 || p.load() >= p.slots() {
                     continue;
                 }
                 p.cargo[k] = amount;
-                self.stock[k] -= amount;
                 p.haul = Some(dest);
+                self.change(k, -(amount as i16));
             }
             self.sites[n].arrival = self.ticks + 1;
             return;
@@ -283,7 +315,7 @@ impl Game {
             }
             p.haul = None;
         }
-        if site.order.missing(&[0; 6]).is_some() {
+        if site.order.missing(&[0; crate::ITEMS]).is_some() {
             site.release();
             p.reason = "Chờ vật tư".into();
             return;

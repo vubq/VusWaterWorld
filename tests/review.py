@@ -1,0 +1,162 @@
+"""Exercise the actual settings entry on an isolated local account using the DEV capability."""
+
+from os import environ
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright, expect
+from smoke import Driver, safe_target, check_layout, URL
+
+ROOT = Path(__file__).resolve().parents[1] / "web/review/dist"
+
+
+def review(route):
+    path = urlsplit(route.request.url).path.removeprefix("/test/info/") or "index.html"
+    f = (ROOT / path).resolve()
+    assert f.is_relative_to(ROOT) and f.is_file()
+    route.fulfill(path=f)
+
+
+def capability(route):
+    res = route.fetch()
+    if route.request.method == "GET":
+        data = res.json()
+        assert not data["review"]
+        route.fulfill(response=res, json={**data, "review": True})
+    else:
+        route.fulfill(response=res)
+
+
+def exercise(d):
+    d.pause()
+    assert d.p.request.get(URL + "/test/info/").status == 404
+    d.key("settings")
+    assert not any(r.get("key") == "review" for r in d.hud()["page"]["rows"])
+    d.p.route("**/api/world", capability)
+    d.ctx.route("**/test/info/**", review)
+    d.reload()
+    d.pause()
+    d.key("settings")
+    d.p.wait_for_timeout(260)
+    check_layout(d)
+    d.screen("settings-review")
+    with d.ctx.expect_page(timeout=7500) as event:
+        d.key("review")
+    p = event.value
+    p.set_default_timeout(6000)
+    p.wait_for_selector(".handbook")
+    assert p.url == URL + "/test/info/"
+    assert p.evaluate("window.opener===null")
+    p.click('.chapters [href="#gameplay/vat-lieu"]')
+    expect(p.locator(".liveGrid a")).to_have_count(18)
+    p.click('.liveGrid a[href="#gameplay/vat-lieu/16"]')
+    expect(p.locator(".liveSheet h3")).to_have_text("Ván chằng dây")
+    p.locator('.liveSheet a[href="#gameplay/tram/9"]').first.click()
+    expect(p.locator(".liveSheet h3")).to_have_text("Bàn tháo dỡ")
+    expect(p.locator(".liveRecipe")).to_have_count(3)
+    p.click('.chapters [href="#gameplay/du-tru"]')
+    p.locator(".forecast input").first.fill("12")
+    expect(p.locator("#estimate b").first).to_have_text("72")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.click('.chapters [href="#gameplay/bien"]')
+    expect(p.locator(".handbook h3").last).to_have_text("Kiện tàu buôn")
+    p.click('a[href="#vat-tu"]')
+    p.click('[data-filter="Kiện kín"]')
+    assert p.locator("#tiles .tile").count() == 12
+    p.click("#tiles [data-go=container]")
+    p.click("#roll")
+    assert 5 <= p.locator("#sample [data-go]").count() <= 8
+    assert not p.locator("#sample [data-go=container]").count()
+    p.click('a[href="#cong-trinh"]')
+    p.click("#tiles [data-go=floor]")
+    p.click('[data-level="4"]')
+    p.select_option("#start", "1")
+    p.fill("#quantity", "25")
+    assert (
+        "×75"
+        in p.locator("#costs .parts").first.locator("[data-go=steel]").inner_text()
+    )
+    p.click('a[href="#can-bang"]')
+    assert "213" in p.locator("#projection").inner_text()
+    p.fill("#lucky", "25")
+    assert "150" in p.locator("#projection").inner_text()
+    p.click('a[href="#vat-tu"]')
+    p.fill("#find", "van go")
+    p.click("#tiles [data-go=plank]")
+    p.locator("#detail [data-go=nailed]").first.click()
+    expect(p.locator("#detail h2")).to_have_text("Ván đóng đinh")
+    p.goto(URL + "/test/info/#vat-tu/kien-kin")
+    expect(p.locator("#tiles .tile")).to_have_count(12)
+    p.click('a[href="#nong-nghiep"]')
+    expect(p.locator("#tiles .tile")).to_have_count(15)
+    p.click(".woodShortcut")
+    p.fill("#trees", "10")
+    expect(p.locator("#timberResults .figures b")).to_have_text(["40", "40", "40", "0"])
+    p.select_option("#rainShare", "50")
+    expect(p.locator("#timberResults .figures b")).to_have_text(
+        ["40", "40", "20", "20"]
+    )
+    p.click('a[href="#nong-nghiep"]')
+    p.click('[data-filter="Kiện kín"]')
+    expect(p.locator("#tiles .tile")).to_have_count(6)
+    p.click("#tiles [data-go=gardenbox]")
+    p.click("#roll")
+    assert 3 <= p.locator("#sample [data-go]").count() <= 4
+    p.locator("#detail [data-go=soil]").last.click()
+    expect(p.locator("#detail h2")).to_have_text("Đất trồng")
+    p.locator("#detail [data-go=grove]").first.click()
+    expect(p.locator("#costs [data-go=soil] b")).to_have_text("×4")
+    p.click('[data-level="2"]')
+    expect(p.locator("#costs [data-go=soil]")).to_have_count(0)
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.click('#tabs a[href="#phat-trien"]')
+    p.click('[data-status="Đề xuất"]')
+    expect(p.locator(".docRows a")).to_have_count(3)
+    p.click('.docRows [href="#phat-trien/lo-trinh/luoi"]')
+    expect(p.locator(".docPage h2")).to_have_text("Lưới mạn, tời và máy gom")
+    p.click('.docPage [href="#phat-trien/ke-hoach/hau-can"]')
+    expect(p.locator(".docHeading .docTag")).to_have_text("Chờ duyệt")
+    p.reload()
+    expect(p.locator(".docPage h2")).to_have_text("Nên thử gì sau vòng sinh tồn?")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if p.locator(".docReturn").is_visible():
+        p.click(".docReturn")
+    p.fill("#docSearch", "van chang day")
+    p.click('.docRows a[href="#gameplay/vat-lieu/16"]')
+    expect(p.locator(".liveSheet h3")).to_have_text("Ván chằng dây")
+    p.go_back()
+    expect(p.locator("#docSearch")).to_have_value("van chang day")
+    p.fill("#docSearch", "van dong dinh")
+    p.click('.docRows a[href="#vat-tu/nailed"]')
+    expect(p.locator("#detail h2")).to_have_text("Ván đóng đinh")
+    p.click('#tabs a[href="#phat-trien"]')
+    p.click('.docTabs [href="#phat-trien/tai-lieu"]')
+    p.fill("#docSearch", "assign_production")
+    p.click('.docRows a[href="#phat-trien/tai-lieu/lenh"]')
+    expect(p.locator(".docCommands h3")).to_have_count(20)
+    p.click('.docTabs [href="#phat-trien/nhat-ky"]')
+    p.click('.docRows [href="#phat-trien/nhat-ky/dev"]')
+    expect(p.locator(".docLead")).to_contain_text("18 vật tư")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.close()
+    d.finish()
+    print("PASS review", d.w, d.h, flush=True)
+
+
+if __name__ == "__main__":
+    assert safe_target()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(
+            executable_path=environ.get("CHROME_PATH"),
+            args=environ.get(
+                "CHROME_FLAGS", "--enable-unsafe-swiftshader --use-angle=swiftshader"
+            ).split(),
+        )
+        for w, h in [(1280, 800), (390, 844), (844, 390)]:
+            d = Driver(b, w, h, w != 1280)
+            try:
+                exercise(d)
+            except BaseException:
+                d.screen("review-failure")
+                raise
+        b.close()

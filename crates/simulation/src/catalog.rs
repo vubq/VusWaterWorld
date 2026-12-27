@@ -2,6 +2,16 @@
 use serde::Serialize;
 pub const SALVAGE: usize = 0;
 pub const CONSTRUCTION: usize = 4;
+pub const CRAFT: usize = 5;
+pub const WATER: usize = 6;
+pub const BENCH: usize = 5;
+pub const STILL: usize = 6;
+pub const ROD: usize = 7;
+pub const STOVE: usize = 8;
+pub const SPLIT: usize = 9;
+pub fn waterfront(k: usize) -> bool {
+    matches!(k, STILL | ROD)
+}
 // Profile storage follows stable IDs, including gaps for retired professions.
 pub const SKILLS: usize = {
     let mut n = 5;
@@ -18,11 +28,19 @@ pub const FLOOR: usize = 0;
 pub const STORAGE: usize = 4;
 pub const STARTER_STORAGE: (i16, i16) = (-1, -1);
 pub const STORAGE_SLOTS: usize = 50;
-pub const STORAGE_STACK: u16 = 99;
-pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE];
+pub const fn stack_limit(k: usize) -> u16 {
+    match k {
+        15 => 10,
+        16 => 5,
+        17 => 20,
+        _ => 99,
+    }
+}
+pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE, BENCH, STILL, ROD, STOVE, SPLIT];
 pub const fn footprint(kind: usize) -> (i16, i16) {
     match kind {
         STORAGE => (2, 2),
+        BENCH | STILL | SPLIT => (2, 1),
         _ => (1, 1),
     }
 }
@@ -68,6 +86,32 @@ pub const PROFESSIONS: &[Profession] = &[
             "Tăng tốc thao tác",
             "Thi công nhanh hơn",
             "Tăng lượng gỗ mang mỗi chuyến",
+        ],
+    },
+    Profession {
+        id: CRAFT,
+        aptitude: 2,
+        tool: 1,
+        name: "Chế tác",
+        icon: "crafting",
+        talents: ["Khéo tay", "Ép nhanh", "Gọn động tác"],
+        benefits: [
+            "+5% thao tác",
+            "+15% tốc độ, thành thạo +25%",
+            "Tiết kiệm 1 công mỗi mẻ, thành thạo 2 công",
+        ],
+    },
+    Profession {
+        id: WATER,
+        aptitude: 4,
+        tool: 0,
+        name: "Bếp nước",
+        icon: "salvage-canteen",
+        talents: ["Canh nhiệt", "Giữ lửa", "Rót đều"],
+        benefits: [
+            "+5% thao tác",
+            "+15% tốc độ, thành thạo +25%",
+            "+10% tốc độ sau món đầu, thành thạo +20%",
         ],
     },
 ];

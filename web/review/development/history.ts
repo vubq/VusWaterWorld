@@ -1,0 +1,154 @@
+import type { Leaf } from './roadmap.ts'
+import rules from '../rules.json' with { type: 'json' }
+import { items, buildings, recipes } from '../catalog.ts'
+import { materials } from '../../src/game/materials.ts'
+export const history: (Leaf & { milestone: string })[] = [
+  {
+    id: 'tai-lieu',
+    milestone: '27.12.2026 · DEV',
+    title: 'Tài liệu phát triển tích hợp',
+    icon: 'plans',
+    lead: 'Info tập hợp kế hoạch, kết luận phân tích, lộ trình và hướng dẫn phát triển. Mỗi chủ đề có đường dẫn riêng.',
+    text: [
+      [
+        'Tra cứu',
+        'Tìm không dấu trong tài liệu, luật chơi và thiết kế. Lọc trạng thái, xem điều kiện kỹ thuật và mở các quyết định liên quan.',
+      ],
+      [
+        'Kết quả kiểm tra',
+        'Đã thử mở từ Cài đặt trên PC, điện thoại dọc và ngang, lọc theo trạng thái, tìm không dấu, theo liên kết giữa các mục và tải lại chi tiết. Đã đối chiếu danh mục lệnh và chạy lại mô phỏng sinh tồn 30 ngày.',
+      ],
+      [
+        'Cách cập nhật',
+        'AI đọc Info trước khi làm và ghi kết quả tại đây, kể cả khi công việc chỉ là lập kế hoạch. Không thay đổi luật chơi trong lần bổ sung này.',
+      ],
+    ],
+    check:
+      'Đối chiếu liên kết giữa kế hoạch và lộ trình, kiểm tra tìm kiếm, nút lùi và mở trực tiếp trên PC và điện thoại.',
+    links: [
+      ['phat-trien/ke-hoach/info', 'Quyết định'],
+      ['phat-trien/tai-lieu/quy-trinh', 'Quy trình'],
+    ],
+  },
+  {
+    id: 'dev',
+    milestone: '27.12.2026 · DEV',
+    title: 'Phạm vi đang chơi được',
+    icon: 'stove',
+    lead: `Danh mục mặc định hiện có ${materials.length} vật tư, ${rules.buildings.length} mẫu xây, ${rules.recipes.length} công thức, ${rules.jobs.length} nghề và ${rules.zones.length} vùng biển.`,
+    text: [
+      [
+        'Thu gom',
+        'Có ' +
+          new Set(rules.zones.flat()).size +
+          ' loại vật nổi và ' +
+          rules.parcels.length +
+          ' loại kiện lấy hàng tại chỗ. Ván chằng và bó cành có thể đem tháo.',
+      ],
+      [
+        'Sản xuất',
+        'Bàn ghép và nồi ngưng tụ cho phép tự làm nước. Giá câu, bếp kín và bàn tháo dỡ bổ sung nguồn thức ăn, nhiên liệu và dây.',
+      ],
+      [
+        'Phạm vi',
+        'Đang chơi với ' +
+          rules.crew +
+          ' thành viên. Chưa mở thêm dân, trang bị, vườn bè hoặc chuỗi thép.',
+      ],
+    ],
+    check: 'Từ kho đầu, giao lệnh tại trạm, chuyển thợ và kiểm tra mẻ đang làm sau tải lại.',
+    links: [
+      ['gameplay/tram', 'Trạm DEV'],
+      ['gameplay/vat-lieu', 'Vật tư DEV'],
+      ['phat-trien/ke-hoach/sinh-ton', 'Đo sinh tồn'],
+    ],
+  },
+  {
+    id: 'thiet-ke',
+    milestone: '27.12.2026 · Thiết kế',
+    title: 'Nguồn nổi và vườn bè',
+    icon: 'wood',
+    lead: `Thư viện đề xuất hiện có ${items.length} mục vật tư, ${buildings.length} công trình và ${recipes.length} công thức. Các phép tính chỉ chạy trong trang tra cứu.`,
+    text: [
+      [
+        'Từ nguồn đến sản phẩm',
+        'Mở thử kiện, xem nguyên liệu và phụ phẩm, theo công thức đến trạm và tính mức tiêu hao khi nâng cấp.',
+      ],
+      [
+        'Đất và hạt',
+        'Tra nguồn đất, cây giống, điều kiện trồng và sản lượng gỗ sau khi trừ chi phí nước.',
+      ],
+    ],
+    check: 'So công thức từng cấp với tổng quy đổi. Thử nhiều cỡ kiện, kiểm tra không đưa vỏ vào kho.',
+    links: [
+      ['vat-tu/kien-kin', 'Kiện'],
+      ['nong-nghiep', 'Nông nghiệp'],
+      ['can-bang', 'Cân bằng'],
+    ],
+  },
+  {
+    id: 'phien',
+    milestone: '27.12.2026 · DEV',
+    title: 'Tài khoản và đồng hồ',
+    icon: 'log',
+    lead: 'Đăng nhập bằng mã chủ game cấp, chuyển dữ liệu DEV sang PostgreSQL, giữ phiên và mở lại từ màn hình đầu.',
+    text: [
+      [
+        'Điều hành',
+        'Thêm ưu tiên nghề, quy tắc dự trữ, ca trực, nghỉ, lạnh và thương tích. Đồng hồ tiếp tục khi đang xem bảng trong game.',
+      ],
+      [
+        'Hải lưu',
+        'Bè trôi qua vùng ngẫu nhiên. Vệt bọt bám theo hình sàn. Vật tư đi dọc mạn và trôi mất nếu không kịp lấy.',
+      ],
+    ],
+    check:
+      'Mở lại cùng tài khoản, kiểm tra tồn kho và người đang làm. Tạm dừng rồi tiếp tục trôi qua vùng.',
+    links: [
+      ['phat-trien/tai-lieu/tai-khoan', 'Tài khoản'],
+      ['gameplay/bien', 'Hải lưu'],
+    ],
+  },
+  {
+    id: 'be',
+    milestone: '26.12.2026 · DEV',
+    title: 'Bè, kho và nhân vật',
+    icon: 'floor',
+    lead: 'Đặt nền tảng cho đường đi, thi công từng phần, thu gom theo chuyến và HUD kiểu RPG.',
+    text: [
+      [
+        'Trên bè',
+        'Kho mái ván chiếm 2×2, chừa lối đi. Model xây lắp theo vật tư và tiến độ. Hồ sơ thành viên có nhân vật 3D và túi chung bốn ô.',
+      ],
+      [
+        'Dưới nước',
+        'Chia hoạt ảnh theo hành động. Lưới mềm dành riêng cho chuyến vớt dưới nước. Nâng chất lượng năm cảnh biển và vật liệu gỗ.',
+      ],
+    ],
+    check: 'Thử giao hàng qua lối hẹp, leo qua mạn, thu lưới đúng lúc và chuyển hình thái xây.',
+    links: [
+      ['phat-trien/tai-lieu/hoat-anh', 'Hoạt ảnh'],
+      ['phat-trien/tai-lieu/ban-do', 'Cảnh quan'],
+    ],
+  },
+  {
+    id: 'v010',
+    milestone: '24.12.2026 · Production',
+    title: 'Mốc phát hành v0.1.0',
+    icon: 'pennants',
+    lead: 'Mốc chơi chính ban đầu. Các thay đổi gắn nhãn DEV được theo dõi riêng cho tới khi chủ dự án chọn phiên bản phát hành.',
+    text: [
+      [
+        'Phân tách',
+        'Hành trình và dữ liệu hai môi trường được quản lý độc lập. Sổ tay phát triển chỉ mở ở DEV.',
+      ],
+      [
+        'Phạm vi đối chiếu',
+        'Dùng mốc phát hành để so sánh khác biệt. Không dùng danh mục DEV mới để suy ra chi phí hoặc khả năng của bản chơi chính.',
+      ],
+    ],
+    check:
+      'Khi phát hành, kiểm tra phiên bản cụ thể, khả năng nâng dữ liệu và các luồng chơi đã được duyệt.',
+    links: [['phat-trien/tai-lieu/phat-hanh', 'Quy tắc phát hành']],
+  },
+]

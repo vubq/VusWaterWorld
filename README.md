@@ -4,6 +4,10 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 **[Chơi bản chính thức](https://vuswaterworld.tail52a635.ts.net/)** · **[Chơi bản dev công khai](https://vuswaterworld-dev.tail52a635.ts.net/)** · [Hướng dẫn chơi](docs/gameplay.md) · [Lộ trình](docs/roadmap.md)
 
+**[Info · Tài liệu phát triển chính](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien)** · [Kế hoạch & phân tích](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach) · [Tài liệu kỹ thuật](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/tai-lieu) · [Nhật ký](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/nhat-ky)
+
+Mở **Cài đặt → Sổ tay sinh tồn → Phát triển** trên DEV. AI và người phát triển kiểm tra Info trước khi làm và cập nhật ngay cả với yêu cầu chỉ phân tích hoặc lập kế hoạch. Xem [quy trình cập nhật](docs/development.md#info-là-tài-liệu-phát-triển-chính).
+
 ![Bè và giao diện Thế giới nước vô tận của Vũ trên PC](docs/desktop.png)
 
 Ảnh bản DEV · [Điện thoại](docs/mobile.png) · [Thành viên](docs/team.png) · [Nhân vật](docs/character.png) · [Kỹ năng](docs/skills.png) · [Mẫu xây](docs/build.png) → [Chi tiết sàn](docs/plan.png)
@@ -31,7 +35,8 @@ Game sinh tồn và quản lý cộng đồng trên biển dành cho một ngư�
 
 1. Chạm một vật trôi để xem và đánh dấu ưu tiên. NPC vớt bằng tay sát mạn hoặc bơi ra giăng lưới, mỗi lần lấy một món, tối đa ba món mỗi chuyến rồi mang về kho.
 2. Mở **Xây dựng → Sàn bè → Đặt xây**, chọn ô xanh. Có thể chọn thợ hoặc để nhóm tự phân công. Chạm NPC rồi chọn **ⓘ**, hoặc mở **Thành viên** và chọn một thẻ. Chọn **Túi** để xem bốn ô hành trang. Chạm món đồ để mở chi tiết. Năm ô trang bị quanh nhân vật đang khóa.
-3. Bè tự trôi qua từng vùng ngẫu nhiên trong 2–5 ngày game. Mở **Vùng biển** (M), chạm hình vật tư để xem tên và công dụng.
+3. Qua **Cài đặt → Sổ tay sinh tồn** trên DEV, tra [luật đang chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay), dự toán dự trữ và xem riêng các phương án mở rộng. Đặt giá câu ở mạn, bếp trên sàn và bàn tháo dỡ. Giao người câu, làm nhiên liệu rồi nấu. Kiện trôi cho phép lấy nhiều món bên trong, bỏ vỏ ở biển.
+4. Bè tự trôi qua từng vùng ngẫu nhiên trong 2–5 ngày game. Mở **Vùng biển** (M), chạm hình vật tư để xem tên và công dụng.
 
 Kéo ngang để xoay, chụm hai ngón hoặc lăn chuột để thu phóng. Chạm la bàn để đặt lại góc nhìn. Phím cách tạm dừng hoặc tiếp tục, phím 1–3 đổi tốc độ, Esc đóng bảng hoặc hủy xây. Trên DEV, đồng hồ tiếp tục chạy khi mở bảng quản lý. Dùng nút tạm dừng cạnh đồng hồ nếu cần thời gian suy nghĩ. Bảng dài có nút lật trang ở chân bảng. Bạn cũng có thể vuốt ngang hoặc nhấn ← và →. Chỉnh âm lượng trong **Cài đặt**.
 

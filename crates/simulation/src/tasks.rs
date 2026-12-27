@@ -6,6 +6,7 @@ use crate::{
 
 enum Task {
     Site(usize),
+    Produce(usize),
     Salvage(usize),
     Return,
     Idle,
@@ -50,6 +51,11 @@ impl Game {
                 s.release()
             }
         }
+        for o in &mut self.production {
+            if o.worker == Some(i) {
+                o.worker = None;
+            }
+        }
         let p = &mut self.people[i];
         p.target = None;
         p.haul = None;
@@ -57,6 +63,7 @@ impl Game {
     }
     pub(crate) fn recall(&mut self, i: usize) -> Result<(), &'static str> {
         self.living(i)?;
+        self.unpin_production(i);
         self.release(i);
         for s in &mut self.sites {
             if s.assigned == Some(i) {
@@ -75,7 +82,13 @@ impl Game {
         if let Some(n) = self.sites.iter().position(|s| s.worker == Some(i)) {
             return Task::Site(n);
         }
+        if let Some(n) = self.production.iter().position(|o| o.worker == Some(i)) {
+            return Task::Produce(n);
+        }
         if p.returning || p.swimming || p.haul.is_some() {
+            return Task::Return;
+        }
+        if p.empty > 0 && self.needs_flasks() {
             return Task::Return;
         }
         if p.recall_until > self.ticks {
@@ -107,13 +120,28 @@ impl Game {
             {
                 continue;
             }
-            if s.order.missing(&self.stock).is_some() {
+            if s.order.missing(&self.goods()).is_some() {
                 continue;
             }
             let score = estimate(CONSTRUCTION, (s.x, s.z), s.priority, s.assigned.is_some());
             if score > top {
                 best = Task::Site(n);
                 top = score
+            }
+        }
+        for (n, o) in self.production.iter().enumerate() {
+            let skill = o.recipe.skill;
+            if o.worker.is_some()
+                || o.assigned.is_some_and(|j| j != i)
+                || (o.assigned.is_none() && p.priorities[skill] == 0)
+                || !self.batch_ready(o)
+            {
+                continue;
+            }
+            let score = estimate(skill, o.pos(), 2, o.assigned.is_some());
+            if score > top {
+                top = score;
+                best = Task::Produce(n);
             }
         }
         best
@@ -155,6 +183,10 @@ impl Game {
                 self.people[i].returning = true;
                 self.deliver(i)
             }
+            Task::Produce(n) => {
+                self.production[n].worker = Some(i);
+                self.operate(n, i);
+            }
             Task::Site(n) => {
                 let site = &mut self.sites[n];
                 site.worker = Some(i);
@@ -190,8 +222,9 @@ impl Game {
         if !self.walk_area(i, store, area, "Mang về kho") {
             return;
         }
+        self.finish_delivery(i);
         let mut delivered = self.store_gear(i);
-        for k in 0..12 {
+        for k in 0..crate::ITEMS {
             let n = self.people[i].cargo[k].min(self.room_for(k));
             if n > 0 {
                 self.change(k, n as i16);
@@ -237,6 +270,8 @@ impl Game {
         }
     }
     pub(crate) fn handle_death(&mut self, i: usize) {
+        self.finish_delivery(i);
+        self.unpin_production(i);
         self.release(i);
         self.store_gear(i);
         for slot in 0..5 {
@@ -268,6 +303,10 @@ impl Game {
                     .sites
                     .iter()
                     .any(|s| key(s.x, s.z) == dest && s.worker == Some(i))
+                && !self
+                    .production
+                    .iter()
+                    .any(|o| key(o.x, o.z) == dest && o.worker == Some(i))
             {
                 self.people[i].returning = true;
                 self.people[i].haul = None;

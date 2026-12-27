@@ -108,7 +108,10 @@ with (
         )
         env["GAME_LOCAL_PROCESS"] = str(server.pid)
         subprocess.run(
-            [sys.executable, "tests/smoke.py"], cwd=ROOT, env=env, check=True
+            [sys.executable, {
+                ("--production",): "tests/production.py",
+                ("--review",): "tests/review.py",
+            }.get(tuple(sys.argv[1:]), "tests/smoke.py")], cwd=ROOT, env=env, check=True
         )
     finally:
         server.terminate()

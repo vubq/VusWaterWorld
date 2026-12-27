@@ -1,3 +1,4 @@
+import type { BuildGroup } from '../../game/buildCatalog'
 import type { Game, Setup, CollectionRule } from '../../game/types'
 export interface ItemWindow {
   kind: 'item'
@@ -12,16 +13,26 @@ export interface BuildWindow {
   returnFocus: string
 }
 export type OrderWindow =
-  | { kind: 'jobs' | 'policies'; returnFocus: string }
+  | { kind: 'jobs' | 'policies'; returnFocus: string; page?: number }
   | { kind: 'rule'; item: number; mode: CollectionRule['mode']; amount: number; returnFocus: string }
+export interface RecipeWindow {
+  kind: 'recipe'
+  item: number
+  quantity: number
+  person: number | null
+  confirm: boolean
+  returnFocus: string
+}
 export interface HudState {
+  station?: { x: number; z: number; kind: number }
   g: Game
   setup: Setup
+  buildGroup: BuildGroup
   panel: string
   selectedNpc: number | null
   fromTeam: boolean
   characterTab: 'stats' | 'pocket' | 'skills' | 'social'
-  layers: (ItemWindow | BuildWindow | OrderWindow)[]
+  layers: (ItemWindow | BuildWindow | OrderWindow | RecipeWindow)[]
   facing: number
   chosenSkill: number
   floatId: number

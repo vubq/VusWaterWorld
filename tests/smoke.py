@@ -137,7 +137,7 @@ class Driver:
 
     def ready(self):
         enter(self.p)
-        self.p.wait_for_selector("#embark", state="detached")
+        self.p.wait_for_selector("#embark", state="detached", timeout=15000)
         assert self.p.title() == "Thế giới nước vô tận của Vũ"
         self.p.wait_for_function("window.__vusHud?.()?.hits?.length>0")
         assert self.p.locator("canvas").count() == 1
@@ -418,14 +418,23 @@ def menus(d):
                 for r in d.hud()["page"]["rows"]
                 if r.get("key", "").startswith("plan")
             ]
-            assert len(plans) == 2 and [r["icon"] for r in plans] == [
+            assert len(plans) == 7 and [r["icon"] for r in plans] == [
                 "floor",
                 "storage",
+                "crafting",
+                "still", "rod", "stove", "split",
             ]
             assert all(r["layout"] == "build-grid" and "chips" not in r for r in plans)
             assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
             p.wait_for_timeout(230)
             d.screen("build")
+            for group, expected in [("device", ["plan5", "plan6", "plan7", "plan8", "plan9"]), ("decor", []), ("structure", ["plan0", "plan4"])]:
+                d.key("filter-" + group)
+                d.wait("s.sheet===0 && JSON.stringify(s.hits.filter(h=>h.key.startsWith('plan')).map(h=>h.key))===JSON.stringify(arg)", expected)
+                check_layout(d)
+                tabs = [h for h in d.hud()["hits"] if h["key"].startswith("filter-")]
+                assert len(tabs) == 4 and all(min(t["w"],t["h"])>=44 for t in tabs)
+                d.screen("build-"+group)
             d.key("plan4")
             d.wait(
                 "s.layers[0]?.kind==='build' && s.layers[0]?.building===4 && s.placing===-1"
@@ -436,6 +445,7 @@ def menus(d):
             d.screen("plan-storage")
             p.keyboard.press("Escape")
             d.wait("s.panel==='build' && !s.layers.length && s.placing===-1")
+            assert not any(h["key"]=="plan5" for h in d.hud()["hits"])
             d.key("plan0")
             d.wait("s.layers[0]?.kind==='build' && s.placing===-1")
             assert not any(h["key"] == "plan0" for h in d.hud()["hits"])
@@ -445,12 +455,14 @@ def menus(d):
             d.screen("plan")
             p.keyboard.press("Escape")
             d.wait("s.panel==='build' && !s.layers.length && s.placing===-1")
+            d.key("filter-all")
+            d.wait("s.hits.some(h=>h.key==='plan6')")
             assert d.snapshot()["game"] == initial
         elif key == "region":
             rows = d.hud()["page"]["rows"]
             assert rows[0]["title"] == "Biển Lặng"
             assert [r["key"] for r in rows if r.get("key")] == [
-                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 6, 8, 10]
+                "regionItem" + str(j) for j in [0, 1, 2, 3, 4, 5, 6, 8, 10, 16, 17]
             ]
             assert not any(r.get("value") or r.get("active") for r in rows)
             assert "leg" not in initial["voyage"]
@@ -502,7 +514,7 @@ def menus(d):
             d.key("policies")
             d.wait("s.layers[0]?.kind==='policies'")
             check_layout(d)
-            assert sum(h["key"].startswith("policy") for h in d.hud()["hits"]) == 11
+            assert sum(h["key"].startswith("policy") for h in d.hud()["hits"]) == 13
             d.screen("policies")
             d.key("policy5")
             d.key("mode-reserve")
@@ -538,7 +550,7 @@ def menus(d):
                 h["key"]
                 for h in d.hud()["hits"]
                 if h["key"].startswith("skill") and h["key"] != "skills"
-            ] == ["skill0", "skill4"]
+            ] == ["skill0", "skill4", "skill5", "skill6"]
             d.key("jobs")
             d.wait("s.layers[0]?.kind==='jobs'")
             check_layout(d)
@@ -921,6 +933,9 @@ def crowded_sites(d):
     d.key("build")
     rows = [r for r in d.hud()["page"]["rows"] if r.get("layout") == "site-grid"]
     assert len(rows) == len({r["title"] for r in rows}) == 10
+    d.key("filter-device")
+    assert not any(r.get("layout") == "site-grid" for r in d.hud()["page"]["rows"])
+    d.key("filter-structure")
     assert d.row("site25")["cell"] == [-3, -2]
     d.key("site25")
     d.wait("s.site===25")

@@ -8,7 +8,7 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ web và API cùng ng
 
 1. `GET /api/session` trả `null` hoặc `{account, binding}`. Tải trang chỉ kiểm tra phiên. Chưa đọc thế giới hay chạy đồng hồ.
 2. `POST /api/login` nhận JSON gồm đúng trường `code`. Máy chủ xác minh mã đã cấp, gửi cookie và trả số tài khoản cùng `binding`. Trình duyệt đã có phiên chỉ cần người chơi chọn **Vào game**.
-3. `GET /api/world` cần cookie và tiêu đề `X-VWW-Session` bằng `binding`. Phản hồi `Setup` gồm `revision`, `game`, `professions`, `buildable`, `build`, `research` và `drift_items`. Tài khoản mới bắt đầu ở phiên bản 0, chưa ghi cho đến lệnh đầu tiên.
+3. `GET /api/world` cần cookie và tiêu đề `X-VWW-Session` bằng `binding`. Phản hồi `Setup` gồm `revision`, `game`, `professions`, `buildable`, `build`, `research`, `recipes`, `drift_items` và `review`. Cờ `review` chỉ bật ở DEV để hiện lối vào sổ thiết kế. Máy chủ kiểm tra vai trò độc lập khi phục vụ tệp tĩnh tại `/test/info/`. Trang chỉ đọc này công khai trên DEV, không gọi API tài khoản. Tài khoản mới bắt đầu ở phiên bản 0, chưa ghi cho đến lệnh đầu tiên.
 4. `POST /api/world` dùng cùng tiêu đề và JSON `{"revision":0,"action":{"type":"tick","steps":1}}`. Mỗi lệnh thành công tăng phiên bản một lần và trả `Snapshot` gồm `revision` và `game`.
 5. `POST /api/logout` cần cookie và tiêu đề phiên. Thu hồi phiên hiện tại, xóa cookie. Đổi mã hoặc khóa tài khoản trong CLI thu hồi mọi phiên của tài khoản.
 
@@ -19,14 +19,18 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ web và API cùng ng
 | `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game |
 | `{"type":"target","slot":0,"id":13,"mode":1}` | Đọc ID thực từ objects[slot]. 1 ưu tiên, 0 tự chọn, −1 bỏ qua. ID đã trôi qua bị từ chối |
 | `{"type":"preference","person":0,"skill":4}` | Đặt nghề chính lên Cao. Nếu nghề chính cũ ở mức Cao thì hạ về Vừa. |
-| `{"type":"job_priority","person":0,"skill":4,"level":2}` | Mức tự nhận việc 0 tắt, 1 thấp, 2 vừa, 3 cao. ID nghề 0 thu gom, 4 xây dựng. |
+| `{"type":"job_priority","person":0,"skill":4,"level":2}` | Mức tự nhận việc 0 tắt, 1 thấp, 2 vừa, 3 cao. ID nghề 0 thu gom, 4 xây dựng, 5 chế tác, 6 bếp nước. |
 | `{"type":"collection","item":0,"rule":{"mode":"limit","amount":100}}` | Quy tắc cho loại có thể trôi. `limit` và `reserve` cần `amount` 1–999. `auto`, `stop`, `always` chỉ cần `mode`. Không áp dụng cho bình rỗng. |
 | `{"type":"recall","person":0}` | Gọi về giao hàng và nghỉ nhận việc 30 bước |
 | `{"type":"shift","person":0,"shift":1}` | 0 linh hoạt, 1 ngày 06–22, 2 đêm 16–08 |
 | `{"type":"teach","person":0,"mentor":1}` | Chọn người hướng dẫn hoặc null để ngừng |
 | `{"type":"learn","person":0,"skill":4,"branch":1}` | 1 cơ bản, 2 hoặc 3 chuyên sâu. Nâng tiếp cùng nhánh |
 | `{"type":"equip","person":0,"gear":75}` | Lệnh tương thích đang khóa. Máy chủ từ chối và giữ nguyên dữ liệu |
-| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Chỉ sàn, tọa độ −5 đến 5, ô nước kề bè. Tự chọn thợ |
+| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Tọa độ −5 đến 5. Sàn 0 kề bè, kho 4 trên 2×2, bàn 5, nồi 6 và bàn tháo 9 trên 2×1. Giá câu 7, bếp 8 trên 1×1. Nồi và giá cần cạnh hở ra biển |
+| `{"type":"produce","x":0,"z":-2,"item":4,"quantity":5,"person":null}` | Chọn đúng gốc trạm đã xây. Số thành phẩm 1–99. Người làm 0–2 hoặc tự chọn |
+| `{"type":"assign_production","x":0,"z":-2,"person":1}` | Đổi người. null trả về tự chọn |
+| `{"type":"pause_production","x":0,"z":-2,"paused":true}` | true tạm dừng, false tiếp tục |
+| `{"type":"cancel_production","x":0,"z":-2}` | Kết thúc lệnh, giữ hàng chưa dùng và thành phẩm |
 | `{"type":"staff","x":3,"z":0,"person":1}` | Chỉ định thợ. null để bỏ chỉ định và tạm dừng |
 | `{"type":"priority","x":3,"z":0,"priority":2}` | 0 dừng, 1 thường, 2 ưu tiên |
 | `{"type":"cancel_build","x":3,"z":0}` | Hủy công trường. Hàng chưa lắp về kho |
@@ -41,7 +45,7 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | --- | --- |
 | `revision` | Số nguyên phiên bản ghi của tài khoản |
 | `game.ticks` | Số bước kể từ 08:00 ngày 1 |
-| `game.stock` | 6 số theo thứ tự ván tàu, dây dù, can nhôm, lương khô, bình nước, hộp dữ liệu |
+| `game.stock` | 6 số theo thứ tự ván tàu, dây dù, can nhôm, khẩu phần, bình nước, hộp dữ liệu |
 | `game.people` | 3 người theo thứ tự Minh, An, Hải |
 | `game.buildings` | Chỉ gồm các công trình đã hoàn thành. Danh sách bộ ba `[kind,x,z]`. Sàn ban đầu là ngầm định. Sàn mở rộng và công trình trên đó là hai phần tử có cùng tọa độ |
 | `game.sites` | Công trường theo thứ tự đặt, tối đa một công trường mỗi tọa độ |
@@ -49,9 +53,11 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `drift_items` | Chỉ có ở GET. Mỗi vùng có một mảng ID vật tư có thể sinh, sắp theo ID. Không truyền trọng số. |
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép, 3 Vườn Rong, 4 Rạn Hồng |
 | `game.voyage` | `previous` và `next` phục vụ chuyển cảnh, `elapsed` và `duration` tính bằng bước (960–2400 bước mỗi vùng), `state` lưu trạng thái bộ sinh ngẫu nhiên |
-| `game.collection` | 12 quy tắc theo ID vật tư. Ô 7 giữ mặc định. Mục tiêu và hàng đang về cùng chiếm hạn mức. |
-| `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ và ưu tiên. Mỗi vật đang nổi có đúng một phần tử `goods` bằng 1, các phần tử còn lại bằng 0. Trường `equipment` giữ cho bản lưu cũ. Vật xuất hiện khi drift[i] ≤ ticks |
-| `game.extra` | [ID 6–11](materials.md) gồm ống tre, bình rỗng, phao xốp, rong bẹ, vải buồm, đá bọt |
+| `game.collection` | 18 quy tắc theo ID vật tư. Ô 7 và 12–15 giữ mặc định. Mục tiêu và hàng đang về cùng chiếm hạn mức. |
+| `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ và ưu tiên. `parcel=0` cho vật rời hoặc liên kết, đúng một đơn vị. `parcel=1..3` là các cỡ kiện, `goods` giữ số hàng còn lại theo ID. Mỗi người chỉ giữ chỗ cho một đơn vị sắp vớt. Trường `equipment` giữ cho bản lưu cũ. Vật xuất hiện khi drift[i] ≤ ticks |
+| `game.extra` | [ID 6–17](materials.md) gồm ống tre, bình rỗng, phao xốp, rong bẹ, vải buồm, đá bọt, tấm nhôm, ống ngưng, bó nhiên liệu, cá, ván chằng, bó cành |
+| `recipes` | GET cung cấp công thức trạm gồm `station,item,skill,input,batch,work`. Nồi cần thêm một vỏ cho mỗi bình |
+| `game.production` | Tối đa một lệnh mỗi gốc trạm. `quantity` tổng đặt, `completed` đã giao. `work,fraction,credit` tính cho mẻ hiện tại. `loaded,supplied,tray` ghi hàng tại trạm. `assigned,worker,delivery` tách người chỉ định, đang làm và đang giao |
 | `game.drift_seed` | Hạt giống xáo vật tư độc lập với hải lưu. Giá trị 0 khi chưa khởi tạo |
 | `game.gear`, `game.drops` | Dữ liệu trang bị cũ, đã tắt hiệu ứng và mượn đồ. Hàng chờ nhập kho dạng [x,z,hàng] |
 | `game.collected` | Số món thu hồi đã giao, giữ nguyên điểm tích lũy cũ |
@@ -81,6 +87,6 @@ Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đ
 
 ## PostgreSQL và thay đổi định dạng
 
-[Schema PostgreSQL](../migrations/postgres/) phiên bản 1 có `environment`, `accounts`, `sessions`, `saves` và bảng `dev_snapshots` riêng DEV. Bản lưu có `account_id`, `revision`, `format_version`, `data` và `updated_at`. JSON hiện ở phiên bản 7. Khi đọc 1 hoặc 2, Rust chuyển hồ sơ, XP, giữ sàn và tiến độ sàn, loại công trình mẫu ID 1–3 và hoàn vật tư. GET không ghi. Dữ liệu thiếu `voyage` giữ nguyên vùng, khởi tạo hải lưu khi đồng hồ chạy. JSON 4 bỏ `leg`, giữ vùng, thời gian đã trôi và hai vùng liền kề, lấy thời lượng dài mới một lần từ trạng thái đã lưu. Khi đọc JSON 1–5, giữ số lượng theo vị trí ID trong kho, hàng đang giao, công trường và túi. Đổi vỏ chai chưa vớt trên biển thành can nhôm kín, giữ ID và lệnh ưu tiên. Khi đọc JSON 1–6, đặt nghề chính mức Cao, nghề khác mức Vừa. Các quy tắc mặc định tự động. Độ lạnh và thương tích khởi tạo bằng 0. POST hợp lệ tiếp theo lưu định dạng 7. Máy chủ cũ cần bản sao trước nâng cấp để quay lui. Lệnh kiểm tra DB đọc từng bản lưu, mã hóa rồi giải mã lại và so sánh trong bộ nhớ.
+[Schema PostgreSQL](../migrations/postgres/) phiên bản 1 có `environment`, `accounts`, `sessions`, `saves` và bảng `dev_snapshots` riêng DEV. Bản lưu có `account_id`, `revision`, `format_version`, `data` và `updated_at`. JSON hiện ở phiên bản 9. Khi đọc 1 hoặc 2, Rust chuyển hồ sơ, XP, giữ sàn và tiến độ sàn, loại công trình mẫu ID 1–3 và hoàn vật tư. GET không ghi. Dữ liệu thiếu `voyage` giữ nguyên vùng, khởi tạo hải lưu khi đồng hồ chạy. JSON 4 bỏ `leg`, giữ vùng, thời gian đã trôi và hai vùng liền kề, lấy thời lượng dài mới một lần từ trạng thái đã lưu. Khi đọc JSON 1–5, giữ số lượng theo vị trí ID trong kho, hàng đang giao, công trường và túi. Đổi vỏ chai chưa vớt trên biển thành can nhôm kín, giữ ID và lệnh ưu tiên. Khi đọc JSON 1–6, đặt nghề chính mức Cao, nghề khác mức Vừa. Các quy tắc mặc định tự động. Độ lạnh và thương tích khởi tạo bằng 0. Đọc JSON 1–7 mở rộng extra lên 9, hàng trong túi, bãi tạm và chi phí công trường lên 15, dữ liệu nghề lên 7, chưa có lệnh sản xuất. Giữ nguyên 12 vị trí bảng trôi. Đọc JSON 1–8 mở rộng extra thành 12 số, vật tư và quy tắc thành 18, giữ 12 vị trí biển. Công thức được định danh bởi trạm và sản phẩm. `input` là vật tư dùng mỗi mẻ, `unit` là vật tư mỗi món, `byproduct` là sản phẩm phụ. Các trường có thể null. Nồi cũ bổ sung `unit=7`. POST hợp lệ tiếp theo lưu định dạng 9. Máy chủ cũ cần bản sao trước nâng cấp để quay lui. Lệnh kiểm tra DB đọc từng bản lưu, mã hóa rồi giải mã lại và so sánh trong bộ nhớ.
 
-`revision` chỉ theo dõi thứ tự ghi. Ngoại trừ giá và thời lượng đã chốt của công trường, bảng giá, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV dùng bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#xác-thực-và-cơ-sở-dữ-liệu).
+`revision` chỉ theo dõi thứ tự ghi. Ngoại trừ công thức đang chạy, giá và thời lượng đã chốt của công trường, bảng giá, cấu hình cân bằng, camera và tùy chọn âm thanh nằm ngoài JSON. CLI DEV dùng bảng `dev_snapshots`. Không có lệnh quản trị qua HTTP. Xem [quy trình nâng cấp](release.md#thay-đổi-db) và [kiểm tra bản sao](testing.md#xác-thực-và-cơ-sở-dữ-liệu).

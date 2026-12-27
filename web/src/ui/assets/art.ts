@@ -1,5 +1,5 @@
 import { icons as materials } from '../../game/materials'
-export const resources = materials.slice(0, 6)
+export const resources = materials
 
 const icons = import.meta.glob<string>('./icons/*.svg', {
   eager: true,

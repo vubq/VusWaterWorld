@@ -6,43 +6,43 @@ use serde::{Deserialize, Serialize};
 pub struct WorkOrder {
     pub work: u16,
     pub total: u16,
-    pub cost: crate::Stock,
-    pub spent: crate::Stock,
+    pub cost: crate::Goods,
+    pub spent: crate::Goods,
     #[serde(default)]
-    pub supplied: crate::Stock,
+    pub supplied: crate::Goods,
     #[serde(default)]
     pub fraction: u16,
     #[serde(default)]
-    pub credit: [u16; 3],
+    pub credit: Vec<u16>,
 }
 
 impl WorkOrder {
-    pub fn new(total: u16, cost: crate::Stock) -> Self {
+    pub fn new(total: u16, cost: crate::Goods, workers: usize) -> Self {
         assert!(total > 0);
         Self {
             total,
             cost,
             work: 0,
-            spent: [0; 6],
-            supplied: [0; 6],
+            spent: [0; crate::ITEMS],
+            supplied: [0; crate::ITEMS],
             fraction: 0,
-            credit: [0; 3],
+            credit: vec![0; workers],
         }
     }
-    pub fn missing(&self, stock: &crate::Stock) -> Option<usize> {
+    pub fn missing(&self, stock: &crate::Goods) -> Option<usize> {
         self.due()
             .iter()
             .enumerate()
             .position(|(k, v)| *v > self.supplied[k] + stock[k])
     }
-    pub fn remaining(&self) -> crate::Stock {
+    pub fn remaining(&self) -> crate::Goods {
         std::array::from_fn(|k| self.cost[k] - self.spent[k] - self.supplied[k])
     }
     pub fn complete(&self) -> bool {
         self.work == self.total
     }
     // Cumulative targets distribute integer inputs in recipe order without rounding drift.
-    pub(crate) fn due(&self) -> crate::Stock {
+    pub(crate) fn due(&self) -> crate::Goods {
         let units = self.cost.iter().map(|&v| u32::from(v)).sum::<u32>();
         let total = u32::from(self.total);
         let mut due = ((units * u32::from(self.work + 1) + total / 2) / total) as u16;

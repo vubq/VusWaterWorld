@@ -18,6 +18,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   const grid = new T.BoxGeometry(0.86, 0.046, 0.86)
   const highlight = new T.MeshBasicMaterial({ color: 0x8affbe, transparent: true, opacity: 0.66 })
   const depotPickGeo = new T.BoxGeometry(depotHalf[0] * 2, 1.18, depotHalf[1] * 2)
+  const stationPickGeo = new T.BoxGeometry(1.47, 1, 0.62)
   const pickMat = new T.MeshBasicMaterial({ visible: false })
 
   const sites = workSites(deck)
@@ -57,11 +58,12 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     additions.add(batch.root)
     pickables.clear()
     for (const [kind, x, z] of tiles) {
-      if (kind !== 4) continue
+      if (kind < 4) continue
       const [fw, fd] = footprint(kind)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
-      const hit = new T.Mesh(depotPickGeo, pickMat)
-      hit.position.set(cx, 0.59, cz)
+      const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
+      hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
+      if (kind !== 4) hit.scale.set(fw / 2, hit.position.y * 2, 1)
       hit.userData = { kind, x, z }
       pickables.add(hit)
     }
