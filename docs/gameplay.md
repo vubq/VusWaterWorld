@@ -54,7 +54,7 @@ Vật rời và vật liên kết cho đúng một đơn vị. Có [16 món có 
 
 **Hộp cứu sinh, hòm tiếp tế, kiện tàu buôn và hòm ngư cụ** là điểm lấy hàng trên biển. Chạm để xem các ô hàng còn lại. Mỗi lần lấy một đơn vị theo ưu tiên và giới hạn của từng loại. Ngắt việc, đổi người và tải lại đều giữ phần dư. Không thu vỏ.
 
-Một món đi quá xa bè theo hướng trôi sẽ mất, kể cả khi đã ưu tiên hoặc có người đang đuổi theo. NPC bơi về với phần đã vớt. Khi có nhiều món cùng đến, đường đi có thể đổi vì va chạm. Dừng thời gian cũng dừng trôi.
+Vật mới trôi vào từ mép màn hình theo hướng dòng. Khi vào tầm thu gom mới có thể chọn và giao việc. Vật đã qua tầm tiếp tục trôi khỏi màn hình, kể cả khi đã ưu tiên hoặc có người đang đuổi theo. Thu nhỏ để thấy xa hơn vẫn giữ nguyên thời điểm và thời lượng có thể vớt. NPC bơi về với phần đã vớt. Khi có nhiều món cùng đến, đường đi có thể đổi vì va chạm. Dừng thời gian cũng dừng trôi.
 
 Người bơi chỉ nối chuyến với món còn trống cùng phía bè, cách tối đa 1,85 ô và đủ sức để bơi về. Họ về sớm nếu thiếu sức, không còn mục tiêu phù hợp, đã đạt ngưỡng tải hoặc vừa vớt đúng vật tư công trường đang thiếu. Đồ trong lưới đã nằm trong hành trang. Đến kho mới giao và nhận XP.
 

@@ -130,7 +130,18 @@ export interface Game {
   collected: number
   log: string[]
 }
+export interface Approach {
+  slot: number
+  id: number
+  item: number | null
+  parcel: number
+  x: number
+  z: number
+  dx: number
+  dz: number
+}
 export interface Snapshot {
+  approaches?: Approach[]
   game: Game
   revision: number
 }

@@ -36,19 +36,24 @@ pub const PARCELS: &[Parcel] = &[
     },
 ];
 impl Float {
-    pub(crate) fn roll_parcel(&mut self, salt: u32) -> bool {
-        self.parcel = 0;
-        if self.id <= 24 {
-            return false;
+    pub(crate) fn parcel_kind(id: u32, salt: u32) -> u8 {
+        if id <= 24 {
+            return 0;
         }
-        let ticket = super::salvage::shuffled_ticket(self.id - 25, salt ^ 0x778d34bc);
-        self.parcel = match ticket {
+        let ticket = super::salvage::shuffled_ticket(id - 25, salt ^ 0x778d34bc);
+        match ticket {
             0..=3 => 1,
             4..=5 => 2,
             6 => 3,
             7..=8 => 4,
-            _ => return false,
-        };
+            _ => 0,
+        }
+    }
+    pub(crate) fn roll_parcel(&mut self, salt: u32) -> bool {
+        self.parcel = Self::parcel_kind(self.id, salt);
+        if self.parcel == 0 {
+            return false;
+        }
         let spec = &PARCELS[usize::from(self.parcel) - 1];
         let mut seed = (self.id.wrapping_mul(0xa511e9b3) ^ salt).max(1);
         let mut pick = |len: usize| {

@@ -17,6 +17,18 @@ export const plans: Plan[] = [
     lead: 'Có thể đặt lưới ở mũi, đuôi và hai mạn. Chọn cặp ô sát mép, lưới tự quay ra biển. Mỗi vật có đường trôi riêng, nên hãy quan sát nơi hàng thường đi qua.',
     text: [
       [
+        'Đưa vật tư qua mép màn hình',
+        'Khi thu nhỏ góc nhìn, điểm bắt đầu và kết thúc thu gom nằm ngay trong khung. Hiệu ứng nâng món mới và nhấn chìm món hụt khiến chúng như trồi lên từ đáy. Dời điểm sinh theo camera sẽ làm tốc độ tiếp tế phụ thuộc thiết bị. Giữ nguyên thời gian mô phỏng và kéo dài đường hiển thị theo hướng dòng ở cả hai đầu.',
+      ],
+      [
+        'Kiểm tra ngoài tầm',
+        'Máy chủ báo hình và hướng đi của vật đã xác định trước tối đa sáu bước. Chỉ hiện vỏ kiện khi còn ở xa. Hình trôi từ mép vào đúng vị trí khi tới tầm. Món hụt tiếp tục nổi cho đến khi ra hẳn khỏi khung, kể cả khi có món mới vào. Vật được người hoặc lưới lấy rời mặt nước ngay. Thu nhỏ sẽ nhìn được một quãng xa hơn. Để giữ nguyên giờ gặp vật, hình ở xa có thể đi nhanh hơn rồi chậm dần khi tới gần.',
+      ],
+      [
+        'Kiểm chứng đường vào và ra',
+        'So khớp hình đã báo và hàng thật qua 800 bước có đổi vùng. Kiểm tra 72 tổ hợp gồm ba khung nhìn, ba mức thu phóng và tám góc quay. Đã thử tải lại, chạm trước khi đến, nhận hàng, bỏ lỡ, tạm dừng và xoay máy. Khi đường truyền chậm, trình duyệt chia thời gian cần bù thành các lượt tối đa ba bước để tránh nhảy qua cả đoạn đi vào. Lượt vớt và chi phí giữ nguyên.',
+      ],
+      [
         'Vì sao phải thay luồng cũ?',
         'Trên bè 5×5 trống có 16 cặp ô neo, bốn cặp mỗi cạnh. Đây là các vị trí để lựa chọn. Hai lưới không thể dùng chung ô neo. Bản cũ chỉ có tám cặp ở hai mạn.',
       ],
@@ -70,7 +82,9 @@ export const plans: Plan[] = [
       'crates/simulation/src/refit.rs',
       'crates/simulation/src/salvage.rs',
       'crates/simulation/src/scoop.rs',
+      'crates/server/src/api.rs',
       'web/src/scene/drift.ts',
+      'web/src/scene/driftEdge.ts',
       'web/src/scene/voyage.ts',
       'web/src/game/placement.ts',
       'web/src/game/catalog.ts',

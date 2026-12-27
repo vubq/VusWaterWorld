@@ -317,12 +317,12 @@ function sea() {
   return (
     intro(
       'Biển trôi liên tục',
-      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới. Sau đợt mảnh vỡ đầu tiên, hàng có thể dạt chéo từ bất kỳ cạnh nào, kể cả đuổi kịp bè từ sau.',
+      'Xuất phát ở Biển Lặng, mỗi vùng kéo dài ngẫu nhiên 2–5 ngày. Bè đổi vùng tự nhiên và có thể quay lại. Vật trôi giữ nguyên khi qua ranh giới. Sau đợt mảnh vỡ đầu tiên, hàng có thể dạt chéo từ bất kỳ cạnh nào, kể cả đuổi kịp bè từ sau. Món mới trôi vào từ ngoài mép màn hình. Chỉ chạm chọn được khi đã vào tầm thu gom.',
     ) +
     '<div class="loggrid">' +
     card(
       'Một chuyến vớt',
-      '<p>Chạm vật để ưu tiên, bỏ qua hoặc giao tự động. NPC vớt sát mạn hoặc bơi giăng lưới, mỗi lần lấy 1 món và tối đa 3 món một chuyến. Luôn giữ người trên bè. Chỉ nối mục tiêu cùng phía, gần và đủ sức về.</p><p>Gọi về giữ người ở bè 30 bước. Vật trôi quá xa theo hướng đi sẽ mất. Chỉ giao đến kho mới tăng tồn.</p>',
+      '<p>Chạm vật để ưu tiên, bỏ qua hoặc giao tự động. NPC vớt sát mạn hoặc bơi giăng lưới, mỗi lần lấy 1 món và tối đa 3 món một chuyến. Luôn giữ người trên bè. Chỉ nối mục tiêu cùng phía, gần và đủ sức về.</p><p>Gọi về giữ người ở bè 30 bước. Khi hết tầm vớt, vật tiếp tục trôi tới khi ra khỏi màn hình. Chỉ giao đến kho mới tăng tồn.</p>',
     ) +
     card(
       'Lưới đón vật trôi',

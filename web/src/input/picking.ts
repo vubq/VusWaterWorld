@@ -69,7 +69,9 @@ export function createPicker(
       }
     }
     if (result) return result
-    drifts.forEach((p, i) => check(p, 0.119 * driftScale, { type: 'float', slot: i }))
+    drifts.forEach((p, i) => {
+      if (!p.userData.outOfReach) check(p, 0.119 * driftScale, { type: 'float', slot: i })
+    })
     return result
   }
 

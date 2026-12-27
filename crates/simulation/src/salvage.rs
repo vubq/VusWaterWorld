@@ -30,6 +30,78 @@ const BANK_REACH: i16 = 122; // Can lean out to a passing item at the rail.
 // A few supplies drift off the wreck at the start. Only use ordinary materials.
 const FIRST: [usize; 12] = [0, 1, 4, 3, 2, 6, 8, 10, 0, 4, 1, 3];
 
+/// A render-only lead-in, never another inventory or a valid target.
+#[derive(Serialize, Debug, PartialEq)]
+pub struct Approach {
+    slot: usize,
+    id: u32,
+    item: Option<usize>,
+    parcel: u8,
+    x: i16,
+    z: i16,
+    dx: i16,
+    dz: i16,
+}
+
+impl Game {
+    pub fn approaches(&self, rules: &Balance) -> Vec<Approach> {
+        // An object missed or taken next tick cannot re-enter before this
+        // window ends. This fixes the future serials, including ties by slot.
+        let horizon = self
+            .ticks
+            .saturating_add(MISSED_DELAY.min(rules.respawn_ticks));
+        let mut due = [(0u32, 0usize); 12];
+        let mut count = 0;
+        for (slot, &at) in self.drift.iter().enumerate() {
+            if at > self.ticks && at <= horizon {
+                due[count] = (at, slot);
+                count += 1;
+            }
+        }
+        if count == 0 {
+            return Vec::new();
+        }
+        due[..count].sort_unstable();
+        let hull = Hull::new(self);
+        let mut zone = self.zone;
+        let mut voyage = self.voyage.clone();
+        let mut time = self.ticks;
+        let mut result = Vec::with_capacity(count);
+        for (n, &(at, slot)) in due[..count].iter().enumerate() {
+            while time < at {
+                voyage.advance(&mut zone);
+                time += 1;
+            }
+            let id = self.serial + n as u32 + 1;
+            let mut f = self.objects[slot].clone();
+            f.id = id;
+            f.speed = drift_speed(id);
+            f.goods.fill(0);
+            f.parcel = Float::parcel_kind(id, self.drift_seed);
+            let item = if f.parcel == 0 {
+                let k = rules.material(zone, slot, id, self.drift_seed);
+                f.goods[k] = 1;
+                Some(k)
+            } else {
+                None
+            };
+            let (x, z) = hull.entry(&f, self.drift_seed, at);
+            let (dx, dz) = velocity(&f, self.drift_seed, at, (x, z));
+            result.push(Approach {
+                slot,
+                id,
+                item,
+                parcel: f.parcel,
+                x,
+                z,
+                dx,
+                dz,
+            });
+        }
+        result
+    }
+}
+
 impl Game {
     pub fn seed_currents(&mut self, seed: impl Fn() -> u32) {
         self.voyage.seed_once(&seed);
@@ -788,6 +860,47 @@ mod tests {
         p.target = Some(0);
         game.salvage(0, 0, &rules);
         assert_eq!(game.people[0].water, (0, 405));
+    }
+
+    #[test]
+    fn approach_matches_real_arrivals_without_revealing_parcel_contents() {
+        let rules = Balance::load("").unwrap();
+        let mut g = Game::default();
+        g.seed_currents(|| 311);
+        g.prepare(&rules);
+        g.voyage.duration = 960;
+        g.voyage.elapsed = 956;
+        g.voyage.next = 3;
+        g.drift = [6, 2, 2, 4, 8, 11, 21, 52, 87, 134, 145, 160];
+        for f in &mut g.objects {
+            f.goods.fill(0);
+        }
+        let mut seen_parcel = false;
+        for _ in 0..800 {
+            let expected = g.approaches(&rules);
+            assert_eq!(expected, g.approaches(&rules));
+            for a in &expected {
+                assert!(g.drift[a.slot] > g.ticks && g.drift[a.slot] <= g.ticks + MISSED_DELAY);
+                assert_eq!(a.item.is_none(), a.parcel != 0);
+                seen_parcel |= a.parcel != 0;
+                assert!(a.dx != 0 || a.dz != 0);
+            }
+            g.ticks += 1;
+            g.voyage.advance(&mut g.zone);
+            g.tide(&rules);
+            for a in expected {
+                if g.drift[a.slot] == g.ticks {
+                    let f = &g.objects[a.slot];
+                    assert_eq!((a.id, a.parcel), (f.id, f.parcel));
+                    if let Some(k) = a.item {
+                        assert_eq!(f.goods[k], 1);
+                    }
+                } else {
+                    assert!(g.approaches(&rules).contains(&a));
+                }
+            }
+        }
+        assert!(seen_parcel);
     }
 
     #[test]

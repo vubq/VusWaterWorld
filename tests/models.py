@@ -318,7 +318,66 @@ def check_deck(browser, url):
         // including the displacement between ticks under the strongest waves.
         const {createDrifts}=await import('/src/scene/drift.ts')
         const {wavePhases,waves}=await import('/src/terrain/ocean/waves.ts')
-        const driftScene=new Group(),fleet=createDrifts(driftScene),phases=new Float32Array(waves.length)
+        const phases=new Float32Array(waves.length)
+        // Incoming supplies must be outside the actual camera on their first
+        // frame, even with a late response, then reach the correct point on water.
+        const {createViewport}=await import('/src/render/viewport.ts')
+        const {createPicker}=await import('/src/input/picking.ts')
+        const viewport=(w,h)=>{
+          const view=createViewport({domElement:{clientWidth:w,clientHeight:h},
+            setPixelRatio(){},setSize(){}},()=>{},()=>{})
+          return view
+        }
+        for(const [w,h] of [[1440,900],[390,844],[844,390]]){
+          const view=viewport(w,h),camera=view.camera
+          const group=new Group(),test=createDrifts(group,camera),obj=test.targets[0]
+          const picker=createPicker(view,{mode:-1,pickables:new Group(),sites:{root:new Group()}},[],test.targets)
+          const onScreen=()=>{
+            const c=obj.position.clone().project(camera)
+            return Math.abs(c.x)<1&&Math.abs(c.y)<1
+          }
+          const picked=()=>{
+            const c=obj.position.clone()
+            c.y+=.119*.8
+            c.project(camera)
+            return picker((1+c.x)*w/2,(1-c.y)*h/2)
+          }
+          for(const zoom of [.56,1,2.35]){
+            view.changeZoom(.001);view.changeZoom(zoom/.56)
+            for(let angle=0;angle<8;angle++){
+              view.turn(Math.PI/4)
+              const dx=Math.round(32*Math.cos(angle*1.7)),dz=Math.round(32*Math.sin(angle*1.7))
+              const f={slot:0,id:42,x:-17*dx,z:-17*dz,dx,dz,item:angle%2?null:0,parcel:angle%2?1:0}
+              const g={ticks:90,drift:Array(12).fill(1000),objects:Array.from({length:12},()=>({id:25,goods:[0]}))}
+              test.sync(g,true)
+              const step=t=>test.animate(t,phases,0,t)
+              g.ticks=100;g.drift[0]=106
+              test.sync(g,false,[f])
+              step(100.5)
+              if(!obj.visible||onScreen())throw Error('arrival in frame '+[w,h,zoom,angle])
+              const piece=obj.children[0]
+              let last=obj.position.clone()
+              for(let frame=1;frame<=55;frame++){
+                step(100.5+frame/10)
+                if(obj.position.y!==0||obj.position.distanceTo(last)>1)
+                  throw Error('arrival submerged or jumped')
+                if(onScreen()&&picked())throw Error('early pickup')
+                last.copy(obj.position)
+              }
+              view.turn(.5);view.changeZoom(1.1);step(106)
+              if(!obj.position.equals(last))throw Error('camera towed the drift')
+              g.ticks=106;g.objects[0]={...f,x:f.x+dx,z:f.z+dz,goods:[1],speed:32}
+              test.sync(g,false);step(106)
+              if(obj.children[0]!==piece||obj.position.distanceTo(last)>.001)throw Error('handoff snapped')
+              step(107)
+              if(picked()?.slot!==0||obj.position.y!==0)throw Error('active item not selectable')
+              view.turn(-.5)
+            }
+          }
+        }
+        const wide=viewport(1600,900)
+        wide.changeZoom(.56)
+        const driftScene=new Group(),fleet=createDrifts(driftScene,wide.camera)
         const floats={ticks:0,drift:Array(12).fill(0),objects:models.map((_,i)=>({
           id:i+13,x:-275+110*(i>>1),z:i%2?-296:296,goods:[1]
         }))}
@@ -351,6 +410,9 @@ def check_deck(browser, url):
         const missed=fleet.targets[2].children[0], caught=fleet.targets[3].children[0]
         const before=fleet.targets[2].position.x, beforeZ=fleet.targets[2].position.z
         floats.ticks=25
+        // The row ahead keeps moving as well. Leave room to measure the free
+        // trajectory, then verify that a later encounter cannot push a target.
+        for(let i=4;i<12;i++)floats.objects[i].x+=32
         for(const i of [2,3]){
           floats.drift[i]=i===2?31:73
           Object.assign(floats.objects[i],{goods:[0],speed:i===2?32:0,x:floats.objects[i].x+24,z:floats.objects[i].z-20})
@@ -365,13 +427,20 @@ def check_deck(browser, url):
         fleet.animate(27,phases,0,26)
         if(missed.parent.position.x!==trailing) throw Error('drift while paused')
         fleet.animate(30,phases,0,30)
-        if(missed.parent.visible) throw Error('missed item never left')
+        if(!missed.parent.visible||missed.parent.position.y!==0) throw Error('missed item sank in view')
         floats.ticks=31
         Object.assign(floats.objects[2],{id:201,goods:[1],x:-690})
         fleet.sync(floats,false)
         fleet.animate(31,phases,0,31)
-        if(!fleet.targets[2].visible || missed.parent!==fleet.targets[2] ||
+        if(!fleet.targets[2].visible || missed.parent===fleet.targets[2]||!missed.parent.visible ||
            Math.abs(fleet.targets[2].position.x+6.9)>.001) throw Error('slot not reused at bow')
+        for(let j=32;missed.parent.visible&&j<200;j++){
+          fleet.animate(j,phases,0,j)
+          if(missed.parent.position.y!==0)throw Error('missed item submerged')
+        }
+        const last=missed.parent.position.clone().project(wide.camera)
+        if(missed.parent.visible||missed.parent.parent||Math.max(Math.abs(last.x),Math.abs(last.y))<1)
+          throw Error('departure was not retired beyond the edge')
 
         for(const end of [false,true]) for (const side of [-1,1]) for(const edge of [2,4]) {
             const actor=survivor(1),root=actor.root, deck=new Group()

@@ -8,15 +8,15 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ web và API cùng ng
 
 1. `GET /api/session` trả `null` hoặc `{account, binding}`. Tải trang chỉ kiểm tra phiên. Chưa đọc thế giới hay chạy đồng hồ.
 2. `POST /api/login` nhận JSON gồm đúng trường `code`. Máy chủ xác minh mã đã cấp, gửi cookie và trả số tài khoản cùng `binding`. Trình duyệt đã có phiên chỉ cần người chơi chọn **Vào game**.
-3. `GET /api/world` cần cookie và tiêu đề `X-VWW-Session` bằng `binding`. Phản hồi `Setup` gồm `revision`, `game`, `professions`, `buildable`, `build`, `research`, `recipes`, `drift_items` và `review`. Cờ `review` chỉ bật ở DEV để hiện lối vào sổ thiết kế. Máy chủ kiểm tra vai trò độc lập khi phục vụ tệp tĩnh tại `/test/info/`. Trang chỉ đọc này công khai trên DEV, không gọi API tài khoản. Tài khoản mới bắt đầu ở phiên bản 0, chưa ghi cho đến lệnh đầu tiên.
-4. `POST /api/world` dùng cùng tiêu đề và JSON `{"revision":0,"action":{"type":"tick","steps":1}}`. Mỗi lệnh thành công tăng phiên bản một lần và trả `Snapshot` gồm `revision` và `game`.
+3. `GET /api/world` cần cookie và tiêu đề `X-VWW-Session` bằng `binding`. Phản hồi `Setup` gồm `revision`, `game`, `approaches`, `professions`, `buildable`, `build`, `research`, `recipes`, `drift_items` và `review`. Cờ `review` chỉ bật ở DEV để hiện lối vào sổ thiết kế. Máy chủ kiểm tra vai trò độc lập khi phục vụ tệp tĩnh tại `/test/info/`. Trang chỉ đọc này công khai trên DEV, không gọi API tài khoản. Tài khoản mới bắt đầu ở phiên bản 0, chưa ghi cho đến lệnh đầu tiên.
+4. `POST /api/world` dùng cùng tiêu đề và JSON `{"revision":0,"action":{"type":"tick","steps":1}}`. Mỗi lệnh thành công tăng phiên bản một lần và trả `revision`, `game` và `approaches`.
 5. `POST /api/logout` cần cookie và tiêu đề phiên. Thu hồi phiên hiện tại, xóa cookie. Đổi mã hoặc khóa tài khoản trong CLI thu hồi mọi phiên của tài khoản.
 
 ## Lệnh trên DEV
 
 | JSON | Điều kiện và kết quả |
 | --- | --- |
-| `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game |
+| `{"type":"tick","steps":3}` | Từ 1 đến 12 bước. Mỗi bước là 3 phút trong game. Trình duyệt bù tối đa 3 bước mỗi lần để giữ đoạn trôi vào khung |
 | `{"type":"target","slot":0,"id":13,"mode":1}` | Đọc ID thực từ objects[slot]. 1 ưu tiên, 0 tự chọn, −1 bỏ qua. ID đã trôi qua bị từ chối |
 | `{"type":"preference","person":0,"skill":4}` | Đặt nghề chính lên Cao. Nếu nghề chính cũ ở mức Cao thì hạ về Vừa. |
 | `{"type":"job_priority","person":0,"skill":4,"level":2}` | Mức tự nhận việc 0 tắt, 1 thấp, 2 vừa, 3 cao. ID nghề 0 thu gom, 4 xây dựng, 5 chế tác, 6 bếp nước. |
@@ -56,6 +56,7 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.zone` | 0 Biển Lặng, 1 Rừng Chìm, 2 Eo Thép, 3 Vườn Rong, 4 Rạn Hồng |
 | `game.voyage` | `previous` và `next` phục vụ chuyển cảnh, `elapsed` và `duration` tính bằng bước (960–2400 bước mỗi vùng), `state` lưu trạng thái bộ sinh ngẫu nhiên |
 | `game.collection` | 21 quy tắc theo ID vật tư. Ô 7 và 12–15 giữ mặc định. Mục tiêu, hàng trong lưới và hàng đang về cùng chiếm hạn mức. |
+| `approaches` | GET và POST thành công. Mảng chỉ phục vụ hiển thị. Mỗi phần tử gồm `slot, id, item, parcel, x, z, dx, dz`. Điểm vào và vận tốc tính bằng cm và cm/bước. Thời điểm vào lấy từ `game.drift[slot]`. Kiện có `item=null`, chỉ hiện kiểu vỏ. Không cấp quyền chọn sớm, không lưu mảng này vào DB. |
 | `game.objects`, `game.drift` | 12 vị trí, ID thay theo vòng trôi. Tọa độ tương đối ×100, tốc độ cơ sở và ưu tiên. Lấy hướng hiển thị từ chênh lệch hai tọa độ liên tiếp cùng ID. Rust tính lại vận tốc từ ID, hạt giống, loại hàng, vị trí và bước mô phỏng. `parcel=0` cho vật rời hoặc liên kết, đúng một đơn vị. `parcel=1..4` là các cỡ kiện, `goods` giữ số hàng còn lại theo ID. Mỗi người chỉ giữ chỗ cho một đơn vị sắp vớt. Trường `equipment` giữ cho bản lưu cũ. Vật xuất hiện khi drift[i] ≤ ticks |
 | `game.extra` | [ID 6–20](materials.md) gồm ống tre, bình rỗng, phao xốp, rong bẹ, vải buồm, đá bọt, tấm nhôm, ống ngưng, bó nhiên liệu, cá, ván chằng, bó cành, mắt lưới rách, phao vướng lưới, bó tre buộc |
 | `game.scoops` | Mỗi lưới hoàn thành có `x,z,worker,items`. Tối đa bốn `{item,work}`, mỗi món dỡ đủ 300 đơn vị tiến độ (3 công) sẽ vào túi. `Person.net_haul` phân biệt chuyến giao trên sàn. Dỡ tự động theo nghề Thu gom |

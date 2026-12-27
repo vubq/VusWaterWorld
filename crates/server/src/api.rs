@@ -19,9 +19,21 @@ pub(crate) fn internal(_err: impl std::fmt::Display) -> Error {
     (StatusCode::INTERNAL_SERVER_ERROR, "Lỗi lưu hành trình")
 }
 #[derive(Serialize)]
-pub(crate) struct Setup {
+pub(crate) struct View {
     #[serde(flatten)]
     state: Snapshot,
+    approaches: Vec<simulation::Approach>,
+}
+impl View {
+    fn new(state: Snapshot, app: &App) -> Self {
+        let approaches = state.game.approaches(&app.rules);
+        Self { state, approaches }
+    }
+}
+#[derive(Serialize)]
+pub(crate) struct Setup {
+    #[serde(flatten)]
+    state: View,
     review: bool,
     build: Vec<simulation::Goods>,
     rack_cost: simulation::Goods,
@@ -39,7 +51,7 @@ pub(crate) async fn start(
     let mut state = storage::load(&app.db, id).await.map_err(internal)?;
     state.game.prepare(&app.rules);
     Ok(Json(Setup {
-        state,
+        state: View::new(state, &app),
         review: app.review,
         build: app.rules.build.clone(),
         rack_cost: simulation::rack_cost(),
@@ -54,7 +66,7 @@ pub(crate) async fn update(
     State(app): State<App>,
     headers: HeaderMap,
     Json(req): Json<Request>,
-) -> Result<Json<Snapshot>, Error> {
+) -> Result<Json<View>, Error> {
     const CONFLICT: Error = (StatusCode::CONFLICT, "Dữ liệu đã thay đổi ở cửa sổ khác");
     let id = crate::auth::require(&app, &headers).await?;
     let mut state = storage::load(&app.db, id).await.map_err(internal)?;
@@ -79,7 +91,7 @@ pub(crate) async fn update(
     if !storage::save(&app.db, id, &state).await.map_err(internal)? {
         return Err(CONFLICT);
     }
-    Ok(Json(state))
+    Ok(Json(View::new(state, &app)))
 }
 
 fn route_seed() -> u32 {

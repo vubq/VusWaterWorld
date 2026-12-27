@@ -26,7 +26,7 @@ mod voyage;
 mod wellbeing;
 pub use catalog::{BUILDABLE, PROFESSIONS, Profession, STORAGE_SLOTS, footprint, stack_limit};
 pub use crew::Gear;
-pub use salvage::Float;
+pub use salvage::{Approach, Float};
 pub use voyage::{Voyage, ZONES};
 
 pub use balance::Balance;

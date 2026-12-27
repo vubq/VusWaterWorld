@@ -60,6 +60,7 @@ def exercise(d):
     p.click('.liveSheet [href="#phat-trien/ke-hoach/bon-canh"]')
     expect(p.locator(".docPage")).to_contain_text("0,12 ô")
     expect(p.locator(".docPage")).to_contain_text("Cả bốn cạnh có hàng")
+    expect(p.locator(".docPage")).to_contain_text("Đưa vật tư qua mép màn hình")
     expect(p.locator(".docPage")).to_contain_text("vận tốc tương đối")
     p.click('.docPage [href="#gameplay/tram/10"]')
     p.click('.chapters [href="#gameplay/du-tru"]')

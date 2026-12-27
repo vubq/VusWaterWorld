@@ -1115,7 +1115,29 @@ def accounts(browser):
     assert api.post(URL + "/api/login", data={"code": b}).ok
     hb = active()
     assert api.post(world, headers=ha, data=cmd).status == 401
-    assert api.get(world, headers=hb).json()["revision"] == 0
+    state = api.get(world, headers=hb).json()
+    assert state["revision"] == 0 and state["approaches"] == []
+    for _ in range(60):
+        state = api.post(world, headers=hb, data={
+            "revision": state["revision"], "action": {"type":"tick", "steps":1}
+        }).json()
+        if state["approaches"]:
+            break
+    assert state["approaches"] and "approaches" not in state["game"]
+    assert state["approaches"] == api.get(world, headers=hb).json()["approaches"]
+    hint = state["approaches"][0]
+    assert set(hint) == {"id","slot","parcel","item","x","z","dx","dz"}
+    slot = hint["slot"]
+    eta = state["game"]["drift"][slot] - state["game"]["ticks"]
+    assert 0 < eta <= 6 and hint["id"] != state["game"]["objects"][slot]["id"]
+    assert api.post(world, headers=hb, data={
+        "revision": state["revision"], "action": {"type":"target", "slot":slot, "id":hint["id"], "mode":1}
+    }).status == 422
+    arrived = api.post(world, headers=hb, data={
+        "revision": state["revision"], "action": {"type":"tick", "steps":eta}
+    }).json()["game"]["objects"][slot]
+    assert arrived["id"] == hint["id"] and arrived["parcel"] == hint["parcel"]
+    print("PASS offshore approach, reload, early target rejection and hand-off",flush=True)
     assert api.post(URL + "/api/login", data={"code": a.upper()}).ok
     assert api.get(world, headers=active()).json()["revision"] == 1
     assert api.get(world, headers=hb).status == 401

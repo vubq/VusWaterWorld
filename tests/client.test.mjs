@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { availableCells } from '../web/src/game/placement.ts'
 import { minuteOfDay, day } from '../web/src/game/time.ts'
 import { actionAudio } from '../web/src/audio/cues.ts'
+import { startClock } from '../web/src/app/clock.ts'
 import { session } from '../web/src/app/session.ts'
 import { modelIds, buildingIds, characterIds } from '../web/src/models/library/catalog.ts'
 import { structures, crew } from '../web/src/game/catalog.ts'
@@ -637,5 +638,35 @@ test('bow and stern anchors keep both water rows clear, including during constru
       availableCells(around, 0, [{ kind: 10, x, z: -1, turned: true }]),
     ])
       assert.ok(!choices.some(([a, b]) => b === 0 && Math.sign(x) * a > 2))
+  }
+})
+
+test('a delayed poll drains the whole backlog without skipping the approach', async (t) => {
+  let poll,
+    now = 0
+  const batches = []
+  t.mock.method(performance, 'now', () => now)
+  globalThis.window = {
+    setInterval: (fn) => {
+      poll = fn
+    },
+  }
+  globalThis.document = { hidden: false }
+  try {
+    startClock(
+      () => 3,
+      async (steps) => {
+        batches.push(steps)
+      },
+    )
+    now = 2000
+    poll()
+    await Promise.resolve()
+    poll()
+    await Promise.resolve()
+    assert.deepEqual(batches, [3, 3])
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
   }
 })

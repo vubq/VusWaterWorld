@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-27 22:20 (+07)
-- **Trạng thái công việc**: `done` · Phiên 106, vật trôi và lưới bốn cạnh.
+- **Cập nhật lần cuối**: 2026-12-27 22:34 (+07)
+- **Trạng thái công việc**: `in_progress` · Phiên 107, đưa vật tư vào và ra qua mép màn hình.
 - **Nhánh & Commit**: `dev` · `a7620a4` là bản DEV của phiên 106, sau đó là commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261227-222003` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-27-106-drift.md](sessions/2026-12-27-106-drift.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-27-107-horizon.md](sessions/2026-12-27-107-horizon.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -16,6 +16,7 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
+- **[Vật tư qua mép màn hình](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/bon-canh) (phiên 107)** · `approaches` trong GET/POST báo hình và hướng tối đa 6 bước trước khi tới. `driftEdge.ts` kéo dài đường theo khung nhìn. Hàng bị bỏ lỡ trôi tiếp độc lập, chỉ món trong tầm mới chọn được. Không thay bản lưu.
 - **[Dòng trôi và lưới bốn cạnh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/bon-canh) (phiên 106)** · `current.rs` mô phỏng vận tốc tương đối, gió và trượt theo khung bao sàn. Lưới 10 dùng hướng `turned` cũ để neo dọc, HUD tự xác định theo cặp ô. Đã đo 1.056 lượt, lưới đối diện giảm 32,4% lượt xuống nước trong nhóm tự gom.
 - **[Lưới chạm nước](../scoop.png) (phiên 103)** · `scoop.ts`, `scene/netMotion.ts`, `stationWork.ts` và Rust `scoop.rs`. Hai phao theo sóng, mép ngoài 2 ô tính từ tâm ô neo, giữ vùng nước 2×2. Đã kiểm tra 360 mẫu, chạy lại báo cáo thu gom, vận hành và mở bè.
 - **[Bắt khi chạm lưới](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/cua-luoi) (phiên 101)** · Bản ngắn trước phiên 103 có biên 1,42 ô. Xét cả bán kính và quãng trôi mỗi món, giữ hạn mức và nhả đúng mục tiêu NPC. Đã đo lại hai báo cáo. Dỡ hàng nặng còn mắc trước khi quay lui phiên 100.
@@ -55,7 +56,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Đang dở**: Đã phát hành và kiểm tra vật trôi cùng lưới bốn cạnh trên DEV. Chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) trước khi thêm vật liệu liên kết và kim loại. Chưa triển khai hai công thức đề xuất.
+- **Đang dở**: Đã nối đường trôi trước và sau tầm vớt. Đã kiểm tra trình duyệt và Info cục bộ. Đang phát hành DEV. Chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) trước khi thêm vật liệu liên kết và kim loại. Chưa triển khai hai công thức đề xuất.
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).

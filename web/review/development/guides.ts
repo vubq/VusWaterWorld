@@ -446,7 +446,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hệ tọa độ',
-        'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
+        'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Tính mép khung hình theo hướng chuyển động và góc máy. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
       ],
       [
         'Chi phí',

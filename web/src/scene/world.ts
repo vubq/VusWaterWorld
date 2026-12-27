@@ -15,7 +15,7 @@ import { createPicker, type Pick } from '../input/picking'
 import { bindGestures } from '../input/gestures'
 import { footprint } from '../game/catalog'
 import { minuteOfDay } from '../game/time'
-import type { Game, Action, Site } from '../game/types'
+import type { Game, Action, Approach, Site } from '../game/types'
 import { footprintCenter } from '../models/raft/starter'
 import { createRaft } from './raft'
 import { createWildlife } from './wildlife'
@@ -46,7 +46,9 @@ export function createWorld(
   const climate = weather()
   let minute = 480
   const raft = createRaft(scene)
-  const drift = createDrifts(scene)
+  let invalidate = () => {}
+  const view = createViewport(renderer, onTurn, () => invalidate())
+  const drift = createDrifts(scene, view.camera)
   const sea = ocean(drift.targets, floatReach)
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
@@ -72,8 +74,6 @@ export function createWorld(
       chips.hit(worker, time, cx + (p.x - cx) * 0.49, y, cz + (p.z - cz) * 0.49)
     }
   }
-  let invalidate = () => {}
-  const view = createViewport(renderer, onTurn, () => invalidate())
   const underwater = refraction(renderer, view.camera)
   const voyage = createVoyage(scene, underwater.scene, sea, view.camera)
   const wildlife = createWildlife(underwater.scene)
@@ -168,14 +168,14 @@ export function createWorld(
     loop.invalidate()
     mirror.invalidate()
   }
-  function sync(next: Game, action?: Action) {
+  function sync(next: Game, action?: Action, approaches?: Approach[]) {
     const reset = !action || action.type === 'restart'
     if (reset) {
       sea.reset()
       splashes.clear()
       chips.clear()
     }
-    if (reset || action?.type === 'tick') drift.sync(next, reset)
+    if (reset || action?.type === 'tick') drift.sync(next, reset, approaches)
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
     building.sync(

@@ -7,12 +7,16 @@ export const history: (Leaf & { milestone: string })[] = [
     id: 'vi-tri-luoi',
     milestone: '27.12.2026 · DEV',
     icon: 'hook',
-    title: 'Vật trôi và lưới bốn cạnh',
+    title: 'Vật trôi từ mép màn hình và lưới bốn cạnh',
     lead: 'Đã đối chiếu vị trí neo với đường trôi của vật tư trên bè khởi đầu.',
     text: [
       [
         'Kết quả',
         'Mở cả mũi và đuôi. Lưới tự xoay, bắt món chạm đầu tiên dọc đường trôi. NPC dự đoán nơi gặp vật và lên xuống theo đúng cạnh.',
+      ],
+      [
+        'Vật tư ngoài tầm',
+        'Bỏ hiệu ứng trồi lên và chìm xuống. Vật mới trôi vào từ ngoài khung theo dòng. Vật hụt trôi tiếp ngay cả khi lô hàng kế đã đến. Xoay và thu phóng không làm đổi thời điểm nhận hàng.',
       ],
       [
         'Hướng trôi so với bè',

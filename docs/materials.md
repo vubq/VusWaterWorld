@@ -53,6 +53,8 @@ Bốn loại có khoang kín giữ khí, gặp được ở cả năm vùng. M�
 
 ## Khoảng cách trên mặt biển
 
+Mười hai vị trí thu gom độc lập với khung hình. Rust báo hình ngoài khơi trong khoảng ngắn hơn giữa thời gian chờ khi bỏ lỡ và khi đã vớt (tối đa 6 bước). Trong khoảng đó thứ tự ID theo bước và vị trí đã xác định. Dùng bản sao hải trình để tra đúng vùng lúc đến. Chưa rút hàng trong kiện. Các hình ở xa không làm đổi sức chứa, lượng hàng sinh, hạn mức, mục tiêu hay dữ liệu lưu.
+
 [Máy chủ](../crates/simulation/src/salvage.rs) giữ hai tâm cách nhau tối thiểu 1,10 ô. Khi hai vật tiến lại gần, chúng lách sang bên hoặc giảm tốc cho đến khi có chỗ. Món mới nhường vị trí cho vật đang trôi. Vật đã vớt không giữ chỗ trên biển.
 
 [Three.js](../web/src/scene/drift.ts) bù khoảng cách khi sóng ép các vật lại gần nhau, chỉ theo hai trục ngang. Model sau khi áp dụng tỉ lệ nên nằm trong bán kính 0,45 ô quanh gốc kể cả chi tiết nhô ra. Với model lớn hơn, kiểm tra lại khoảng cách cả trong Rust lẫn khi hiển thị, ở góc xoay bất lợi nhất và khi có sóng lớn. Không thu nhỏ riêng hình ở khung hình va chạm.

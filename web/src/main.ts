@@ -66,7 +66,7 @@ async function start() {
     ended = !snapshot.game.people.some((p) => p.health)
     if (action?.type === 'tick' && snapshot.game.collected > collected) sound.play('salvage')
     collected = snapshot.game.collected
-    world.sync(snapshot.game, action)
+    world.sync(snapshot.game, action, snapshot.approaches)
     ui?.sync(snapshot.game, action)
     if (action) audio(action)
   }

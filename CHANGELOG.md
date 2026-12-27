@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-27 · Vật tư đi qua mép màn hình trên DEV
+
+- Vật tư mới trôi vào từ ngoài khung hình. Món bị bỏ lỡ vẫn nổi cho tới khi trôi khuất.
+- Giữ nguyên thời gian vớt khi xoay và thu phóng trên PC và điện thoại.
+
 ## 2026-12-27 · Vật trôi và lưới bốn cạnh trên DEV
 
 - Vật tư dạt theo dòng nước, gió và vận tốc riêng. NPC chọn điểm đón, lối xuống và lối về theo cạnh bè.
