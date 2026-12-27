@@ -8,6 +8,45 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'chat-lieu-be',
+    date: '2026-12-27',
+    status: 'Chờ duyệt',
+    tracks: ['be', 'bien'],
+    icon: 'wood',
+    title: 'Vì sao bè trông giống đồ chơi?',
+    lead: 'Ở góc chơi, dây sáng và mối ghép tạo thành những hàng thẳng dễ thấy hơn vân gỗ. Cạnh mặt biển nhiều sắc độ, bè cấp đầu trông như một bộ lắp ghép mới. Đây là nhận xét hình ảnh, chưa thay đổi game.',
+    text: [
+      [
+        'Nhìn từ PC và điện thoại',
+        'Đối chiếu ảnh mở đầu ban ngày ở ba chiều rộng 1440, 390 và 844 px với mẫu cảnh quan. Sàn đã có biến thể về chiều dài, góc và vị trí dây. Khi thu nhỏ, mắt vẫn nối các cặp dây màu kem thành đường kẻ xuyên suốt 25 ô. Mái kho đỏ nâu có hai hàng gỗ chồng mí rất ngay ngắn, nhìn xa giống mái ngói của nhà mô hình.',
+      ],
+      [
+        'Chi tiết phụ',
+        'Bọt trắng ôm gần kín nhiều món nhỏ khiến chúng có vẻ được khoanh riêng trên nước. Nhân vật đầu tròn cũng góp phần tạo cảm giác tí hon, nhưng dáng rõ giúp theo dõi người trên điện thoại. Ảnh tĩnh chỉ cho thấy hình dáng bọt tại thời điểm chụp.',
+      ],
+      [
+        'Mẫu thử đề xuất',
+        'Nếu được duyệt, giữ góc máy, hình dáng nhân vật, HUD, kích thước ô và vùng chọn. Thử riêng sàn 5×5 trước. Hạ độ sáng dây, phân biệt vùng gỗ bạc nắng ở giữa và gỗ sẫm ẩm sát nước. Sau đó thử mái kho bằng gỗ tận dụng, đầu tấm lệch nhẹ, bạc ở mặt hứng nắng và tối ở chỗ chồng mí. Cuối cùng so bọt đứt quãng quanh một món nhỏ với bọt quanh kiện lớn.',
+      ],
+      [
+        'Điểm cần giữ',
+        'Giữ màu gỗ ấm và nét dễ thương. Phủ vết bẩn khắp sàn dễ làm rối lối đi. Tăng số đa giác khó giải quyết nhịp lặp khi thu nhỏ. Khi ngắm xây vẫn cần phân biệt rõ từng ô. Để dành dáng gỗ xẻ đồng đều cho cấp hoàn thiện cao hơn nếu sau này duyệt nâng cấp.',
+      ],
+    ],
+    check:
+      'Chụp từng thay đổi cùng góc, cùng nắng và cùng vị trí. So gần, mặc định, xa trên PC và điện thoại. Ở góc thường phải thấy người, vật tư và lối đi trước các đường dây. Kiểm tra năm vùng, xoay máy, mưa, đêm, chuyển vùng và đo thời gian khung hình cùng lượt vẽ trước và sau.',
+    links: [
+      ['phat-trien/tai-lieu/ban-do', 'Chuẩn cảnh quan'],
+      ['gameplay/tram/0', 'Sàn hiện tại'],
+    ],
+    sources: [
+      'docs/assets.md',
+      'web/src/models/raft/plankTile.ts',
+      'web/src/models/buildings/storageRoof.ts',
+      'web/src/models/construction/timber.ts',
+    ],
+  },
+  {
     id: 'theo-dong',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

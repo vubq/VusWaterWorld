@@ -462,6 +462,7 @@ export const guides: Leaf[] = [
       'So ảnh cùng góc của năm vùng và cận cảnh Rừng Chìm với mẫu bên phải. Thử gần, mặc định, xa, xoay, ngày đêm, mưa và chuyển vùng trên PC và điện thoại.',
     links: [
       ['gameplay/bien', 'Năm vùng'],
+      ['phat-trien/ke-hoach/chat-lieu-be', 'Đánh giá bè ở góc chơi'],
       ['phat-trien/tai-lieu/am-thanh', 'Phản hồi cảnh'],
     ],
     sources: [

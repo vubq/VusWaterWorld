@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'goc-nhin-be',
+    milestone: '27.12.2026 · Phân tích',
+    icon: 'wood',
+    title: 'Chất liệu bè ở góc chơi',
+    lead: 'Ghi nhận cảm giác đồ chơi ở sàn, kho và vật nổi. Hình ảnh trong game vẫn giữ nguyên.',
+    text: [
+      [
+        'Chờ duyệt',
+        'Đề xuất so riêng từng thay đổi trên bè khởi đầu, bắt đầu với độ sáng của dây và sắc gỗ ở mép nước.',
+      ],
+    ],
+    check: 'Đã đối chiếu ảnh mở đầu trên PC, điện thoại dọc và ngang với mẫu cảnh quan.',
+    links: [['phat-trien/ke-hoach/chat-lieu-be', 'Nhận xét và cách thử']],
+  },
+  {
     id: 'noi-vi-tri',
     milestone: '27.12.2026 · DEV',
     icon: 'hook',
