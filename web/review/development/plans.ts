@@ -8,6 +8,39 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'nhap-ma',
+    date: '2026-12-27',
+    status: 'Đã kiểm chứng',
+    tracks: ['sinh-ton'],
+    icon: 'salvage-recorder',
+    title: 'Nhập mã mới khi trình duyệt đã điền mã cũ',
+    lead: 'Mã ngắn và mã dài là hai mã độc lập. Dùng nguyên mã được cấp cho đúng môi trường.',
+    text: [
+      [
+        'Tái hiện',
+        'Khi con trỏ ở cuối ô tự điền, trình duyệt ghép mã dán vào mã cũ. Mặt nạ làm hai mã khó phân biệt.',
+      ],
+      [
+        'Cách xử lý',
+        'Dán trọn một mã sẽ thay nội dung hiện có. Gõ mới vào mã tự điền chưa sửa cũng bắt đầu lại. Vẫn cho sửa một vùng đã chọn hoặc dán từng phần. Giữ mã cũ ở trình duyệt cho tới khi đăng nhập thành công bằng chính mã đó.',
+      ],
+      [
+        'Kết quả',
+        'Thử trên Chromium ở 1280×800, 390×844 và 844×390. Dán mã thử đầy đủ vào cuối mã tự điền chỉ giữ mã vừa dán. Mã dài có gạch nối vẫn đăng nhập được.',
+      ],
+      [
+        'Giới hạn',
+        'Không cắt mã dài thành mã ngắn, không thử đăng nhập tự động. Máy chủ xác thực trọn mã khi bấm Đăng nhập.',
+      ],
+    ],
+    check:
+      'Thử mã tự điền, dán mã ngắn và mã dài phân nhóm, gõ mới, chỉnh vùng chọn, tải lại và đăng xuất.',
+    links: [
+      ['phat-trien/tai-lieu/tai-khoan', 'Tài khoản và phiên'],
+      ['phat-trien/ke-hoach/thu-be', 'Thử trên DEV'],
+    ],
+  },
+  {
     id: 'thu-be',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

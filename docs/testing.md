@@ -4,6 +4,8 @@
 
 Các lệnh dưới đây chạy từ gốc repo trong Bash. Dùng một DB tạm cho mọi thao tác có ghi dữ liệu. Các bài thử có lệnh **Chơi lại**.
 
+Trong phần đăng nhập của `python tests/smoke_local.py`, thử nhập mới khi đã có mã tự điền, dán trọn mã ngắn hoặc dài có gạch nối, sửa vùng chọn và kiểm tra mặt nạ. Dùng mã thử sinh tại chỗ với sự kiện dán giả lập. Không chép mã tài khoản thật vào clipboard của máy thử. Chỉ được đăng nhập sau khi nhấn nút.
+
 ## Kiểm tra mã và build
 
 ```sh

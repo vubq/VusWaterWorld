@@ -36,6 +36,21 @@ export function board(current: Player | null, actions: AccountActions): Promise<
   form.hidden = false
   cover.classList.add('boarding')
   const disposeField = codeField(input, show)
+  // Select before native insertion so paste, mobile keyboards, undo and the
+  // masked field all see a single edit. Never submit a prefix of a longer code.
+  input.onpaste = (event) => {
+    const value = event.clipboardData?.getData('text/plain').replace(/[-\s]/g, '')
+    if (value && /^(?:[0-9a-f]{7}|[0-9a-f]{32})$/i.test(value)) input.select()
+  }
+  input.onbeforeinput = (event) => {
+    if (
+      legacy &&
+      input.value === legacy &&
+      input.selectionStart === input.selectionEnd &&
+      event.inputType === 'insertText'
+    )
+      input.select()
+  }
   input.oninput = () => (response.textContent = '')
   // Keep the code field and submit button above the mobile keyboard.
   const viewport = window.visualViewport

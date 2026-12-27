@@ -1035,6 +1035,34 @@ def accounts(browser):
     p.wait_for_selector("#access")
     assert p.input_value("#access") == a
     field = p.locator("#access")
+    # Never put an account credential on the system clipboard.
+    def paste(value):
+        return field.evaluate("""(el, text) => {
+            const clipboardData = new DataTransfer()
+            clipboardData.setData('text/plain', text)
+            const event = new ClipboardEvent('paste', {clipboardData, cancelable:true})
+            if (el.dispatchEvent(event)) {
+                el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end')
+                el.dispatchEvent(new Event('input', {bubbles:true}))
+            }
+            return el.value
+        }""", value)
+
+    field.focus()
+    field.press("End")
+    p.keyboard.insert_text("a")
+    assert field.input_value() == "a"
+    field.fill(a)
+    short = secrets.token_hex(4)[:7]
+    assert paste(short) == short
+    assert p.locator(".code-ink i").count() == 7
+    field.press("Shift+ArrowLeft")
+    assert paste("bc") == short[:-1] + "bc"
+    grouped = "-".join(a[i : i + 8] for i in range(0, len(a), 8))
+    assert paste(grouped) == grouped
+    assert p.locator(".code-ink .separator").count() == 3
+    assert api.get(session).json() is None
+    field.fill(a)
     assert not p.locator("#copy-code").count()
     frame = p.locator(".keyhole")
     shadow = frame.evaluate("e=>getComputedStyle(e).boxShadow")

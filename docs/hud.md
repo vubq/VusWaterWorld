@@ -10,6 +10,8 @@ Xem ảnh chụp [điện thoại dọc](embark-mobile.png) và [màn ngang](emb
 
 Giữ ô nhập mã gốc cho bàn phím điện thoại và thao tác dán. Khi chạm vào ô, giữ nguyên khung và dùng con trỏ gạch ngang. [Che từng ký tự bằng hình thoi](login-code.png), giữ dấu phân nhóm. Bật hoặc tắt hiện mã phải giữ vị trí nhập và vùng chọn. Chỉ hiển thị hình trang trí trong lớp phủ, không đưa mã thật vào đó.
 
+Dán trọn mã vào ô đã có nội dung sẽ thay mã cũ. Gõ ký tự đầu vào mã tự điền khi không chọn một đoạn sẽ bắt đầu lại. Để trình duyệt xử lý thao tác chèn, cập nhật mặt nạ và vùng chọn. Không tự gửi, cắt hoặc ghi lại mã.
+
 - Hiện cảnh bình minh ngay khi trình duyệt đọc CSS. Ba lớp SVG ở `web/src/ui/assets/embark/` dùng chung đường chân trời. Giữ buồm, tên game và thanh tải tách nhau khi xoay máy. Tắt chuyển động khi người chơi bật giảm chuyển động.
 - Tải đồng thời phiên, model, biểu tượng và chữ. Chỉ hiện chữ khi đã chọn xong font cho cả màn mở và HUD. Tải đủ bộ Latin và tiếng Việt của Baloo 2 và Signika. Khi tải lỗi hoặc quá 6,5 giây, giữ font hệ thống đến lần mở lại, kể cả khi đo chiều rộng nhãn.
 - Sau bốn nhóm trên, hiển thị [đăng nhập](login-mobile.png) hoặc [Vào game](login-ready.png). Chỉ tải thế giới khi người chơi xác nhận. Xem [màn ngang](login-landscape.png). Chỉ mở tương tác và chạy đồng hồ sau khi vẽ xong cả biển và HUD. Khi không vào được game, giữ nút **Thử lại** dùng được bằng bàn phím ngay cả khi WebGL lỗi.

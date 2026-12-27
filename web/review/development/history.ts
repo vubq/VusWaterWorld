@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'nhap-ma',
+    milestone: '27.12.2026 · DEV',
+    icon: 'salvage-recorder',
+    title: 'Dán mã vào ô đã có nội dung',
+    lead: 'Dán trọn mã đăng nhập sẽ thay mã trước đó.',
+    text: [
+      [
+        'Thao tác',
+        'Dán cả mã, chạm biểu tượng mắt nếu muốn kiểm tra, rồi nhấn Đăng nhập. Gõ vào mã tự điền sẽ bắt đầu lại khi không có vùng chọn.',
+      ],
+    ],
+    check: 'Thử bằng bàn phím, dán, sửa một phần và tải lại.',
+    links: [['phat-trien/ke-hoach/nhap-ma', 'Kiểm tra thao tác nhập mã']],
+  },
+  {
     id: 'thu-be',
     milestone: '27.12.2026 · DEV',
     icon: 'floor',

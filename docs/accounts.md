@@ -8,6 +8,7 @@ Mỗi tài khoản có một thế giới riêng và một dòng thời gian ti�
 
 - Lần đầu, dán mã do chủ game gửi rồi chọn **Đăng nhập**. Có thể dùng biểu tượng mắt để kiểm tra mã. Máy chủ chấp nhận chữ hoa, chữ thường, dấu gạch nối và khoảng trắng giữa các nhóm.
 - Nếu đã chơi trước khi chuyển hệ thống, hãy dùng đúng trình duyệt và địa chỉ DEV cũ. Ô đăng nhập tự điền mã cũ. Nếu cần lưu mã để đăng nhập ở máy khác, nhấn biểu tượng mắt rồi chọn và sao chép mã trước khi vào. Máy chủ chỉ nhận lại mã đã có dữ liệu. Trình duyệt xóa khóa cũ sau khi đăng nhập thành công bằng mã này.
+- Nếu ô đã có nội dung, dán trọn mã mới để thay thế. Mã ngắn DEV và mã dài độc lập. Dùng đúng mã được cấp cho địa chỉ đang mở. Khi cần sửa một phần, chọn đoạn cần thay.
 - Mở lại trang sẽ về màn hình đầu. Nếu còn phiên, bấm **Vào game** để tiếp tục. **Cài đặt → Về màn hình đầu** giữ phiên. **Đăng xuất** tại màn hình đầu thu hồi phiên trên trình duyệt đó. Hãy đăng xuất khi dùng máy chung.
 - Máy chủ tự lưu sau mỗi lệnh thành công. Đồng hồ dừng khi chưa vào game và không chạy bù lúc đóng trang. Nên dùng một tab điều khiển mỗi tài khoản. Nếu phiên thay đổi, hãy tải lại trang.
 - Số cạnh **Đăng xuất** dùng để chủ game xác định tài khoản khi hỗ trợ. Số này không dùng để đăng nhập. Nếu mất mã, liên hệ chủ game qua kênh riêng để xác minh và cấp lại.

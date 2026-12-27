@@ -355,6 +355,7 @@ export const guides: Leaf[] = [
     check:
       'Thử hai tài khoản, đổi phiên, hai tab ghi đồng thời và tải bản cũ hai lần. Không trộn dữ liệu hoặc cấp lặp vật tư.',
     links: [
+      ['phat-trien/ke-hoach/nhap-ma', 'Thay mã tự điền'],
       ['phat-trien/tai-lieu/lenh', 'Lệnh'],
       ['phat-trien/tai-lieu/phat-hanh', 'Môi trường'],
     ],
