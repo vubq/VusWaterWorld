@@ -58,7 +58,18 @@ export function development(main: HTMLElement, key: string, id: string) {
       <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="Bè khởi đầu · ${label}" src="${src}"></a></figure>`
           })
           .join('')
-      : ''
+      : page.id === 'dong-bo-do-hoa'
+        ? [
+            ['developed', 'Bè mở rộng ban ngày · 5 trạm, kệ kho, 2 lưới và 4 cỡ kiện'],
+            ['night', 'Bè mở rộng ban đêm · bếp kín và nồi ngưng tụ đang hoạt động'],
+          ]
+            .map(([version, label]) => {
+              const src = './art/raft-113-' + version + '.webp'
+              return `<figure class="raftComparison"><figcaption>${label}</figcaption>
+      <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="${label}" src="${src}"></a></figure>`
+            })
+            .join('')
+        : ''
   }
   ${['van-hanh', 'khoi-dau'].includes(page.id) ? '<div class="mixChart"></div>' : ''}
   <div class="docText ${page.id === 'lenh' ? 'docCommands' : ''}">${page.text.map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>

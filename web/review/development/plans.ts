@@ -8,6 +8,67 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'dong-bo-do-hoa',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['be', 'thi-cong', 'luoi', 'bien'],
+    icon: 'build',
+    title: 'Đánh giá đồ họa tổng thể trên bè mở rộng và cảnh đêm',
+    lead: 'Sau phiên 112, mặt biển năm vùng, sàn bè, kho cấp đầu, nhân vật và HUD đã vào cùng một tông bán hiện thực ấm áp. Khi mở rộng lên 37 ô với đủ trạm, kệ kho, lưới mạn và qua đêm, lộ rõ bốn điểm lệch về chất liệu trạm, bóng tiếp xúc, phao lưới và ánh lửa đêm. Đây là bản đánh giá, chưa sửa hình ảnh trong game.',
+    text: [
+      [
+        'Phần đã đạt và cần giữ',
+        'Đối chiếu 18 khung cảnh chụp trực tiếp trên mã hiện hành ở 1280×800, 390×844 và 844×390. Mặt nước hai lớp phản chiếu và khúc xạ giữ tốt chiều sâu đáy biển, đàn cá và giao tuyến ngập nước ở cả năm vùng theo chuẩn phiên 71. Trên sàn mở rộng nhiều nhánh, vệt ẩm tự bám biên tiếp biển, sóng mũi −X và vệt rẽ nước +X theo đúng hình dáng bè. Bọt elip đứt quãng quanh bốn cỡ kiện và vật trôi tự nhiên hơn hẳn vòng bọt kín cũ. Tỷ lệ đầu nhân vật 0,875 cùng HUD Hải đồ đọc rõ trên cả màn dọc lẫn màn ngang.',
+      ],
+      [
+        '1 · Độ lệch chất liệu giữa sàn, kho và các trạm thiết bị',
+        'Sàn và Kho đồ Cấp 1 đã chuyển sang gỗ bạc nắng và dây gai dịu màu, nhưng năm trạm sản xuất (bàn ghép tay, nồi ngưng tụ, giá câu, bếp kín, bàn tháo dỡ), kệ nâng cấp kho và cần tre lưới mạn vẫn giữ sắc gỗ cam rực cùng cuộn dây vàng kem sáng của bản trước phiên 112. Một số thanh giằng của bàn, giá câu, toàn bộ kệ kho gắn trước mặt kho và cọc công trường đang tô màu phẳng, chưa áp thớ gỗ và sợi gai từ atlas chung.',
+      ],
+      [
+        '2 · Bóng tiếp xúc dưới các trạm trên sàn',
+        'Hiện chỉ Kho đồ Cấp 1 và ba thành viên có bóng tiếp xúc mềm trên mặt ván. Năm trạm sản xuất chưa phát mẫu bóng tiếp xúc trong lượt vẽ chung, đồng thời mẫu bóng hiện chỉ co giãn vuông đều trong khi bàn ghép, nồi và bàn tháo có đế 2×1. Khi nắng dịu, mưa hoặc về đêm, chân các trạm này thiếu độ đằm trên sàn gỗ.',
+      ],
+      [
+        '3 · Phao lưới mạn trên mặt biển',
+        'Phao gỗ quanh thân bè và các kiện trôi đều tạo bọt tiếp nước, riêng bốn phao cam trắng và miệng của hai lưới mạn vươn ra biển 2 ô chưa gửi dấu tiếp xúc vào trường bọt mặt nước. Lúc phao nhấp nhô theo sóng, vùng nước ngay quanh phao còn phẳng trơn.',
+      ],
+      [
+        '4 · Ánh sáng ban đêm khi bếp và nồi đang đỏ lửa',
+        'Ban đêm biển chuyển sang lam thẫm dịu mắt và HUD nổi rõ, nhưng khi bếp kín và nồi ngưng tụ đang đốt nhiên liệu bốc hơi trắng, cửa lò chưa có sắc than lửa và chưa hắt ánh ấm cục bộ lên mặt ván xung quanh. Toàn bộ bè chìm đều trong sắc xanh lạnh khiến cảnh đêm thiếu điểm tựa thị giác quanh khu sinh hoạt.',
+      ],
+      [
+        '5 · Chi tiết phụ và số liệu hiệu năng trên Intel UHD',
+        'Hình SVG của sàn và kho trong bảng Xây dựng, Kho đồ vẫn vẽ mái đều và màu gỗ cam cũ; vòng gợn hạt mưa trên biển còn mảnh và đều nét. Đo trực tiếp trên Intel UHD ở tỷ lệ điểm ảnh 1 khi tắt giới hạn 60 Hz: cảnh bè khởi đầu không HUD mất 1,31 / 1,02 / 0,94 ms (khoảng 20–21 lượt vẽ trung bình); bè mở rộng 37 ô đủ trạm, kệ, 2 lưới và 9 vật nổi mất 2,82 / 2,79 / 1,32 ms (36–38 lượt vẽ). Khi bật HUD có thẻ phần trăm công trường nhấp nhô từng điểm ảnh theo sóng, thời gian ở 1280×800 lên 8,57 ms, và khi đi qua Rừng Chìm đủ tán cây (54 lượt vẽ, khoảng 274 nghìn tam giác cả ba lượt dựng) đạt 16,85 ms. Chưa đo trên điện thoại thật.',
+      ],
+      [
+        'Phương án và thứ tự kiến nghị (chờ duyệt)',
+        'Phương án A (ưu tiên cao, không tăng lượt vẽ): hạ độ rực gỗ và dây ở joinery.ts, năm trạm, kệ kho và lưới mạn về cùng bảng màu gỗ tận dụng của phiên 112; áp vân atlas chung cho kệ kho và thanh đỡ; mở rộng bóng tiếp xúc elip 2×1 và 1×1 cho năm trạm trong cùng InstancedMesh 48 mẫu sẵn có. Phương án B (tương tác nước và đêm): thêm dấu bọt nhẹ cho hai đầu phao lưới hoàn thành và đốm than ấm kèm ánh hắt nhẹ trên sàn khi bếp hoặc nồi đang đốt nhiên liệu ban đêm, không thêm bóng đổ động mới. Phương án C (tinh chỉnh nhẹ và tối ưu): đồng bộ nét mái lệch cho minh họa kho trong HUD, làm mềm biên vòng mưa và chỉ cập nhật tọa độ thẻ công trường khi lệch từ 2 px trở lên để giảm dựng lại khung HUD theo sóng.',
+      ],
+    ],
+    check:
+      'Nếu được duyệt từng phần, chụp đối chiếu cùng góc trên bè 37 ô đủ trạm, kệ và hai lưới ở ban ngày, mưa, đêm và Rừng Chìm trên 1280×800, 390×844, 844×390. Xác nhận không tăng số lượt vẽ của bè, giữ rõ silhouette trạm trên màn dọc và đo lại thời gian khung hình trước và sau.',
+    links: [
+      ['phat-trien/ke-hoach/chat-lieu-be', 'Bè khởi đầu phiên 112'],
+      ['phat-trien/tai-lieu/ban-do', 'Chuẩn cảnh quan'],
+      ['phat-trien/tai-lieu/cong-trinh', 'Quy chuẩn model trạm'],
+      ['gameplay/tram/10', 'Lưới mạn hiện tại'],
+    ],
+    sources: [
+      'web/src/models/buildings/joinery.ts',
+      'web/src/models/buildings/crafting.ts',
+      'web/src/models/buildings/still.ts',
+      'web/src/models/buildings/stove.ts',
+      'web/src/models/buildings/split.ts',
+      'web/src/models/buildings/rod.ts',
+      'web/src/models/buildings/rack.ts',
+      'web/src/models/buildings/scoop.ts',
+      'web/src/scene/construction.ts',
+      'web/src/render/contactShadows.ts',
+      'web/src/terrain/ocean/surface.ts',
+      'web/src/ui/canvas/deck.ts',
+    ],
+  },
+  {
     id: 'chat-lieu-be',
     date: '2026-12-27',
     status: 'Đã kiểm chứng',

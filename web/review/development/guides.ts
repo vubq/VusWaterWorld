@@ -467,6 +467,7 @@ export const guides: Leaf[] = [
     links: [
       ['gameplay/bien', 'Năm vùng'],
       ['phat-trien/ke-hoach/chat-lieu-be', 'Đánh giá bè ở góc chơi'],
+      ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Đánh giá bè mở rộng và cảnh đêm'],
       ['phat-trien/tai-lieu/am-thanh', 'Phản hồi cảnh'],
     ],
     sources: [

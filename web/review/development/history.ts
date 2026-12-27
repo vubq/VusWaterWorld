@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'danh-gia-do-hoa',
+    milestone: '28.12.2026 · Phân tích',
+    icon: 'build',
+    title: 'Đánh giá đồ họa tổng thể trên bè mở rộng',
+    lead: 'Kiểm định toàn bộ năm vùng biển, bè 37 ô đủ trạm, kệ kho, lưới mạn, kiện nổi, ngày đêm, mưa và HUD trên PC lẫn điện thoại. Giữ nguyên game.',
+    text: [
+      [
+        'Chờ duyệt',
+        'Ghi nhận độ lệch màu gỗ và dây giữa sàn, kho với năm trạm và kệ kho, thiếu bóng tiếp xúc dưới trạm, phao lưới chưa tạo bọt nước, cảnh đêm thiếu ánh lửa ấm và chi phí vẽ lại thẻ công trường theo sóng.',
+      ],
+    ],
+    check: 'Đã chụp 18 cảnh đối chiếu và đo thời gian khung hình trên Intel UHD ở ba khổ màn hình.',
+    links: [['phat-trien/ke-hoach/dong-bo-do-hoa', 'Ảnh đối chiếu và đề xuất']],
+  },
+  {
     id: 'goc-nhin-be',
     milestone: '27.12.2026 · DEV',
     icon: 'wood',
