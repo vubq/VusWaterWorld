@@ -706,7 +706,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       x = Math.round(x)
       y = Math.round(y)
       const was = tags.get(k)
-      if (was?.x !== x || was?.y !== y) {
+      if (!was || Math.abs(was.x - x) >= 2 || Math.abs(was.y - y) >= 2) {
         tags.set(k, { x, y })
         if (!s.panel) dirty = true
       }

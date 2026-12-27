@@ -60,11 +60,21 @@ export function development(main: HTMLElement, key: string, id: string) {
           .join('')
       : page.id === 'dong-bo-do-hoa'
         ? [
-            ['developed', 'Bè mở rộng ban ngày · 5 trạm, kệ kho, 2 lưới và 4 cỡ kiện'],
-            ['night', 'Bè mở rộng ban đêm · bếp kín và nồi ngưng tụ đang hoạt động'],
+            [
+              './art/raft-113-developed.webp',
+              'Trước nâng cấp (phiên 113) · trạm và kệ còn màu gỗ cam, thiếu bóng chân và bọt phao lưới',
+            ],
+            [
+              './art/raft-114-developed.webp',
+              'Sau nâng cấp (phiên 114) · đồng bộ gỗ tận dụng, kim loại xước, 4 dáng kiện, bóng trạm và bọt phao lưới',
+            ],
+            ['./art/raft-114-close.webp', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'],
+            [
+              './art/raft-114-night.webp',
+              'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ',
+            ],
           ]
-            .map(([version, label]) => {
-              const src = './art/raft-113-' + version + '.webp'
+            .map(([src, label]) => {
               return `<figure class="raftComparison"><figcaption>${label}</figcaption>
       <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="${label}" src="${src}"></a></figure>`
             })

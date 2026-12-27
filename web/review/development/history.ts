@@ -5,18 +5,19 @@ import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
     id: 'danh-gia-do-hoa',
-    milestone: '28.12.2026 · Phân tích',
+    milestone: '28.12.2026 · DEV',
     icon: 'build',
-    title: 'Đánh giá đồ họa tổng thể trên bè mở rộng',
-    lead: 'Kiểm định toàn bộ năm vùng biển, bè 37 ô đủ trạm, kệ kho, lưới mạn, kiện nổi, ngày đêm, mưa và HUD trên PC lẫn điện thoại. Giữ nguyên game.',
+    title: 'Nâng cấp toàn bộ model bè, công trình, vật tư và kiện nổi',
+    lead: 'Đồng bộ chất liệu gỗ tận dụng, kim loại xước, sắt rèn, tre và dây gai cho mọi công trình, vật tư và kiện nổi trên DEV. Nhân vật để riêng đợt sau.',
     text: [
       [
-        'Chờ duyệt',
-        'Ghi nhận độ lệch màu gỗ và dây giữa sàn, kho với năm trạm và kệ kho, thiếu bóng tiếp xúc dưới trạm, phao lưới chưa tạo bọt nước, cảnh đêm thiếu ánh lửa ấm và chi phí vẽ lại thẻ công trường theo sóng.',
+        'Model và cảnh đêm',
+        'Mở rộng atlas xây dựng 1024×1024, làm mượt pháp tuyến trụ và ống, dựng lại 6 công trình thiết bị, kệ kho, nhóm vật tư 12–20 và 4 loại kiện kín. Thêm bóng tiếp xúc cho mọi trạm, bọt nước quanh phao lưới, ánh lửa ấm ban đêm dưới bếp và nồi cùng bộ hình HUD đồng bộ.',
       ],
     ],
-    check: 'Đã chụp 18 cảnh đối chiếu và đo thời gian khung hình trên Intel UHD ở ba khổ màn hình.',
-    links: [['phat-trien/ke-hoach/dong-bo-do-hoa', 'Ảnh đối chiếu và đề xuất']],
+    check:
+      'Đã kiểm tra tests/models.py, tests/avatars.py, chụp đối chiếu trước/sau và đo hiệu năng Intel UHD.',
+    links: [['phat-trien/ke-hoach/dong-bo-do-hoa', 'Ảnh trước/sau và số liệu']],
   },
   {
     id: 'goc-nhin-be',

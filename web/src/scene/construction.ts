@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Patch } from '../render/contactShadows'
 
 import { rackStage } from '../models/buildings/rack'
+import { netFloatX, netTip } from '../models/buildings/scoop'
 import { followWaves } from './netMotion'
 import { workSites } from './sites'
 import { footprint, hasCell } from '../game/catalog'
@@ -27,6 +28,16 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   const depotPickGeo = new T.BoxGeometry(depotHalf[0] * 2, 1.18, depotHalf[1] * 2)
   const stationPickGeo = new T.BoxGeometry(1.47, 1, 0.62)
   const pickMat = new T.MeshBasicMaterial({ visible: false })
+
+  // Up to 8 floating buoy wake markers (4 completed perimeter nets × 2 buoys) for ocean foam.
+  const floatWakes = Array.from({ length: 8 }, () => {
+    const g = new T.Group()
+    g.visible = false
+    const child = new T.Object3D()
+    child.userData = { washX: 0.26, washZ: 0.19 }
+    g.add(child)
+    return g
+  })
 
   const sites = workSites(deck)
   let pending: Site[] = []
@@ -83,13 +94,17 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     }
     deck.updateMatrixWorld(true)
   }
-  // Cache the footprint only while the completed skids are on deck.
-  const depots: Cell[] = []
+
+  // Cache anisotropic deck contact shadow footprints for all completed deck facilities.
+  const contacts: [x: number, z: number, sx: number, sz: number, yaw: number][] = []
   function contact(patch: Patch) {
-    for (const [x, z] of depots) patch(x, 0.005, z, 1.82)
+    for (const [x, z, sx, sz, yaw] of contacts) patch(x, 0.005, z, sx, sz, yaw)
   }
+
   function rebuild() {
-    depots.length = 0
+    contacts.length = 0
+    for (const w of floatWakes) w.visible = false
+    let wakeIdx = 0
     batch?.dispose()
     batch = deckModels(tiles, orient, racks, pending)
     additions.add(batch.root)
@@ -99,14 +114,32 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       const turned = hasCell(orient, x, z)
       const [fw, fd] = footprint(kind, turned)
       const [cx, cz] = footprintCenter(x, z, fw, fd)
-      if (
-        kind === 4 &&
-        !pending.some(
-          ({ change }) =>
-            change && change.mode !== 'upgrade' && change.from[0] === x && change.from[1] === z,
-        )
-      ) {
-        depots.push([cx, cz])
+      const activeOnDeck = !pending.some(
+        ({ change }) =>
+          change && change.mode !== 'upgrade' && change.from[0] === x && change.from[1] === z,
+      )
+      if (activeOnDeck) {
+        if (kind === 4) {
+          contacts.push([cx, cz, 1.82, 1.68, 0])
+        } else if (kind === 5 || kind === 6 || kind === 9) {
+          contacts.push([cx, cz, 1.56, 0.84, turned ? -Math.PI / 2 : 0])
+        } else if (kind === 7 || kind === 8) {
+          contacts.push([cx, cz, 0.78, 0.8, 0])
+        } else if (kind === 10) {
+          const out = (turned ? Math.sign(x) : Math.sign(z)) || 1
+          for (const s of [-1, 1]) {
+            if (wakeIdx >= floatWakes.length) break
+            const marker = floatWakes[wakeIdx++]
+            marker.visible = true
+            if (turned) {
+              marker.position.set(cx + out * netTip, 0, cz + s * netFloatX)
+              marker.rotation.y = -Math.PI / 2
+            } else {
+              marker.position.set(cx + s * netFloatX, 0, cz + out * netTip)
+              marker.rotation.y = 0
+            }
+          }
+        }
       }
       const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
       hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
@@ -186,6 +219,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
   }
   return {
     contact,
+    floatWakes,
     animateNets,
     preview,
     sync,

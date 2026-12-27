@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-28 · Đồng bộ model bè, trạm, vật tư và kiện trên DEV
+
+- Nâng cấp sàn, phao bè, kho, kệ và 6 công trình thiết bị sang thớ gỗ, kim loại, tre và dây bện tận dụng với pháp tuyến mượt chọn lọc và đủ mốc thi công.
+- Dựng lại nhóm vật tư chế tác/thu gom, tách riêng 4 dáng kiện kín trên biển và đồng bộ 15 biểu tượng, hình minh họa trong HUD.
+- Thêm bóng tiếp xúc định hướng dưới trạm, quầng sáng ấm ban đêm dưới bếp và nồi đang đốt cùng bọt nước quanh phao lưới mạn.
+
 ## 2026-12-27 · Chuyển động vật tư trên DEV
 
 - Vật trôi đi tiếp từ vị trí đang thấy khi phản hồi trễ hoặc trả nhiều bước một lần.

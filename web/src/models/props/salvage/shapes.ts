@@ -380,6 +380,34 @@ export class SalvageMesh {
     for (let i = 0; i < this.positions.length; i++) this.positions[i] *= factor
   }
 
+  // Calibrate horizontal contact radius to exact Rust centimetre spec before driftScale (0.8)
+  // while keeping 3D rotating drift clearance strictly inside 0.445 (< 0.45 limit).
+  fitRadius(cm: number, driftScaleFactor = 0.8) {
+    let maxR = 0
+    for (let i = 0; i < this.positions.length; i += 3) {
+      maxR = Math.max(maxR, Math.hypot(this.positions[i], this.positions[i + 2]))
+    }
+    if (maxR > 1e-6) {
+      const target = cm / (100 * driftScaleFactor)
+      const k = target / maxR
+      for (let i = 0; i < this.positions.length; i += 3) {
+        this.positions[i] *= k
+        this.positions[i + 2] *= k
+      }
+    }
+    const max3d = 0.444 / driftScaleFactor
+    for (let i = 0; i < this.positions.length; i += 3) {
+      const r3 = Math.hypot(this.positions[i], this.positions[i + 1], this.positions[i + 2])
+      if (r3 > max3d) {
+        const yMax = Math.sqrt(
+          Math.max(0, max3d * max3d - this.positions[i] ** 2 - this.positions[i + 2] ** 2),
+        )
+        this.positions[i + 1] =
+          Math.sign(this.positions[i + 1]) * Math.min(Math.abs(this.positions[i + 1]), yMax)
+      }
+    }
+  }
+
   mesh() {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))

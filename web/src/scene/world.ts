@@ -49,7 +49,15 @@ export function createWorld(
   let invalidate = () => {}
   const view = createViewport(renderer, onTurn, () => invalidate())
   const drift = createDrifts(scene, view.camera)
-  const sea = ocean(drift.targets, floatReach)
+  const building = construction(
+    raft.deck,
+    () => {
+      renderer.shadowMap.needsUpdate = true
+      invalidate()
+    },
+    view.fit,
+  )
+  const sea = ocean(drift.targets, floatReach, building.floatWakes)
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
@@ -81,14 +89,6 @@ export function createWorld(
   sea.uniforms.submergedDepth.value = underwater.depth
   const mirror = reflection(renderer, scene, view.camera)
   sea.uniforms.mirror.value = mirror.texture
-  const building = construction(
-    raft.deck,
-    () => {
-      renderer.shadowMap.needsUpdate = true
-      invalidate()
-    },
-    view.fit,
-  )
   const shadows = contactShadows(raft.deck)
   const pick = createPicker(view, building, raft.people, drift.targets)
   const stage = characterStage(renderer)
@@ -139,6 +139,7 @@ export function createWorld(
     underwater.draw()
     mirror.draw(t)
     building.contact(shadows.patch)
+    stations.hearthGlow(shadows.patch, sea.uniforms.day.value, t)
     shadows.flush()
     renderer.render(scene, view.camera)
     if (bake) light.trackDeck(raft.deck, true)

@@ -1,9 +1,9 @@
 import { Model } from '../../render/geometry'
 import { entityScale } from '../../render/scale'
-import { light, wood, cream, rope, dark } from '../palette'
+import { driftwood, endGrain, hemp, wood } from './timber'
 
-// Temporary hemp guides and timber pegs. On open water the pegs mark the full
-// tile in little cork floats; on solid deck they frame the building plot cleanly.
+// Temporary hemp guides and weathered timber survey stakes. On open water the stakes
+// ride in carved cork-bark floats; on solid deck they frame the building plot cleanly.
 export function rigging(floating: boolean, halfX: number, halfZ: number) {
   const m = new Model()
   const scalePeg = floating ? 0.85 : 0.76
@@ -12,31 +12,52 @@ export function rigging(floating: boolean, halfX: number, halfZ: number) {
       const x = a * halfX,
         z = b * halfZ
       if (floating) {
-        m.cyl(wood, [x, -0.165, z], 0.072, 0.245, 8, 0.064)
-        m.cyl(light, [x, -0.083, z], 0.068, 0.044, 8)
+        const fl = m.vertexCount
+        m.cyl('#6a4a36', [x, -0.165, z], 0.068, 0.242, 12, 0.058)
+        driftwood(m, fl, (px, py, pz) => [0.5 + (py + 0.165) * 3, 0.5 + (px - x + pz - z) * 5])
+        const band = m.vertexCount
+        m.cyl('#b58f65', [x, -0.078, z], 0.066, 0.036, 12)
+        hemp(m, band, (px, py, pz) => [Math.atan2(px - x, pz - z) / 6.28 + 0.5, 0.5 + (py + 0.078) * 14])
       }
       const pegH = 0.304 * scalePeg
-      const pegR = 0.029 * scalePeg
-      m.cyl(wood, [x, 0.062 * scalePeg, z], pegR, pegH, 7, pegR * 1.2)
-      m.cyl(light, [x, 0.216 * scalePeg, z], pegR * 1.16, 0.008, 7)
-      for (const y of [0.145 * scalePeg, 0.175 * scalePeg]) m.cyl(cream, [x, y, z], pegR * 1.4, 0.02, 8)
-      m.cyl(dark, [x, 0.118 * scalePeg, z], pegR * 1.16, 0.014, 7)
+      const pegR = 0.028 * scalePeg
+      const st = m.vertexCount
+      m.cyl('#8a6244', [x, 0.062 * scalePeg, z], pegR * 0.92, pegH, 10, pegR * 1.12)
+      wood(m, st, (a + b + 4) & 7, (_px, py) => [py / Math.max(0.1, pegH), 0.5])
+      const cap = m.vertexCount
+      m.cyl('#c59f75', [x, 0.215 * scalePeg, z], pegR * 1.08, 0.008, 10)
+      endGrain(m, cap, (px, _y, pz) => [(px - x) / pegR, (pz - z) / pegR])
+      for (const y of [0.145 * scalePeg, 0.173 * scalePeg]) {
+        const wrap = m.vertexCount
+        m.cyl('#cbb084', [x, y, z], pegR * 1.32, 0.019, 10)
+        hemp(m, wrap, (px, py, pz) => [Math.atan2(px - x, pz - z) / 6.28 + 0.5, 0.5 + (py - y) * 30])
+      }
     }
     for (const axis of [0, 1]) {
       const span = axis ? halfZ : halfX
       const line = (t: number, h: number): [number, number, number] =>
         axis ? [a * halfX, h, t] : [t, h, a * halfZ]
-      const midY = 0.072 * scalePeg
-      const topY = 0.16 * scalePeg
+      const midY = 0.074 * scalePeg
+      const topY = 0.158 * scalePeg
       const mid = line(0, midY)
-      m.rod(rope, line(-span, topY), mid, 0.013 * scalePeg, 5)
-      m.rod(rope, mid, line(span, topY), 0.013 * scalePeg, 5)
+      const rp = m.vertexCount
+      m.rope('#bfa174', [line(-span, topY), mid, line(span, topY)], 0.0115 * scalePeg, false, 7)
+      hemp(m, rp, (px, py, pz) => [(px + pz) * 5, 0.5 + (py - midY) * 12])
+      // Faded rust-terracotta cloth marker tag fluttering slightly from the guide line.
+      const tag = m.vertexCount
       m.tri(
-        '#e47437',
-        line(-0.096 * scalePeg, midY + 0.025 * scalePeg),
-        line(0.015 * scalePeg, midY),
-        line(-0.02 * scalePeg, 0.012),
+        '#b85733',
+        line(-0.088 * scalePeg, midY + 0.022 * scalePeg),
+        line(0.014 * scalePeg, midY + 0.004 * scalePeg),
+        line(-0.026 * scalePeg, 0.014),
       )
+      m.tri(
+        '#9f4728',
+        line(0.014 * scalePeg, midY + 0.004 * scalePeg),
+        line(-0.088 * scalePeg, midY + 0.022 * scalePeg),
+        line(-0.026 * scalePeg, 0.014),
+      )
+      wood(m, tag, 2, (px, py, pz) => [0.5 + (px + pz), 0.5 + py * 4])
     }
   }
   const mesh = m.mesh()
@@ -45,15 +66,36 @@ export function rigging(floating: boolean, halfX: number, halfZ: number) {
   return mesh
 }
 
-// Timber awaiting assembly on the free centre of the workbench plot.
+// Weathered salvaged timber pile awaiting assembly on the free centre of the workbench plot.
 export function timberStack() {
   const m = new Model()
   m.scoped([0, 0, 0], entityScale, () => {
+    const tones = ['#966c49', '#b58a62', '#a67b54']
     for (let i = 0; i < 3; i++) {
-      const angle = i === 2 ? -0.13 : 0.06
-      m.box(i === 1 ? wood : light, [0.016 * i, 0.043 + 0.08 * i, 0], [0.43, 0.078, 0.14], [0, angle, 0])
+      const angle = i === 2 ? -0.11 : i === 1 ? 0.05 : -0.02
+      const first = m.vertexCount
+      const y = 0.041 + 0.076 * i
+      m.chamferBox(tones[i], [0.015 * i, y, (i - 1) * 0.018], [0.44, 0.072, 0.145], 0.012, [0, angle, 0])
+      wood(m, first, i + 2, (px, _py, pz) => [0.5 + px / 0.44, 0.5 + pz / 0.15])
+      m.shade(first, (_x, py) => (py < y ? 0.78 : 1))
     }
-    for (const x of [-0.117, 0.148]) m.box(rope, [x, 0.124, 0], [0.022, 0.249, 0.163])
+    for (const x of [-0.118, 0.144]) {
+      const tie = m.vertexCount
+      m.rope(
+        '#c5a87c',
+        [
+          [x, 0.012, -0.082],
+          [x, 0.232, -0.082],
+          [x, 0.24, 0],
+          [x, 0.232, 0.082],
+          [x, 0.012, 0.082],
+        ],
+        0.014,
+        true,
+        7,
+      )
+      hemp(m, tie, (_px, py, pz) => [(py + pz) * 6, 0.5])
+    }
   })
   const mesh = m.mesh()
   mesh.castShadow = false

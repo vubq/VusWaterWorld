@@ -1,9 +1,9 @@
-import { deckCut, endGrain, hemp, wood } from '../construction/timber'
+import { deckCut, driftwood, endGrain, hemp, wood } from '../construction/timber'
 import * as T from 'three'
 import { Model, type Point } from '../../render/geometry'
 
 // Tier-1 salvaged raft: four staggered planks per tile bound with chunky, off-beat hemp lashings (no iron nails).
-const palette = ['#cfaa81', '#dcbf99', '#b38c68', '#cda57b', '#c4a586', '#ae815c', '#d7b38d']
+const palette = ['#c8a37a', '#d5b791', '#ad8663', '#c69e74', '#be9f80', '#a77b57', '#cfb089']
 export const rows = [0, 1, 2, 3] as const
 export const laneCenters = [-0.375, -0.125, 0.125, 0.375] as const
 
@@ -145,16 +145,16 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
     x01 = -0.5,
     x10 = 0.5,
     x11 = 0.478
-  const ix00 = x00 + 0.012,
-    ix01 = x01 + 0.012,
-    ix10 = x10 - 0.012,
-    ix11 = x11 - 0.012
+  const ix00 = x00 + 0.013,
+    ix01 = x01 + 0.013,
+    ix10 = x10 - 0.013,
+    ix11 = x11 - 0.013
   const z0 = -0.5,
     z1 = 0.5,
-    iz0 = -0.43,
-    iz1 = 0.43
+    iz0 = -0.425,
+    iz1 = 0.425
   const yTop = -0.002,
-    yBev = -0.014,
+    yBev = -0.015,
     yBot = -0.096
 
   // Flat top face (+Y), exact unmodified color for colour-match invariant.
@@ -163,7 +163,7 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
   quad(
     m,
     mat,
-    shade(color, 0.98),
+    shade(color, 0.97),
     [x10, yBev, z0],
     [x00, yBev, z0],
     [ix00, yTop, iz0],
@@ -172,7 +172,7 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
   quad(
     m,
     mat,
-    shade(color, 0.94),
+    shade(color, 0.92),
     [x01, yBev, z1],
     [x11, yBev, z1],
     [ix11, yTop, iz1],
@@ -181,7 +181,7 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
   quad(
     m,
     mat,
-    shade(color, 0.91),
+    shade(color, 0.89),
     [x00, yBev, z0],
     [x01, yBev, z1],
     [ix01, yTop, iz1],
@@ -190,23 +190,23 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
   quad(
     m,
     mat,
-    shade(color, 0.91),
+    shade(color, 0.89),
     [x11, yBev, z1],
     [x10, yBev, z0],
     [ix10, yTop, iz0],
     [ix11, yTop, iz1],
   )
-  // Warm vertical side & end walls (hidden bottom face omitted).
-  quad(m, mat, shade(color, 0.72), [x00, yBev, z0], [x10, yBev, z0], [x10, yBot, z0], [x00, yBot, z0])
-  quad(m, mat, shade(color, 0.72), [x11, yBev, z1], [x01, yBev, z1], [x01, yBot, z1], [x11, yBot, z1])
+  // Deeply shaded vertical side walls into plank gaps.
+  quad(m, mat, shade(color, 0.66), [x00, yBev, z0], [x10, yBev, z0], [x10, yBot, z0], [x00, yBot, z0])
+  quad(m, mat, shade(color, 0.66), [x11, yBev, z1], [x01, yBev, z1], [x01, yBot, z1], [x11, yBot, z1])
   const inverse = mat?.clone().invert()
   wood(m, first, cut, (x, y, z) => {
     const [u, , v] = xf(inverse, [x, y, z])
     return [u + 0.5, v + 0.5]
   })
   const ends = m.vertexCount
-  quad(m, mat, shade(color, 0.78), [x01, yBev, z1], [x00, yBev, z0], [x00, yBot, z0], [x01, yBot, z1])
-  quad(m, mat, shade(color, 0.78), [x10, yBev, z0], [x11, yBev, z1], [x11, yBot, z1], [x10, yBot, z0])
+  quad(m, mat, shade(color, 0.74), [x01, yBev, z1], [x00, yBev, z0], [x00, yBot, z0], [x01, yBot, z1])
+  quad(m, mat, shade(color, 0.74), [x10, yBev, z0], [x11, yBev, z1], [x11, yBot, z1], [x10, yBot, z0])
   endGrain(m, ends, (x, y, z) => {
     const [, h, v] = xf(inverse, [x, y, z])
     return [v * 1.8, (h + 0.055) * 7]
@@ -216,16 +216,17 @@ function drawPlank(m: Model, mat: T.Matrix4 | undefined, color: string, cut = 0)
 // Single chunky double-cord hemp lashing cluster at local X = 0 matching the edge float wraps.
 // Top crest stays at y = 0.0038 <= 0.0042 so contact shadows remain clean on deck.
 function drawTie(m: Model, mat: T.Matrix4 | undefined) {
-  const hw = 0.0072
+  const hw = 0.0074
   const yBase = -0.002,
     yCrest = 0.0038,
+    yRidge = 0.0016,
     yShoulder = -0.015,
     yDrop = -0.095
-  const zIn = 0.435,
-    zOut = 0.515
-  for (const [ox, sl, topCol, sideCol, dropCol] of [
-    [-0.01, 0.0018, '#e3c79b', '#816242', '#76513c'],
-    [0.01, -0.0018, '#c5a67a', '#785938', '#76513c'],
+  const zIn = 0.432,
+    zOut = 0.514
+  for (const [ox, sl, crestCol, flankCol, sideCol, dropCol] of [
+    [-0.01, 0.0018, '#d4b88d', '#b89a6f', '#785a3b', '#694734'],
+    [0.01, -0.0018, '#bea278', '#a4865d', '#6f5234', '#694734'],
   ] as const) {
     const first = m.vertexCount
     const lx0 = ox - sl,
@@ -234,23 +235,44 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
       ax1 = lx0 + hw
     const bx0 = lx1 - hw,
       bx1 = lx1 + hw
-    // Broad flat crest across the plank width.
+    const mx0 = lx0 - hw * 0.45,
+      mx1 = lx0 + hw * 0.45
+    const nx0 = lx1 - hw * 0.45,
+      nx1 = lx1 + hw * 0.45
+    // Crowned 3-facet rope profile across the plank width (reads round instead of flat tape).
     quad(
       m,
       mat,
-      topCol,
-      [ax0, yCrest, -zIn],
-      [bx0, yCrest, zIn],
-      [bx1, yCrest, zIn],
-      [ax1, yCrest, -zIn],
+      crestCol,
+      [mx0, yCrest, -zIn],
+      [nx0, yCrest, zIn],
+      [nx1, yCrest, zIn],
+      [mx1, yCrest, -zIn],
     )
-    // Sloped side bevels so the pair reads as thick braided hemp rope.
+    quad(
+      m,
+      mat,
+      flankCol,
+      [bx0, yRidge, zIn],
+      [ax0, yRidge, -zIn],
+      [mx0, yCrest, -zIn],
+      [nx0, yCrest, zIn],
+    )
+    quad(
+      m,
+      mat,
+      flankCol,
+      [mx1, yCrest, -zIn],
+      [nx1, yCrest, zIn],
+      [bx1, yRidge, zIn],
+      [ax1, yRidge, -zIn],
+    )
     quad(
       m,
       mat,
       sideCol,
-      [bx0, yCrest, zIn],
-      [ax0, yCrest, -zIn],
+      [bx0, yRidge, zIn],
+      [ax0, yRidge, -zIn],
       [ax0 - 0.002, yBase, -zIn],
       [bx0 - 0.002, yBase, zIn],
     )
@@ -258,8 +280,8 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
       m,
       mat,
       sideCol,
-      [ax1, yCrest, -zIn],
-      [bx1, yCrest, zIn],
+      [ax1, yRidge, -zIn],
+      [bx1, yRidge, zIn],
       [bx1 + 0.002, yBase, zIn],
       [ax1 + 0.002, yBase, -zIn],
     )
@@ -268,8 +290,8 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
       m,
       mat,
       sideCol,
-      [ax1, yCrest, -zIn],
-      [ax0, yCrest, -zIn],
+      [ax1, yRidge, -zIn],
+      [ax0, yRidge, -zIn],
       [ax0, yShoulder, -zOut],
       [ax1, yShoulder, -zOut],
     )
@@ -277,8 +299,8 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
       m,
       mat,
       sideCol,
-      [bx0, yCrest, zIn],
-      [bx1, yCrest, zIn],
+      [bx0, yRidge, zIn],
+      [bx1, yRidge, zIn],
       [bx1, yShoulder, zOut],
       [bx0, yShoulder, zOut],
     )
@@ -304,21 +326,25 @@ function drawTie(m: Model, mat: T.Matrix4 | undefined) {
     const inv = mat?.clone().invert()
     hemp(m, first, (x, y, z) => {
       const [u, , v] = xf(inv, [x, y, z])
-      return [0.5 + v * 0.46, 0.5 + (u - ox - (v * sl) / zIn) / (2 * hw)]
+      return [0.5 + v * 0.52, 0.5 + (u - ox - (v * sl) / zIn) / (2 * hw)]
     })
   }
 }
 
-// Sculpted structural side runner reaching below the waterline even in a trough.
+// Sculpted structural waterlogged driftwood runner reaching below the waterline even in a trough.
 function runner(m: Model, x: number) {
-  m.box('#583c30', [x, -0.145, 0], [0.22, 0.134, 1])
-  m.box('#533739', [x, -0.283, 0], [0.22 * 0.94, 0.144, 0.98])
+  const first = m.vertexCount
+  m.chamferBox('#6a4c3b', [x, -0.145, 0], [0.22, 0.134, 0.996], 0.018)
+  m.chamferBox('#493836', [x, -0.283, 0], [0.22 * 0.94, 0.144, 0.98], 0.018)
+  driftwood(m, first, (px, py, pz) => [0.5 + pz, 0.5 + (px - x + py) * 2.2])
 }
 
-// Recessed sub-deck infill + two raised transverse cross-battens visible through plank gaps.
+// Recessed sub-deck infill + two textured transverse cross-battens visible through plank gaps.
 function joists(m: Model) {
-  m.box('#4d3133', [0, -0.2165, 0], [0.56, 0.257, 1])
-  for (const bz of [-0.25, 0.25]) m.box('#614130', [0, -0.084, bz], [0.8, 0.02, 0.085])
+  const first = m.vertexCount
+  m.box('#3e2a2a', [0, -0.2165, 0], [0.56, 0.257, 0.996])
+  for (const bz of [-0.25, 0.25]) m.chamferBox('#6f4f3b', [0, -0.084, bz], [0.8, 0.022, 0.086], 0.006)
+  driftwood(m, first, (px, _py, pz) => [0.5 + px, 0.5 + pz])
 }
 
 function template(draw: (m: Model) => void) {

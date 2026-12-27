@@ -192,6 +192,7 @@ export const roadmap: Milestone[] = [
       'Thử tháo ô cầu duy nhất, xoay trạm cạnh nước, nâng cấp dở rồi tải lại. So chi phí 25 ô với nhu cầu nấu và sửa.',
     links: [
       ['gameplay/tram/0', 'Sàn hiện tại'],
+      ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Đồng bộ chất liệu bè và trạm'],
       ['phat-trien/ke-hoach/cai-tao', 'Khi nào cần kệ'],
       ['cong-trinh/floor', 'Các cấp sàn'],
       ['cong-trinh/depot', 'Nâng kho'],

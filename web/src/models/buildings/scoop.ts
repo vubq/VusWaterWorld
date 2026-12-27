@@ -3,10 +3,11 @@ import { part, type Assembly, type Draw } from '../construction/parts'
 import { entityScale } from '../../render/scale'
 import { binding } from './joinery'
 import type { Point } from '../../render/geometry'
+import { bambooSkin, endGrain, hemp, twine } from '../construction/timber'
 
-const cane = '#e3b75c',
-  joint = '#8d7031',
-  hemp = '#edc085'
+const cane = '#9d975a',
+  joint = '#656237',
+  cordCol = '#bfa379'
 const side = (z: number) => (z < 0 ? -1 : 1)
 
 // Authored in model units. The timber float and rope wraps reach 0.697 deck tiles.
@@ -61,20 +62,25 @@ function anchor(s: number): Draw {
   return (m, x, z) => {
     const a = x + s * 0.95
     const post = z + side(z) * rail
+    const start = m.vertexCount
     for (const t of [-1, 1]) {
       m.rope(
-        '#97603b',
+        '#8b6748',
         [
-          [a + t * 0.07, 0.039, post - side(z) * 0.27],
+          [a + t * 0.07, 0.042, post - side(z) * 0.27],
           [a + t * 0.07, 0.31, post],
-          [a + t * 0.07, 0.039, post + side(z) * 0.22],
+          [a + t * 0.07, 0.042, post + side(z) * 0.22],
         ],
-        0.035,
+        0.032,
+        false,
+        8,
       )
     }
+    hemp(m, start, (px, py, pz) => [(px - a + py + pz - post) * 4.5, 0.5])
     binding(m, a, 0.237, post, 0.06, 0.152)
   }
 }
+
 function boom(s: number): Draw {
   return (m, x, z) => {
     const a = x + s * 0.95
@@ -86,46 +92,74 @@ function boom(s: number): Draw {
     ]
     // Split the shaft at the rim so a trough cannot pull the inboard end
     // through the log. The floating section bends with the net beyond it.
-    m.rod(cane, pos(0), pos(0.32), 0.067, 10, 0.063)
-    m.rod(cane, pos(0.32), pos(1), 0.063, 10, 0.053)
-    for (const t of [0.03, 0.24, 0.49, 0.73, 0.94]) {
-      m.rod(joint, pos(t), pos(t + 0.022), 0.072, 10)
-      m.rod('#ffe297', pos(t + 0.018), pos(t + 0.024), 0.073, 10)
+    const bambooStart = m.vertexCount
+    m.rod(cane, pos(0), pos(0.32), 0.065, 12, 0.061)
+    m.rod(cane, pos(0.32), pos(1), 0.061, 12, 0.051)
+    for (const t of [0.04, 0.24, 0.49, 0.73, 0.94]) {
+      m.rod(joint, pos(t), pos(t + 0.022), 0.071, 12)
+      m.rod('#b8b06d', pos(t + 0.017), pos(t + 0.025), 0.072, 12)
     }
-    m.rod('#a78036', [a, 0.008, post], [a, 0.59, post], 0.059, 10)
-    m.rod('#ffda75', [a, 0.56, post], [a, 0.605, post], 0.064, 10)
-    m.rope(hemp, [[a, 0.53, post], pos(0.63), pos(0.97)], 0.017)
+    m.rod('#8a834c', [a, 0.012, post], [a, 0.59, post], 0.058, 12)
+    m.rod(joint, [a, 0.34, post], [a, 0.365, post], 0.064, 12)
+    bambooSkin(m, bambooStart, (px, py, pz) => [
+      0.5 + ((pz - z) * side(z) + py) * 0.36,
+      0.5 + (px - a) * 2.4,
+    ])
+
+    const cap = m.vertexCount
+    m.rod('#cbb482', [a, 0.588, post], [a, 0.604, post], 0.058, 12)
+    endGrain(m, cap, (px, _py, pz) => [(px - a) / 0.058, (pz - post) / 0.058])
+
+    const guy = m.vertexCount
+    m.rope(cordCol, [[a, 0.53, post], pos(0.63), pos(0.97)], 0.0165, false, 8)
+    hemp(m, guy, (_px, py, pz) => [(py + pz - z) * 3.8, 0.5])
   }
 }
+
 function float(s: number): Draw {
   return (m, x, z) => {
     const pos = (d: number): Point => [x + s * 1.04 + d, floatY, z + side(z) * mouth]
-    m.rod('#c44b2f', pos(-0.215), pos(0.215), 0.12, 12)
+    // Contoured spindle marine buoy keeping exact outer Z (mouth + 0.124 -> 200 cm) & X (±0.27 -> 92 cm).
+    const buoy = m.vertexCount
+    m.rod('#b64c31', pos(-0.185), pos(0.185), 0.12, 16)
     for (const t of [-1, 1]) {
-      m.rod('#fff3cc', pos(t * 0.087), pos(t * 0.134), 0.124, 12)
-      m.rod('#ec8948', pos(t * 0.21), pos(t * 0.256), 0.119, 12, 0.061)
+      m.rod('#ddd0ae', pos(t * 0.078), pos(t * 0.126), 0.124, 16)
+      m.rod('#943c27', pos(t * 0.185), pos(t * 0.238), 0.116, 16, 0.068)
+      m.rod('#2d363d', pos(t * 0.238), pos(t * 0.262), 0.066, 12, 0.044)
     }
-    m.rod('#664334', pos(-0.27), pos(0.27), 0.036, 8)
+    m.rod('#4d382c', pos(-0.27), pos(0.27), 0.034, 10)
+    bambooSkin(m, buoy, (px, py, pz) => [
+      0.5 + (px - x - s * 1.04) * 1.6,
+      0.5 + Math.atan2(py - floatY, pz - z - side(z) * mouth) / (Math.PI * 2),
+    ])
+
     if (s > 0) {
       const post = z + side(z) * rail
+      const lines = m.vertexCount
       m.rope(
-        '#fae2aa',
+        '#ccb288',
         [
           [x - 0.95, 0.51, post],
           [x, 0.442, post],
           [x + 0.95, 0.51, post],
         ],
-        0.027,
+        0.025,
+        false,
+        8,
       )
       m.rope(
-        '#e6af68',
+        '#b5956a',
         [pos(-0.21), [x, floatY - 0.018, z + side(z) * mouth], [x - 0.83, floatY, z + side(z) * mouth]],
-        0.022,
+        0.021,
+        false,
+        8,
       )
+      hemp(m, lines, (px, py) => [(px - x + py) * 3.5, 0.5])
     }
   }
 }
-// Bent diamond lattice draped between the rail and floating spar.
+
+// Sea-weathered tarred diamond cordage lattice draped between the rail and floating spar.
 function weave(start: number, end: number): Draw {
   return (m, x, z) => {
     const point = (i: number, j: number): Point => {
@@ -138,33 +172,50 @@ function weave(start: number, end: number): Draw {
         z + side(z) * (depth(t) - skirt * 0.04),
       ]
     }
+    const netStart = m.vertexCount
     for (let j = start; j < end; j++)
       for (let i = 0; i < 12; i++) {
         const d = (i + j) % 2
-        m.rod(j < 4 ? '#54847c' : '#276669', point(i, j + d), point(i + 1, j + 1 - d), 0.017, 5)
-        if (!d && j % 2 === 0) m.gem('#d0b575', point(i, j), [0.056, 0.05, 0.056])
+        const a = point(i, j + d),
+          b = point(i + 1, j + 1 - d)
+        m.rod(j < 4 ? '#4c6e69' : '#2c5556', a, b, 0.0145, 7)
+        if (!d && j % 2 === 0 && i > 0) {
+          const p = point(i, j)
+          m.cyl('#8b7454', p, 0.022, 0.024, 8)
+        }
       }
+    twine(m, netStart, (px, py, pz) => [(px - x + pz - z) * 3.2, (py + pz - z) * 3.2])
+
+    const ropeStart = m.vertexCount
     if (end === 14) {
-      // Loose hanging edge below the surface, tied to the floating line.
+      // Weighted lead-and-hemp footrope hanging below the surface, tied to the floating line.
       m.rope(
-        '#805739',
+        '#5d4736',
         Array.from({ length: 7 }, (_, i) => point(i * 2, end)),
-        0.027,
+        0.025,
+        false,
+        8,
       )
       for (let i = 2; i < 12; i += 2) {
         const p = point(i, 12)
-        m.rod(hemp, p, [p[0], floatY - 0.017, p[2]], 0.017, 5)
+        m.rod(cordCol, p, [p[0], floatY - 0.017, p[2]], 0.015, 7)
+        const foot = point(i, end)
+        m.cyl('#3c464f', foot, 0.032, 0.048, 10, 0.032, [0, 0, Math.PI / 2])
       }
     }
     for (const i of [0, 12]) {
       m.rope(
-        hemp,
+        cordCol,
         Array.from({ length: end - start + 1 }, (_, j) => point(i, start + j)),
-        0.021,
+        0.02,
+        false,
+        8,
       )
     }
+    hemp(m, ropeStart, (px, py, pz) => [(px - x + py + pz - z) * 4.2, 0.5])
   }
 }
+
 export const scoop: Assembly = {
   height: 0.61,
   parts: [

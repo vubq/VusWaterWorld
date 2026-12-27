@@ -11,14 +11,15 @@ import { floatOnWaves, waves, wavePhases } from './waves'
 
 // Two inner banks with one contact field per scenery patch.
 export const bankSlots = 10
-export function ocean(drifts: T.Object3D[], overhang: number) {
+export function ocean(drifts: T.Object3D[], overhang: number, extraFloats: T.Object3D[] = []) {
+  const sources = [...drifts, ...extraFloats]
   const phases = new Float32Array(waves.length)
   const hull = hullField()
   const wake = wakeField(hull.texture.image.width, hull.span)
   const trails = foamTrails()
-  const wakes = drifts.map(() => new T.Vector2())
-  const washAxes = drifts.map(() => new T.Vector4())
-  const washRadii = new Float32Array(drifts.length)
+  const wakes = sources.map(() => new T.Vector2())
+  const washAxes = sources.map(() => new T.Vector4())
+  const washRadii = new Float32Array(sources.length)
   const impacts = Array.from({ length: 4 }, () => new T.Vector4(0, 0, -10, 0))
   let nextImpact = 0
   const uniforms = {
@@ -78,7 +79,7 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
         .replace('#include <ocean_optics>', optics),
       defines: {
         BANK_COUNT: uniforms.banks.value.length,
-        WAKE_COUNT: drifts.length,
+        WAKE_COUNT: sources.length,
         IMPACT_COUNT: impacts.length,
       },
     }),
@@ -108,7 +109,7 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
   }
   function updateWakes(pose: { xSlope: number; zSlope: number; y: number }) {
     plane.set(pose.xSlope, pose.zSlope, pose.y)
-    drifts.forEach((obj, i) => {
+    sources.forEach((obj, i) => {
       if (!obj.visible) {
         wakes[i].set(100, 100)
         return
@@ -129,7 +130,7 @@ export function ocean(drifts: T.Object3D[], overhang: number) {
       uniforms.time.value,
       wind.x,
       wind.y,
-      drifts,
+      sources,
       washRadii,
       waterline,
       uniforms.headway.value,

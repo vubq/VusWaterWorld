@@ -10,9 +10,11 @@ import { stationSteam } from '../vfx/stationSteam'
 export function stationWork(deck: T.Group) {
   const steam = stationSteam(deck)
   const hot: T.Vector3[] = []
+  const hearths: [number, number][] = []
   const active = new Map<number, { stamp: string; group: T.Group }>()
   function sync(g: Game) {
     hot.length = 0
+    hearths.length = 0
     const live = new Set<number>()
     for (const net of g.scoops ?? []) {
       if (!net.items.length) continue
@@ -77,8 +79,15 @@ export function stationWork(deck: T.Group) {
         o.worker !== null &&
         g.people[o.worker].working &&
         !o.paused
-      )
+      ) {
         hot.push(view.group.position)
+        const turned = hasCell(g.turned, o.x, o.z)
+        const boilerShift = r.station === 6 ? -0.29 : 0
+        hearths.push([
+          view.group.position.x + (turned ? 0 : boilerShift),
+          view.group.position.z + (turned ? -boilerShift : 0),
+        ])
+      }
     }
     for (const [k, v] of active)
       if (!live.has(k)) {
@@ -90,5 +99,11 @@ export function stationWork(deck: T.Group) {
     sync,
     cargo: (x: number, z: number) => active.get(siteKey({ x, z }))?.group,
     animate: (t: number, speed: number) => steam(t, speed, hot),
+    hearthGlow(patch: import('../render/contactShadows').Patch, day: number, t: number) {
+      const night = Math.max(0, 1 - day * 1.12)
+      if (night <= 0.01 || !hearths.length) return
+      const flicker = 0.88 + 0.12 * Math.sin(t * 7.3) * Math.cos(t * 11.7)
+      for (const [hx, hz] of hearths) patch(hx, 0.007, hz, 2.35, 2.35, 0, Math.min(1, night * flicker))
+    },
   }
 }
