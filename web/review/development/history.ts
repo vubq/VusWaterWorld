@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'thu-net-mat',
+    milestone: '28.12.2026 · Đề xuất',
+    title: 'Hai mẫu nét mặt tối giản',
+    icon: 'star',
+    lead: 'Thử trên bản sao của Minh, An và Hải. Mặt trong game giữ nguyên.',
+    text: [['So sánh', 'Mẫu A giữ mày mảnh để phân biệt tính cách. Mẫu B chỉ giữ mắt chấm và nét miệng.']],
+    check: 'Xem cùng góc máy trong hồ sơ và trên bè, chờ chọn hướng.',
+    links: [['phat-trien/ke-hoach/net-mat', 'So hai mẫu']],
+  },
+  {
     id: 'dang-dung',
     milestone: '28.12.2026 · DEV',
     title: 'Tỷ lệ và dáng đứng của nhân vật',

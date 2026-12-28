@@ -42,6 +42,18 @@ function comparison(id: string) {
         shot('raft-114-close', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'),
         shot('raft-114-night', 'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ'),
       ].join('')
+    case 'net-mat':
+      return [
+        shot('face-122-orig-front', 'Hiện tại · Minh, An và Hải', 1350, 366),
+        shot('face-122-a-front', 'A · Mắt bầu dục, một điểm sáng nhỏ và mày mảnh', 1350, 366),
+        shot('face-122-b-front', 'B · Mắt chấm, bỏ mày và điểm sáng', 1350, 366),
+        '<details><summary>So hai mẫu ở góc nghiêng và trên bè</summary>',
+        shot('face-122-a-angle', 'A · Góc nghiêng', 1350, 366),
+        shot('face-122-b-angle', 'B · Góc nghiêng', 1350, 366),
+        shot('face-122-a1280-close', 'A · Góc chơi khi phóng gần'),
+        shot('face-122-b1280-close', 'B · Góc chơi khi phóng gần'),
+        '</details>',
+      ].join('')
     case 'ti-le-nhan-vat':
       return [
         shot('stance-121-before', 'Trước · Minh, An và Hải', 1350, 650),

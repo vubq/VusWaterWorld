@@ -8,6 +8,43 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'net-mat',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['rpg'],
+    icon: 'star',
+    title: 'Nét mặt tối giản, hơi dễ thương',
+    lead: 'So sánh hai hướng cho Minh, An và Hải trên cùng tỉ lệ đầu, tóc và thân. Các mẫu chỉ để xem trên Info. Game giữ gương mặt hiện tại.',
+    text: [
+      [
+        'Vì sao biểu cảm trông hơi hài?',
+        'Mắt có mảng nâu và chấm trắng lớn, mũi tròn nhô, má hồng nổi và miệng cười cùng thu hút mắt. Minh và An có vẻ luôn cười với người xem. Mày Hải chụm xuống giữa, ria cong hai bên và bộ râu dày khiến anh có vẻ đang cau có.',
+      ],
+      [
+        'Điểm chung của hai mẫu',
+        'Giữ nguyên dáng đầu, nước da, tóc, tai và đường hàm. Bỏ khối mũi nổi, mảng má, tàn nhang và mi cong. Thu đường cười từ 0,064 còn 0,044 đơn vị, giảm độ cong. Hải giữ râu ôm hàm và thử bỏ ria để miệng đọc rõ hơn.',
+      ],
+      [
+        'A · Mắt bầu dục và mày mảnh',
+        'Thu bề ngang mắt từ 0,047 còn 0,032, chiều cao còn 72% và giữ một chấm sáng nhỏ. Mày mảnh và ít xếch. Minh có mắt sáng, An mắt cao hơn và cười nhẹ, Hải có mắt thấp và mày đậm hơn một chút.',
+      ],
+      [
+        'B · Mắt chấm',
+        'Bỏ mày và đốm sáng. Dùng một cỡ mắt cho cả ba. Cách này rất gọn, song nét riêng chủ yếu dựa vào tóc và râu. Từ trên bè, hai chấm mắt dễ mất khi thu xa.',
+      ],
+      [
+        'Khuyến nghị chọn A',
+        'Mắt và mày vẫn gợi được tính cách trên gương mặt đơn giản. Sau khi duyệt, thử đủ sáu kiểu mặt và các màu da, kiểm tra chớp mắt, tóc mái, râu, góc nghiêng, ngày đêm và lúc bơi. Giữ tùy chọn ria riêng cho diện mạo khác. Có thể thử nụ cười rõ hơn trong khoảnh khắc vui nếu sau này có hệ cảm xúc.',
+      ],
+    ],
+    check: 'Đã dựng thử bằng Three.js trên bản sao, giữ cùng camera và ánh sáng cho từng cặp. So chính diện, góc nghiêng và trên bè. Chờ chủ game chọn hướng. Chưa áp dụng mẫu nào vào game.',
+    links: [
+      ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Tỷ lệ đầu và dáng đứng'],
+      ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
+    ],
+    sources: ['web/src/models/characters/face.ts', 'web/src/scene/characterStage.ts'],
+  },
+  {
     id: 'ti-le-nhan-vat',
     date: '2026-12-28',
     status: 'Đã kiểm chứng',
@@ -42,7 +79,10 @@ export const plans: Plan[] = [
       ],
     ],
     check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Đã kiểm chứng kỹ thuật, chờ chủ game đánh giá thẩm mỹ.',
-    links: [['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh']],
+    links: [
+      ['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh'],
+      ['phat-trien/ke-hoach/net-mat', 'Hai mẫu nét mặt đang cân nhắc'],
+    ],
     sources: [
       'docs/avatars.md',
       'web/src/models/characters/rig.ts',

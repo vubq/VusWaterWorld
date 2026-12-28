@@ -46,6 +46,8 @@ Khi qua mép, `crewMotion.ts` lấy trục từ vị trí trên sàn và điểm
 
 ## Thay diện mạo
 
+**Nét mặt đang cân nhắc** · [So hai mẫu trong Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat). Mẫu A giữ mắt bầu dục và mày mảnh, mẫu B dùng mắt chấm. Cả hai chỉ là ảnh từ bản dựng thử. [face.ts](../web/src/models/characters/face.ts) vẫn giữ nét cũ cho đến khi chủ game chọn hướng.
+
 [fitHead](../web/src/models/characters/rig.ts) thu đầu theo hệ số 0,79 quanh y = 0,79 trong tọa độ dựng, sau đó hạ 0,02 theo trọng số đầu. Khớp Head đặt tại y = 0,77. Tóc, mũ, mặt, râu và điểm gắn theo cùng phép biến đổi với da đầu. Giữ hệ số chiều cao từng người, đỉnh tóc thấp hơn trước. Đối chiếu cằm và cổ áo ở chính diện, góc nghiêng và khi cúi xây.
 
 [Đặt chân](../web/src/models/characters/animation/walk.ts) mở mỗi cổ chân 0,035 đơn vị sang ngoài, xoay mũi chân 0,12 radian. Khi đứng tự do, mỗi chân lệch trước hoặc sau 0,018 theo bên trụ. Bù chuyển động hông để chân trụ giữ nguyên vị trí, giảm độ mở khi bước hoặc ngồi nghỉ. Tư thế xây có độ lệch trước sau riêng. Bỏ góc bù ngang khi bơi. Kiểm tra bằng `checkFootwork` trong [tests/animation.ts](../tests/animation.ts).

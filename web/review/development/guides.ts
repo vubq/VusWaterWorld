@@ -436,6 +436,7 @@ export const guides: Leaf[] = [
       'Thử đi, đứng, xuống nước qua mạn, lên bè, đổi việc trực tiếp, tải lại và ngắt khi dừng. Kiểm tra hai tay ở nhiều góc.',
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'So ảnh nhân vật trước và sau'],
+      ['phat-trien/ke-hoach/net-mat', 'Mẫu nét mặt chờ duyệt'],
       ['phat-trien/tai-lieu/cong-trinh', 'Mốc thi công'],
       ['phat-trien/lo-trinh/trang-bi', 'Trang bị'],
     ],
