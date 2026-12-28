@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 13:51 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 130 đã kiểm tra lều, Info và hồi quy HUD. Chờ phát hành DEV.
-- **Nhánh & Commit**: `dev` · game và Info DEV `aec645c` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-135057` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 14:05 (+07)
+- **Trạng thái công việc**: `done` · Phiên 130 đã đưa lều dùng chung và dân số lên DEV. Tài khoản thử có 3/4.
+- **Nhánh & Commit**: `dev` · game và Info DEV `2cce8c9` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-140502` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-130-occupancy.md](sessions/2026-12-28-130-occupancy.md) · [Mục lục các phiên](INDEX.md)
 
@@ -38,7 +38,7 @@
 
 ## 3. Môi trường & Vận hành
 - Chỉ phát triển, commit, push và deploy mặc định trên `dev` (`npm run deploy`). Không tự merge/deploy production khi chưa có yêu cầu rõ (xem [quy trình](../release.md)).
-- **Dữ liệu thử sau tính năng mới** · Theo yêu cầu chủ game, snapshot rồi dùng [CLI DEV](../dev-admin.md) trên tài khoản thử #1 và giữ lại trạng thái cao nhất dùng được chức năng mới. Mốc `housing-ready-129` có 47 ô, 2 lều, 4 chỗ, 3 người, 2 lưới. Không tự khôi phục đè tiến độ tiếp theo.
+- **Dữ liệu thử sau tính năng mới** · Theo yêu cầu chủ game, snapshot rồi dùng [CLI DEV](../dev-admin.md) trên tài khoản thử #1 và giữ lại trạng thái cao nhất dùng được chức năng mới. Mốc `housing-ready-130` có 47 ô, 2 lều, 4 chỗ, 3 người, 2 lưới. Không tự khôi phục đè tiến độ tiếp theo.
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng

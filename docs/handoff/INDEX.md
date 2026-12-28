@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-130` | `done` | `2cce8c9` | Lều dùng chung, dân số trên sức chứa, trả chỗ khi thức | [Phiên 130](sessions/2026-12-28-130-occupancy.md) |
 | `2026-12-28-129` | `done` | `aec645c` | Lều đôi, hồi mệt, đi qua cửa, HUD cư dân và dữ liệu thử DEV | [Phiên 129](sessions/2026-12-28-129-housing.md) |
 | `2026-12-28-128` | `done` | `fc3105c` | Thử đầu 0,70 và so với 0,74 trên ba nhân vật ở Info DEV | [Phiên 128](sessions/2026-12-28-128-head.md) |
 | `2026-12-28-127` | `done` | `ebf7cf4` | Thu đầu 0,76 xuống 0,74 và so ảnh ba nhân vật trên Info DEV | [Phiên 127](sessions/2026-12-28-127-head.md) |
