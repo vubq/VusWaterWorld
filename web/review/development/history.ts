@@ -4,11 +4,30 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'san-rong',
+    milestone: '28.12.2026 · DEV',
+    title: 'Bè lớn và camera di chuyển',
+    icon: 'floor',
+    lead: 'Đã mở sàn theo bốn hướng. Tối đa 1.681 ô. Dự toán gác và nhà vẫn nằm trong kế hoạch.',
+    text: [
+      [
+        'Điều khiển',
+        'Kéo chuột phải hoặc hai ngón để dịch tâm. Chạm NPC trên bè lớn để theo dõi. Thu nhỏ hết cỡ để xem toàn bè.',
+      ],
+      [
+        'Hiệu năng',
+        'Hình ngắm dùng chung một lượt vẽ khi có nhiều ô. Sàn lớn tách cụm 8×8, giảm chi tiết dây và ván ở xa. Mặt nạ gỗ ướt, biên sóng và vệt bọt bao phủ phần ghép thêm.',
+      ],
+    ],
+    check: 'Thử vượt biên cũ, tải lại trên dữ liệu thử và kiểm tra WebGL2 ở cả hai hướng màn hình.',
+    links: [['phat-trien/ke-hoach/mo-rong-be', 'Kế hoạch và dự toán']],
+  },
+  {
     id: 'khong-gian-be',
     milestone: '28.12.2026 · Thiết kế',
     icon: 'floor',
     title: 'Nhà ở và kế hoạch mở rộng bè',
-    lead: 'Chỉ nhà ở có chỗ ngủ cố định. Info bổ sung dự toán nới sàn và gác thử. Game vẫn dùng một tầng trong khung 11×11.',
+    lead: 'Chỉ nhà ở có chỗ ngủ cố định. Info bổ sung dự toán nới sàn và gác thử. Trước đợt mở rộng, game dùng một tầng trong khung 11×11.',
     text: [
       [
         'Phạm vi',

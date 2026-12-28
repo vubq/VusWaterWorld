@@ -77,7 +77,7 @@ def exercise(d):
     expect(estimate).to_contain_text("Thêm 320 ô")
     p.select_option("#deckSize", index=2)
     expect(p.locator("#deckFrom")).to_have_value("5")
-    expect(estimate).to_contain_text("Vượt khung 11×11")
+    expect(estimate).to_contain_text("Trong giới hạn DEV")
     p.select_option("#deckSize", index=0)
     p.select_option("#deckLoft", index=2)
     expect(estimate).to_contain_text("37 ván · 15 dây · 2 tre · 2 vải · 190 công")

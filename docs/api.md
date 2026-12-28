@@ -26,7 +26,7 @@ Máy chủ [Axum](../crates/server/src/main.rs) phục vụ web và API cùng ng
 | `{"type":"teach","person":0,"mentor":1}` | Chọn người hướng dẫn hoặc null để ngừng |
 | `{"type":"learn","person":0,"skill":4,"branch":1}` | 1 cơ bản, 2 hoặc 3 chuyên sâu. Nâng tiếp cùng nhánh |
 | `{"type":"equip","person":0,"gear":75}` | Lệnh tương thích đang khóa. Máy chủ từ chối và giữ nguyên dữ liệu |
-| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. Tọa độ −5 đến 5. Sàn 0 kề bè, kho 4 trên 2×2, bàn 5, nồi 6, bàn tháo 9 và lưới 10 trên 2×1. Lưới đặt ở cạnh ngoài cùng, chừa 2×2 ô nước. Giá câu 7, bếp 8 trên 1×1. Nồi và giá cần cạnh hở ra biển |
+| `{"type":"build","kind":0,"x":3,"z":0}` | ID trong buildable. DEV kiểm tra toàn bộ diện tích trong −40 đến 40 ở mỗi trục. Hạn mức 1.681 ô gồm lõi, phần ghép thêm và ô đặt xây. Sàn 0 kề bè, kho 4 trên 2×2, bàn 5, nồi 6, bàn tháo 9 và lưới 10 trên 2×1. Lưới đặt ở cạnh ngoài cùng, chừa 2×2 ô nước. Giá câu 7, bếp 8 trên 1×1. Nồi và giá cần cạnh hở ra biển |
 | `{"type":"build_turned","kind":5,"x":2,"z":0}` | Đặt trạm 5, 6, 9 hoặc lưới 10 theo trục Z. Lưới neo (x,z) và (x,z+1), hướng ra biển theo dấu x. Lệnh build thường neo (x,z) và (x+1,z), hướng theo dấu z. |
 | `{"type":"refit","kind":5,"x":2,"z":0,"mode":"move","to":[1,1],"turned":false}` | Xoay hoặc chuyển công trình. Tháo dùng `mode=dismantle`, kệ kho dùng `mode=upgrade`, cả hai bỏ to và turned. Một lệnh cải tạo mỗi lúc, quản lý bằng lệnh công trường tại đích. |
 | `{"type":"produce","x":0,"z":-2,"item":4,"quantity":5,"person":null}` | Chọn đúng gốc trạm đã xây. Số thành phẩm 1–99. Người làm 0–2 hoặc tự chọn |
@@ -88,6 +88,10 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | 500 | Lỗi đọc, giải mã hoặc ghi dữ liệu | Giữ nguyên DB và kiểm tra máy chủ, dung lượng, quyền đọc ghi và tương thích định dạng |
 
 Client hiện hiển thị nội dung 422. Các phản hồi POST lỗi khác đi qua nhánh tạm dừng và tải lại trạng thái. Lỗi mạng hoặc hết thời hạn 6 giây khi gửi sẽ dừng đồng hồ và yêu cầu tải lại trang. Sau khi mất kết nối, lệnh có thể đã được ghi. Kiểm tra trạng thái mới trước khi thao tác lại.
+
+### Tọa độ mở rộng trên DEV
+
+Giữ nguyên JSON 11 và các cặp tọa độ có dấu. `haul` giữ giá trị cũ 0–120 trong lõi địa chỉ 11×11. Với các ô còn lại, mã tầng gốc là `121 + (x + 40) * 81 + z + 40`. Phải giữ bất biến cách mã hóa khi nâng giới hạn về sau hoặc chuyển đổi rõ ràng trên bản sao. Hiện chỉ có tầng gốc. Tọa độ vật trôi và người bơi dùng centimet.
 
 ## PostgreSQL và thay đổi định dạng
 

@@ -22,31 +22,58 @@ impl Face {
         usize::from(self.end) * 2 + usize::from(self.sign < 0)
     }
 }
-#[derive(Clone, Copy)]
-pub(crate) struct Hull([i16; 4], [(i16, i16); 11]);
+const R: i16 = crate::catalog::REACH;
+const N: usize = (R * 2 + 1) as usize;
+pub(crate) struct Hull([i16; 4], [Cell; N], [Cell; N]);
 impl Hull {
     pub fn new(g: &Game) -> Self {
         let mut h = [2; 4];
-        let mut columns = [(600, -600); 11];
-        columns[3..8].fill((-200, 200));
-        for &(k, x, z) in &g.buildings {
-            if k == 0 {
-                let Some(col) = columns.get_mut((x + 5) as usize) else {
-                    continue;
-                };
-                col.0 = col.0.min(z * 100);
-                col.1 = col.1.max(z * 100);
-                for (a, b) in h.iter_mut().zip([z, -z, x, -x]) {
-                    *a = (*a).max(b);
-                }
+        let mut cols = [(i16::MAX, i16::MIN); N];
+        let mut rows = cols;
+        for (x, z) in g.floor_cells() {
+            for (a, b) in h.iter_mut().zip([z, -z, x, -x]) {
+                *a = (*a).max(b);
+            }
+            for (table, i, j) in [(&mut cols, x, z), (&mut rows, z, x)] {
+                let col = &mut table[(i + R) as usize];
+                col.0 = col.0.min(j * 100);
+                col.1 = col.1.max(j * 100);
             }
         }
-        Self(h, columns)
+        Self(h, cols, rows)
     }
-    pub fn edge(self, side: Face) -> i16 {
+    pub fn landings(&self, face: Face) -> impl Iterator<Item = (i16, i16)> + '_ {
+        let spans = if face.end { &self.2 } else { &self.1 };
+        let axis = if face.end { 0 } else { 2 };
+        (-self.0[axis + 1]..=self.0[axis]).filter_map(move |i| {
+            let (lo, hi) = spans[(i + R) as usize];
+            if lo > hi {
+                return None;
+            }
+            let row = if face.sign > 0 { hi } else { -lo } / 100;
+            (row >= 2).then_some((i, row))
+        })
+    }
+    // Lower bound on the upstream lead time. Do not forecast a replacement
+    // inside its predecessor while it still has a long deck to clear.
+    pub fn transit(&self, x: i16) -> u32 {
+        if self.0[2] <= 5 && self.0[3] <= 5 {
+            return 0;
+        }
+        let remaining = self.0[2] * 100 + 200 - x;
+        u32::from(remaining.max(0) as u16).div_ceil(39)
+    }
+    pub fn entry(&self, id: u32, seed: u32) -> Cell {
+        let key = mix(id, seed);
+        let left = self.0[1] * 100 + 270;
+        let width = i32::from(left + self.0[0] * 100 + 270);
+        let z = ((key >> 16) as i32 * width / 65536) as i16 - left;
+        (-700 - (self.0[3] - 5).max(0) * 100, z)
+    }
+    pub fn edge(&self, side: Face) -> i16 {
         self.0[side.index()]
     }
-    pub fn face(self, (x, z): Cell) -> Face {
+    pub fn face(&self, (x, z): Cell) -> Face {
         let end = x.abs() - 100 * self.0[2 + usize::from(x < 0)]
             > z.abs() - 100 * self.0[usize::from(z < 0)];
         Face {
@@ -54,11 +81,11 @@ impl Hull {
             sign: if (if end { x } else { z }) < 0 { -1 } else { 1 },
         }
     }
-    pub fn gap(self, pos: Cell) -> i16 {
+    pub fn gap(&self, pos: Cell) -> i16 {
         let face = self.face(pos);
         face.normal(pos) - self.edge(face) * 100
     }
-    pub fn outside(self, pos: Cell, clearance: i16) -> Cell {
+    pub fn outside(&self, pos: Cell, clearance: i16) -> Cell {
         self.face(pos)
             .offset(pos, (clearance - self.gap(pos)).max(0))
     }
@@ -69,11 +96,17 @@ impl Hull {
         if self.0 == [2; 4] {
             return gap;
         }
-        for (i, &(lo, hi)) in self.1.iter().enumerate() {
+        for (i, &(lo, hi)) in self
+            .1
+            .iter()
+            .enumerate()
+            .take((R + self.0[2] + 1) as usize)
+            .skip((R - self.0[3]) as usize)
+        {
             if lo > hi {
                 continue;
             }
-            let dx = (x - (i as i16 - 5) * 100).abs();
+            let dx = (x - (i as i16 - R) * 100).abs();
             gap = gap.min(dx.max((lo - z).max(z - hi)));
         }
         gap
@@ -111,8 +144,14 @@ impl Hull {
         // At a re-entrant corner take the open side of the channel.
         // A protruding arm can block the entire preferred half of the bow.
         if self.0 != [2; 4] {
-            for (i, &(lo, hi)) in self.1.iter().enumerate() {
-                if lo > hi || (x - (i as i16 - 5) * 100).abs() >= pad {
+            for (i, &(lo, hi)) in self
+                .1
+                .iter()
+                .enumerate()
+                .take((R + self.0[2] + 1) as usize)
+                .skip((R - self.0[3]) as usize)
+            {
+                if lo > hi || (x - (i as i16 - R) * 100).abs() >= pad {
                     continue;
                 }
                 if z >= hi + pad {
@@ -135,7 +174,7 @@ impl Hull {
         }
         (x + run, z)
     }
-    pub fn passed(self, pos: Cell) -> bool {
+    pub fn passed(&self, pos: Cell) -> bool {
         pos.0 > self.0[2] * 100 + 200
     }
 }
@@ -168,10 +207,83 @@ pub(crate) fn velocity(f: &Float, seed: u32, t: u32, pos: Cell) -> Cell {
     (dx, dz)
 }
 
-// The stream passes a fixed line upstream. A deck extension may change
-// the later contact point, but never the position of an approaching object.
-pub(crate) fn entry(id: u32, seed: u32) -> Cell {
-    let key = mix(id, seed);
-    let z = ((key >> 16) as i32 * 940 / 65536 - 470) as i16;
-    (-700, z)
+#[cfg(test)]
+mod expansion {
+    use super::*;
+    use crate::{Balance, catalog::site_key};
+    #[test]
+    fn legacy_cargo_and_future_storeys_keep_distinct_addresses() {
+        let mut ids = std::collections::HashSet::new();
+        for level in 0..=1 {
+            for x in -R..=R {
+                for z in -R..=R {
+                    assert!(ids.insert(site_key(level, x, z)));
+                }
+            }
+        }
+        assert_eq!(site_key(0, 1, -5), 66);
+        assert_eq!(site_key(0, 0, 6), 3407);
+    }
+    #[test]
+    fn extended_water_routes_and_nets_round_trip() {
+        let mut g = Game::default();
+        let rules = Balance::load("").unwrap();
+        g.seed_currents(|| 91);
+        g.prepare(&rules);
+        for a in -20i16..=20 {
+            for b in -20i16..=20 {
+                if a.abs().max(b.abs()) > 2 {
+                    g.buildings.push((0, a, b));
+                }
+            }
+        }
+        g.buildings.push((10, 16, -20));
+        g.scoops.push(crate::Scoop::new(16, -20));
+        g.upgrade(11).unwrap();
+        let hull = Hull::new(&g);
+        for face in [
+            Face {
+                end: false,
+                sign: 1,
+            },
+            Face { end: true, sign: 1 },
+            Face {
+                end: false,
+                sign: -1,
+            },
+            Face {
+                end: true,
+                sign: -1,
+            },
+        ] {
+            g.people[0].swimming = true;
+            g.people[0].water = face.axes((-1300, 2230 * face.sign));
+            for _ in 0..10 {
+                if g.people[0].swimming {
+                    g.beach(0)
+                }
+            }
+            assert!(!g.people[0].swimming);
+            assert_eq!(g.people[0].pos, face.axes((-13, 20 * face.sign)));
+        }
+        g.prepare(&rules);
+        assert!((25..70).all(|id| hull.entry(id, g.drift_seed).0 <= -2200));
+        let mut arrivals = 0;
+        for tick in 1..=1100 {
+            let before = g.serial;
+            g.ticks = tick;
+            g.tide(&rules);
+            arrivals += g.serial - before;
+            for (i, f) in g.objects.iter().enumerate() {
+                if g.drift[i] > tick {
+                    continue;
+                }
+                assert!(hull.clearance((f.x, f.z)) >= 96);
+                if f.id > before {
+                    assert!(f.x <= -2150);
+                }
+            }
+        }
+        assert!(arrivals > 35);
+    }
 }

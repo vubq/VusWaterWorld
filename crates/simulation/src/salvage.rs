@@ -102,17 +102,25 @@ impl Game {
 
     pub fn approaches(&self, rules: &Balance) -> Vec<Approach> {
         let period = cycle(rules.respawn_ticks);
+        let hull = Hull::new(self);
+        let spacing = period.max(hull.transit(hull.entry(0, self.drift_seed).0));
         let horizon = self.ticks.saturating_add(HORIZON);
         let mut due = Vec::with_capacity(48);
         for (slot, &at) in self.drift.iter().enumerate() {
             let mut date = if at > self.ticks {
                 at
             } else {
-                self.next_arrival(slot, rules.respawn_ticks)
+                let due = self.next_arrival(slot, rules.respawn_ticks);
+                let f = &self.objects[slot];
+                if f.goods == [0; crate::ITEMS] {
+                    due
+                } else {
+                    due.max(self.ticks.saturating_add(hull.transit(f.x)))
+                }
             };
             while date <= horizon {
                 due.push((date, slot));
-                let Some(next) = date.checked_add(period) else {
+                let Some(next) = date.checked_add(spacing) else {
                     break;
                 };
                 date = next;
@@ -141,7 +149,7 @@ impl Game {
             } else {
                 None
             };
-            let (x, z) = crate::current::entry(id, self.drift_seed);
+            let (x, z) = hull.entry(id, self.drift_seed);
             let (dx, dz) = velocity(&f, self.drift_seed, at, (x, z));
             result.push(Approach {
                 slot,
@@ -311,7 +319,7 @@ impl Game {
                                 [70, 105, 129, 64, 85, 143, 160, 55][slot]
                             });
                 } else {
-                    (f.x, f.z) = crate::current::entry(f.id, self.drift_seed);
+                    (f.x, f.z) = hull.entry(f.id, self.drift_seed);
                 }
             }
             if f.id <= 24 && !(4..8).contains(&slot) && f.z.abs() >= 290 {
@@ -443,15 +451,11 @@ impl Game {
             }
         }
     }
-    fn shore(&self, hull: Hull, face: Face, target: Cell) -> Cell {
+    fn shore(&self, hull: &Hull, face: Face, target: Cell) -> Cell {
         let x = face.axes(target).0;
         let outer = hull.edge(face);
-        (-5..=5)
-            .filter_map(|bx| {
-                let row = (2..=outer).rev().find(|&row| {
-                    let (a, b) = face.axes((bx, row * face.sign));
-                    self.floor(a, b)
-                })?;
+        hull.landings(face)
+            .map(|(bx, row)| {
                 let edge = face.axes((bx, row * face.sign));
                 let penalty = if self.occupied(edge) {
                     2000
@@ -460,7 +464,7 @@ impl Game {
                 } else {
                     0
                 };
-                Some((edge, penalty + (bx * 100 - x).abs() + (outer - row) * 140))
+                (edge, penalty + (bx * 100 - x).abs() + (outer - row) * 140)
             })
             .min_by_key(|&(_, d)| d)
             .unwrap()
@@ -519,7 +523,7 @@ impl Game {
                 let rule = self.collection[k];
                 let (d, walk, start) = if p.swimming {
                     let d = distance(p.water, (f.x, f.z));
-                    if self.swimmer_face(hull, p.water) != face
+                    if self.swimmer_face(&hull, p.water) != face
                         || d > if p.returning { 65 } else { 185 }
                         || p.stamina < 47 + d as u16 / 10
                     {
@@ -527,7 +531,7 @@ impl Game {
                     }
                     (d, 0, p.water)
                 } else {
-                    let edge = self.shore(hull, face, ahead);
+                    let edge = self.shore(&hull, face, ahead);
                     let walk = (p.pos.0 - edge.0).abs() + (p.pos.1 - edge.1).abs();
                     let d = distance((edge.0 * 100, edge.1 * 100), ahead);
                     if d > 335
@@ -541,7 +545,7 @@ impl Game {
                 if !self.scoops.is_empty()
                     && !p.swimming
                     && f.priority == 0
-                    && self.due_at_net(f, hull)
+                    && self.due_at_net(f, &hull)
                 {
                     return None;
                 }
@@ -606,7 +610,7 @@ impl Game {
 
     // A recessed landing can cross the diagonal between two faces of the
     // envelope. Once aligned, stay in its clear channel right up to the deck.
-    fn swimmer_face(&self, hull: Hull, water: Cell) -> Face {
+    fn swimmer_face(&self, hull: &Hull, water: Cell) -> Face {
         let nearest = hull.face(water);
         if hull.gap(water) >= LANDING {
             return nearest;
@@ -629,8 +633,8 @@ impl Game {
     pub(crate) fn beach(&mut self, i: usize) {
         let hull = Hull::new(self);
         let water = self.people[i].water;
-        let face = self.swimmer_face(hull, water);
-        let edge = self.shore(hull, face, water);
+        let face = self.swimmer_face(&hull, water);
+        let edge = self.shore(&hull, face, water);
         let landing = face.offset((edge.0 * 100, edge.1 * 100), LANDING);
         let lane = hull.edge(face) * 100 + LANDING;
         let p = &mut self.people[i];
@@ -671,7 +675,7 @@ impl Game {
         let face = hull.face(dest);
         let flow = velocity(f, self.drift_seed, self.ticks + 1, dest);
         let ahead = hull.advance(dest, flow, f);
-        let edge = self.shore(hull, face, ahead);
+        let edge = self.shore(&hull, face, ahead);
         let lane = hull.edge(face) * 100 + LANDING;
         let p = &self.people[i];
         if f.priority < 0
@@ -679,7 +683,7 @@ impl Game {
             || p.stamina < 29
             || p.packages >= NET_LIMIT
             || (p.swimming
-                && self.swimmer_face(hull, p.water) != face
+                && self.swimmer_face(&hull, p.water) != face
                 && distance(p.water, dest) > 65)
         {
             self.release(i);

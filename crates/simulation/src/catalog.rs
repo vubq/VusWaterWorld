@@ -49,8 +49,26 @@ pub fn covers(origin: (i16, i16), kind: usize, cell: (i16, i16)) -> bool {
     let (w, d) = footprint(kind);
     cell.0 >= origin.0 && cell.0 < origin.0 + w && cell.1 >= origin.1 && cell.1 < origin.1 + d
 }
+// Safety budget for the current renderer and centimetre simulation.
+// These are independent: a long pier need not fill a square.
+pub const REACH: i16 = 40;
+pub const MAX_TILES: usize = 1681;
+pub fn in_bounds(x: i16) -> bool {
+    (-REACH..=REACH).contains(&x)
+}
+
+// Keep 0..120 for persisted hauls. Reserve a distinct range per level.
+pub fn site_key(level: u8, x: i16, z: i16) -> usize {
+    let origin = usize::from(level) << 16;
+    origin
+        + if (-5..=5).contains(&x) && (-5..=5).contains(&z) {
+            ((x + 5) * 11 + z + 5) as usize
+        } else {
+            121 + (x + REACH) as usize * (2 * REACH + 1) as usize + (z + REACH) as usize
+        }
+}
 pub fn key(x: i16, z: i16) -> usize {
-    ((x + 5) * 11 + z + 5) as usize
+    site_key(0, x, z)
 }
 #[derive(Serialize)]
 pub struct Profession {

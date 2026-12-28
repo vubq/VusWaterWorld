@@ -1,3 +1,4 @@
+uniform vec2 waterCenter;
 uniform float gain;
 uniform vec3 banks[BANK_COUNT];
 varying float bankDistance;
@@ -11,7 +12,8 @@ varying vec2 mirrorUv;
 varying float wakeDistance;
 
 void main() {
-  vec4 angle = waveX * position.x + waveZ * position.z + phases;
+  vec3 grid = position + vec3(waterCenter.x,0.,waterCenter.y);
+  vec4 angle = waveX * grid.x + waveZ * grid.z + phases;
   vec4 s = sin(angle);
   vec4 c = cos(angle);
   // Suppress unresolved wave geometry on the stretched outer skirt. The
@@ -20,7 +22,7 @@ void main() {
   s *= weight * gain;
   c *= weight * gain;
   vec4 shift = offset * c;
-  vec3 p = position + vec3(dot(waveX, shift), dot(amplitude, s), dot(waveZ, shift));
+  vec3 p = grid + vec3(dot(waveX, shift), dot(amplitude, s), dot(waveZ, shift));
 
   // Analytic Gerstner tangents give continuous shading across triangle edges.
   vec4 bend = offset * s;

@@ -150,8 +150,11 @@ export function createVoyage(
     u.headway.value = headway
     u.front.value = front
     if (camera) clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    // Recycle only at the far end of the visible corridor. World coordinates,
+    // variant selection and travel speed stay fixed when the player pans.
+    const centerX = u.waterCenter?.value.x ?? 0
     for (const b of banks) {
-      const cell = Math.floor((distance + b.offset) / span)
+      const cell = Math.floor((distance + b.offset - centerX) / span)
       if (b.cell !== cell) {
         b.cell = cell
         const seed = b.offset - cell * span + b.row * 332
@@ -166,7 +169,7 @@ export function createVoyage(
         b.lateral = b.near ? noise(seed + 5) * 0.96 : 4.25 + noise(seed + 5) * 2.6
         b.zone = -1
       }
-      const x = ((distance + b.offset) % span) - span / 2 + b.shift
+      const x = distance + b.offset - cell * span - span / 2 + b.shift
       b.z += (clearance[b.row % 2] - b.z) * Math.min(1, step)
       // Compare stationary coordinates instead of subtracting two animated
       // floats every frame. A tree cannot switch species as it drifts by.
@@ -193,7 +196,7 @@ export function createVoyage(
           b.near && b.hasLand ? Math.max(0, 3.45 + inlandReach(above, b.side) - margin - b.lateral) : 0
       }
       const z = b.side * (b.z + b.lateral + b.inset)
-      const fade = T.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(z)), 19, 26)
+      const fade = T.MathUtils.smoothstep(Math.abs(x - centerX), 19, 26)
       above.visible = b.hasLand && fade < 1
       below.visible = b.hasBed && fade < 1
       above.position.set(x, -fade * 4 - b.sink, z)

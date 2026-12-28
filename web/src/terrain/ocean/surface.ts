@@ -14,15 +14,16 @@ export const bankSlots = 10
 export function ocean(drifts: T.Object3D[], overhang: number, extraFloats: T.Object3D[] = []) {
   const sources = [...drifts, ...extraFloats]
   const phases = new Float32Array(waves.length)
-  const hull = hullField()
-  const wake = wakeField(hull.texture.image.width, hull.span)
-  const trails = foamTrails()
+  let hull = hullField()
+  let wake = wakeField(hull.texture.image.width, hull.span)
+  let trails = foamTrails()
   const wakes = sources.map(() => new T.Vector2())
   const washAxes = sources.map(() => new T.Vector4())
   const washRadii = new Float32Array(sources.length)
   const impacts = Array.from({ length: 4 }, () => new T.Vector4(0, 0, -10, 0))
   let nextImpact = 0
   const uniforms = {
+    waterCenter: { value: new T.Vector2() },
     time: { value: 0 },
     day: { value: 1 },
     front: { value: 0 },
@@ -66,7 +67,7 @@ export function ocean(drifts: T.Object3D[], overhang: number, extraFloats: T.Obj
   const pos = surface.getAttribute('position')
   const spread = (x: number) => {
     const edge = Math.abs(x)
-    return x + Math.sign(x) * (Math.max(0, edge - 9) ** 3 * 2 + Math.max(0, edge - 11.5) ** 2 * 400)
+    return x + Math.sign(x) * (Math.max(0, edge - 9) ** 3 * 2 + Math.max(0, edge - 11.5) ** 2 * 4000)
   }
   for (let i = 0; i < pos.count; i++) pos.setXYZ(i, spread(pos.getX(i)), 0, spread(pos.getZ(i)))
   const mesh = new T.Mesh(
@@ -137,6 +138,20 @@ export function ocean(drifts: T.Object3D[], overhang: number, extraFloats: T.Obj
     )
   }
   function updateHull(floors: Parameters<typeof hull.update>[0]) {
+    const reach = floors.reduce((m, [, x, z]) => Math.max(m, Math.abs(x), Math.abs(z)), 2)
+    const span = 16 * Math.ceil((reach + 3) / 8)
+    if (span !== hull.span) {
+      for (const field of [hull, wake, trails]) field.texture.dispose()
+      hull = hullField(span)
+      wake = wakeField(hull.texture.image.width, span)
+      trails = foamTrails(span + 5)
+      uniforms.hull.value = hull.texture
+      uniforms.hullSpan.value = span
+      uniforms.wakeMap.value = wake.texture
+      uniforms.wakeSpan.value = wake.extent
+      uniforms.trails.value = trails.texture
+      uniforms.trailSpan.value = trails.span
+    }
     hull.update(floors)
     wake.update(hull.data, overhang)
     trails.layout(hull.texture, hull.span, overhang)

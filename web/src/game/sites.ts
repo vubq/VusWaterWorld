@@ -1,6 +1,11 @@
+import { deckLimit } from './placement.ts'
 import type { Site } from './types'
 
-export const siteKey = ({ x, z }: Pick<Site, 'x' | 'z'>) => (x + 5) * 11 + z + 5
+export const siteKey = ({ x, z, level = 0 }: Pick<Site, 'x' | 'z'> & { level?: number }) =>
+  level * 65536 +
+  (Math.abs(x) <= 5 && Math.abs(z) <= 5
+    ? (x + 5) * 11 + z + 5
+    : 121 + (x + deckLimit) * (2 * deckLimit + 1) + z + deckLimit)
 export const percent = (site: Site) => Math.floor((site.work * 100) / site.total)
 // The server has already debited the stock. A part needs both the work
 // threshold and the corresponding materials from this site's saved recipe.

@@ -30,5 +30,11 @@ export function lighting(scene: T.Scene) {
     if (refresh) baked.multiplyMatrices(sun.shadow.matrix, deck.matrixWorld)
     else sun.shadow.matrix.multiplyMatrices(baked, inverse.copy(deck.matrixWorld).invert())
   }
-  return { daylight, trackDeck }
+  function fit(radius: number) {
+    const cam = sun.shadow.camera
+    sun.position.set(-4, 8, 3).multiplyScalar(radius / 6)
+    Object.assign(cam, { left: -radius, right: radius, bottom: -radius, top: radius, far: 4 * radius })
+    cam.updateProjectionMatrix()
+  }
+  return { daylight, trackDeck, fit }
 }

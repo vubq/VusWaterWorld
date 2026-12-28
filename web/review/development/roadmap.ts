@@ -173,11 +173,11 @@ export const roadmap: Milestone[] = [
     icon: 'wood',
     stage: 'Một phần',
     needs: ['thi-cong'],
-    lead: 'Đã ghép được sàn và kho cấp đầu trong khung 11×11. Vào Xây dựng → Sửa bè để dời, xoay, tháo hoặc lắp kệ. Gia cố sàn và sửa hư hại vẫn là đề xuất.',
+    lead: 'DEV cho ghép tối đa 1.681 ô sàn và kho cấp đầu. Vào Xây dựng → Sửa bè để dời, xoay, tháo hoặc lắp kệ. Gia cố sàn và sửa hư hại vẫn là đề xuất.',
     text: [
       [
-        'Nới bè và thêm tầng · chờ duyệt',
-        'Thay biên cố định bằng các cụm sàn, thử vị trí vượt biên, mép nước, chọn ô và di chuyển camera. Sau đó thử gác 3×3, cầu thang và nhà ở tầng trên. Tách tầng sử dụng khỏi cấp vật liệu và số giường.',
+        'Nới bè · đã có trên DEV',
+        'Ghép bốn hướng theo cạnh, kéo chuột phải hoặc hai ngón để dịch tâm. Sau đó thử gác 3×3, cầu thang và nhà ở tầng trên. Tách tầng sử dụng khỏi cấp vật liệu và số giường.',
       ],
       [
         'Đề xuất thử trước',

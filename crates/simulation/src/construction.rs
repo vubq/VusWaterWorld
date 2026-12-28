@@ -69,17 +69,43 @@ impl Game {
                     })
                 });
         }
+        // A well enclosed by new floors is not a usable fishing or water intake.
+        let mut solid: std::collections::HashSet<_> = self
+            .floor_cells()
+            .chain(
+                self.sites
+                    .iter()
+                    .filter(|s| s.kind == 0)
+                    .map(|s| (s.x, s.z)),
+            )
+            .chain(added)
+            .collect();
+        let bound = solid
+            .iter()
+            .map(|(x, z)| x.abs().max(z.abs()))
+            .max()
+            .unwrap_or(2);
         let (w, d) = crate::refit::size(kind, turned);
         (z..z + d)
             .flat_map(|b| [(x - 1, b), (x + w, b)])
             .chain((x..x + w).flat_map(|a| [(a, z - 1), (a, z + d)]))
-            .any(|(a, b)| {
-                !self.floor(a, b)
-                    && added != Some((a, b))
-                    && !self
-                        .sites
-                        .iter()
-                        .any(|s| s.kind == 0 && (s.x, s.z) == (a, b))
+            .any(|start| {
+                if !solid.insert(start) {
+                    return false;
+                }
+                let mut queue = vec![start];
+                while let Some((x, z)) = queue.pop() {
+                    if x.abs().max(z.abs()) > bound {
+                        return true;
+                    }
+                    for (dx, dz) in NEIGHBORS {
+                        let next = (x + dx, z + dz);
+                        if solid.insert(next) {
+                            queue.push(next)
+                        }
+                    }
+                }
+                false
             })
     }
     pub(crate) fn build(
@@ -131,12 +157,17 @@ impl Game {
         if self.sites.iter().any(|s| s.kind == 0 && s.change.is_some()) {
             return Err("Chờ tháo sàn xong");
         }
-        if !(-5..=5).contains(&x)
-            || !(-5..=5).contains(&z)
-            || !(-5..=5).contains(&(x + fw - 1))
-            || !(-5..=5).contains(&(z + fd - 1))
-        {
+        use crate::catalog::{MAX_TILES, in_bounds};
+        if !in_bounds(x) || !in_bounds(z) || !in_bounds(x + fw - 1) || !in_bounds(z + fd - 1) {
             return Err("Đã đến giới hạn bè");
+        }
+        if kind == 0
+            && 25
+                + self.buildings.iter().filter(|b| b.0 == 0).count()
+                + self.sites.iter().filter(|s| s.kind == 0).count()
+                >= MAX_TILES
+        {
+            return Err("Đã đủ 1.681 ô sàn");
         }
         if kind == crate::catalog::SCOOP {
             let rim = if turned { x } else { z };
@@ -273,12 +304,14 @@ impl Game {
         }
         Ok(())
     }
-    // Prefer clear deck; avoid crossing any built structure or active site
-    // unless no open route exists.
-    fn step_cost(&self, cell: Cell) -> u16 {
-        if self.occupied(cell) { 50 } else { 1 }
+    pub(crate) fn floor_cells(&self) -> impl Iterator<Item = Cell> + '_ {
+        (-2..=2).flat_map(|x| (-2..=2).map(move |z| (x, z))).chain(
+            self.buildings
+                .iter()
+                .filter(|b| b.0 == 0)
+                .map(|&(_, x, z)| (x, z)),
+        )
     }
-
     // Stand on an existing tile adjacent to any cell of the target footprint.
     pub(crate) fn route_area(
         &self,
@@ -289,10 +322,24 @@ impl Game {
         let in_goal = |(cx, cz): Cell| {
             cx >= goal.0 && cx < goal.0 + area.0 && cz >= goal.1 && cz < goal.1 + area.1
         };
-        let mut queue = BinaryHeap::from([Reverse((0u16, start))]);
-        let mut dist = HashMap::from([(start, 0u16)]);
+        // Only index built cells. One 16x16 block per occupied region, no
+        // persisted cache to invalidate after refit, cancellation or reload.
+        let mut deck = DeckIndex::default();
+        for tile in self.floor_cells() {
+            deck.mark(tile, 1);
+        }
+        for &(k, x, z) in &self.buildings {
+            if k != 0 {
+                deck.block((x, z), self.area(k, (x, z)));
+            }
+        }
+        for s in &self.sites {
+            deck.block((s.x, s.z), s.area());
+        }
+        let mut queue = BinaryHeap::from([Reverse((0u32, start))]);
+        let mut dist = HashMap::from([(start, 0u32)]);
         let mut parent = HashMap::from([(start, start)]);
-        let mut best: Option<(u16, Cell)> = None;
+        let mut best: Option<(u32, Cell)> = None;
         while let Some(Reverse((cost, cell @ (x, z)))) = queue.pop() {
             if best.is_some_and(|(limit, _)| cost >= limit) {
                 break;
@@ -309,10 +356,11 @@ impl Game {
                     }
                     continue;
                 }
-                if !self.floor(next.0, next.1) {
+                let step = deck.get(next);
+                if step == 0 {
                     continue;
                 }
-                let next_cost = cost.saturating_add(self.step_cost(next));
+                let next_cost = cost + u32::from(step);
                 if dist.get(&next).is_none_or(|&prev| next_cost < prev) {
                     dist.insert(next, next_cost);
                     parent.insert(next, cell);
@@ -386,6 +434,19 @@ impl Game {
         ) {
             return;
         }
+        // Leave room for anyone climbing the float at this edge. Keep supplied
+        // cargo assigned so the job resumes without another stock withdrawal.
+        if self.sites[n].kind == 0
+            && self.people.iter().any(|p| {
+                p.health > 0
+                    && p.swimming
+                    && (p.water.0 - x * 100).abs() < 96
+                    && (p.water.1 - z * 100).abs() < 96
+            })
+        {
+            self.people[i].reason = "Chờ người bơi qua".into();
+            return;
+        }
         let p = &mut self.people[i];
         let site = &mut self.sites[n];
         site.arrival = self.ticks;
@@ -432,6 +493,35 @@ impl Game {
             } else {
                 "Đã hoàn thiện công trình."
             });
+        }
+    }
+}
+
+// Zero = water, one = deck, fifty = last-resort passage at the edge of a station.
+#[derive(Default)]
+struct DeckIndex(HashMap<Cell, Box<[u8; 256]>>);
+impl DeckIndex {
+    fn address((x, z): Cell) -> (Cell, usize) {
+        (
+            (x.div_euclid(16), z.div_euclid(16)),
+            (x.rem_euclid(16) * 16 + z.rem_euclid(16)) as usize,
+        )
+    }
+    fn get(&self, c: Cell) -> u8 {
+        let (k, i) = Self::address(c);
+        self.0.get(&k).map_or(0, |chunk| chunk[i])
+    }
+    fn mark(&mut self, c: Cell, v: u8) {
+        let (k, i) = Self::address(c);
+        self.0.entry(k).or_insert_with(|| Box::new([0; 256]))[i] = v;
+    }
+    fn block(&mut self, (x, z): Cell, (w, d): Cell) {
+        for a in x..x + w {
+            for b in z..z + d {
+                if self.get((a, b)) != 0 {
+                    self.mark((a, b), 50);
+                }
+            }
         }
     }
 }

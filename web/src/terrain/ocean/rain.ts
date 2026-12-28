@@ -14,7 +14,7 @@ export function rain(scene: T.Scene, sea: ReturnType<typeof ocean>) {
     T.MathUtils.seededRandom(73 + i * 1771),
   )
   geometry.setAttribute('seed', new T.InstancedBufferAttribute(seeds, 4))
-  const { waveX, waveZ, amplitude, offset, phases, wind, gain, time, day } = sea.uniforms
+  const { waterCenter, waveX, waveZ, amplitude, offset, phases, wind, gain, time, day } = sea.uniforms
   const intensity = { value: 0 },
     pixel = { value: 0 }
   const material = new T.ShaderMaterial({
@@ -22,7 +22,20 @@ export function rain(scene: T.Scene, sea: ReturnType<typeof ocean>) {
     fragmentShader,
     transparent: true,
     depthWrite: false,
-    uniforms: { waveX, waveZ, amplitude, offset, phases, wind, gain, time, day, intensity, pixel },
+    uniforms: {
+      waterCenter,
+      waveX,
+      waveZ,
+      amplitude,
+      offset,
+      phases,
+      wind,
+      gain,
+      time,
+      day,
+      intensity,
+      pixel,
+    },
   })
   const drops = new T.Mesh(geometry, material)
   drops.frustumCulled = false

@@ -6,6 +6,10 @@ Các lệnh dưới đây chạy từ gốc repo trong Bash. Dùng một DB tạ
 
 Trong phần đăng nhập của `python tests/smoke_local.py`, thử nhập mới khi đã có mã tự điền, dán trọn mã ngắn hoặc dài có gạch nối, sửa vùng chọn và kiểm tra mặt nạ. Dùng mã thử sinh tại chỗ với sự kiện dán giả lập. Không chép mã tài khoản thật vào clipboard của máy thử. Chỉ được đăng nhập sau khi nhấn nút.
 
+## Mở rộng bè
+
+Sau khi build, chạy `python tests/smoke_local.py --expansion` trong môi trường Playwright. Dùng PostgreSQL tạm kiểm tra đặt công trường qua cạnh cũ, tải lại, kéo camera và WebGL2 với 441 và 1.681 ô. Đối chiếu ảnh toàn cảnh, lúc kéo và góc mặc định. Số FPS là mẫu tại thời điểm đọc trên trình duyệt máy thử. Đo lại trên phần cứng di động trước khi nâng hạn mức. Chạy thêm `python tests/models.py` để kiểm tra mốc lắp và model thay thế.
+
 ## Kiểm tra mã và build
 
 ```sh

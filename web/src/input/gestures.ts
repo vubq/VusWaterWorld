@@ -16,13 +16,16 @@ export function bindGestures(
     const [a, b] = [...pointers.values()]
     return Math.hypot(a[0] - b[0], a[1] - b[1])
   }
+  canvas.oncontextmenu = (e) => e.preventDefault()
+  let multi = false
   canvas.onpointerleave = () => hover()
   canvas.onpointerdown = (e) => {
-    hover(pick(e.clientX, e.clientY))
+    if (e.button === 0) hover(pick(e.clientX, e.clientY))
     canvas.setPointerCapture(e.pointerId)
     startX = e.clientX
     startY = e.clientY
-    drag = pointers.size > 0
+    multi = pointers.size > 0
+    drag = multi || e.button !== 0
     pointers.set(e.pointerId, [startX, startY])
   }
   canvas.onpointermove = (e) => {
@@ -39,7 +42,11 @@ export function bindGestures(
     pointers.set(e.pointerId, [x, y])
     if (Math.hypot(x - startX, y - startY) > 6) drag = true
     if (drag) hover()
-    if (old) changeZoom(dist() / old)
+    if (old) {
+      view.pan((x - p[0]) / 2, (y - p[1]) / 2)
+      changeZoom(dist() / old)
+    } else if (drag && multi) return
+    else if (drag && (e.shiftKey || e.buttons & 6)) view.pan(x - p[0], y - p[1])
     else if (drag) {
       view.turn(-(x - p[0]) * 0.009)
     }
@@ -47,8 +54,7 @@ export function bindGestures(
   canvas.onpointerup = (e) => {
     hover()
     pointers.delete(e.pointerId)
-    const hit = pick(e.clientX, e.clientY)
-    if (!drag) onPick(hit, e.clientX, e.clientY)
+    if (!drag) onPick(pick(e.clientX, e.clientY), e.clientX, e.clientY)
   }
   canvas.onpointercancel = (e) => {
     hover()

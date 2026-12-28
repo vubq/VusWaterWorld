@@ -2,9 +2,8 @@ import * as T from 'three'
 
 // Persistent foam in raft-local coordinates. Move the field at a fixed rate,
 // independently of camera motion, zoom, and display refresh.
-export function foamTrails() {
-  const size = 224,
-    span = 21,
+export function foamTrails(span = 21) {
+  const size = Math.min(448, Math.round((span * 224) / 21)),
     scale = size / span
   const pixels = new Uint8Array(size * size)
   const texture = new T.DataTexture(pixels, size, size, T.RedFormat)

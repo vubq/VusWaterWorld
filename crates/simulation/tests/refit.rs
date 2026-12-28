@@ -268,3 +268,124 @@ fn old_save_keeps_its_build_progress_with_default_direction() {
     finish(&mut loaded);
     assert!(loaded.buildings.contains(&(5, 0, 1)));
 }
+
+#[test]
+fn cross_old_edges_build_reload_and_protect_a_long_bridge() {
+    for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+        let mut g = fixture();
+        for r in 3..17 {
+            g.buildings.push((0, r * dx, r * dz));
+        }
+        let (x, z) = (17 * dx, 17 * dz);
+        g.apply(Action::Build { kind: 0, x, z }, &RULES).unwrap();
+        assert_eq!((g.qty(0), g.qty(1)), (8, 3));
+        g.apply(
+            Action::Staff {
+                x,
+                z,
+                person: Some(1),
+            },
+            &RULES,
+        )
+        .unwrap();
+        assert!(g.sites[0].route.len() >= 14);
+        finish(&mut g);
+        assert!(g.buildings.contains(&(0, x, z)));
+        assert_eq!((g.qty(0), g.qty(1)), (4, 2));
+        assert!(remove(&mut g, (0, 6 * dx, 6 * dz)).is_err());
+    }
+}
+
+#[test]
+fn floor_budget_includes_the_core_and_pending_tiles_but_not_equipment() {
+    let mut g = fixture();
+    for x in -20i16..=20 {
+        for z in -20i16..=20 {
+            if x.abs().max(z.abs()) > 2 && (x, z) != (20, 20) {
+                g.buildings.push((0, x, z));
+            }
+        }
+    }
+    g.apply(
+        Action::Build {
+            kind: 0,
+            x: 20,
+            z: 20,
+        },
+        &RULES,
+    )
+    .unwrap();
+    assert!(
+        g.apply(
+            Action::Build {
+                kind: 0,
+                x: -21,
+                z: 0
+            },
+            &RULES
+        )
+        .is_err()
+    );
+    g.apply(
+        Action::Build {
+            kind: 4,
+            x: -18,
+            z: -14,
+        },
+        &RULES,
+    )
+    .unwrap();
+    for x in [i16::MIN, -41, 41, i16::MAX] {
+        assert!(g.apply(Action::Build { kind: 4, x, z: 0 }, &RULES).is_err());
+    }
+    g.upgrade(11).unwrap();
+}
+
+#[test]
+fn a_long_channel_must_reach_open_sea() {
+    let mut g = fixture();
+    for x in 3..=10 {
+        g.buildings.extend([(0, x, -1), (0, x, 1)]);
+    }
+    g.apply(
+        Action::Build {
+            kind: 7,
+            x: 2,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    assert!(
+        g.apply(
+            Action::Build {
+                kind: 0,
+                x: 10,
+                z: 0
+            },
+            &RULES
+        )
+        .is_err()
+    );
+    g.apply(Action::CancelBuild { x: 2, z: 0 }, &RULES).unwrap();
+    g.apply(
+        Action::Build {
+            kind: 0,
+            x: 10,
+            z: 0,
+        },
+        &RULES,
+    )
+    .unwrap();
+    assert!(
+        g.apply(
+            Action::Build {
+                kind: 7,
+                x: 2,
+                z: 0
+            },
+            &RULES
+        )
+        .is_err()
+    );
+}

@@ -235,7 +235,7 @@ export const guides: Leaf[] = [
     check:
       'Dừng, đổi thợ, tải lại và hủy tại mỗi mốc. Kiểm tra công trường, vật cản, hàng trả về, đầu ra lẻ và XP chỉ cấp một lần.',
     links: [
-      ['phat-trien/ke-hoach/mo-rong-be', 'Đề xuất địa chỉ theo tầng và phần chịu lực'],
+      ['phat-trien/ke-hoach/mo-rong-be', 'Địa chỉ sàn và dự toán gác'],
       ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Nâng cấp model trạm và kệ'],
       ['gameplay/tram', 'Trạm DEV'],
       ['cong-trinh', 'Thiết kế xây dựng'],
@@ -459,7 +459,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hệ tọa độ',
-        'Cảnh bám gốc bè để sóng, lối bơi và chọn vật nhất quán. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Chỉ dùng mép khung hình để giới hạn phần vẽ. Không bù tốc độ theo camera. Kiểm tra nhiều đợt báo trước trên cùng vị trí thu gom và giữ ID khi chuyển sang vật thật. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
+        'Gốc thế giới đặt ở giữa bè ban đầu. Dịch camera và vùng lấy mẫu sóng cùng nhau, giữ tọa độ thật của vật trôi khi kéo. Kiểm tra cả tọa độ âm, mép 40, ngân sách 1.681 ô, công trường dở và đường từ trạm ra biển. Mặt nước dùng bốn sóng Gerstner. Vệt rẽ nước theo biên sàn. Máy chủ quyết định trôi. Chỉ dùng mép khung hình để giới hạn phần vẽ. Không bù tốc độ theo camera. Kiểm tra nhiều đợt báo trước trên cùng vị trí thu gom và giữ ID khi chuyển sang vật thật. Giữ vật trên mặt sóng suốt đoạn đi vào và ra. Vật còn xa hoặc đã trôi qua không nhận lệnh, không đẩy món trong tầm ra xa điểm vớt. Dùng cùng dự báo hai trục cho NPC và lưới, quét đường đi thực khi bắt. Hình xem trước, thi công, phao, hàng và điểm chạm phải cùng hướng theo cặp ô neo. Kiểm tra cả mũi, đuôi và hai mạn.',
       ],
       [
         'Chi phí',

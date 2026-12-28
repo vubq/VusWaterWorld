@@ -108,7 +108,7 @@ export function bindHudInput(canvas: HTMLCanvasElement, api: HudInput) {
       const ui = over(f, hit, x, y)
       const multi = touches.size > 0 && (ui || [...touches.values()].some((c) => c.owner !== 'world'))
       if (multi) blockAll()
-      const owner = multi || e.button !== 0 ? 'blocked' : ui ? 'ui' : 'world'
+      const owner = multi || (e.button !== 0 && ui) ? 'blocked' : ui ? 'ui' : 'world'
       const c: Contact = {
         owner,
         hit,

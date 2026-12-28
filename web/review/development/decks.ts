@@ -1,3 +1,4 @@
+import { deckLimit, deckBudget } from '../../src/game/placement.ts'
 import { combine, dwellingLevels, lookup, type Building } from '../catalog.ts'
 
 // Full rectangles are test fixtures. They are not new game boundaries.
@@ -31,7 +32,7 @@ export function deckEstimate(
   return {
     total,
     extra,
-    fits: width <= 11 && length <= 11,
+    fits: width <= deckLimit * 2 + 1 && length <= deckLimit * 2 + 1 && total <= deckBudget,
     costs: combine(parts.map((p) => p.cost)),
     work: parts.reduce((sum, p) => sum + p.work, 0),
   }
@@ -43,9 +44,9 @@ export function deckChart(panel: HTMLElement) {
   panel.innerHTML = `<div class="mixControls">
     <label>Sàn nổi sau mở rộng<select id="deckSize">${footprints.map(([w, l], i) => `<option ${i === 4 ? 'selected' : ''}>${w} × ${l}</option>`).join('')}</select></label>
     <label>Sàn đã ghép kín<select id="deckFrom"><option value="5">5 × 5 · 25 ô</option><option value="11">11 × 11 · 121 ô</option></select></label>
-    <label>Tầng trên dự kiến<select id="deckLoft"><option>Chỉ nới sàn nổi</option><option>Thêm một gác 3×3</option><option>Gác 3×3 và một lều đôi</option></select></label>
+    <label>Tầng trên · đề xuất<select id="deckLoft"><option>Chỉ nới sàn nổi</option><option>Thêm một gác 3×3</option><option>Gác 3×3 và một lều đôi</option></select></label>
     </div><div class="mixPlots" aria-live="polite"></div>
-    <small>Giả định ghép kín hình chữ nhật. Dự toán từ vật tư rời, chưa tính công vận chuyển. Gác cần chín ô nền phù hợp và lối tiếp cận. Kích thước trong bảng chỉ dùng để so sánh.</small>`
+    <small>Giả định ghép kín hình chữ nhật. Dự toán từ vật tư rời, chưa tính công vận chuyển. Gác cần chín ô nền phù hợp và lối tiếp cận. DEV cho ghép đến 1.681 ô sàn nổi, mỗi trục từ −40 đến 40. Gác và lều mới là dự toán.</small>`
   const size = panel.querySelector<HTMLSelectElement>('#deckSize')!
   const start = panel.querySelector<HTMLSelectElement>('#deckFrom')!
   const loft = panel.querySelector<HTMLSelectElement>('#deckLoft')!
@@ -63,7 +64,7 @@ export function deckChart(panel: HTMLElement) {
     <div class="deckArea" style="--cell:${space}px;width:${width * space}px;height:${length * space}px"><span style="width:${from * space}px;height:${from * space}px"></span></div>
     </div>`
     out.innerHTML = `<div class="deckSummary">${figure}<div><strong>${number(total)} ô sàn nổi · Thêm ${number(extra)} ô</strong>
-    <p>${fits ? 'Trong khung 11×11 hiện tại.' : 'Vượt khung 11×11 hiện tại.'} Nâu là nền đã có, xanh là ô ghép thêm.</p>
+    <p>${fits ? 'Trong giới hạn DEV.' : 'Vượt giới hạn DEV.'} Nâu là nền đã có, xanh là ô ghép thêm.</p>
     <strong>${number(costs.plank)} ván · ${number(costs.rope)} dây${costs.bamboo ? ' · ' + costs.bamboo + ' tre' : ''}${costs.cloth ? ' · ' + costs.cloth + ' vải' : ''} · ${number(work)} công</strong></div></div>
     ${
       upstairs

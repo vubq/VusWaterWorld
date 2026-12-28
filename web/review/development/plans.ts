@@ -10,11 +10,11 @@ export const plans: Plan[] = [
   {
     id: 'mo-rong-be',
     date: '2026-12-28',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['be', 'thi-cong', 'dan-cu', 'dieu-phoi', 'bien', 'luoi'],
     icon: 'floor',
     title: 'Mở rộng bè và xây thêm tầng',
-    lead: 'Đề nghị ghép sàn tự do theo từng cạnh, sau đó thử gác gỗ có cầu thang. Hiện game vẫn giới hạn trong 11×11 và chỉ có một mặt sàn. Các kích thước dưới đây là ví dụ để tính chi phí và thử tải.',
+    lead: 'Đã mở rộng sàn trên DEV. Tối đa 1.681 ô gồm 25 ô lõi và cả sàn đang xây. Tọa độ mỗi trục từ −40 đến 40, cho phép làm bè dài hay lệch tâm. Chưa có nhà ở hoặc tầng trên.',
     text: [
       [
         'Phạm vi đã chốt',
@@ -22,30 +22,34 @@ export const plans: Plan[] = [
       ],
       [
         'Vì sao cần thay giới hạn',
-        'Bè khởi đầu 5×5. Máy chủ và hình ngắm chỉ chấp nhận cả công trình nằm trong khoảng −5 đến 5 ở mỗi trục. Trần lý thuyết là 121 ô, thêm tối đa 96 ô. Bè dài 7×17 chỉ có 119 ô vẫn vượt biên. Một nhánh chạm biên thì không thể nối tiếp nhánh đó dù các phía khác còn trống.',
+        'Giới hạn cũ 11×11 khiến bè dài 7×17 chỉ có 119 ô vẫn bị chặn. Hiện có thể ghép 41×41 hoặc 21×80 nếu còn đủ diện tích và nằm trong biên an toàn. Đây là ngân sách kỹ thuật thử nghiệm, áp dụng từ đầu.',
       ],
       [
         'Lựa chọn và đánh đổi',
-        'Chỉ tăng khung lên 21×21 nhanh hơn nhưng vẫn bó hướng, khiến hình ngắm, đường đi và hiệu ứng phải quét nhiều ô trống. Chọn lưu các ô đã xây theo cụm, thử cụm 16×16. Mỗi lần vẫn ghép từng ô có cạnh chung với sàn hoàn thành. Không cần xây kín bề ngang trước khi lên tầng. Không phải mua cả cụm hoặc mở khóa theo ngày. Giữ nguyên 25 ô lõi.',
+        'Chỉ tăng cạnh khung lên 21 ô vẫn bó hướng. Nay hình ngắm đi theo biên sàn thật, máy chủ kiểm tra từng lệnh. Giới hạn tổng số ô giúp kiểm soát tải trên điện thoại. Cần đo lại với nhiều trạm và cư dân trước khi tăng tiếp.',
       ],
       [
         '1 · Làm an toàn trên bè hiện tại',
-        'Đổi từ mã phụ thuộc chiều rộng sang địa chỉ gồm tầng, x, z và mã ổn định cho trạm, công trường. Hai vị trí (0,6) và (1,−5) cùng cho mã 66 theo phép tính cũ. Tách ô sàn khỏi tọa độ centimet dưới nước. Dùng kiểu đủ rộng, kiểm tra tràn và chia cụm đúng ở tọa độ âm. Máy chủ quyết định vị trí hợp lệ, trả lý do cho hình ngắm.',
+        'Giữ mã 0–120 để không mất chuyến giao đã lưu. Ô (0,6) có mã 3407, tách khỏi (1,−5) có mã 66. Dành vùng mã riêng theo tầng, hiện chỉ sử dụng tầng gốc. Chỉ mục tìm đường chia cụm 16×16 kể cả tọa độ âm. Giữ JSON 11.',
       ],
       [
         '2 · Mở sàn theo bốn hướng',
-        'Giữ giá mỗi ô sàn nổi là 4 ván tàu, 1 dây dù và 20 công xây. Chỉ duyệt biên có thể ghép, cập nhật cụm vừa đổi và mép liền kề. Thử mốc 21×21 rồi 41×41, cả bè chữ L, bè dài và ô trống ở giữa. Tách ngưỡng an toàn kỹ thuật khỏi tiến trình chơi. Chốt ngân sách ô hoạt động và số người sau phép đo, không hứa khả năng dựng vô hạn trên điện thoại.',
+        'Mỗi ô sàn nổi cần một cạnh chung với sàn đã xong, 4 ván tàu, 1 dây dù và 20 công. Tính chỗ từ lúc đặt, hủy thì giải phóng. Trạm xây trên nền có sẵn không tốn thêm hạn mức. Thợ chờ khi có người đang bơi ngay tại vị trí ghép.',
       ],
       [
         'Mặt nước và lối về',
-        'Chỉ sàn sát nước tạo đường bao, bọt và bóng tiếp xúc nước. Luồng hiện có 11 cột và điểm sinh phía trước ở x = −7 ô. Dời tuyến sinh theo mép thực và ngoài khung nhìn, giữ vật đã trôi tới liên tục. Tính lại lối bơi, lên bè và khoảng nước của lưới khi ghép hoặc tháo sàn. Thử trường hợp nới mạn khi có người đang bơi về. Giữ lối ra biển và tránh tính hồ kín là biển ngoài.',
+        'Luồng vào nằm trước mũi bè, vùng trôi trải theo hai mạn, hàng qua đuôi sẽ mất. Các hàng và cột cho biết lối lên sàn. Tính cả ô đang xây khi giữ lối thông ra biển cho nồi và giá câu. Kiểm tra khoảng nước của lưới theo hai ô ngoài mạn.',
       ],
       [
         '3 · Quan sát và di chuyển trên bè lớn',
-        'Tách chế độ xem toàn bè khỏi zoom thao tác từng ô. Cho dịch tâm, về kho, theo người, nhảy tới điểm cần xử lý. Hình ngắm và mô hình chỉ dựng lại phần thay đổi trong vùng nhìn. Theo dõi chi phí bóng, mặt nạ nước, đường đi và truyền dữ liệu. Mọi người và trạm ngoài màn hình vẫn chạy theo đồng hồ Rust.',
+        'Kéo chuột phải hoặc giữ Shift khi kéo chuột trái. Điện thoại kéo hai ngón cùng chiều hoặc chụm để xem toàn cảnh. Kéo một ngón để xoay. Chạm người trên bè lớn để theo dõi, kéo dịch tâm để dừng, đặt lại camera để về giữa bè gốc.',
       ],
       [
-        '4 · Gác 3×3 đầu tiên',
+        'Thử tải sàn trên DEV',
+        'Chrome trên máy phát triển, ba người và một kho. Mẫu 41×41 ở 1280×800 từ 19 lên 39 khung/giây khi giảm chi tiết theo mức zoom. Mẫu cuối ở 390×844 đạt 36 và 844×390 đạt 38. Với 21×21 lần lượt là 37, 35 và 38. Đây là từng lần đọc, có thể dao động. Cả ba dùng cùng máy, chưa đo trên điện thoại thật. Chưa đạt mục tiêu 60 khung/giây trên PC.',
+      ],
+      [
+        '4 · Gác 3×3 đầu tiên · dự kiến',
         'Thử hai mặt sàn gồm boong sát nước và một gác. Dựng trên chín ô nền liền, chừa lối ở cả hai đầu thang và chiều cao thông thủy. Bốn cột ở góc, có va chạm ngay tại chân cột. Cầu thang chiếm 1×2 ở boong dưới và ô thông tầng tương ứng. Bảy ô lát được ở trên đủ cho một nhà 2×2 cùng ba ô đi lại. Hai ô dưới thang mất công dụng cũ. Kiểm tra cột, cửa và lối đi trước khi cho đặt.',
       ],
       [
@@ -74,11 +78,11 @@ export const plans: Plan[] = [
       ],
       [
         'Điểm chờ duyệt',
-        'Ưu tiên bỏ giới hạn theo tọa độ, bổ sung dịch tâm và kiểm chứng mặt nước trước khi làm cầu thang. Chờ duyệt mô hình gác, chi phí, vật liệu nền chịu lực, loại công trình được đưa lên và mức tải. Các bước trên là thứ tự phát triển dự án.',
+        'Chờ duyệt gác, cầu thang, chi phí và sức chịu tải. Đo thêm trên thiết bị di động thật và bè có nhiều trạm. Hiện thay đổi bố trí vẫn dựng lại các lô mô hình và máy chủ vẫn gửi đầy đủ trạng thái.',
       ],
     ],
     check:
-      'Đã thử dự toán từ nền 5×5, 11×11, bè dài 7×17 và gác có hoặc chưa có nhà. Từ 11×11 lên 21×21 cần thêm 320 ô, 1.280 ván, 320 dây và 6.400 công. Đây là phép tính của Info. Khi triển khai, xây vượt biên ở cả bốn phía, thử tháo cầu nối, hai trạm trùng x,z, đi xuyên ranh cụm, đổi tầng khi đang xây và lưu lại lúc có người trên thang. Đo bằng dữ liệu thử riêng.',
+      'Đã kiểm tra đặt qua biên, tải lại công trường, vận chuyển tới ô thứ 17 cả bốn phía, bơi về mạn và chặn tháo cầu. Thử bè ghép kín 21×21 và 41×41 trên Chrome ở 1280×800, 390×844 và 844×390. Chỉ phần sàn nổi đã chạy. Các con số của gác và nhà là dự toán.',
     links: [
       ['gameplay/tram/0', 'Sàn hiện tại'],
       ['cong-trinh/floor', 'Vật liệu sàn'],
@@ -91,6 +95,7 @@ export const plans: Plan[] = [
       'docs/roadmap.md',
       'docs/design/so-tay.md',
       'web/review/development/decks.ts',
+      'tests/expansion.py',
       'crates/simulation/src/construction.rs',
       'crates/simulation/src/current.rs',
       'crates/simulation/src/refit.rs',

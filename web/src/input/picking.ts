@@ -28,16 +28,17 @@ export function createPicker(
     const ndc = new T.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2)
     if (mode >= 0) {
       ray.setFromCamera(ndc, camera)
-      const obj = ray.intersectObjects(markers.children, false)[0]?.object
-      if (obj)
-        return {
-          type: obj.userData.edit ? 'building' : 'build',
-          turned: obj.userData.turned,
-          kind: obj.userData.kind ?? mode,
-          x: obj.userData.x ?? obj.position.x,
-          z: obj.userData.z ?? obj.position.z,
-        }
-      return
+      const hit = ray.intersectObjects(markers.children, false)[0]
+      if (!hit) return
+      const data = hit.object.userData
+      const cell = hit.instanceId === undefined ? data : data.cells[hit.instanceId]
+      return {
+        type: cell.edit ? 'building' : 'build',
+        turned: cell.turned,
+        kind: cell.kind ?? mode,
+        x: cell.x,
+        z: cell.z,
+      }
     }
     let result: Pick | undefined,
       best = Infinity

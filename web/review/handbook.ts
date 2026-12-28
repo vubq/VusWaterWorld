@@ -38,7 +38,7 @@ const link = (key: string, label: string) =>
   '<a class="ref" href="#' + key + '">' + label + ' ' + symbol('ArrowRight', 16) + '</a>'
 const line = (title: string, desc: string) => '<p><strong>' + title + '</strong> · ' + desc + '</p>'
 const info = [
-  'Mở rộng bên cạnh sàn đã ghép. Sàn hoàn tất mới đỡ được trạm. Khung hiện tại tối đa 11×11.',
+  'Mở rộng bên cạnh sàn đã ghép. Sàn hoàn tất mới đỡ được trạm. DEV cho ghép tối đa 1.681 ô kể cả 25 ô lõi và sàn đã đặt xây. Mỗi trục từ −40 đến 40.',
   '',
   '',
   '',

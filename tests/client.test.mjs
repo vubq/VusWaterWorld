@@ -31,13 +31,13 @@ test('preview allows adjacent floor cells and vacant multi-tile building plots',
   assert.ok(availableCells(layout, 2).some(([x, z]) => x === 3 && z === -2))
   assert.ok(!availableCells([...layout, [1, 3, -2]], 2).some(([x, z]) => x === 3 && z === -2))
   let placed = []
-  while (true) {
+  while (placed.length < 1656) {
     const options = availableCells(placed, 0)
-    if (!options.length) break
-    placed = placed.concat(options.map(([x, z]) => [0, x, z]))
-    assert.ok(placed.length <= 96)
+    assert.ok(options.length)
+    placed = placed.concat(options.slice(0, 1656 - placed.length).map(([x, z]) => [0, x, z]))
   }
-  assert.equal(placed.length, 96)
+  assert.deepEqual(availableCells(placed, 0), [])
+  assert.ok(placed.some(([, x]) => x === 17))
 })
 test('clock starts at 08:00 and crosses midnight at tick 320', () => {
   assert.equal(minuteOfDay({ ticks: 0 }), 480)
@@ -240,8 +240,20 @@ test('camera keeps all four sea corners visible across zoom, rotation and raft s
       canvas.clientWidth = w
       canvas.clientHeight = h
       const view = createViewport(renderer, noop, noop)
-      for (const extent of [0, 7.84])
-        for (const zoom of [0.56, 1, 1.85]) {
+      view.fit(29.1)
+      view.pan(w * 0.28, 0)
+      assert.ok(view.center.length() > 2)
+      view.changeZoom(0.01)
+      assert.equal(view.center.length(), 0)
+      view.changeZoom(10)
+      const target = { visible: true, position: { x: 17, z: -12 } }
+      view.followPerson(target)
+      for (let j = 1; j < 20; j++) view.advance(j * 100)
+      assert.ok(Math.hypot(view.center.x - 17, view.center.y + 12) < 0.01)
+      view.reset()
+      assert.equal(view.center.length(), 0)
+      for (const extent of [0, 7.84, 29.1, 57.33])
+        for (const zoom of [0.01, 0.56, 1, 1.85]) {
           view.fit(extent)
           view.reset()
           view.changeZoom(zoom)
@@ -672,7 +684,7 @@ test('a delayed poll drains the whole backlog without skipping the approach', as
 })
 
 test('water stain follows floor edges, gaps and both build limits', async () => {
-  const { deckRows } = await import('../web/src/models/raft/weathering.ts')
+  const { deckRows, maskWidth } = await import('../web/src/models/raft/weathering.ts')
   const cells = [
     [4, -1, -1],
     [0, 3, 0],
@@ -681,16 +693,18 @@ test('water stain follows floor edges, gaps and both build limits', async () => 
     [0, 5, 0],
     [0, -5, -5],
     [0, 5, 5],
+    [0, -40, 40],
+    [0, 32, 0],
     [4, 3, 1],
   ]
   for (const tiles of [[], cells, []]) {
     const rows = deckRows(tiles)
-    for (let z = -6; z <= 6; z++) {
-      for (let x = -6; x <= 6; x++) {
+    for (let z = -41; z <= 41; z++) {
+      for (let x = -41; x <= 41; x++) {
         const occupied =
           Math.max(Math.abs(x), Math.abs(z)) <= 2 ||
           tiles.some(([kind, tx, tz]) => kind === 0 && tx === x && tz === z)
-        assert.equal(Boolean(rows[6 + z] & (1 << (6 + x))), occupied)
+        assert.equal(Boolean(rows[(41 + z) * maskWidth + 41 + x]), occupied)
       }
     }
   }
@@ -708,4 +722,27 @@ test('a broad cargo wake outlasts the smaller wash of a floating scrap', async (
     return field.texture.image.data.reduce((a, b) => a + b, 0)
   }
   assert.ok(residue(0.39) > residue(0.18) && residue(0.18) > 0)
+})
+
+test('extended coordinates preserve cargo ids and protect an inlet from being enclosed', async () => {
+  const { siteKey } = await import('../web/src/game/sites.ts')
+  assert.deepEqual(
+    [
+      { x: 1, z: -5 },
+      { x: 0, z: 6 },
+    ].map(siteKey),
+    [66, 3407],
+  )
+  assert.notEqual(siteKey({ x: 0, z: 6, level: 1 }), 3407)
+  const channel = []
+  for (let x = 3; x <= 10; x++) channel.push([0, x, -1], [0, x, 1])
+  const has = (options, a, b) => options.some(([x, z]) => x === a && z === b)
+  assert.ok(has(availableCells(channel, 7), 2, 0))
+  assert.ok(!has(availableCells([...channel, [7, 2, 0]], 0), 10, 0))
+  assert.ok(!has(availableCells(channel, 7, [{ kind: 0, x: 10, z: 0 }]), 2, 0))
+  const { hullField } = await import('../web/src/terrain/ocean/hull.ts')
+  const field = hullField(48)
+  field.update([[0, -20, 20]])
+  const n = field.texture.image.width
+  assert.equal(field.data[Math.floor((n * 44) / 48) * n + Math.floor((n * 4) / 48)], 4)
 })

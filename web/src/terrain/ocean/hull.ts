@@ -1,9 +1,8 @@
 import * as T from 'three'
 
 // Signed distance in deck tiles. Rebuilt only after a change to the deck outline.
-export function hullField() {
-  const size = 256,
-    span = 16
+export function hullField(span = 16) {
+  const size = Math.min(1024, span * 16)
   const data = new Uint8Array(size * size)
   const texture = new T.DataTexture(data, size, size, T.RedFormat)
   texture.magFilter = texture.minFilter = T.LinearFilter

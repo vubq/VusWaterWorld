@@ -2,13 +2,16 @@ import * as T from 'three'
 import type { Tile } from '../../game/types'
 import { deckLimit } from '../../game/placement.ts'
 
-// One bit per occupied cell, with an empty row/column outside the build limit.
-// Include custom floors: an adjoining GLB also shelters the edge from spray.
+// Nearest texels avoid aliasing every 32 columns on a wide deck.
+const center = deckLimit + 1
+export const maskWidth = 2 * center + 1
 export function deckRows(tiles: Tile[]) {
-  const center = deckLimit + 1
-  const rows = new Int32Array(center * 2 + 1)
-  for (let z = -2; z <= 2; z++) rows[center + z] = 31 << (center - 2)
-  for (const [kind, x, z] of tiles) if (kind === 0) rows[z + center] |= 1 << (x + center)
+  const rows = new Uint8Array(maskWidth ** 2)
+  const mark = (x: number, z: number) => {
+    rows[(center + z) * maskWidth + center + x] = 255
+  }
+  for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) mark(x, z)
+  for (const [k, x, z] of tiles) if (!k) mark(x, z)
   return rows
 }
 
@@ -16,15 +19,17 @@ export function deckRows(tiles: Tile[]) {
 // exposed sides on the vertices, then soften the tide mark with the wood grain.
 export function weatheredTimber(base: T.Material, tiles: Tile[]) {
   const mat = base.clone()
-  const rows = deckRows(tiles)
+  const rows = new T.DataTexture(deckRows(tiles), maskWidth, maskWidth, T.RedFormat)
+  rows.needsUpdate = true
+  mat.addEventListener('dispose', () => rows.dispose())
   mat.onBeforeCompile = (shader, renderer) => {
     base.onBeforeCompile(shader, renderer)
     shader.uniforms.deckRows = { value: rows }
     shader.vertexShader =
       `
-      uniform int deckRows[${rows.length}];
+      uniform sampler2D deckRows;
       varying vec4 rimDistance;
-      bool openSide(ivec2 p) { return (deckRows[p.y] & (1 << p.x)) == 0; }
+      bool openSide(ivec2 p) { return texelFetch(deckRows,p,0).r < .5; }
     ` +
       shader.vertexShader.replace(
         '#include <begin_vertex>',

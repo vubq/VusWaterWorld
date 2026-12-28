@@ -248,14 +248,11 @@ impl Game {
                 .map(|s| ((s.x, s.z), s.area())),
         );
         let mut open = HashSet::new();
-        for x in -5..=5 {
-            for z in -5..=5 {
-                if !(skip.0 == FLOOR && (skip.1, skip.2) == (x, z))
-                    && self.floor(x, z)
-                    && !stations.iter().any(|&(a, b)| inside(a, b, (x, z)))
-                {
-                    open.insert((x, z));
-                }
+        for (x, z) in self.floor_cells() {
+            if !(skip.0 == FLOOR && (skip.1, skip.2) == (x, z))
+                && !stations.iter().any(|&(a, b)| inside(a, b, (x, z)))
+            {
+                open.insert((x, z));
             }
         }
         let Some(&start) = open.iter().next() else {

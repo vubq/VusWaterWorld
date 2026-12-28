@@ -58,5 +58,5 @@ export function workIntent(s: HudState, key: string, send: (action: Action) => v
 
 // Stable chart coordinates, independent of camera rotation and list order.
 export function cellName(site: Pick<Site, 'x' | 'z'>) {
-  return String.fromCharCode(65 + site.x + 5) + (site.z + 6)
+  return [site.x, site.z].join(' · ')
 }

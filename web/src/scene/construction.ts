@@ -58,10 +58,28 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     racks: Cell[] = [],
     upright = false,
     moving: Tile | undefined
+  // Keep the same raycast targets per cell, but submit all green markers
+  // as one draw call. instanceId addresses the original command coordinates.
+  function finishMarkers() {
+    if (markers.children.length > 20) {
+      const targets = markers.children.slice()
+      const batch = new T.InstancedMesh(grid, (targets[0] as T.Mesh).material, targets.length)
+      targets.forEach((m, i) => {
+        m.updateMatrix()
+        batch.setMatrixAt(i, m.matrix)
+      })
+      batch.renderOrder = targets[0].renderOrder
+      batch.userData.cells = targets.map((m) => m.userData)
+      markers.clear()
+      markers.add(batch)
+    }
+    deck.updateMatrixWorld(true)
+  }
   function preview(kind: number, turned = false, skip?: Tile) {
     upright = turned
     moving = skip
     mode = kind
+    for (const old of markers.children) if (old instanceof T.InstancedMesh) old.dispose()
     markers.clear()
     refresh()
     if (kind < 0) return
@@ -74,7 +92,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
         mesh.userData = { kind: k, x, z, edit: true, turned }
         markers.add(mesh)
       }
-      deck.updateMatrixWorld(true)
+      finishMarkers()
       return
     }
     prepareParts(kind)
@@ -92,7 +110,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
         markers.add(mesh)
       }
     }
-    deck.updateMatrixWorld(true)
+    finishMarkers()
   }
 
   // Cache anisotropic deck contact shadow footprints for all completed deck facilities.
@@ -101,12 +119,14 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     for (const [x, z, sx, sz, yaw] of contacts) patch(x, 0.005, z, sx, sz, yaw)
   }
 
+  let detail: ((pixels: number) => void) | undefined
   function rebuild() {
     contacts.length = 0
     for (const w of floatWakes) w.visible = false
     let wakeIdx = 0
     batch?.dispose()
     batch = deckModels(tiles, orient, racks, pending)
+    detail = batch.root.getObjectByName('raft/floor')?.userData.detail
     additions.add(batch.root)
     pickables.clear()
     for (const [kind, x, z] of tiles) {
@@ -221,6 +241,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
     contact,
     floatWakes,
     animateNets,
+    detail: (pixels: number) => detail?.(pixels),
     preview,
     sync,
     markers,

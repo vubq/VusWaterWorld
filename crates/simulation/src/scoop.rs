@@ -140,8 +140,10 @@ impl Game {
             } else {
                 (s.x, s.z)
             };
-            if !(-5..=4).contains(&along)
-                || !matches!(normal,-5..=-2|2..=5)
+            if !crate::catalog::in_bounds(along)
+                || along == crate::catalog::REACH
+                || !crate::catalog::in_bounds(normal)
+                || normal.abs() < 2
                 || !self.buildings.contains(&(SCOOP, s.x, s.z))
                 || s.items.len() > CAPACITY
                 || s.items
@@ -201,7 +203,7 @@ impl Game {
             })
             .map(|(i, _)| i)
     }
-    pub(crate) fn due_at_net(&self, f: &Float, hull: Hull) -> bool {
+    pub(crate) fn due_at_net(&self, f: &Float, hull: &Hull) -> bool {
         let Some(item) = Scoop::loose(f) else {
             return false;
         };
@@ -500,7 +502,7 @@ mod tests {
             let (mut g, r) = fixture();
             incoming(&mut g, item);
             g.objects[0].z = z;
-            assert!(!g.due_at_net(&g.objects[0], Hull::new(&g)));
+            assert!(!g.due_at_net(&g.objects[0], &Hull::new(&g)));
             g.tide(&r);
             assert_eq!(g.netted(item), 0);
             assert_eq!(g.objects[0].goods[item], 1);
@@ -578,7 +580,7 @@ mod tests {
         let (mut g, r) = fixture();
         for item in [2, 16, 19, 20] {
             incoming(&mut g, item);
-            assert!(g.due_at_net(&g.objects[0], Hull::new(&g)));
+            assert!(g.due_at_net(&g.objects[0], &Hull::new(&g)));
             g.tide(&r);
             assert_eq!(g.netted(item), 1);
         }

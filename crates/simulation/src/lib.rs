@@ -329,6 +329,16 @@ impl Game {
                 person.branches.resize(catalog::SKILLS, 0)
             }
         }
+        if self
+            .buildings
+            .iter()
+            .map(|&(_, x, z)| (x, z))
+            .chain(self.sites.iter().map(|s| (s.x, s.z)))
+            .any(|(x, z)| !catalog::in_bounds(x) || !catalog::in_bounds(z))
+            || self.floor_cells().count() > catalog::MAX_TILES
+        {
+            return Err("Invalid raft footprint");
+        }
         self.validate_scoops()?;
         self.people.sort_by_key(|p| p.id);
         if self

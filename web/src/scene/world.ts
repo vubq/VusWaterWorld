@@ -101,12 +101,16 @@ export function createWorld(
     return { x: Math.round(((1 + screen.x) * view.w) / 2), y: Math.round(((1 - screen.y) * view.h) / 2) }
   }
   const hover = selection(raft.deck, raft.people, () => loop.invalidate())
-  bindGestures(canvas, view, pick, hover, onPick)
+  bindGestures(canvas, view, pick, hover, (hit, x, y) => {
+    view.followPerson(hit?.type === 'person' ? raft.people[hit.person] : undefined)
+    onPick(hit, x, y)
+  })
   let wet = false
   const loop = renderLoop(renderer, view, (t) => {
     time = t
     const sky = climate.advance(t)
     sea.uniforms.day.value = light.daylight(minute, sky.cloud)
+    sea.uniforms.waterCenter.value.copy(view.center)
     voyage.advance(t, speed())
     sea.advance(t, sky.gain, sky.cloud, sky.windX, sky.windZ, voyage.waterTravel)
     const pose = raft.animate(
@@ -128,6 +132,7 @@ export function createWorld(
     }
     shower(sky.rain, 2 * view.camera.right, view.w)
     building.sites.animate(t, impact)
+    building.detail(view.w / (2 * view.camera.right))
     building.animateNets(sea.phases, sky.gain, stations.cargo)
     chips.animate(t)
     stations.animate(t, speed())
@@ -194,6 +199,7 @@ export function createWorld(
           sea.splash(x, z, 1.34)
           splashes.burst(x, 0, z, sea.uniforms.time.value, 1.44)
         }
+      light.fit(building.floors.reduce((r, [, x, z]) => Math.max(r, Math.hypot(x, z) + 2), 6))
       sea.updateHull(building.floors)
       raft.layout(building.floors)
     }

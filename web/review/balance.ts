@@ -28,7 +28,7 @@ export function projection(n: number, rate: number, found: number) {
 export function balance() {
   return `<div class="guide"><article><div class="heading">${ico('Scale', 26)}<h2>Gỗ hay thép?</h2></div>
  <p>Thử nâng sàn có sẵn từ cấp 1 lên 4. So sánh gia cố một mặt bè với thay toàn bộ 25 ô. Mỗi vòng bi cũng có thể dùng cho lưới, kho hoặc tời.</p>
- <div class="budget"><label for="quantity">Số ô cần nâng</label>${counter(25, 121)}</div>
+ <div class="budget"><label for="quantity">Số ô cần nâng</label>${counter(25, 1681)}</div>
  <div class="budget"><label for="rate">Lượt kéo dầm mỗi ngày</label><select id="rate">${[1, 2, 4, 8].map((k) => `<option ${k === 4 ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
  <div class="budget"><label for="lucky">Vòng bi tìm được nguyên vẹn</label><input id="lucky" min="0" max="25" type="number" value="0"></div>
  <div id="projection" aria-live="polite">${projection(25, 4, 0)}</div>

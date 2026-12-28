@@ -389,3 +389,28 @@ export function plankTile(x: number, z: number) {
   ends.push(m.vertexCount)
   return { mesh: m.mesh(), ends }
 }
+
+// At overview scale the bevels and separate hemp strands are subpixel.
+// Keep the board cuts, tint, knots and their individual transforms aligned.
+export function overviewTemplates() {
+  function strip(tint: string, half: number, height: number, timber: boolean) {
+    return template((m) => {
+      quad(
+        m,
+        undefined,
+        tint,
+        [-half, height, -0.5],
+        [-half, height, 0.5],
+        [half, height, 0.5],
+        [half, height, -0.5],
+      )
+      if (timber) wood(m, 0, 0, (x, _y, z) => [x + 0.5, z + 0.5])
+      else hemp(m, 0, (x, _y, z) => [z + 0.55, x / (2 * half) + 0.5])
+    }).geometry
+  }
+  return {
+    frame: strip('#553e2b', 0.5, -0.065, true),
+    board: strip('#faf8f6', 0.489, -0.003, true),
+    tie: strip('#98734d', 0.018, 0.003, false),
+  }
+}

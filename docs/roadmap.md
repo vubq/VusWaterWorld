@@ -122,13 +122,13 @@ Thứ tự phát triển chỉ dành cho đội dự án. [Đề xuất tài ngu
 
 Khi chuyển từng nguồn, thay cả mô phỏng, HUD, hướng dẫn và kiểm thử trong cùng đợt để tránh cộng đôi. Trước mỗi lần đổi định dạng lưu, kiểm tra bản sao và đường phục hồi theo [quy trình phát hành](release.md). Mỗi đợt thay mã chạy `npm run check`, build và kiểm tra tình huống ở trên. Kiểm tra HUD trên PC và điện thoại dọc, ngang khi có thay đổi hiển thị. Theo dõi chi phí mô phỏng, khung hình, kích thước bản lưu và thời gian lưu khi tăng dân. Các kịch bản dài 30, 300 và 3.000 ngày trong [mục 12](crew-design.md) dùng để tìm lỗi tích lũy.
 
-### [Mở rộng bè và xây thêm tầng](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) · chờ duyệt
+### [Mở rộng bè và xây thêm tầng](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) · đã nới sàn trên DEV
 
-DEV vẫn giới hạn trong 11×11 với 25 ô lõi. Chỉ nhà ở có chỗ ngủ cố định là quyết định đã chốt. Giường tầng nằm trong cùng một nhà. Nâng cấp chất liệu sàn, ghép rộng bè và dựng thêm tầng là ba lựa chọn độc lập.
+DEV có 25 ô lõi, giới hạn thử nghiệm 1.681 ô và biên tọa độ ±40. Chỉ nhà ở có chỗ ngủ cố định là quyết định đã chốt. Giường tầng nằm trong cùng một nhà. Nâng cấp chất liệu sàn, ghép rộng bè và dựng thêm tầng là ba lựa chọn độc lập.
 
-1. Tách địa chỉ ô theo tầng, lưu thử và đọc lại dữ liệu cũ trên bản sao. Giữ vị trí người, hàng, công trình và công việc dở dang.
-2. Mở biên ghép theo bốn hướng. Thử bè 7×17, 21×21, 41×41 và hình bất đối xứng. Kiểm tra dòng trôi, lưới, lối lên xuống và hành lang tới kho.
-3. Cho dịch tâm quan sát, chọn vùng, theo người và trở về toàn cảnh. Chỉ dựng lại vùng đã thay đổi. Đo thời gian khung hình, mô phỏng, lưu và đồng bộ trước khi chốt ngân sách kỹ thuật.
+1. Đã mở dải mã riêng cho phần ngoài khung cũ. Giữ nguyên định dạng 11 và khóa đang vận chuyển.
+2. Đã mở theo bốn phía, thử bè 21×21 và 41×41, bảo vệ đường nước và đường đi tới kho.
+3. Đã có dịch tâm, theo người và xem toàn bè. Cần đo thêm trên điện thoại thật và tối ưu cập nhật từng cụm khi có nhiều trạm.
 4. Thử một gác 3×3 có thang. Kiểm tra vùng đỡ, tải, đường đi, che khuất và thao tác đúng tầng. Chỉ mở thêm tầng sau khi thử với hai mặt sàn. Đây là trình tự phát triển, người chơi không cần lấp kín bè mới có thể xây lên.
 
 ### Hướng mở rộng dài hạn
