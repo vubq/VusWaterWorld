@@ -1,4 +1,5 @@
 import { buildGroups, inGroup } from '../../game/buildCatalog'
+import { doorway } from '../../game/housing'
 import { stationInput } from './production'
 import { orderInput } from './orderWindow'
 import { items } from '../../game/inventory'
@@ -42,7 +43,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     panel: '',
     buildGroup: 'all',
     selectedNpc: null,
-    fromTeam: false,
+    characterBack: '',
     characterTab: 'stats',
     layers: [],
     facing: 0,
@@ -264,8 +265,8 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         s.sheet = settingsPage
         if (s.focus) s.focus = 'restart'
       } else {
-        show(s.fromTeam ? 'team' : '')
-        if (s.fromTeam && s.focus) s.focus = 'person' + s.person
+        show(s.characterBack)
+        if (s.characterBack && s.focus) s.focus = 'person' + s.person
       }
       return
     }
@@ -296,7 +297,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     if (/^station\d+$/.test(key)) {
       const tile = s.g.buildings.find(
         ([k, x, z]) =>
-          (k === 10 || s.setup.recipes.some((r) => r.station === k)) &&
+          (k === 10 || k === 11 || s.setup.recipes.some((r) => r.station === k)) &&
           siteKey({ x, z }) === Number(key.slice(7)),
       )
       if (!tile) return
@@ -430,7 +431,8 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     if (/^person\d+$/.test(key) && s.g.people[i]) {
       s.person = i
-      s.fromTeam = s.panel === 'team'
+      s.characterBack =
+        s.panel === 'team' ? 'team' : s.panel === 'station' && s.station?.kind === 11 ? 'station' : ''
       s.characterTab = 'stats'
       s.facing = 0
       s.chosenSkill = s.g.people[i].job
@@ -487,7 +489,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
           action('settings')
           return true
         }
-        action((s.panel === 'character' && s.fromTeam) || s.panel === 'restart' ? 'back' : 'close')
+        action((s.panel === 'character' && s.characterBack) || s.panel === 'restart' ? 'back' : 'close')
         return true
       }
       if (
@@ -521,6 +523,10 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   function sync(next: Game, a?: Action) {
     const prior = s.g
     s.g = next
+    if (s.panel === 'character' && s.characterBack === 'station' && s.station) {
+      const { kind, x, z } = s.station
+      if (!next.buildings.some(([k, a, b]) => k === kind && a === x && b === z)) s.characterBack = ''
+    }
     if (s.panel === 'station' && s.station) {
       const station = s.station
       const here = (o: { x: number; z: number }) => o.x === station.x && o.z === station.z
@@ -531,7 +537,11 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         announce(a?.type === 'cancel_production' ? 'Đã hủy lệnh' : 'Đã giao hàng')
       }
     }
-    if (s.selectedNpc !== null && !next.people[s.selectedNpc]?.health) s.selectedNpc = null
+    if (
+      s.selectedNpc !== null &&
+      (!next.people[s.selectedNpc]?.health || doorway(next, next.people[s.selectedNpc]))
+    )
+      s.selectedNpc = null
     if (a?.type === 'restart') pending = false
     if (s.site !== null && !next.sites.some((t) => siteKey(t) === s.site)) {
       s.site = null

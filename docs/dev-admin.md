@@ -29,6 +29,21 @@ npm run dev:admin -- snapshot restore before-build
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
 - Snapshot lưu trong bảng `dev_snapshots` riêng từng tài khoản. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung tài khoản hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
 
+## Chuẩn bị tài khoản thử sau khi thêm tính năng
+
+Chủ game cho phép chuẩn bị tài khoản thử DEV #1 sau từng tính năng. Giữ trạng thái phát triển cao nhất đã thử thành công, gồm các cơ chế trước và tính năng mới sẵn dùng. Chỉ thay phần dữ liệu cần để thử. Tạo snapshot riêng trước khi chỉnh, dùng `preview-stage` trên bản sao trong bộ nhớ, sau đó `stage` và `show` để xác minh. Giữ bản đã chuẩn bị, lưu thêm snapshot khi đã kiểm tra.
+
+Ví dụ cho bè khởi đầu có kho trung tâm và hai vị trí trống.
+
+```sh
+npm run dev:admin -- snapshot create before-housing
+npm run dev:admin -- preview-stage tent:1:-2:z tent:-2:1:x sleep:0
+npm run dev:admin -- stage tent:1:-2:z tent:-2:1:x sleep:0
+npm run dev:admin -- show
+```
+
+Mỗi lệnh chỉ ghi một lần khi toàn bộ bước hợp lệ và bản lưu đọc lại được. Cần hoàn tất các lệnh xây và sản xuất trước. `floor:x:z` ghép sàn, `move:x:z:x2:z2` dời bàn hoặc bếp trống, `tent:x:z:x` và `tent:x:z:z` đặt lều có cửa theo trục X và Z. CLI gọi luật kiểm tra vị trí của game rồi cấp ngay công trình hoàn chỉnh trên dữ liệu thử, không tốn vật tư. `sleep:0` đặt mệt mỏi của người đầu thành 98 và chạy mô phỏng bình thường tối đa 60 bước đến khi người đó ngủ. Trong lúc này mọi người vẫn làm việc và tiêu dùng bình thường. Chưa có công cụ tương tự trên production.
+
 ## Tăng tốc tạm thời
 
 Thay đổi này ảnh hưởng **tất cả tài khoản DEV** và khởi động lại dịch vụ DEV. Tải lại trang để nhận giá mới. Kiểm tra file đang áp dụng ở `/etc/vuswaterworld-dev/balance.toml` trước khi thay. Dữ liệu kiếm được trong lúc thử vẫn ở trong tài khoản sau khi reset cấu hình.

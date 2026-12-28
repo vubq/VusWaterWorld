@@ -10,6 +10,7 @@ type Plan = { icon: string; group: Exclude<BuildGroup, 'all'> }
 export const plans: Readonly<Record<number, Plan>> = {
   0: { icon: 'floor', group: 'structure' },
   4: { icon: 'storage', group: 'structure' },
+  11: { icon: 'tent', group: 'structure' },
   5: { icon: 'crafting', group: 'device' },
   6: { icon: 'still', group: 'device' },
   7: { icon: 'rod', group: 'device' },

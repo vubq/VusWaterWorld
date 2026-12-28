@@ -38,7 +38,15 @@ export function refitWindow(f: PaperFrame, safe: Rect, layer: RefitWindow) {
     return qty ? [{ i, qty }] : []
   })
   const sub =
-    mode === 'move' ? 'Tháo · chuyển · lắp lại' : mode === 'upgrade' ? '50 → 75 ô kho' : 'Thu hồi về kho'
+    kind === 11
+      ? mode === 'move'
+        ? 'Tạm nghỉ ngoài lều'
+        : 'Mất 2 chỗ ở'
+      : mode === 'move'
+        ? 'Tháo · chuyển · lắp lại'
+        : mode === 'upgrade'
+          ? '50 → 75 ô kho'
+          : 'Thu hồi về kho'
   detailWindow(f, safe, {
     id: 'window-refit',
     title: structures[kind] + (rack ? ' · Có kệ' : ''),

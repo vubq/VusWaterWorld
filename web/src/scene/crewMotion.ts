@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { avoidObstacles, clearLanding, route } from './builder'
+import { doorway } from '../game/housing'
 import { board } from './boarding'
 import { footprint, hasCell } from '../game/catalog'
 import type { Game, Person } from '../game/types'
@@ -25,6 +26,7 @@ export function crewMotion(id: number, root: T.Object3D) {
     yaw = 0.7,
     water = 0,
     clock = 0
+  let entry: ReturnType<typeof doorway>
   let site = false,
     low = false,
     working = false
@@ -46,6 +48,10 @@ export function crewMotion(id: number, root: T.Object3D) {
 
   function sync(g: Game, reset: boolean) {
     const next = g.people[id]
+    const priorDoor = reset ? undefined : entry
+    entry = doorway(g, next)
+    const transition = !!priorDoor !== !!entry
+    if (!next.health || reset || transition) root.visible = !!next.health && !(reset && entry)
     const order = g.production?.find((o) => o.worker === id)
     const net = g.scoops?.find((n) => n.worker === id)
     const siteJob = g.sites.find((s) => s.worker === id)
@@ -66,7 +72,7 @@ export function crewMotion(id: number, root: T.Object3D) {
     low = work?.kind === 0
     // Orders can cancel a task without advancing the simulation (also on pause).
     // Update intent without restarting an in-flight crossing or replaying a catch.
-    if (!reset && g.ticks === tick) {
+    if (!reset && !transition && g.ticks === tick) {
       const changed =
         prevStation !== action.station ||
         hauling !== action.hauling ||
@@ -119,7 +125,7 @@ export function crewMotion(id: number, root: T.Object3D) {
     const dest = new T.Vector3(x, 0, z)
     let wx = x,
       wz = z
-    if (!person.swimming) {
+    if (!person.swimming && !entry) {
       const other = g.people.filter(
         (p) => p.health > 0 && !p.swimming && p.pos[0] === x && p.pos[1] === z,
       )
@@ -139,10 +145,23 @@ export function crewMotion(id: number, root: T.Object3D) {
       }
     }
     from.copy(root.position).setY(0)
+    // Only cross the obstacle boundary through the open end of the tent.
+    if (priorDoor && !entry && old) {
+      from.set(priorDoor.x, 0, priorDoor.z).lerp(new T.Vector3(old.pos[0], 0, old.pos[1]), 0.42)
+      root.position.copy(from)
+    }
     const points =
       person.swimming || action.crossing
         ? [from, dest]
         : avoidObstacles([from, dest], g, { x: wx, z: wz })
+    if (entry) {
+      const threshold = new T.Vector3(entry.x, 0, entry.z)
+      if (priorDoor) {
+        points.splice(0, points.length, from, threshold)
+      } else {
+        points.push(threshold)
+      }
+    }
     to.copy(points[points.length - 1])
     if (action.crossing) {
       if (action.crossing > 0 && Math.hypot(from.x - next.pos[0], from.z - next.pos[1]) > 0.45)
@@ -178,7 +197,11 @@ export function crewMotion(id: number, root: T.Object3D) {
     tick = g.ticks
     elapsed = 0
     path = undefined
-    if (reset || (!action.crossing && from.distanceTo(to) > 3.5)) {
+    if (
+      reset ||
+      (entry && priorDoor && !root.visible) ||
+      (!action.crossing && from.distanceTo(to) > 3.5)
+    ) {
       root.position.copy(to)
       water = Number(person.swimming)
       elapsed = duration
@@ -225,6 +248,7 @@ export function crewMotion(id: number, root: T.Object3D) {
         root.position.z = to.z + Math.cos(yaw) * lean
       }
     }
+    if (entry && !path) root.visible = false
     const splash =
       !!root.userData.wet !== water > 0.55 || (action.catchAt && a >= 0.5 && !action.splashed)
     if (action.catchAt && a >= 0.5) action.splashed = true

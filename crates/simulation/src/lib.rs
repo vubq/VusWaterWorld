@@ -10,6 +10,7 @@ mod crew;
 mod economy;
 mod orders;
 pub use orders::WorkOrder;
+mod housing;
 mod lifecycle;
 mod production;
 pub use production::{Production, RECIPES, Recipe};
@@ -310,6 +311,7 @@ impl Game {
                 || person.target.is_some_and(|n| n >= 12)
                 || person.priorities.iter().any(|&n| n > 3)
                 || person.cold > 100
+                || person.sleep_credit >= 10
                 || person.injury > 100
             {
                 return Err("Invalid crew orders");
@@ -386,6 +388,7 @@ impl Game {
             return Err("Unknown parcel");
         }
         self.validate_refits()?;
+        self.assign_homes();
         self.validate_production()
     }
     fn record(&mut self, message: &str) {
@@ -484,6 +487,7 @@ impl Game {
             }
             _ => return Err("Thao tác không hợp lệ"),
         }
+        self.assign_homes();
         Ok(())
     }
 }

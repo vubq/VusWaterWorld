@@ -133,9 +133,15 @@ impl Game {
                     .filter(|c| c.mode == crate::Alter::Move)
                     .map(|c| (s.kind, c.from))
             })
-            && !self.reachable_after((k, a, b), &planned)
+            && !self.reachable_after(Some((k, a, b)), &planned)
         {
             return Err("Cần chừa lối đi sau khi dời trạm");
+        }
+        if kind != 0
+            && (kind == crate::catalog::TENT || self.has_housing())
+            && !self.reachable_after(None, &planned)
+        {
+            return Err("Cần chừa đường từ cửa lều tới kho");
         }
         self.sites.push(planned);
         Ok(())
@@ -244,6 +250,11 @@ impl Game {
     pub(crate) fn cancel_build(&mut self, x: i16, z: i16) -> Result<(), &'static str> {
         let index = self.site_index(x, z)?;
         let site = self.sites.remove(index);
+        if site.kind == crate::catalog::TENT
+            && let Some(change) = site.change
+        {
+            self.wake_household(change.from);
+        }
         if let Some(i) = site.worker {
             self.people[i].working = false;
         }
@@ -322,6 +333,14 @@ impl Game {
         let in_goal = |(cx, cz): Cell| {
             cx >= goal.0 && cx < goal.0 + area.0 && cz >= goal.1 && cz < goal.1 + area.1
         };
+        self.route_to(start, |_, next| in_goal(next), false)
+    }
+    pub(crate) fn route_to(
+        &self,
+        start: Cell,
+        arrived: impl Fn(Cell, Cell) -> bool,
+        clear_only: bool,
+    ) -> Option<Vec<Cell>> {
         // Only index built cells. One 16x16 block per occupied region, no
         // persisted cache to invalidate after refit, cancellation or reload.
         let mut deck = DeckIndex::default();
@@ -349,7 +368,7 @@ impl Game {
             }
             for (dx, dz) in NEIGHBORS {
                 let next = (x + dx, z + dz);
-                if in_goal(next) {
+                if arrived(cell, next) {
                     let total = cost + 1;
                     if best.is_none_or(|(limit, _)| total < limit) {
                         best = Some((total, cell));
@@ -357,7 +376,7 @@ impl Game {
                     continue;
                 }
                 let step = deck.get(next);
-                if step == 0 {
+                if step == 0 || clear_only && step != 1 {
                     continue;
                 }
                 let next_cost = cost + u32::from(step);
@@ -488,6 +507,8 @@ impl Game {
                 "Kho đã có thêm 25 ô."
             } else if finished.kind == 0 {
                 "Đã ghép sàn bè."
+            } else if finished.kind == crate::catalog::TENT {
+                "Đã dựng lều đôi, thêm hai chỗ ở."
             } else if finished.kind == STORAGE {
                 "Đã dựng thêm kho đồ."
             } else {

@@ -58,6 +58,10 @@ python3 -m venv "$venv"
 - [models.py](../tests/models.py) tự khởi động Vite trên cổng cục bộ khả dụng, dùng API giả trong bản sao tạm. Test tạo GLB mẫu, kiểm tra model chưa liên kết, model hỏng, dùng chung hình học và số lần tải. Bài thử hiện giả định danh sách liên kết ban đầu rỗng. Khi tích hợp GLB thật lần đầu, cập nhật fixture để tiếp tục kiểm tra độc lập.
 - `GAME_URL` chỉ dùng cho smoke. Cả hai script hỗ trợ `CHROME_PATH` và `CHROME_FLAGS`. Mặc định chạy Chromium với SwiftShader. Nếu đã có Chrome tương thích, có thể đặt `CHROME_PATH` tới tệp thực thi và bỏ bước cài Chromium. Để đo GPU trên máy Linux có màn hình đồ họa, có thể dùng `CHROME_FLAGS='--enable-gpu --use-gl=angle --use-angle=gl'` và xác minh GPU thực tế được dùng.
 
+### Thử nhà ở
+
+Sau `npm run build`, chạy `python tests/smoke_local.py --housing` trên PostgreSQL tạm. Kiểm tra đặt lều từ Kết cấu, giữ vật tư khi mới đặt, tải lại lúc xây dở, ngủ, mở chân dung, quay lại lều trên PC và hai hướng điện thoại. `tests/models.py` kiểm tra qua cửa hai hướng, tạm dừng và tải lại. Kiểm thử Rust trong `housing.rs` đo hồi mệt, bảo vệ lối đi, dời và tháo nhà.
+
 ### Kiểm tra HUD và thao tác
 
 `loading_screen` trong [smoke.py](../tests/smoke.py) giữ chậm rồi cho tải hoặc chặn bộ chữ tiếng Việt của Baloo 2 trong hai phiên trình duyệt mới. Kiểm tra bốn tệp font được tải trước, không vẽ chữ sớm, không nhận thao tác khi còn tải, chế độ giảm chuyển động và kiểu chữ ngay lần vẽ đầu. Khi sửa [màn mở hải trình](hud.md#màn-mở-hải-trình), giữ phản hồi kiểm tra phiên để so ảnh dọc, ngang rồi cho tải tiếp để thử chuyển vào game.

@@ -30,13 +30,10 @@ export function createRaft(scene: T.Scene) {
   const builders = people.map((root, i) => crewMotion(i, root))
   let shadowChanged = false
   function sync(game: Game, reset: boolean) {
-    const crew = game.people
     let changed = false
     actors.forEach((actor, i) => {
-      const alive = !!crew[i].health
-      if (actor.root.visible !== alive) changed = true
-      actor.root.visible = alive
-      if (builders[i].sync(game, reset)) changed = true
+      const visible = actor.root.visible
+      if (builders[i].sync(game, reset) || actor.root.visible !== visible) changed = true
     })
     return changed
   }
@@ -55,7 +52,10 @@ export function createRaft(scene: T.Scene) {
 
     shadowChanged = false
     actors.forEach((actor, i) => {
+      const visible = actor.root.visible
       const movement = builders[i].animate(t, speed, phases, weather.gain)
+      if (visible !== actor.root.visible) shadowChanged = true
+      if (!actor.root.visible) return
       actor.assign(movement.job)
       if (actor.moving(movement.moving)) shadowChanged = true
       actor.animate(t, movement.motion, movement.water, movement.action)

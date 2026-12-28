@@ -37,13 +37,20 @@ export const plans: Plan[] = [
         'A thon hơn, đầu tay khum và vòm chân cao hơn. C và D thử bàn tay hình cầu với hai kích cỡ khác nhau, giữ chân cũ. Chủ game chọn B cho dáng đầy và mềm, giữ được đường chuyển từ cổ tay sang bàn tay.',
       ],
     ],
-    check: 'Đã so đầu 0,70 với 0,74 trên ba người, kiểm tra mũ và râu khi xoay. Đã kiểm tra chân trụ, độ gập ở mũi, tay liền khối, trang phục và vòng xuất nhập GLB trên bộ mẫu. Xem ba người ở góc thẳng, nghiêng, trên bè và lúc cầm búa, đi, bơi. Khung hình điện thoại được giả lập trong trình duyệt.',
+    check:
+      'Đã so đầu 0,70 với 0,74 trên ba người, kiểm tra mũ và râu khi xoay. Đã kiểm tra chân trụ, độ gập ở mũi, tay liền khối, trang phục và vòng xuất nhập GLB trên bộ mẫu. Xem ba người ở góc thẳng, nghiêng, trên bè và lúc cầm búa, đi, bơi. Khung hình điện thoại được giả lập trong trình duyệt.',
     links: [
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A'],
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Thế đứng'],
       ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
     ],
-    sources: ['web/src/models/characters/body.ts', 'web/src/models/characters/rig.ts', 'web/src/models/characters/sculpt.ts', 'tests/avatars.ts', 'docs/avatars.md'],
+    sources: [
+      'web/src/models/characters/body.ts',
+      'web/src/models/characters/rig.ts',
+      'web/src/models/characters/sculpt.ts',
+      'tests/avatars.ts',
+      'docs/avatars.md',
+    ],
   },
   {
     id: 'net-mat',
@@ -79,12 +86,18 @@ export const plans: Plan[] = [
         'Nét miệng của mẫu thử dễ chìm vào hai màu da sẫm nhất. Tăng tương phản theo màu da và thu ria ở những kiểu có ria để giữ khoảng hở trên miệng. Tóc, mũ, trang phục và chân dung SVG trên HUD giữ nguyên.',
       ],
     ],
-    check: 'Ảnh Minh, An và Hải khớp từng điểm ảnh với bản dựng mẫu A ở chính diện, góc nghiêng và ba mức zoom trên bè khi dùng cùng máy và ánh sáng. Đã xem sáu kiểu mặt, tám màu da, chớp mắt, tóc, râu, cảnh ngày đêm và tư thế bơi. Kiểm tra khớp mắt và vòng xuất nhập GLB đã đạt.',
+    check:
+      'Ảnh Minh, An và Hải khớp từng điểm ảnh với bản dựng mẫu A ở chính diện, góc nghiêng và ba mức zoom trên bè khi dùng cùng máy và ánh sáng. Đã xem sáu kiểu mặt, tám màu da, chớp mắt, tóc, râu, cảnh ngày đêm và tư thế bơi. Kiểm tra khớp mắt và vòng xuất nhập GLB đã đạt.',
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Tỷ lệ đầu và dáng đứng'],
       ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
     ],
-    sources: ['web/src/models/characters/face.ts', 'web/src/scene/characterStage.ts', 'tests/avatars.ts', 'docs/avatars.md'],
+    sources: [
+      'web/src/models/characters/face.ts',
+      'web/src/scene/characterStage.ts',
+      'tests/avatars.ts',
+      'docs/avatars.md',
+    ],
   },
   {
     id: 'ti-le-nhan-vat',
@@ -124,7 +137,8 @@ export const plans: Plan[] = [
         'Giảm dần độ mở và độ lệch khi chuyển sang đi, giữ độ dài bước. Khi xây vẫn có chân trước chân sau theo động tác gõ. Bỏ dần góc bù của bàn chân khi đạp nước để tránh bàn chân vặn theo tư thế đứng.',
       ],
     ],
-    check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Ảnh tại đây là mốc phiên 121. Xem tỉ lệ hiện tại tại mục tay chân mẫu B.',
+    check:
+      'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Ảnh tại đây là mốc phiên 121. Xem tỉ lệ hiện tại tại mục tay chân mẫu B.',
     links: [
       ['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh'],
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A đã chọn'],
@@ -212,11 +226,11 @@ export const plans: Plan[] = [
     tracks: ['be', 'thi-cong', 'dan-cu', 'dieu-phoi', 'bien', 'luoi'],
     icon: 'floor',
     title: 'Mở rộng bè và xây thêm tầng',
-    lead: 'Đã mở rộng sàn trên DEV. Tối đa 1.681 ô gồm 25 ô lõi và cả sàn đang xây. Tọa độ mỗi trục từ −40 đến 40, cho phép làm bè dài hay lệch tâm. Chưa có nhà ở hoặc tầng trên.',
+    lead: 'Đã mở rộng sàn trên DEV. Tối đa 1.681 ô gồm 25 ô lõi và cả sàn đang xây. Tọa độ mỗi trục từ −40 đến 40, cho phép làm bè dài hay lệch tâm. Đã có lều đôi trên sàn chính. Chưa có tầng trên.',
     text: [
       [
         'Phạm vi đã chốt',
-        'Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là mẫu nhà đầu tiên được đề xuất. Số giường quyết định chỗ ở. Một tầng trống không tự tăng dân số. Giường tầng là đồ trong nhà. Cấp vật liệu quyết định chất lượng từng ô sàn, còn tầng là vị trí theo chiều cao.',
+        'Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là mẫu nhà đầu tiên trên DEV. Số giường quyết định chỗ ở. Một tầng trống không tự tăng dân số. Giường tầng là đồ trong nhà. Cấp vật liệu quyết định chất lượng từng ô sàn, còn tầng là vị trí theo chiều cao.',
       ],
       [
         'Vì sao cần thay giới hạn',
@@ -313,15 +327,15 @@ export const plans: Plan[] = [
   {
     id: 'quy-mo',
     date: '2026-12-28',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['dan-cu', 'be', 'dieu-phoi', 'rpg'],
     icon: 'shelter',
     title: 'Chỗ ở và sức chứa dân cư',
-    lead: 'Đã chốt chỉ dùng nhà làm nơi ngủ cố định. Đề xuất khởi đầu bằng lều đôi hai chỗ. Ba lều đón tối đa sáu cư dân, gồm cả Minh, An và Hải. Thử đổi nhà và số người trên sơ đồ. Đây là dự toán, chưa áp dụng vào game.',
+    lead: 'DEV có lều đôi 2×2, hai người ngủ cùng lúc và giảm mệt nhanh hơn 10%. Chạm lều để xem người đang ở trong. Sơ đồ cho thử thêm nhà gỗ, giường tầng và dân số tương lai. Game hiện có ba người.',
     text: [
       [
-        'Hiện tại và đề xuất',
-        'DEV có ba người ngủ gần kho. Khi chưa dựng lều, giữ nguyên cách ngủ này, không phạt thêm, không cộng ba suất vào sức chứa. Một lều còn một người nằm sàn. Hai lều đủ ba người và còn một chỗ. Ba lều còn ba chỗ. Xây nhà không tự sinh dân.',
+        'Trên bè hiện tại',
+        'Khi chưa dựng lều, cả ba ngủ gần kho, không phạt thêm, không cộng ba suất vào sức chứa. Một lều còn một người nằm sàn. Hai lều đủ ba người và còn một chỗ. Ba lều còn ba chỗ. Xây nhà không tự sinh dân.',
       ],
       [
         'Mỗi người giữ một chỗ',
@@ -329,18 +343,26 @@ export const plans: Plan[] = [
       ],
       [
         'Nghỉ và ngủ',
-        'NPC tự nhận chỗ còn trống, ưu tiên giữ chỗ quen. Tới lúc ngủ, giao hết hàng rồi đi tới cửa và nằm đúng vị trí. Có thể cho người chơi chạm vào nhà, chọn một trong các ô giường rồi ghim chân dung. Người đang làm vẫn hiện ở ô của mình. Ngủ thì có dấu trăng. Nếu cần tìm nhà, chạm vào chỗ ở trên thẻ Sinh hoạt. Nghỉ ngắn, hong khô hay dưỡng thương vẫn theo nhu cầu. Chỉ nhà ở có chỗ ngủ cố định. Ngủ tạm gần kho khi thiếu nhà không tăng sức chứa.',
+        'NPC tự nhận và giữ chỗ khi đi làm. Tới giờ ngủ, giao hết hàng rồi đi tới một trong hai đầu lều. Nhân vật khuất sau rèm, hiện lại ở cửa khi ra ngoài. Chạm lều xem hai chân dung, dấu trăng và tổng số chỗ của bè. Chạm chân dung để xem nhân vật, nút lùi trả về lều. Chưa có ghim chỗ thủ công.',
+      ],
+      [
+        'Đặt lều và giữ lối đi',
+        'Xây dựng → Kết cấu → Lều đôi → Đặt xây. Xoay 90° để đổi hướng hai cửa. Chừa một ô đi được ở ít nhất một đầu. Khi có lều, các ô đi bộ phải nối liền và có đường đến kho cùng các trạm. Bè cũ đã kín lối có thể cần nới sàn hoặc dời trạm trước. Lều đang dời giữ cư dân, tạm dừng cấp chỗ. Tháo xong, ai mất chỗ sẽ nhận chỗ trống theo thứ tự cư dân hoặc ngủ cạnh kho.',
+      ],
+      [
+        'Quyết định thiết kế',
+        'Hai cửa đối diện giúp lều sát mạn vẫn có lối vào. Sạp thấp, mái vải buồm viền nâu đỏ và dây thừng phân biệt lều với kho lợp ván. Ẩn người ở ngưỡng cửa thay cho dựng cảnh trong nhà. Chỉ giữ liên kết nơi ở và phần lẻ hồi mệt, không lưu bản sao danh sách cư dân ở lều.',
       ],
       [
         'Lều đôi · 2×2',
-        'Bốn ván tàu làm khung và sạp thấp, hai dây dù chằng, hai vải buồm làm mái và chỗ nằm. Mỗi lều 24 công xây, hai người ngủ cùng lúc, thử tăng 10% tốc độ giảm mệt. Hai lều cần 8 ván, 4 dây, 4 vải và 48 công. Với kho ban đầu chưa tiêu gì còn thiếu 1 dây và 4 vải. Ưu tiên nước và thức ăn trước nếu thiếu vật liệu.',
+        'Bốn ván tàu làm khung và sạp thấp, hai dây dù chằng, hai vải buồm làm mái và chỗ nằm. Mỗi lều 24 công xây, hai người ngủ cùng lúc, tăng 10% tốc độ giảm mệt. Hai lều cần 8 ván, 4 dây, 4 vải và 48 công. Với kho ban đầu chưa tiêu gì còn thiếu 1 dây và 4 vải. Ưu tiên nước và thức ăn trước nếu thiếu vật liệu.',
       ],
       [
-        'Nhà gỗ đôi · giữ hai chỗ',
+        'Đề xuất nhà gỗ đôi · giữ hai chỗ',
         'Cải tạo ngay trên lều, thêm 8 ván, 3 dây, 1 vải và 40 công cho vách, mái, hai giường có rèm. Từ đầu hết 12 ván, 5 dây, 3 vải và 64 công. Thử tăng 25% tốc độ giảm mệt. Giữ dạng này khi ưu tiên hồi phục và sự riêng tư.',
       ],
       [
-        'Nhà giường tầng · tùy chọn bốn chỗ',
+        'Đề xuất giường tầng · tùy chọn bốn chỗ',
         'Thêm 6 ván, 4 dây, 2 vải, 2 ống tre làm giằng và thang, 48 công. Hai cặp giường tầng trên đúng 2×2. Từ đầu hết 18 ván, 9 dây, 5 vải, 2 tre và 112 công. Thử tăng 15% tốc độ giảm mệt vì ở đông hơn. So với hai lều, tiết kiệm bốn ô nhưng mất thêm 10 ván, 5 dây, 1 vải, 2 tre và 64 công trên sàn có sẵn.',
       ],
       [
@@ -360,7 +382,7 @@ export const plans: Plan[] = [
         'Tính dự trữ một ngày cho sáu người lớn theo định mức DEV là 12 khẩu phần và 18 bình nước. Nếu tự làm hết từ cá, nước biển, vỏ bình và cành, cần 624 công, trong đó câu cá chiếm 312 trên 320 công của một ca tiêu chuẩn. Chưa tính đường đi, nghỉ và vớt vật tư. Đề nghị chỉ cảnh báo khi nhận người nếu thức ăn hoặc nước sắp thiếu. Giữ sức chứa nhà làm giới hạn rõ ràng vì lượng dự trữ thay đổi từng bữa.',
       ],
       [
-        'Sự cố và cứu hộ',
+        'Dời nhà trên DEV và dự kiến xử lý sự cố',
         'Nhà chưa xong không cấp chỗ. Cải tạo giữ suất cũ đến khi bàn giao nếu nhà còn an toàn. Khi dời nhà, giữ danh sách cư dân và cho ngủ tạm. Nếu cửa bị chặn hay nhà hỏng, chuyển người sang chỗ trống rồi mới cho ngủ gần kho. Sáu người mất một lều còn bốn chỗ thì hai người ngủ tạm. Không mất dân, ngừng nhận thêm cho đến khi còn chỗ trống. Báo hậu quả trước khi tháo nhà.',
       ],
       [
@@ -372,13 +394,14 @@ export const plans: Plan[] = [
         'Ví dụ cần giảm 70 điểm mệt, ngủ sàn mất 70 bước. Tích lũy phần lẻ cho từng người thì lều đôi khoảng 64, nhà gỗ 56, nhà tầng 61 bước. Đây là tốc độ hồi phục, người hết ca vẫn nghỉ theo lịch. Không giảm hồi phục hiện có để ép xây nhà. Hiện ngủ đã làm giảm lạnh khi mưa. Tác dụng cách nhiệt cần thử riêng với thời tiết.',
       ],
       [
-        'Thứ tự đề nghị và điểm cần duyệt',
-        'Đã chốt hướng nhà ở. Còn chờ duyệt lều 2×2 hai suất, khả năng ngủ tạm và quy tắc nhận người. Thử trên ba người, đi đúng cửa, ngủ và chuyển chỗ trước. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt giá, mức hồi phục, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
+        'Thứ tự triển khai và phần để sau',
+        'Chủ game chốt lều đôi, ngủ tạm gần kho và ẩn người khi đã vào lều. Làm thi công và lối đi trước, sau đó phân chỗ, hiển thị người trong lều và kiểm tra lưu lại. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt nâng cấp, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
       ],
     ],
     check:
-      'Đã kiểm tra dự toán hai cách bố trí sáu người, tình huống thiếu chỗ và đường đi trong tám tổ hợp trên sơ đồ. Các số đo này chỉ áp dụng cho ví dụ trong Info. Khi triển khai, thử nhà mất lối, hai người tranh chỗ cuối, đổi ca, gián đoạn nâng cấp, tháo nhà khi đang ngủ và tải lại dữ liệu cũ. Theo dõi số người thiếu chỗ, thời gian di chuyển và thiếu ăn uống.',
+      'Đã thử ba cư dân, tải lại khi xây dở và đang ngủ, chặn cửa, dời và tháo lều. Sau 10 bước ngủ, người ở lều giảm 11 điểm mệt, người ngủ tạm giảm 10. Đã kiểm tra ảnh, chân dung và nút lùi trên máy tính, màn dọc và ngang giả lập. Cần thử thiết bị thật và đo lại khi tăng dân số.',
     links: [
+      ['gameplay/tram/11', 'Lều đôi trên DEV'],
       ['cong-trinh/dwelling', 'Chi phí nhà ở'],
       ['phat-trien/ke-hoach/mo-rong-be', 'Nới bè và thêm tầng'],
       ['gameplay/du-tru', 'Tính dự trữ'],
@@ -392,6 +415,10 @@ export const plans: Plan[] = [
       'web/review/catalog.ts',
       'web/review/development/housing.ts',
       'web/review/provisions.ts',
+      'crates/simulation/src/housing.rs',
+      'web/src/models/buildings/tent.ts',
+      'web/src/ui/canvas/housing.ts',
+      'tests/housing.py',
       'crates/simulation/src/wellbeing.rs',
       'crates/simulation/src/refit.rs',
     ],

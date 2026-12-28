@@ -31,7 +31,7 @@ export interface HudState {
   buildGroup: BuildGroup
   panel: string
   selectedNpc: number | null
-  fromTeam: boolean
+  characterBack: 'team' | 'station' | ''
   characterTab: 'stats' | 'pocket' | 'skills' | 'social'
   layers: (RefitWindow | ItemWindow | BuildWindow | OrderWindow | RecipeWindow)[]
   facing: number

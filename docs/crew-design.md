@@ -6,14 +6,13 @@
 
 **Đọc nhanh** · Mục 1–3 giải thích vai trò của người chơi. Mục 4–6 đi theo hành trình của một món đồ từ biển vào kho. Mục 7–9 trình bày nghề, cấp độ, thuộc tính và trang bị. Mục 10–12 dành cho giao diện, kỹ thuật và kiểm thử.
 
-## Chỗ ở và ca nghỉ · đề xuất 28.12.2026
+## Chỗ ở và ca nghỉ · DEV 28.12.2026
 
-[Thử bố trí và tính vật tư trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). Hiện ba NPC ngủ gần kho theo [wellbeing.rs](../crates/simulation/src/wellbeing.rs). Các quy tắc dưới đây chưa có trong game.
+[Thử bố trí và tính vật tư trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). [Phân chỗ](../crates/simulation/src/housing.rs) giữ nhà cũ trước, sau đó điền chỗ trống theo thứ tự cư dân và nhà. Mỗi người sống dùng một chỗ dù khác ca, ra biển hoặc đi làm. Chỉ lều hoàn chỉnh đang sử dụng mới cấp hai chỗ. Số chỗ trống tối thiểu bằng 0.
 
-- Lều và nhà gỗ dành cho hai người, nhà giường tầng cho bốn người. Ba người đầu tính vào sức chứa. Người đang đi làm giữ chỗ. Đã chốt chỉ dùng nhà làm nơi ngủ cố định. Nghỉ ngắn vẫn theo nhu cầu. Không nhân chỗ ở theo số ca.
-- Chỗ còn nhận được bằng số chỗ dùng được trừ cư dân và suất giữ trước, tối thiểu bằng 0. Chỉ trừ suất sắp đến một lần. Tách liên kết cư trú dài hạn khỏi việc giường đang được dùng. Giữ chỗ và tiếp nhận cùng giao dịch. Tách khách cứu hộ, tuổi và sinh sản để duyệt sau.
-- Tới giờ ngủ, giao hàng, đi tới cửa, vào chỗ nằm. Khi cửa mất đường, dời nhà hay hư hỏng, nhả chỗ ngủ tạm thời, thử chỗ trống rồi dùng điểm nghỉ gần kho. Giữ đủ người khi thiếu chỗ. Không chồng hiệu ứng hồi phục, không tự sửa giờ ca.
-- Thử lều cho ba người trước. Cần thay giới hạn số người cố định của dữ liệu và kiểm thử chuyển đổi riêng trước khi thêm dân. Không thêm chỗ ở giả vào dữ liệu hiện tại.
+- [Nhu cầu](../crates/simulation/src/wellbeing.rs) tách nghỉ ngắn khỏi ngủ. Giao hàng rồi đến một trong hai cửa thông với kho. Khi ngủ trong lều, cứ mười bước giảm thêm một điểm mệt. Phần lẻ thuộc từng người, giữ qua tải lại. Người thiếu chỗ vẫn ngủ gần kho như cũ.
+- Dời lều giữ danh sách người, tạm nghỉ trên sàn. Tháo xong mới chia lại chỗ còn trống. Không xóa người nếu thiếu nhà. Hủy sửa trả lều cũ.
+- Dự kiến nhà gỗ hai chỗ và giường tầng bốn chỗ. Chưa làm ghim người, cứu hộ, suất đặt trước, tuổi và sinh sản. Chưa tăng số người của dữ liệu.
 
 ## Nguyên tắc xuyên suốt · Sinh tồn tự do trong một thế giới liên tục
 

@@ -24,7 +24,7 @@ ID 0–5 nằm trong `stock`. ID 6–20 nằm trong `extra`. Cột mã dùng cho
 | 7 | Bình rỗng | `empty` | Chỉ thu lại sau khi uống, chiếm chỗ trong túi tới khi trả kho | Nạp nước ở nồi |
 | 8 | Phao xốp | `foam` | Phao lưới cá ở Biển Lặng, Eo Thép, hoặc gỡ phao vướng lưới | Giữ miệng lưới nổi |
 | 9 | Rong bẹ | `kelp` | Bẹ có túi khí ở Rừng Chìm, Vườn Rong, Rạn Hồng | Dự trữ |
-| 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Tước thành dây |
+| 10 | Vải buồm | `sailcloth` | Vải quấn trên cán gỗ gãy, mọi vùng | Tước thành dây, mái và chỗ nằm trong lều |
 | 11 | Đá bọt | `pumice` | Đá núi lửa xốp ở Rạn Hồng | Dự trữ |
 | 12 | Tấm nhôm | `sheet` | Bàn ghép tay, không trôi | Nắp nồi, uốn ống |
 | 13 | Ống ngưng | `coil` | Bàn ghép tay, không trôi | Dẫn hơi ở nồi |
@@ -103,6 +103,10 @@ Lưới giữ tối đa 4 món, mỗi vật rời hoặc liên kết chiếm m�
 Có thể vớt thẳng từng nguyên liệu lắp lưới. Nếu đi đường tháo, lấy 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới. Cần 28 công tháo và 32 công xây, thêm 4 ván, 2 dây và 24 công nếu chưa có bàn. Xem [luật lưới mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/tram/10).
 
 Hai phần đầu tính từ đầu cần 8 ván, 3 dây, 1 can, 1 bó cành. Tổng 58 công dựng + 52 câu + 5 bó + 18 nấu = 133 công, chưa tính đi lại. Mẻ sau với trạm có sẵn mất 75 công và một bó cành, hoặc 76 công và một ván nếu dùng bàn ghép. Không phải chờ một vùng cụ thể.
+
+## Lều đôi trên DEV
+
+Công trình số 11 thuộc Kết cấu. Dựng trên 2×2 ô trống. Mỗi lều cần 4 ván tàu, 2 dây dù và 2 vải buồm, đều vớt được tại cả năm vùng. Thợ Xây dựng thực hiện 24 công tại chỗ, không cần bản vẽ, công cụ rời hay trạm sơ chế. Không có phụ phẩm. Mở hai chỗ khi hoàn thành. Ngủ trong lều giảm mệt nhanh hơn 10%. Hai lều đủ ba người và còn một chỗ, tổng 8 ván, 4 dây, 4 vải và 48 công. Tháo một lều cần 12 công và chuyến giao về kho, thu 2 ván, 1 dây và 1 vải. Chuyển lều cần 24 công, dùng lại vật liệu.
 
 ## Thu hồi kim loại · phương án chưa triển khai
 

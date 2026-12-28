@@ -53,21 +53,23 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       const left = size + 23
       text(
         c,
-        kind === 0
-          ? 'Mở rộng bè thêm 1 ô.'
-          : kind === 4
-            ? 'Kho cấp 1 · +' + storageSlotsPerDepot + ' ô.'
-            : kind === 5
-              ? 'Ép, uốn nhôm và chẻ gỗ.'
-              : kind === 7
-                ? 'Câu cá tươi theo lệnh.'
-                : kind === 8
-                  ? 'Nấu cá thành khẩu phần.'
-                  : kind === 9
-                    ? 'Tách đồ buộc và lưới.'
-                    : kind === 10
-                      ? 'Hứng tối đa 4 món.'
-                      : 'Đun nước biển thành nước uống.',
+        kind === 11
+          ? '2 chỗ · Hồi mệt +10%'
+          : kind === 0
+            ? 'Mở rộng bè thêm 1 ô.'
+            : kind === 4
+              ? 'Kho cấp 1 · +' + storageSlotsPerDepot + ' ô.'
+              : kind === 5
+                ? 'Ép, uốn nhôm và chẻ gỗ.'
+                : kind === 7
+                  ? 'Câu cá tươi theo lệnh.'
+                  : kind === 8
+                    ? 'Nấu cá thành khẩu phần.'
+                    : kind === 9
+                      ? 'Tách đồ buộc và lưới.'
+                      : kind === 10
+                        ? 'Hứng tối đa 4 món.'
+                        : 'Đun nước biển thành nước uống.',
         left,
         cy - 11,
         16,
@@ -78,19 +80,21 @@ export function buildWindow(base: PaperFrame, safe: Rect, layer: BuildWindow) {
       )
       text(
         c,
-        kind === 0
-          ? 'Đặt sát một cạnh sàn.'
-          : kind === 4
-            ? 'Đặt trên 4 ô sàn trống (2×2).'
-            : kind === 6
-              ? '2 ô sát biển · Cần bàn ghép.'
-              : kind === 7
-                ? '1 ô trống sát mặt biển.'
-                : kind === 8
-                  ? 'Đặt trên 1 ô sàn trống.'
-                  : kind === 10
-                    ? '2 ô liền ở cạnh ngoài.'
-                    : 'Xoay trên 2 ô sàn.',
+        kind === 11
+          ? '2×2 · Chừa lối vào lều.'
+          : kind === 0
+            ? 'Đặt sát một cạnh sàn.'
+            : kind === 4
+              ? 'Đặt trên 4 ô sàn trống (2×2).'
+              : kind === 6
+                ? '2 ô sát biển · Cần bàn ghép.'
+                : kind === 7
+                  ? '1 ô trống sát mặt biển.'
+                  : kind === 8
+                    ? 'Đặt trên 1 ô sàn trống.'
+                    : kind === 10
+                      ? '2 ô liền ở cạnh ngoài.'
+                      : 'Xoay trên 2 ô sàn.',
         left,
         cy + 11,
         14,

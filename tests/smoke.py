@@ -418,17 +418,17 @@ def menus(d):
                 for r in d.hud()["page"]["rows"]
                 if r.get("key", "").startswith("plan")
             ]
-            assert len(plans) == 8 and [r["icon"] for r in plans] == [
+            assert len(plans) == 9 and [r["icon"] for r in plans] == [
                 "floor",
                 "storage",
                 "crafting",
-                "still", "rod", "stove", "split", "scoop",
+                "still", "rod", "stove", "split", "scoop", "tent",
             ]
             assert all(r["layout"] == "build-grid" and "chips" not in r for r in plans)
             assert not any(h["key"].startswith("place") for h in d.hud()["hits"])
             p.wait_for_timeout(230)
             d.screen("build")
-            for group, expected in [("device", ["plan5", "plan6", "plan7", "plan8", "plan9", "plan10"]), ("decor", []), ("structure", ["plan0", "plan4"])]:
+            for group, expected in [("device", ["plan5", "plan6", "plan7", "plan8", "plan9", "plan10"]), ("decor", []), ("structure", ["plan0", "plan4", "plan11"])]:
                 d.key("filter-" + group)
                 d.wait("s.sheet===0 && JSON.stringify(s.hits.filter(h=>h.key.startsWith('plan')).map(h=>h.key))===JSON.stringify(arg)", expected)
                 check_layout(d)

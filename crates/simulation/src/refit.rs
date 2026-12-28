@@ -20,10 +20,11 @@ pub struct Change {
     pub refund: Goods,
 }
 pub fn rotatable(k: usize) -> bool {
-    matches!(k, BENCH | STILL | SPLIT | SCOOP)
+    matches!(k, BENCH | STILL | SPLIT | SCOOP | TENT)
 }
 pub fn size(k: usize, turned: bool) -> Cell {
-    if turned { (1, 2) } else { footprint(k) }
+    let (w, d) = footprint(k);
+    if turned { (d, w) } else { (w, d) }
 }
 pub fn inside((x, z): Cell, (w, d): Cell, (a, b): Cell) -> bool {
     (x..x + w).contains(&a) && (z..z + d).contains(&b)
@@ -215,7 +216,7 @@ impl Game {
             direction,
             WorkOrder::new(work.max(4), cost, self.people.len()),
         );
-        if (mode == Alter::Move || kind == FLOOR) && !self.reachable_after(tile, &s) {
+        if (mode == Alter::Move || kind == FLOOR) && !self.reachable_after(Some(tile), &s) {
             return Err("Cần chừa lối đi đến kho và các trạm");
         }
         s.change = Some(Change {
@@ -230,14 +231,17 @@ impl Game {
             self.sites.pop();
             return Err("Kho còn lại thiếu chỗ");
         }
+        if kind == TENT {
+            self.wake_household(from);
+        }
         Ok(())
     }
 
-    pub(crate) fn reachable_after(&self, skip: (usize, i16, i16), site: &Site) -> bool {
+    pub(crate) fn reachable_after(&self, skip: Option<(usize, i16, i16)>, site: &Site) -> bool {
         let mut stations: Vec<_> = self
             .buildings
             .iter()
-            .filter(|&&t| t != skip && t.0 != FLOOR)
+            .filter(|&&t| Some(t) != skip && t.0 != FLOOR)
             .map(|&(k, x, z)| ((x, z), self.area(k, (x, z))))
             .collect();
         stations.extend(
@@ -249,9 +253,7 @@ impl Game {
         );
         let mut open = HashSet::new();
         for (x, z) in self.floor_cells() {
-            if !(skip.0 == FLOOR && (skip.1, skip.2) == (x, z))
-                && !stations.iter().any(|&(a, b)| inside(a, b, (x, z)))
-            {
+            if skip != Some((FLOOR, x, z)) && !stations.iter().any(|&(a, b)| inside(a, b, (x, z))) {
                 open.insert((x, z));
             }
         }
@@ -267,7 +269,19 @@ impl Game {
                 }
             }
         }
-        seen.len() == open.len()
+        let door_clear = |pos, turned| {
+            crate::housing::doors(pos, turned)
+                .iter()
+                .any(|c| open.contains(c))
+        };
+        self.buildings.iter().all(|&tile @ (kind, x, z)| {
+            kind != TENT || Some(tile) == skip || door_clear((x, z), self.turned.contains(&(x, z)))
+        }) && self
+            .sites
+            .iter()
+            .chain([site])
+            .all(|s| s.kind != TENT || door_clear((s.x, s.z), s.turned))
+            && seen.len() == open.len()
             && stations.iter().all(|&(a, b)| {
                 open.iter()
                     .any(|&c| neighbors(c).iter().any(|&n| inside(a, b, n)))
@@ -362,6 +376,14 @@ impl Game {
             self.record("Đã chuyển vật tư thu hồi vào kho.");
         } else {
             self.buildings.push((kind, dest.0, dest.1));
+            if kind == TENT {
+                for p in &mut self.people {
+                    if p.home == Some(from) {
+                        p.home = Some(dest);
+                        p.resting = false;
+                    }
+                }
+            }
             if done.turned {
                 self.turned.push(dest)
             }

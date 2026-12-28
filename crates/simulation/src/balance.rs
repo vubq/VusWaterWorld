@@ -53,7 +53,7 @@ impl Balance {
         local.remove("travel");
         for field in ["build", "build_ticks"] {
             if let Some(rows) = local.get_mut(field).and_then(toml::Value::as_array_mut)
-                && matches!(rows.len(), 5 | 7 | 10)
+                && matches!(rows.len(), 5 | 7 | 10 | 11)
                 && let Some(defaults) = config[field].as_array()
             {
                 rows.extend_from_slice(&defaults[rows.len()..]);

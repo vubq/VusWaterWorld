@@ -13,6 +13,7 @@ export interface Person {
   returning: boolean
   swimming: boolean
   resting: boolean
+  home?: Cell
   reason: string
   stamina: number
   mood: number

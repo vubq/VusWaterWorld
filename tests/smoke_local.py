@@ -112,6 +112,7 @@ with (
                 ("--production",): "tests/production.py",
                 ("--review",): "tests/review.py",
                 ("--scoop",): "tests/scoop.py",
+                ("--housing",): "tests/housing.py",
                 ("--expansion",): "tests/expansion.py",
                 ("--refit",): "tests/refit.py",
                 ("--reserves",): "tests/reserves.py",

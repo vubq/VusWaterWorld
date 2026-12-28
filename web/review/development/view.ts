@@ -32,15 +32,31 @@ function comparison(id: string) {
       <a href="${src}" target="_blank" rel="noopener"><img width="${width}" height="${height}" alt="${label}" src="${src}"></a></figure>`
   }
   switch (id) {
+    case 'quy-mo':
+      return (
+        shot('tent-129', 'Chạm lều · Hai người ngủ trong lều, một người ngủ tạm') +
+        shot('tent-plan-129', 'Xây dựng · Kết cấu · Lều đôi')
+      )
     case 'chat-lieu-be':
-      return shot('raft-112-before', 'Bè khởi đầu · Trước hiệu chỉnh') +
+      return (
+        shot('raft-112-before', 'Bè khởi đầu · Trước hiệu chỉnh') +
         shot('raft-112-after', 'Bè khởi đầu · Sau hiệu chỉnh')
+      )
     case 'dong-bo-do-hoa':
       return [
-        shot('raft-113-developed', 'Trước nâng cấp (phiên 113) · trạm và kệ còn màu gỗ cam, thiếu bóng chân và bọt phao lưới'),
-        shot('raft-114-developed', 'Sau nâng cấp (phiên 114) · đồng bộ gỗ tận dụng, kim loại xước, 4 dáng kiện, bóng trạm và bọt phao lưới'),
+        shot(
+          'raft-113-developed',
+          'Trước nâng cấp (phiên 113) · trạm và kệ còn màu gỗ cam, thiếu bóng chân và bọt phao lưới',
+        ),
+        shot(
+          'raft-114-developed',
+          'Sau nâng cấp (phiên 114) · đồng bộ gỗ tận dụng, kim loại xước, 4 dáng kiện, bóng trạm và bọt phao lưới',
+        ),
         shot('raft-114-close', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'),
-        shot('raft-114-night', 'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ'),
+        shot(
+          'raft-114-night',
+          'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ',
+        ),
       ].join('')
     case 'ban-tay-ban-chan':
       return [

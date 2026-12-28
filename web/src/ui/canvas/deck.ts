@@ -2,6 +2,7 @@ import { refitWindow } from './refit'
 import { EDIT } from '../../game/placement'
 import { rotatable } from '../../game/catalog'
 import { buildWindow } from './buildPlan'
+import { housingPanel } from './housing'
 import { stationPanel, recipeWindow } from './production'
 import { orderWindow } from './orderWindow'
 import { itemWindow } from './itemWindow'
@@ -102,7 +103,12 @@ export function deck(
     const top = side ? t : t + hh + 6
     if (s.panel === 'team' || s.panel === 'character')
       character(f, { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 })
-    else if (s.panel === 'station') stationPanel(f, { x: left, y: top, w: r - left, h: b - top }, side)
+    else if (s.panel === 'station')
+      (s.station?.kind === 11 ? housingPanel : stationPanel)(
+        f,
+        { x: left, y: top, w: r - left, h: b - top },
+        side,
+      )
     else if (s.panel === 'depot') depotPanel(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     else modal(f, { x: left, y: top, w: r - left, h: b - top }, side, l)
     if (s.panel === 'end') return f.frame
@@ -311,21 +317,25 @@ export function deck(
           c,
           s.placing === EDIT
             ? 'Chọn công trình, sàn'
-            : s.placing === 10
-              ? 'Chọn cạnh đặt lưới'
-              : s.turned
-                ? 'Chọn 2 ô dọc'
-                : s.placing === 0
-                  ? 'Chọn ô xanh cạnh bè'
-                  : s.placing === 4
-                    ? 'Chọn 4 ô sàn (2×2)'
-                    : s.placing === 6
-                      ? 'Chọn 2 ô sát biển'
-                      : s.placing === 7
-                        ? 'Chọn 1 ô sát biển'
-                        : s.placing === 8
-                          ? 'Chọn 1 ô sàn'
-                          : 'Chọn 2 ô sàn ngang',
+            : s.placing === 11
+              ? s.turned
+                ? 'Lều 2×2 · Cửa ↔'
+                : 'Lều 2×2 · Cửa ↕'
+              : s.placing === 10
+                ? 'Chọn cạnh đặt lưới'
+                : s.turned
+                  ? 'Chọn 2 ô dọc'
+                  : s.placing === 0
+                    ? 'Chọn ô xanh cạnh bè'
+                    : s.placing === 4
+                      ? 'Chọn 4 ô sàn (2×2)'
+                      : s.placing === 6
+                        ? 'Chọn 2 ô sát biển'
+                        : s.placing === 7
+                          ? 'Chọn 1 ô sát biển'
+                          : s.placing === 8
+                            ? 'Chọn 1 ô sàn'
+                            : 'Chọn 2 ô sàn ngang',
           cw / 2,
           25,
           16,

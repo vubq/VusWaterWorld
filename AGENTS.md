@@ -28,6 +28,8 @@
 - Hai bản cùng chức năng và giao diện chơi. Ngoại lệ được duyệt là đường dẫn sổ tra cứu thiết kế và nút mở trong Cài đặt dành riêng cho DEV. Cấp vật tư, mở khóa, chỉnh trạng thái bằng [CLI DEV](docs/dev-admin.md) trên đúng tài khoản. Chỉ dùng cấu hình ngoài Git cho thông số test. Không thêm nút cheat hay API quản trị.
 - Giữ [DB và backup](docs/environments.md) độc lập. Không sao chép dữ liệu DEV sang production. Trước khi thay schema/JSON phải kiểm tra migration và dữ liệu cũ trên bản sao. Không ghi mã đăng nhập hoặc token phiên vào log.
 
+- Sau khi phát triển tính năng mới, chuẩn bị sẵn dữ liệu trên tài khoản thử DEV của chủ game (#1). Dùng CLI DEV, tạo snapshot trước khi chỉnh, giữ tiến độ và các hệ đã thử. Sau kiểm thử để lại trạng thái phát triển cao nhất hợp lệ có tính năng mới cho chủ game mở ra thử ngay. Kiểm tra lại bản lưu và ghi rõ thay đổi. Không đặt lại tài khoản, chỉnh tài khoản khác hoặc chuyển dữ liệu sang production.
+
 ## Quy ước dự án
 
 - Game là thế giới vô tận. Dùng “tài khoản”, “hành trình” hoặc “dữ liệu” trong game, thông báo và tài liệu. Chỉ dùng “ván” khi nói về vật liệu. Mỗi tài khoản có dữ liệu riêng. Chỉ chủ game [cấp mã](docs/accounts.md) qua CLI.

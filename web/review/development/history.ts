@@ -4,6 +4,24 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'leu-doi',
+    milestone: '28.12.2026 · DEV',
+    title: 'Lều đôi và chỗ ngủ',
+    icon: 'tent',
+    lead: 'Lều hoàn thành cấp hai chỗ. Chạm vào xem ai đang ngủ, ai ở ngoài và bè còn bao nhiêu chỗ.',
+    text: [
+      [
+        'Ngủ trong lều',
+        'Người vào lều khuất ở cửa và giảm mệt nhanh hơn 10%. Người thiếu chỗ vẫn ngủ gần kho.',
+      ],
+    ],
+    check: 'Đã thử dời, tháo, tải lại và đi qua cửa theo cả hai hướng đặt.',
+    links: [
+      ['phat-trien/ke-hoach/quy-mo', 'So bố trí'],
+      ['gameplay/tram/11', 'Công thức'],
+    ],
+  },
+  {
     id: 'thu-dau-070',
     milestone: '28.12.2026 · DEV',
     title: 'Thử tỉ lệ đầu 0,70',
@@ -49,7 +67,12 @@ export const history: (Leaf & { milestone: string })[] = [
     title: 'Hai dáng bàn tay và bàn chân',
     icon: 'star',
     lead: 'Thử khối thon và khối tròn trên bản sao. Model trong game giữ nguyên.',
-    text: [['So sánh', 'Giữ tư thế và góc máy để nhìn riêng thay đổi ở cổ tay, đầu bàn tay, mắt cá và mu chân.']],
+    text: [
+      [
+        'So sánh',
+        'Giữ tư thế và góc máy để nhìn riêng thay đổi ở cổ tay, đầu bàn tay, mắt cá và mu chân.',
+      ],
+    ],
     check: 'Xem cả lúc đứng, cầm búa và bước đi trước khi chọn hướng.',
     links: [['phat-trien/ke-hoach/ban-tay-ban-chan', 'So các mẫu']],
   },
@@ -59,7 +82,12 @@ export const history: (Leaf & { milestone: string })[] = [
     title: 'Áp dụng nét mặt A',
     icon: 'star',
     lead: 'Mắt bầu dục nhỏ, mày mảnh, miệng cười nhẹ. Hải giữ râu ôm hàm và bỏ ria.',
-    text: [['Biến thể', 'Thu gọn các kiểu ria và tăng tương phản nét miệng trên da sẫm. Giữ trang phục và tỉ lệ cơ thể.']],
+    text: [
+      [
+        'Biến thể',
+        'Thu gọn các kiểu ria và tăng tương phản nét miệng trên da sẫm. Giữ trang phục và tỉ lệ cơ thể.',
+      ],
+    ],
     check: 'So ba nhân vật với ảnh đã duyệt và kiểm tra mắt khi chớp.',
     links: [['phat-trien/ke-hoach/net-mat', 'Xem mẫu A và các biến thể']],
   },
@@ -69,7 +97,9 @@ export const history: (Leaf & { milestone: string })[] = [
     title: 'Hai mẫu nét mặt tối giản',
     icon: 'star',
     lead: 'So mẫu trên bản sao trước khi thay model trong game.',
-    text: [['So sánh', 'Mẫu A giữ mày mảnh để phân biệt tính cách. Mẫu B chỉ giữ mắt chấm và nét miệng.']],
+    text: [
+      ['So sánh', 'Mẫu A giữ mày mảnh để phân biệt tính cách. Mẫu B chỉ giữ mắt chấm và nét miệng.'],
+    ],
     check: 'Đã chọn mẫu A sau khi so góc hồ sơ và góc chơi.',
     links: [['phat-trien/ke-hoach/net-mat', 'So hai mẫu']],
   },
@@ -79,7 +109,12 @@ export const history: (Leaf & { milestone: string })[] = [
     title: 'Tỷ lệ và dáng đứng của nhân vật',
     icon: 'star',
     lead: 'Đầu và tóc nhỏ hơn, cổ ngắn lại, hai chân đứng rộng hơn trên bè.',
-    text: [['Hoạt ảnh', 'Mở chân theo tư thế, giữ bước đi và nhịp làm việc. Hồ sơ dùng cùng model với người trên bè.']],
+    text: [
+      [
+        'Hoạt ảnh',
+        'Mở chân theo tư thế, giữ bước đi và nhịp làm việc. Hồ sơ dùng cùng model với người trên bè.',
+      ],
+    ],
     check: 'So góc chính diện, góc nghiêng và cảnh trên bè.',
     links: [['phat-trien/ke-hoach/ti-le-nhan-vat', 'Ảnh trước và sau']],
   },

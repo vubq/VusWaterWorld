@@ -41,7 +41,10 @@ export function selection(deck: T.Group, people: T.Object3D[], refresh: () => vo
       refresh()
     }
     const visible =
-      target && (target.type === 'person' || target.type === 'build' || target.type === 'building')
+      target &&
+      ((target.type === 'person' && people[target.person].visible) ||
+        target.type === 'build' ||
+        target.type === 'building')
     if (!visible) {
       if (mesh.visible) {
         mesh.visible = false

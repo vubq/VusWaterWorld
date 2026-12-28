@@ -191,7 +191,7 @@ export function character(f: PaperFrame, safe: Rect) {
     tabH = compact ? 45 : 56
   const compactNotice = !!s.notice && y < safe.y + 58
   const retry = compactNotice && !s.speed && /Mất kết nối|gián đoạn|tải lại trang/i.test(s.notice)
-  const back = !team && s.fromTeam
+  const back = !team && !!s.characterBack
   f.frame.page = colonyPage(s)
   f.frame.sheetBody = { x, y, w, h }
   f.hit('close', 'Đóng', 0, 0, f.w, f.h, false, 'shield')

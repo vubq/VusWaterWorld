@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 if [[ $# == 0 || $1 == --help ]]; then
-    echo 'DEV only. See docs/dev-admin.md. Commands: show, give, set, take, unlock, person, time, snapshot.'
+    echo 'DEV only. See docs/dev-admin.md. Commands: show, give, set, take, unlock, person, time, snapshot, preview-stage, stage.'
     exit 0
 fi
 if [[ -t 0 ]]; then

@@ -88,7 +88,7 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
         const turned = hasCell(orient, x, z)
         const [cx, cz] = footprintCenter(x, z, ...footprint(k, turned))
         const mesh = new T.Mesh(grid, highlight)
-        mesh.position.set(cx, k === 4 ? 1.18 : k === 0 ? 0.045 : 0.54, cz)
+        mesh.position.set(cx, k === 11 ? 1.08 : k === 4 ? 1.18 : k === 0 ? 0.045 : 0.54, cz)
         mesh.userData = { kind: k, x, z, edit: true, turned }
         markers.add(mesh)
       }
@@ -139,7 +139,9 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
           change && change.mode !== 'upgrade' && change.from[0] === x && change.from[1] === z,
       )
       if (activeOnDeck) {
-        if (kind === 4) {
+        if (kind === 11) {
+          contacts.push([cx, cz, 1.78, 1.68, turned ? -Math.PI / 2 : 0])
+        } else if (kind === 4) {
           contacts.push([cx, cz, 1.82, 1.68, 0])
         } else if (kind === 5 || kind === 6 || kind === 9) {
           contacts.push([cx, cz, 1.56, 0.84, turned ? -Math.PI / 2 : 0])
@@ -164,6 +166,10 @@ export function construction(deck: T.Group, refresh: () => void, fit: (extent: n
       const hit = new T.Mesh(kind === 4 ? depotPickGeo : stationPickGeo, pickMat)
       hit.position.set(cx, kind === 4 ? 0.59 : kind === 5 || kind === 9 ? 0.26 : 0.41, cz)
       if (kind !== 4) hit.scale.set(Math.max(fw, fd) / 2, hit.position.y * 2, 1)
+      if (kind === 11) {
+        hit.scale.set(0.87, 1, 1.91)
+        hit.position.y = 0.5
+      }
       if (turned) hit.rotation.y = -Math.PI / 2
       if (kind === 10) {
         if (turned) hit.position.x += Math.sign(x) * 1.03

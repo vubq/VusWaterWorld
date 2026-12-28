@@ -16,6 +16,10 @@ Model hiện được dựng bằng Three.js. Mỗi tệp bên dưới chứa h�
 
 Hai [base trưởng thành có rig](avatars.md) dùng chung 55 xương và 14 điểm gắn. [Mẫu nam, nữ và cảnh Blender](avatars.md#kiểm-tra-và-xuất-lại) được xuất từ cùng mã dựng hình với game. Xem [cách xuất 12 ngoại hình](avatars.md#so-sánh-bốn-thể-hình) hoặc chỉnh [diện mạo](../web/src/models/characters/appearance.ts), [khung xương](../web/src/models/characters/rig.ts), [trang phục](../web/src/models/characters/clothes.ts) và [chuyển động](../web/src/models/characters/motion.ts).
 
+### Lều đôi
+
+[Model lều](../web/src/models/buildings/tent.ts) dùng cùng chín nhóm cho xem trước, thi công và hoàn thiện. Hai sạp gỗ, khung chữ A, dây chằng, mái vải buồm và nẹp nóc. Cửa ở hai đầu trục Z cục bộ. Xoay 90° đổi sang trục X, giữ diện tích 2×2. [Hình HUD](../web/src/ui/assets/icons/tent.svg) dùng cùng mái kem viền đỏ.
+
 ### Hình thái thi công bắt buộc
 
 Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, trỏ chuột hoặc chạm giữ ô xanh để thấy bản xem trước mờ. Sau khi đặt, ô 0% có cọc gỗ và dây gai. Chỉ hiện những phần đã lắp. Khi đạt 100%, bỏ quây và nhãn, ghép vào [model chính thức](../web/src/models/buildings/registry.ts).

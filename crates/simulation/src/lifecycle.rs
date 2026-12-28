@@ -58,6 +58,7 @@ impl Game {
             if p.hunger < 20 || p.thirst < 20 {
                 self.release(i)
             }
+            self.people[i].resting = false;
             let (store, area) = self.nearest_store(i);
             if self.walk_area(i, store, area, "Đi lấy khẩu phần") {
                 self.refill(i)
@@ -138,6 +139,7 @@ impl Game {
                 self.handle_death(i)
             }
         }
+        self.assign_homes();
         if t == 320 {
             self.record(
                 "Nửa đêm. La bàn quay không ngừng. Dưới đáy biển có ánh đèn của một thành phố lạ.",

@@ -35,6 +35,7 @@ const facilityExtents: readonly (readonly [number, number] | undefined)[] = [
   [0.28, 0.28],
   [0.74, 0.31],
   [0.76, 0.29],
+  [0.68, 0.64],
 ]
 
 export function facilityBox(
@@ -47,7 +48,13 @@ export function facilityBox(
   if (!extents) return undefined
   const [fw, fd] = footprint(kind, turned)
   const [cx, cz] = footprintCenter(x, z, fw, fd)
-  return { cx, cz, hx: extents[turned ? 1 : 0], hz: extents[turned ? 0 : 1], rim: kind === 4 }
+  return {
+    cx,
+    cz,
+    hx: extents[turned ? 1 : 0],
+    hz: extents[turned ? 0 : 1],
+    rim: kind === 4 || kind === 11,
+  }
 }
 
 export function raft() {

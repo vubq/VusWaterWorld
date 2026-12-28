@@ -48,6 +48,10 @@ pub struct Person {
     pub mood: u16,
     pub shift: u8,
     pub resting: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub home: Option<Cell>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub sleep_credit: u8,
     pub mentor: Option<usize>,
     pub trust: [u16; 3],
     pub memory: String,
@@ -57,6 +61,9 @@ pub struct Person {
     pub gear: [Option<usize>; 5],
     pub recall_until: u32,
     pub idle: u16,
+}
+fn is_zero(value: &u8) -> bool {
+    *value == 0
 }
 pub(crate) fn unit_weight(item: usize) -> u16 {
     match item {

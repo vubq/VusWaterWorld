@@ -871,14 +871,14 @@ build(
     ),
   ],
 )
-// Capacity is for the proposed dwelling only. Shift beds never grant residence.
+// Only the first dwelling tier is live. Shift beds never grant residence.
 export const dwellingLevels = [
   {
     ...level(
       'Lều đôi',
       'plank*4 rope*2 cloth*2',
       24,
-      'Hai chỗ ở. Hai sạp thấp chung mái vải. Thử giảm mệt nhanh hơn 10% khi ngủ.',
+      'Hai chỗ ở. Hai sạp thấp chung mái vải. Giảm mệt nhanh hơn 10% khi ngủ trong lều.',
     ),
     beds: 2,
   },
@@ -907,7 +907,7 @@ build(
   4,
   'shelter',
   '2×2',
-  'Chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chỗ ngủ gắn với nhà, mỗi cư dân giữ một chỗ qua các ca.',
+  'Lều đôi đã có trên DEV. Nhà gỗ và giường tầng chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chỗ ngủ gắn với nhà, mỗi cư dân giữ một chỗ qua các ca.',
   dwellingLevels,
 )
 build(

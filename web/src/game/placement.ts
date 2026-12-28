@@ -19,6 +19,7 @@ export function availableCells(
   orient: Cell[] = [],
   turned = false,
   skip?: Tile,
+  firstOnly = false,
 ) {
   if (sites.some((s) => s.kind === 0 && s.change)) return []
   const vertical = (x: number, z: number) =>
@@ -102,6 +103,7 @@ export function availableCells(
               ]
         ).some(([a, b]) => openWater(a, b, blocked))
   const planned = [...tiles, ...sites.map(({ kind, x, z }) => [kind, x, z])]
+  const housing = kind === 11 || planned.some(([k]) => k === 11)
   const pots = planned.filter(([k]) => waterfront(k))
   // Mirror the post-move flood fill. The source no longer blocks its cells.
   function reachable(x: number, z: number) {
@@ -125,14 +127,21 @@ export function availableCells(
           if (neighbors(cell(a + i, b + j)).some((n) => open.has(n))) return true
       return false
     }
+    const entrance = (a: number, b: number, upright: boolean) =>
+      [0, 1].some((i) =>
+        [-1, 2].some((d) => open.has(cell(a + (upright ? d : i), b + (upright ? i : d)))),
+      )
     return (
+      (kind !== 11 || entrance(x, z, turned)) &&
       open.size === seen.size &&
       accessible(x, z, fw, fd) &&
       planned.every(
         ([k, a, b]) =>
           !k ||
           (skip && skip[0] === k && skip[1] === a && skip[2] === b) ||
-          accessible(a, b, ...footprint(k, vertical(a, b))),
+          (k === 11
+            ? entrance(a, b, vertical(a, b))
+            : accessible(a, b, ...footprint(k, vertical(a, b)))),
       )
     )
   }
@@ -156,7 +165,10 @@ export function availableCells(
         )
           continue
         seen.add(id)
-        if (!pots.some(([k, u, v]) => !inlets(k, u, v, id))) result.push([a, b])
+        if (!pots.some(([k, u, v]) => !inlets(k, u, v, id))) {
+          result.push([a, b])
+          if (firstOnly) return result
+        }
       }
     return result.sort(([x, z], [a, b]) => x - a || z - b)
   }
@@ -183,10 +195,12 @@ export function availableCells(
     if (skip && skip[1] === x && skip[2] === z && turned === vertical(x, z)) continue
     if (
       fits &&
-      (!skip || reachable(x, z)) &&
-      (!waterfront(kind) || inlets(kind, x, z, undefined, turned))
-    )
+      (!waterfront(kind) || inlets(kind, x, z, undefined, turned)) &&
+      (!(skip || housing) || reachable(x, z))
+    ) {
       result.push([x, z])
+      if (firstOnly) return result
+    }
   }
   return result
 }
@@ -197,7 +211,7 @@ export const EDIT = 90
 export function orientation(g: Game, kind: number, skip?: Tile) {
   const initial = !!skip && hasCell(g.turned, skip[1], skip[2])
   for (const turned of rotatable(kind) ? [initial, !initial] : [false]) {
-    if (availableCells(g.buildings, kind, g.sites, g.turned, turned, skip).length) return turned
+    if (availableCells(g.buildings, kind, g.sites, g.turned, turned, skip, true).length) return turned
   }
   return null
 }

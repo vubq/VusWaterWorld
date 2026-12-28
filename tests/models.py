@@ -562,6 +562,37 @@ def check_deck(browser, url):
         if(missed.parent.visible||missed.parent.parent||Math.max(Math.abs(last.x),Math.abs(last.y))<1)
           throw Error('departure was not retired beyond the edge')
 
+        // The logical approach cell stays outside. Hide only when the actor
+        // crosses a tent threshold, never on a break near the depot.
+        for (const turned of [false,true]) for (const far of [false,true]) {
+            const root=survivor(0).root, rig=crewMotion(0,root)
+            const pos=far?[0,2]:[0,-1]
+            if(turned)pos.reverse()
+            const person={health:100,working:false,swimming:false,packages:0,target:null,
+                returning:false,cargo:[],pos,water:[0,0],resting:false,home:[0,0]}
+            const game={people:[person],ticks:1,sites:[],buildings:[[11,0,0]],turned:turned?[[0,0]]:[],objects:[]}
+            let t=0
+            const frame=(speed=1)=>rig.animate(t+=1/60,speed,new Float32Array(4),1)
+            rig.sync(structuredClone(game),true); frame()
+            if(!root.visible)throw Error('reserved resident hidden while awake')
+            game.ticks++; person.resting=true; rig.sync(structuredClone(game),false)
+            for(let i=0;i<20;i++)frame()
+            if(!root.visible)throw Error('hidden before reaching door')
+            const at=root.position.clone()
+            frame(0)
+            if(root.position.distanceTo(at)>1e-5)throw Error('sleep entry moved while paused')
+            for(let i=0;i<50;i++)frame()
+            if(root.visible||Math.abs(root.position[turned?'x':'z']-(far?1:0))>.02)
+                throw Error('sleeping outside tent')
+            rig.sync(structuredClone(game),true);frame()
+            if(root.visible)throw Error('sleeper visible after reload')
+            game.sites=[{kind:11,x:0,z:0,change:{from:[0,0]}}]
+            rig.sync(structuredClone(game),false);frame()
+            if(!root.visible)throw Error('resident stranded inside during refit')
+            game.ticks++; person.home=undefined
+            rig.sync(structuredClone(game),true);frame()
+            if(!root.visible)throw Error('temporary deck sleep hidden')
+        }
         for(const end of [false,true]) for (const side of [-1,1]) for(const edge of [2,4]) {
             const actor=survivor(1),root=actor.root, deck=new Group()
             deck.add(root)
@@ -707,7 +738,7 @@ def check_deck(browser, url):
             if(next.parent || !left.parent.visible)throw Error('restored removed item')
         }
         const {installed}=await import('/src/game/sites.ts')
-        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0],[6,2,1],[3,2,2,...Array(9).fill(0),1,1,0],[2,1,0],[2,0,1],[4,2,0],[0,2,0,0,0,0,2,0,2,...Array(9).fill(0),3,0,0]]
+        const costs=[[4,1,0],[6,2,3],[5,3,1],[8,2,4],[10,4,0],[6,2,1],[3,2,2,...Array(9).fill(0),1,1,0],[2,1,0],[2,0,1],[4,2,0],[0,2,0,0,0,0,2,0,2,...Array(9).fill(0),3,0,0],[4,2,...Array(8).fill(0),2]]
         for (const [kind,id] of buildingIds.entries()) {
             const parts=plans[id].parts
             const ghost=previewModel(kind,3,0).children[0].material
@@ -729,7 +760,7 @@ def check_deck(browser, url):
                 if(count<=previous) throw Error('missing part '+part.name)
                 previous=count
             }
-            const cost=costs[kind],total=[20,32,28,40,40,28,34,16,18,24,32][kind]
+            const cost=costs[kind],total=[20,32,28,40,40,28,34,16,18,24,32,24][kind]
             const sites=workSites(new Group())
             let seen=0,impacts=0
             for(let work=0;work<total;work++){

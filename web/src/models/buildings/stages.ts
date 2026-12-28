@@ -17,6 +17,7 @@ import { stove } from './stove'
 import { scoop, netTargets } from './scoop'
 import { split } from './split'
 import { still } from './still'
+import { tent } from './tent'
 import { storage } from './storage'
 import { depotHalf } from '../raft/starter'
 
@@ -33,6 +34,7 @@ export const plans = {
   'buildings/stove': stove,
   'buildings/split': split,
   'buildings/scoop': scoop,
+  'buildings/tent': tent,
 } satisfies Record<Exclude<Id, 'raft/floor'>, Assembly> & { 'raft/floor': typeof floorPlan }
 
 type Source = { mesh: T.Mesh; ends: number[] }
@@ -132,11 +134,13 @@ export function siteGuides(kind: number, stocked = false) {
   const key = buildingIds[kind]
   if (!guides.has(key)) {
     const [hx, hz] =
-      kind === 4
-        ? [depotHalf[0] - 0.034, depotHalf[1] - 0.034]
-        : kind === 5 || kind === 6 || kind === 9 || kind === 10
-          ? [0.71, 0.29]
-          : [span, span]
+      kind === 11
+        ? [0.64, 0.59]
+        : kind === 4
+          ? [depotHalf[0] - 0.034, depotHalf[1] - 0.034]
+          : kind === 5 || kind === 6 || kind === 9 || kind === 10
+            ? [0.71, 0.29]
+            : [span, span]
     guides.set(key, rigging(floating, hx, hz))
   }
   const markers = guides.get(key)!.clone()

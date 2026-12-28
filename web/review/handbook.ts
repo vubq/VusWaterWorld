@@ -49,6 +49,7 @@ const info = [
   'Nấu cá thành khẩu phần ăn liền. Chọn số chẵn để tận dụng nhiên liệu. Không dùng cá sống khi đói.',
   'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Tước vải lấy dây, gỡ phao lấy lưới hoặc tháo tre lấy cả ống và dây.',
   'Chọn hai ô liền nhau ở cạnh ngoài cùng. Lưới tự quay ra mũi, đuôi hoặc một trong hai mạn. Chừa vùng nước 2×2 phía trước. Hai phao đi theo sóng, miệng lưới ngập nước. Mép bắt cách tâm ô neo 2 ô. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
+  'Hai chỗ ngủ cố định. Giữ một lối đi ở ít nhất một đầu lều. Ván tàu, dây dù và vải buồm đều có thể vớt ở cả năm vùng biển.',
 ]
 type Job = (typeof rules.recipes)[number]
 function formula(r: Job) {
@@ -192,10 +193,14 @@ function facilities(id: number) {
           : '<p>Chuyển giữ vật tư, cần ' +
             b.work +
             ' công. ' +
-            ([5, 6, 9].includes(b.id) ? 'Dùng mũi tên xoay 90° khi đặt hoặc chuyển.' : '') +
+            ([5, 6, 9, 11].includes(b.id) ? 'Dùng mũi tên xoay 90° khi đặt hoặc chuyển.' : '') +
             '</p>') +
         (b.id === 6
           ? '<p>Tính cả ép và uốn tại bàn có sẵn, nồi cần tổng cộng 3 ván, 2 dây, 4 can và 56 công. Chưa tính nhiên liệu vận hành.</p>'
+          : '') +
+        (b.id === 11
+          ? '<h4>Hai chỗ ở</h4><p>Xây xong mới nhận người. NPC đi vào cửa rồi khuất sau rèm. Ngủ trong lều giảm mệt nhanh hơn 10%. Chạm lều để xem chân dung và dấu trăng. Dời lều giữ người, tháo xong chia lại chỗ. Ai thiếu chỗ vẫn ngủ gần kho.</p>' +
+            link('phat-trien/ke-hoach/quy-mo', 'Sơ đồ và nâng cấp dự kiến')
           : '') +
         (b.id === 10
           ? '<h4>Hai cách gom vật liệu</h4><p>Vớt trực tiếp các món trên hoặc dùng bàn tháo dỡ. Với 2 phao vướng lưới, 2 bó tre buộc và 1 mắt lưới rách, cần 28 công tháo và 32 công xây. Nếu dựng cả bàn, cộng 4 ván, 2 dây và 24 công. Tổng 84 công chưa tính đi lại.</p>' +
@@ -298,7 +303,7 @@ function team() {
     ) +
     card(
       'Nhu cầu và sức khỏe',
-      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
+      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Mỗi lều đôi có hai chỗ. Người ngủ trong lều giảm mệt nhanh hơn 10%, người thiếu chỗ ngủ gần kho. Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
     ) +
     card(
       'Hành trang',
@@ -462,7 +467,7 @@ function future() {
     '<div class="loggrid">' +
     card(
       'Chỗ ở và dân số',
-      '<p>Khởi đầu với Minh, An và Hải. Dự kiến số cư dân do sức chứa nơi ở trên bè quyết định. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là nhà đầu tiên. Ca trực thay đổi giờ nghỉ, mỗi cư dân vẫn chỉ có một chỗ. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
+      '<p>Khởi đầu với Minh, An và Hải. Đã có lều đôi. Tiếp nhận cư dân mới theo sức chứa đang chờ duyệt. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là nhà đầu tiên. Ca trực thay đổi giờ nghỉ, mỗi cư dân vẫn chỉ có một chỗ. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
         link('phat-trien/ke-hoach/quy-mo', 'Thử bố trí nhà') +
         link('cong-trinh/dwelling', 'Nhà ở') +
         link('gameplay/du-tru', 'Thử thay dân số'),

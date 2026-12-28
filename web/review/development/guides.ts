@@ -141,7 +141,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hồi sức',
-        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
+        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Một lều có hai chỗ cố định. Chỉ tăng 10% khi đã tới cửa và ngủ trong lều. Giữ chỗ khi đổi ca. Dùng cùng điều kiện cho ẩn người, bỏ bóng và dấu trăng trên thẻ cư dân. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
       ],
       [
         'Tay nghề',
@@ -153,7 +153,7 @@ export const guides: Leaf[] = [
     links: [
       ['gameplay/doi', 'Thành viên'],
       ['phat-trien/lo-trinh/rpg', 'Hướng RPG'],
-      ['phat-trien/ke-hoach/quy-mo', 'Đề xuất chỗ ở và giấc ngủ'],
+      ['phat-trien/ke-hoach/quy-mo', 'Chỗ ở và giấc ngủ'],
     ],
     sources: [
       'docs/crew-design.md',
@@ -577,7 +577,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Kiểm thử',
-        'Dùng công cụ nội bộ trên tài khoản thử DEV để cấp đồ và cấu hình ngoài Git khi cần thay thông số. Giữ chức năng chung. Info và nút trong Cài đặt chỉ dành cho DEV.',
+        'Sau mỗi tính năng, tạo bản sao trước khi chỉnh tài khoản thử DEV. Dùng công cụ nội bộ để chuẩn bị trạng thái phát triển cao nhất có tính năng mới, xác minh tải lại và giữ nguyên trạng thái đó cho chủ game dùng thử. Giữ tiến độ cũ và dùng cấu hình ngoài Git nếu cần thay thông số. Giữ chức năng chung. Info và nút trong Cài đặt chỉ dành cho DEV.',
       ],
       [
         'Phát hành',

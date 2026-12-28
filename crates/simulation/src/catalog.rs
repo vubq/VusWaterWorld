@@ -10,6 +10,7 @@ pub const ROD: usize = 7;
 pub const STOVE: usize = 8;
 pub const SPLIT: usize = 9;
 pub const SCOOP: usize = 10;
+pub const TENT: usize = 11;
 pub fn waterfront(k: usize) -> bool {
     matches!(k, STILL | ROD | SCOOP)
 }
@@ -37,10 +38,10 @@ pub const fn stack_limit(k: usize) -> u16 {
         _ => 99,
     }
 }
-pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE, BENCH, STILL, ROD, STOVE, SPLIT, SCOOP];
+pub const BUILDABLE: &[usize] = &[FLOOR, STORAGE, BENCH, STILL, ROD, STOVE, SPLIT, SCOOP, TENT];
 pub const fn footprint(kind: usize) -> (i16, i16) {
     match kind {
-        STORAGE => (2, 2),
+        STORAGE | TENT => (2, 2),
         BENCH | STILL | SPLIT | SCOOP => (2, 1),
         _ => (1, 1),
     }

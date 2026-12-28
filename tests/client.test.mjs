@@ -579,7 +579,7 @@ test('each active plan has a single build group and a catalogue icon', () => {
   const kinds = structures.flatMap((name, kind) => (name ? [kind] : []))
   const select = (group) => kinds.filter((kind) => inGroup(kind, group))
   assert.deepEqual(select('all'), kinds)
-  assert.deepEqual(select('structure'), [0, 4])
+  assert.deepEqual(select('structure'), [0, 4, 11])
   assert.deepEqual(select('device'), [5, 6, 7, 8, 9, 10])
   assert.deepEqual(select('decor'), [])
   for (const kind of kinds) {
@@ -745,4 +745,27 @@ test('extended coordinates preserve cargo ids and protect an inlet from being en
   field.update([[0, -20, 20]])
   const n = field.texture.image.width
   assert.equal(field.data[Math.floor((n * 44) / 48) * n + Math.floor((n * 4) / 48)], 4)
+})
+
+import { doorway, housing } from '../web/src/game/housing.ts'
+test('tent keeps a door open and two permanent beds across shifts', () => {
+  const b = [[4, -1, -1]]
+  const offered = (cells) => cells.some(([x, z]) => x === 1 && z === -2)
+  assert.ok(offered(availableCells(b, 11)))
+  assert.ok(!offered(availableCells([...b, [5, 1, 0]], 11)))
+  const g = {
+    buildings: b,
+    people: [{ health: 100, home: [1, -2], pos: [1, 0], resting: true }, { health: 90 }, { health: 80 }],
+    sites: [],
+    turned: [],
+  }
+  assert.equal(housing(g).capacity, 0)
+  b.push([11, 1, -2])
+  assert.deepEqual(housing(g), { capacity: 2, residents: 3, free: 0 })
+  assert.deepEqual(doorway(g, g.people[0]), { x: 1.5, z: -1 })
+  b.push([11, -2, 1])
+  assert.equal(housing(g).free, 1)
+  g.sites.push({ kind: 11, change: { from: [1, -2] } })
+  assert.equal(housing(g).capacity, 2)
+  assert.equal(doorway(g, g.people[0]), undefined)
 })

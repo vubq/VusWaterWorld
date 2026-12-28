@@ -1,4 +1,5 @@
 //! Operator CLI. No HTTP route and no user-supplied database path.
+mod stage;
 use simulation::Game;
 use sqlx::PgPool;
 use storage::Error;
@@ -95,7 +96,20 @@ async fn run(db: &PgPool, id: i64, args: &[&str]) -> Result<(), Error> {
         return Err("DEV save not found. No data changed.".into());
     }
     match args {
-        ["show"] => (),
+        ["show"] | ["preview-stage", ..] => {
+            if args[0] == "preview-stage" {
+                stage::stage(&mut state.game, &args[1..])?;
+                println!("Preview only. No save written.");
+            }
+            println!(
+                "Deck {:?}, turned {:?}",
+                state.game.buildings, state.game.turned
+            );
+            for p in &state.game.people {
+                println!("Person {} home={:?} resting={}", p.id, p.home, p.resting);
+            }
+        }
+        ["stage", steps @ ..] => stage::stage(&mut state.game, steps)?,
         ["snapshot", op, name] => {
             if name.is_empty()
                 || name.len() > 48
@@ -130,7 +144,10 @@ async fn run(db: &PgPool, id: i64, args: &[&str]) -> Result<(), Error> {
         }
         _ => edit(&mut state.game, args)?,
     }
-    if !matches!(args, ["show"] | ["snapshot", "create", _]) {
+    if !matches!(
+        args,
+        ["show"] | ["preview-stage", ..] | ["snapshot", "create", _]
+    ) {
         state.revision += 1;
         if !storage::save(db, id, &state).await? {
             return Err("Conflict. Pause DEV and retry.".into());

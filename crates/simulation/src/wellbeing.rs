@@ -1,6 +1,6 @@
 //! Needs run on the simulation clock. Short breaks and sleep have separate
 //! thresholds so a worker never starts a new job on each recovery tick.
-use crate::{Game, Person};
+use crate::{Game, Person, housing::RestPlace};
 
 // Match scene/weather.ts at simulation time. The client smooths only the
 // visual transition, so frame rate and network jitter cannot alter exposure.
@@ -97,7 +97,6 @@ impl Game {
         if self.people[i].returning {
             return true;
         }
-        let (store, area) = self.nearest_store(i);
         let p = &mut self.people[i];
         p.recovering = !sleep;
         if !sleep {
@@ -110,7 +109,12 @@ impl Game {
                 "Hồi sức"
             }
             .into();
-        } else if self.walk_area(i, store, area, "Tìm chỗ nghỉ") {
+        } else {
+            let indoors = match self.go_to_bed(i) {
+                RestPlace::OnWay => return true,
+                RestPlace::Deck => false,
+                RestPlace::Tent => true,
+            };
             let p = &mut self.people[i];
             p.resting = true;
             p.reason = if off && p.fatigue == 0 {
@@ -119,7 +123,12 @@ impl Game {
                 "Đang ngủ"
             }
             .into();
-            p.fatigue = p.fatigue.saturating_sub(1);
+            if indoors && p.fatigue > 0 {
+                p.sleep_credit += 1;
+            }
+            let bonus = p.sleep_credit / 10;
+            p.sleep_credit %= 10;
+            p.fatigue = p.fatigue.saturating_sub(1 + u16::from(bonus));
             p.mood = (p.mood + 1).min(100);
         }
         true
