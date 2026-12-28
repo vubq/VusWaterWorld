@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 10:04 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 119 đã mở biên và thử tải. Đang kiểm chứng toàn bộ thay đổi trước phát hành DEV.
-- **Nhánh & Commit**: `dev` · mốc game `0f0e7a6` (phiên 114), Info DEV `6f17d8c` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-100358` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 10:19 (+07)
+- **Trạng thái công việc**: `done` · Phiên 119 ghép sàn bốn hướng, đổi camera và thử tải trên DEV. Nhà ở và gác chỉ là đề xuất.
+- **Nhánh & Commit**: `dev` · game và Info DEV `0f64f58` (phiên 119) và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-101923` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-119-expansion.md](sessions/2026-12-28-119-expansion.md) · [Mục lục các phiên](INDEX.md)
 
@@ -16,6 +16,7 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
+- **[Bè mở rộng trên DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) (phiên 119)** · 1.681 ô gồm 25 ô lõi và sàn đặt xây, biên ±40. Giữ JSON 11 và mã `haul` cũ. Kéo chuột phải, Shift + kéo hoặc hai ngón, chọn người trên bè lớn để theo dõi. Thử `python tests/smoke_local.py --expansion` với PostgreSQL tạm.
 - **[Nâng cấp đồng bộ model bè, trạm, vật tư và kiện](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/dong-bo-do-hoa) (phiên 113–114)** · Dựng lại 6 trạm thiết bị, kệ kho, phao mạn 18 cạnh, búa/cọc thi công, nhóm vật tư 12–20 và 4 dáng kiện kín; thêm bóng tiếp xúc định hướng dưới trạm, quầng lửa đêm dưới bếp/nồi đang đốt, bọt phao lưới và 15 icon/minh họa HUD đồng bộ. Bè 37 ô bật HUD ở `1280×800` đạt `5,07 ms` trên Intel UHD (`54` lượt vẽ trong Rừng Chìm).
 - **[Ảnh trước và sau hiệu chỉnh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/chat-lieu-be) (phiên 112)** · Mép ẩm theo mặt nạ ô trong `raft/weathering.ts`, mái lệch mối, tỷ lệ đầu 0,875, bóng kho, bọt theo hai trục vật trôi.
 - **[Vật trôi & Bè vượt qua vật tư](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/theo-dong) (phiên 109–110)** · Dòng +X, gió ngang, trượt theo cột sàn, ra sau đuôi. `drift.ts` nối mượt qua phản hồi trễ; `approaches` khóa theo ID, báo trước 224 bước, tối đa 12 vị trí nhận lệnh.
@@ -36,7 +37,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **Chờ duyệt [mở rộng bè và xây thêm tầng](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be)** · Bỏ khung tọa độ cố định sau khi tách mã ô, luồng vật trôi, lối về và camera. Thử tải 21×21 và 41×41 rồi thử gác 3×3. Dự toán tương tác chỉ có trong Info DEV.
+- **Tiếp theo** · Đo trên điện thoại thật với nhiều trạm và cư dân trước khi tăng ngân sách. Gác thử 3×3, cầu thang, tải trọng và nhà ở thuộc nhánh thiết kế sau. Chưa có tầng trên trong dữ liệu chơi.
 - **Chờ duyệt [sức chứa và dự toán chỗ ở](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo)** · Lều đôi và nhà gỗ 2 chỗ, giường tầng 4 chỗ. Chỉ nhà ở có chỗ ngủ cố định. Mọi định mức ở đây chỉ thuộc Info. DEV vẫn ba người ngủ gần kho.
 - **Đang dở**: Model nhân vật 3D chờ chủ dự án giao đợt làm riêng; chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) và [dự toán Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/go).
 - **Ràng buộc**:

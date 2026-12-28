@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-119` | `done` | `0f64f58` | Mở sàn lên 1.681 ô, dịch camera, đồng bộ đường đi, vật trôi và thử tải DEV | [Phiên 119](sessions/2026-12-28-119-expansion.md) |
 | `2026-12-28-118` | `done` | `6f17d8c` | Bỏ võng rời, lập kế hoạch và dự toán mở rộng bè, gác và nhà ở trên Info DEV | [Phiên 118](sessions/2026-12-28-118-decks.md) |
 | `2026-12-28-117` | `done` | `c042395` | Đề xuất chỗ ở với sơ đồ và chi phí cho hai cách bố trí sáu người trên Info DEV | [Phiên 117](sessions/2026-12-28-117-housing.md) |
 | `2026-12-28-116` | `done` | `0f0e7a6` | Rút đợt thử nhân vật, khôi phục game phiên 114 trên DEV | [Phiên 116](sessions/2026-12-28-116-restore-crew.md) |
