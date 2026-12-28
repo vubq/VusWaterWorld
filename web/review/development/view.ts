@@ -4,12 +4,14 @@ import { connections, entry, search, shelves, tag, type Result } from './library
 import { openingChart } from './opening'
 import { mixedChart } from './mixed'
 import { housingChart } from './housing'
+import { deckChart } from './decks'
 import './style.css'
 
 const charts = new Map([
   ['van-hanh', mixedChart],
   ['khoi-dau', openingChart],
   ['quy-mo', housingChart],
+  ['mo-rong-be', deckChart],
 ])
 
 const states = new Map(shelves.map((s) => [s.key, { filter: '', offset: 0, query: '' }]))

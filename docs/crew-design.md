@@ -10,7 +10,7 @@
 
 [Thử bố trí và tính vật tư trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). Hiện ba NPC ngủ gần kho theo [wellbeing.rs](../crates/simulation/src/wellbeing.rs). Các quy tắc dưới đây chưa có trong game.
 
-- Lều và nhà gỗ dành cho hai người, nhà giường tầng cho bốn người. Ba người đầu tính vào sức chứa. Người đang đi làm giữ chỗ. Võng phục vụ nghỉ luân ca. Không nhân chỗ ở theo số ca.
+- Lều và nhà gỗ dành cho hai người, nhà giường tầng cho bốn người. Ba người đầu tính vào sức chứa. Người đang đi làm giữ chỗ. Đã chốt chỉ dùng nhà làm nơi ngủ cố định. Nghỉ ngắn vẫn theo nhu cầu. Không nhân chỗ ở theo số ca.
 - Chỗ còn nhận được bằng số chỗ dùng được trừ cư dân và suất giữ trước, tối thiểu bằng 0. Chỉ trừ suất sắp đến một lần. Tách liên kết cư trú dài hạn khỏi việc giường đang được dùng. Giữ chỗ và tiếp nhận cùng giao dịch. Tách khách cứu hộ, tuổi và sinh sản để duyệt sau.
 - Tới giờ ngủ, giao hàng, đi tới cửa, vào chỗ nằm. Khi cửa mất đường, dời nhà hay hư hỏng, nhả chỗ ngủ tạm thời, thử chỗ trống rồi dùng điểm nghỉ gần kho. Giữ đủ người khi thiếu chỗ. Không chồng hiệu ứng hồi phục, không tự sửa giờ ca.
 - Thử lều cho ba người trước. Cần thay giới hạn số người cố định của dữ liệu và kiểm thử chuyển đổi riêng trước khi thêm dân. Không thêm chỗ ở giả vào dữ liệu hiện tại.

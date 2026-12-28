@@ -235,6 +235,7 @@ export const guides: Leaf[] = [
     check:
       'Dừng, đổi thợ, tải lại và hủy tại mỗi mốc. Kiểm tra công trường, vật cản, hàng trả về, đầu ra lẻ và XP chỉ cấp một lần.',
     links: [
+      ['phat-trien/ke-hoach/mo-rong-be', 'Đề xuất địa chỉ theo tầng và phần chịu lực'],
       ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Nâng cấp model trạm và kệ'],
       ['gameplay/tram', 'Trạm DEV'],
       ['cong-trinh', 'Thiết kế xây dựng'],

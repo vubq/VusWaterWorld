@@ -8,13 +8,112 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'mo-rong-be',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['be', 'thi-cong', 'dan-cu', 'dieu-phoi', 'bien', 'luoi'],
+    icon: 'floor',
+    title: 'Mở rộng bè và xây thêm tầng',
+    lead: 'Đề nghị ghép sàn tự do theo từng cạnh, sau đó thử gác gỗ có cầu thang. Hiện game vẫn giới hạn trong 11×11 và chỉ có một mặt sàn. Các kích thước dưới đây là ví dụ để tính chi phí và thử tải.',
+    text: [
+      [
+        'Phạm vi đã chốt',
+        'Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là mẫu nhà đầu tiên được đề xuất. Số giường quyết định chỗ ở. Một tầng trống không tự tăng dân số. Giường tầng là đồ trong nhà. Cấp vật liệu quyết định chất lượng từng ô sàn, còn tầng là vị trí theo chiều cao.',
+      ],
+      [
+        'Vì sao cần thay giới hạn',
+        'Bè khởi đầu 5×5. Máy chủ và hình ngắm chỉ chấp nhận cả công trình nằm trong khoảng −5 đến 5 ở mỗi trục. Trần lý thuyết là 121 ô, thêm tối đa 96 ô. Bè dài 7×17 chỉ có 119 ô vẫn vượt biên. Một nhánh chạm biên thì không thể nối tiếp nhánh đó dù các phía khác còn trống.',
+      ],
+      [
+        'Lựa chọn và đánh đổi',
+        'Chỉ tăng khung lên 21×21 nhanh hơn nhưng vẫn bó hướng, khiến hình ngắm, đường đi và hiệu ứng phải quét nhiều ô trống. Chọn lưu các ô đã xây theo cụm, thử cụm 16×16. Mỗi lần vẫn ghép từng ô có cạnh chung với sàn hoàn thành. Không cần xây kín bề ngang trước khi lên tầng. Không phải mua cả cụm hoặc mở khóa theo ngày. Giữ nguyên 25 ô lõi.',
+      ],
+      [
+        '1 · Làm an toàn trên bè hiện tại',
+        'Đổi từ mã phụ thuộc chiều rộng sang địa chỉ gồm tầng, x, z và mã ổn định cho trạm, công trường. Hai vị trí (0,6) và (1,−5) cùng cho mã 66 theo phép tính cũ. Tách ô sàn khỏi tọa độ centimet dưới nước. Dùng kiểu đủ rộng, kiểm tra tràn và chia cụm đúng ở tọa độ âm. Máy chủ quyết định vị trí hợp lệ, trả lý do cho hình ngắm.',
+      ],
+      [
+        '2 · Mở sàn theo bốn hướng',
+        'Giữ giá mỗi ô sàn nổi là 4 ván tàu, 1 dây dù và 20 công xây. Chỉ duyệt biên có thể ghép, cập nhật cụm vừa đổi và mép liền kề. Thử mốc 21×21 rồi 41×41, cả bè chữ L, bè dài và ô trống ở giữa. Tách ngưỡng an toàn kỹ thuật khỏi tiến trình chơi. Chốt ngân sách ô hoạt động và số người sau phép đo, không hứa khả năng dựng vô hạn trên điện thoại.',
+      ],
+      [
+        'Mặt nước và lối về',
+        'Chỉ sàn sát nước tạo đường bao, bọt và bóng tiếp xúc nước. Luồng hiện có 11 cột và điểm sinh phía trước ở x = −7 ô. Dời tuyến sinh theo mép thực và ngoài khung nhìn, giữ vật đã trôi tới liên tục. Tính lại lối bơi, lên bè và khoảng nước của lưới khi ghép hoặc tháo sàn. Thử trường hợp nới mạn khi có người đang bơi về. Giữ lối ra biển và tránh tính hồ kín là biển ngoài.',
+      ],
+      [
+        '3 · Quan sát và di chuyển trên bè lớn',
+        'Tách chế độ xem toàn bè khỏi zoom thao tác từng ô. Cho dịch tâm, về kho, theo người, nhảy tới điểm cần xử lý. Hình ngắm và mô hình chỉ dựng lại phần thay đổi trong vùng nhìn. Theo dõi chi phí bóng, mặt nạ nước, đường đi và truyền dữ liệu. Mọi người và trạm ngoài màn hình vẫn chạy theo đồng hồ Rust.',
+      ],
+      [
+        '4 · Gác 3×3 đầu tiên',
+        'Thử hai mặt sàn gồm boong sát nước và một gác. Dựng trên chín ô nền liền, chừa lối ở cả hai đầu thang và chiều cao thông thủy. Bốn cột ở góc, có va chạm ngay tại chân cột. Cầu thang chiếm 1×2 ở boong dưới và ô thông tầng tương ứng. Bảy ô lát được ở trên đủ cho một nhà 2×2 cùng ba ô đi lại. Hai ô dưới thang mất công dụng cũ. Kiểm tra cột, cửa và lối đi trước khi cho đặt.',
+      ],
+      [
+        'Dự toán gác thử',
+        'Khung bốn cột và giằng dùng 8 ván tàu, 4 dây dù, 40 công. Cầu thang dùng 4 ván, 2 dây và 2 ống tre cho tay vịn, 28 công. Mỗi ô sàn trên dùng 3 ván, 1 dây, 14 công vì không có phao. Tổng gác 33 ván, 13 dây, 2 tre và 166 công. Thêm lều đôi hết 37 ván, 15 dây, 2 tre, 2 vải buồm và 190 công, chưa tính sàn dưới và di chuyển.',
+      ],
+      [
+        'Vật liệu và trình tự dựng',
+        'Ván, dây, vải buồm vớt ở cả năm vùng. Tre ở Biển Lặng, Rừng Chìm và Vườn Rong. Hoặc tháo hai bó tre buộc ở bàn tháo dỡ, nghề Chế tác, 12 công lấy hai tre và hai dây. Khi đã có bàn, riêng gác theo cách này tốn 33 ván, 11 dây, 2 bó tre và 178 công. Nếu phải dựng bàn, thêm 4 ván, 2 dây, 24 công. Xây dựng tại chỗ, không cần đồ cầm riêng, không sinh phụ phẩm. NPC lắp khung, thang, chiếu nghỉ rồi sàn theo tiến độ. Trừ dần vật tư, phần chưa an toàn chưa được sử dụng.',
+      ],
+      [
+        'Công trình theo tầng',
+        'Thử trước với nhà ở trên gác. Lưới mạn, giá câu, nồi lấy nước biển và lối xuống bơi cần tiếp xúc biển ở tầng gốc. Kho và trạm nặng giữ ở dưới trong lần thử đầu. Tính tải theo vùng đỡ và giới hạn vươn ra khi mở các tầng sau. Chưa chốt sức chịu tải, độ bền, bão hoặc phá hủy.',
+      ],
+      [
+        'Đường đi giữa các tầng',
+        'Hai vị trí cùng x,z khác tầng phải được nhận diện riêng. NPC đến chân thang, lên xuống từng bậc, tránh nhau rồi đi tiếp. Chọn kho theo đường đi thực qua thang. Không đi xuyên nhà. Khi dời, hủy hoặc tháo, chặn việc cắt đường duy nhất, rút cột còn chịu lực hoặc để người và hàng mắc kẹt. Dỡ từ trên xuống. Cần thử đổi việc, ngủ, cứu hộ và giao hàng giữa đường.',
+      ],
+      [
+        '5 · Điều khiển tầng và mở rộng tiếp',
+        'Chọn tầng bằng biểu tượng lên xuống kèm số tầng. Ẩn phần che phía trên và loại nó khỏi thao tác chọn, nhãn, bóng giả và hình ngắm. Giữ mô phỏng mọi tầng. Thử mái cắt khi xem nhà và theo NPC lên thang. Chỉ thử thêm tầng tiếp theo sau khi đo hai tầng ổn định và duyệt tải trọng.',
+      ],
+      [
+        'Dữ liệu và kiểm chứng',
+        'Tải bản sao dữ liệu định dạng 11 vào tầng gốc, giữ tọa độ, lệnh, vật tư đang vận chuyển, trạm xoay và công trình dở. Khi đổi cấu trúc lưu phải tăng phiên bản, thử lưu và đọc lại. Đo kích thước phản hồi, thời gian lưu, tìm đường, CPU, GPU và bộ nhớ trên PC và điện thoại. Mục tiêu thử là 60 khung/giây trên PC và 30 trên điện thoại với chất lượng phù hợp, chưa phải kết quả đo.',
+      ],
+      [
+        'Điểm chờ duyệt',
+        'Ưu tiên bỏ giới hạn theo tọa độ, bổ sung dịch tâm và kiểm chứng mặt nước trước khi làm cầu thang. Chờ duyệt mô hình gác, chi phí, vật liệu nền chịu lực, loại công trình được đưa lên và mức tải. Các bước trên là thứ tự phát triển dự án.',
+      ],
+    ],
+    check:
+      'Đã thử dự toán từ nền 5×5, 11×11, bè dài 7×17 và gác có hoặc chưa có nhà. Từ 11×11 lên 21×21 cần thêm 320 ô, 1.280 ván, 320 dây và 6.400 công. Đây là phép tính của Info. Khi triển khai, xây vượt biên ở cả bốn phía, thử tháo cầu nối, hai trạm trùng x,z, đi xuyên ranh cụm, đổi tầng khi đang xây và lưu lại lúc có người trên thang. Đo bằng dữ liệu thử riêng.',
+    links: [
+      ['gameplay/tram/0', 'Sàn hiện tại'],
+      ['cong-trinh/floor', 'Vật liệu sàn'],
+      ['phat-trien/ke-hoach/quy-mo', 'Nhà ở và số giường'],
+      ['phat-trien/tai-lieu/cong-trinh', 'Quy ước xây dựng'],
+      ['phat-trien/ke-hoach/theo-dong', 'Vật trôi theo bè'],
+    ],
+    sources: [
+      'docs/development.md',
+      'docs/roadmap.md',
+      'docs/design/so-tay.md',
+      'web/review/development/decks.ts',
+      'crates/simulation/src/construction.rs',
+      'crates/simulation/src/current.rs',
+      'crates/simulation/src/refit.rs',
+      'crates/simulation/src/salvage.rs',
+      'crates/simulation/src/scoop.rs',
+      'crates/simulation/src/tasks.rs',
+      'crates/storage/src/lib.rs',
+      'web/src/game/placement.ts',
+      'web/src/game/sites.ts',
+      'web/src/scene/construction.ts',
+      'web/src/input/picking.ts',
+      'web/src/render/viewport.ts',
+      'web/src/terrain/ocean/hull.ts',
+    ],
+  },
+  {
     id: 'quy-mo',
     date: '2026-12-28',
     status: 'Chờ duyệt',
     tracks: ['dan-cu', 'be', 'dieu-phoi', 'rpg'],
     icon: 'shelter',
     title: 'Chỗ ở và sức chứa dân cư',
-    lead: 'Đề xuất một lều đôi có hai chỗ ở và hai chỗ ngủ. Ba lều đón tối đa sáu cư dân, gồm cả Minh, An và Hải. Thử đổi nhà và số người trên sơ đồ. Đây là dự toán, chưa áp dụng vào game.',
+    lead: 'Đã chốt chỉ dùng nhà làm nơi ngủ cố định. Đề xuất khởi đầu bằng lều đôi hai chỗ. Ba lều đón tối đa sáu cư dân, gồm cả Minh, An và Hải. Thử đổi nhà và số người trên sơ đồ. Đây là dự toán, chưa áp dụng vào game.',
     text: [
       [
         'Hiện tại và đề xuất',
@@ -26,7 +125,7 @@ export const plans: Plan[] = [
       ],
       [
         'Nghỉ và ngủ',
-        'NPC tự nhận chỗ còn trống, ưu tiên giữ chỗ quen. Tới lúc ngủ, giao hết hàng rồi đi tới cửa và nằm đúng vị trí. Có thể cho người chơi chạm vào nhà, chọn một trong các ô giường rồi ghim chân dung. Người đang làm vẫn hiện ở ô của mình. Ngủ thì có dấu trăng. Nếu cần tìm nhà, chạm vào chỗ ở trên thẻ Sinh hoạt. Nghỉ ngắn, hong khô hay dưỡng thương vẫn theo nhu cầu. Võng nghỉ theo ca không tăng dân số. Không cộng hai hiệu ứng ngủ cùng lúc.',
+        'NPC tự nhận chỗ còn trống, ưu tiên giữ chỗ quen. Tới lúc ngủ, giao hết hàng rồi đi tới cửa và nằm đúng vị trí. Có thể cho người chơi chạm vào nhà, chọn một trong các ô giường rồi ghim chân dung. Người đang làm vẫn hiện ở ô của mình. Ngủ thì có dấu trăng. Nếu cần tìm nhà, chạm vào chỗ ở trên thẻ Sinh hoạt. Nghỉ ngắn, hong khô hay dưỡng thương vẫn theo nhu cầu. Chỉ nhà ở có chỗ ngủ cố định. Ngủ tạm gần kho khi thiếu nhà không tăng sức chứa.',
       ],
       [
         'Lều đôi · 2×2',
@@ -70,14 +169,14 @@ export const plans: Plan[] = [
       ],
       [
         'Thứ tự đề nghị và điểm cần duyệt',
-        'Chốt lều 2×2 hai suất, khả năng ngủ tạm và quy tắc nhận người. Thử trên ba người, đi đúng cửa, ngủ và chuyển chỗ trước. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt giá, mức hồi phục, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
+        'Đã chốt hướng nhà ở. Còn chờ duyệt lều 2×2 hai suất, khả năng ngủ tạm và quy tắc nhận người. Thử trên ba người, đi đúng cửa, ngủ và chuyển chỗ trước. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt giá, mức hồi phục, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
       ],
     ],
     check:
       'Đã kiểm tra dự toán hai cách bố trí sáu người, tình huống thiếu chỗ và đường đi trong tám tổ hợp trên sơ đồ. Các số đo này chỉ áp dụng cho ví dụ trong Info. Khi triển khai, thử nhà mất lối, hai người tranh chỗ cuối, đổi ca, gián đoạn nâng cấp, tháo nhà khi đang ngủ và tải lại dữ liệu cũ. Theo dõi số người thiếu chỗ, thời gian di chuyển và thiếu ăn uống.',
     links: [
       ['cong-trinh/dwelling', 'Chi phí nhà ở'],
-      ['cong-trinh/bunk', 'Võng nghỉ luân ca'],
+      ['phat-trien/ke-hoach/mo-rong-be', 'Nới bè và thêm tầng'],
       ['gameplay/du-tru', 'Tính dự trữ'],
       ['gameplay/doi', 'Sinh hoạt hiện tại'],
       ['phat-trien/tai-lieu/npc', 'Điều phối NPC'],

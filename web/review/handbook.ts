@@ -462,10 +462,9 @@ function future() {
     '<div class="loggrid">' +
     card(
       'Chỗ ở và dân số',
-      '<p>Khởi đầu với Minh, An và Hải. Dự kiến số cư dân do sức chứa nơi ở trên bè quyết định. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Đề xuất phân biệt chỗ ở dài hạn và giường nghỉ luân ca. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
+      '<p>Khởi đầu với Minh, An và Hải. Dự kiến số cư dân do sức chứa nơi ở trên bè quyết định. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là nhà đầu tiên. Ca trực thay đổi giờ nghỉ, mỗi cư dân vẫn chỉ có một chỗ. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
         link('phat-trien/ke-hoach/quy-mo', 'Thử bố trí nhà') +
         link('cong-trinh/dwelling', 'Nhà ở') +
-        link('cong-trinh/bunk', 'Võng luân ca') +
         link('gameplay/du-tru', 'Thử thay dân số'),
     ) +
     card(
@@ -487,6 +486,7 @@ function future() {
     card(
       'Xây, dời và sửa',
       '<p>Kiểm tra lối thợ, cửa lấy nước, tải trọng, ô đỡ và đường giao hàng trước khi đặt. Dời hoặc tháo cần người làm, trả vật tư còn nguyên, xử lý hàng trong trạm trước. Nâng từng ô từ gỗ thô đến gỗ chuẩn, nẹp kim loại và sàn bọc thép. Cân chi phí sửa sau hư hại.</p>' +
+        link('phat-trien/ke-hoach/mo-rong-be', 'Mở rộng và xây tầng') +
         link('cong-trinh/floor', 'Chi phí từng cấp sàn') +
         link('can-bang', 'So sánh tốc độ tích lũy'),
     ) +

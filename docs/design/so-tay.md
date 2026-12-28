@@ -81,7 +81,13 @@ Dữ liệu trong [farm.ts](../../web/review/farm.ts) dùng chung cho ô cây, n
 
 ## [Nhà ở trên bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#cong-trinh/dwelling) · chờ duyệt
 
-Lều 2×2 cho hai người cần 4 ván, 2 dây, 2 vải và 24 công xây. Từ lều, thêm 8 ván, 3 dây, 1 vải và 40 công cho nhà gỗ hai giường. Nếu cần chỗ, thêm 6 ván, 4 dây, 2 vải, 2 tre và 48 công cho hai cặp giường tầng. Tổng từ đầu là 18 ván, 9 dây, 5 vải, 2 tre và 112 công. Dùng vật tư rời, không cần dụng cụ hay trạm khác. Định lượng thuộc sổ thiết kế. Ván, dây, vải và tre tương ứng ván tàu, dây dù, vải buồm và ống tre trong [danh mục DEV](../materials.md). Xem [sơ đồ, nguồn vớt, cách tháo bó tre và chi phí sàn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo).
+Chỉ nhà ở cung cấp chỗ ngủ cố định. Đề xuất lều 2×2 cho hai người cần 4 ván, 2 dây, 2 vải và 24 công xây. Từ lều, thêm 8 ván, 3 dây, 1 vải và 40 công cho nhà gỗ hai giường. Nếu cần chỗ, thêm 6 ván, 4 dây, 2 vải, 2 tre và 48 công cho hai cặp giường tầng. Tổng từ đầu là 18 ván, 9 dây, 5 vải, 2 tre và 112 công. Dùng vật tư rời, không cần dụng cụ hay trạm khác. Định lượng thuộc sổ thiết kế. Ván, dây, vải và tre tương ứng ván tàu, dây dù, vải buồm và ống tre trong [danh mục DEV](../materials.md). Xem [sơ đồ, nguồn vớt, cách tháo bó tre và chi phí sàn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo).
+
+## [Dự toán nới sàn và gác thử](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) · chờ duyệt
+
+Với nền chữ nhật đã ghép kín, mỗi ô sàn nổi mới tốn 4 ván tàu, 1 dây dù và 20 công. Ví dụ từ 11×11 lên 21×21 thêm 320 ô, 1.280 ván, 320 dây và 6.400 công. Các kích thước là ca thử, không có yêu cầu lấp kín hình chữ nhật trong game.
+
+Gác 3×3 trên nền có sẵn thử khung bốn cột (8 ván, 4 dây, 40 công), thang 1×2 (4 ván, 2 dây, 2 tre, 28 công) và bảy tấm sàn trên (mỗi ô 3 ván, 1 dây, 14 công). Tổng 33 ván, 13 dây, 2 tre, 166 công. Cộng một lều đôi thành 37 ván, 15 dây, 2 tre, 2 vải, 190 công. Nghề Xây dựng tại chỗ, trừ dần, không cần trạm hay đồ cầm riêng, không có phụ phẩm. Ván, dây và vải trôi ở cả năm vùng. Tre có ở Biển Lặng, Rừng Chìm, Vườn Rong. Có thể dùng hai bó tre buộc ở mọi vùng qua bàn tháo dỡ, 12 công Chế tác thu được 2 tre và 2 dây. Xem [nguồn hiện tại](../materials.md). Chưa duyệt tải trọng hay vật liệu sàn đỡ bắt buộc.
 
 ## Vì sao nên gia cố theo vị trí?
 

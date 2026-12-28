@@ -377,3 +377,27 @@ test('Each illustrated house and warehouse has access to a single connected path
     assert.equal(edges.size, 1 + levels.reduce((n, value) => n + value, 0))
   }
 })
+
+import { deckEstimate } from '../web/review/development/decks.ts'
+
+test('Housing is the only proposed permanent sleeping site', () => {
+  assert.ok(lookup.dwelling)
+  assert.equal(lookup.bunk, undefined)
+  assert.deepEqual(buildings.filter((b) => b.levels.some((l) => /võng|giường có mái/i.test(l.name))), [])
+})
+
+test('Deck estimate checks both dimensions and charges only new panels', () => {
+  const limit = deckEstimate(11, 11, 5, false, false)
+  assert.deepEqual([limit.fits, limit.extra, limit.work], [true, 96, 1920])
+  assert.deepEqual(limit.costs, { plank: 384, rope: 96 })
+  assert.equal(deckEstimate(7, 17, 5, false, false).fits, false)
+  assert.equal(deckEstimate(17, 7, 5, false, false).fits, false)
+  assert.equal(deckEstimate(21, 21, 11, false, false).extra, 320)
+  assert.equal(deckEstimate(41, 41, 5, false, false).work, 33120)
+  const loft = deckEstimate(5, 5, 5, true, false)
+  assert.deepEqual([loft.total, loft.extra, loft.work], [25, 0, 166])
+  assert.deepEqual(loft.costs, { plank: 33, rope: 13, bamboo: 2 })
+  const home = deckEstimate(5, 5, 5, true, true)
+  assert.equal(home.work, 190)
+  assert.deepEqual(home.costs, { plank: 37, rope: 15, bamboo: 2, cloth: 2 })
+})

@@ -176,6 +176,10 @@ export const roadmap: Milestone[] = [
     lead: 'Đã ghép được sàn và kho cấp đầu trong khung 11×11. Vào Xây dựng → Sửa bè để dời, xoay, tháo hoặc lắp kệ. Gia cố sàn và sửa hư hại vẫn là đề xuất.',
     text: [
       [
+        'Nới bè và thêm tầng · chờ duyệt',
+        'Thay biên cố định bằng các cụm sàn, thử vị trí vượt biên, mép nước, chọn ô và di chuyển camera. Sau đó thử gác 3×3, cầu thang và nhà ở tầng trên. Tách tầng sử dụng khỏi cấp vật liệu và số giường.',
+      ],
+      [
         'Đề xuất thử trước',
         'Giữ kết cấu cũ chịu lực khi nâng sàn gỗ thô lên gỗ chuẩn. Sau đó mới thử nẹp kim loại và bọc thép theo từng ô. Tính riêng công, hao hụt và vật tư thu hồi.',
       ],
@@ -340,7 +344,6 @@ export const roadmap: Milestone[] = [
       'Mô phỏng tăng và giảm dân, hết chỗ ở, thiếu người trực, nhiều lứa tuổi. Đo khẩu phần mỗi người và chi phí vẽ từng nhóm dân trên điện thoại.',
     links: [
       ['cong-trinh/dwelling', 'Nhà ở trên bè'],
-      ['cong-trinh/bunk', 'Nghỉ luân ca'],
       ['gameplay/du-tru', 'Thử quy mô dân số'],
       ['phat-trien/tai-lieu/can-bang', 'Cách đo'],
     ],

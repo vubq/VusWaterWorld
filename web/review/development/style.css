@@ -573,3 +573,67 @@
 .homeMap [data-site='C'] {
   background: #245178;
 }
+
+.deckSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.deckDiagram,
+.deckUpper {
+  margin: auto;
+  width: min(100%, 220px);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.deckDiagram,
+.deckArea {
+  display: grid;
+  place-items: center;
+}
+.deckDiagram {
+  background: #cce5dc;
+  height: 220px;
+}
+.deckArea {
+  background: #257f76;
+}
+.deckArea span {
+  background-color: #a36339;
+}
+.deckArea,
+.deckArea span {
+  background-image:
+    linear-gradient(to right, #fff2cc75 1px, transparent 1px),
+    linear-gradient(to bottom, #fff2cc75 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+.deckUpper {
+  display: grid;
+  gap: 3px;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  background: #f0e4c6;
+  aspect-ratio: 1;
+}
+.deckUpper > * {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 700;
+}
+.deckUpper span {
+  grid-area: 1/1/3/3;
+  background: #185b59;
+  color: white;
+}
+.deckUpper b {
+  grid-area: 1/3/3/4;
+  color: white;
+  background: repeating-linear-gradient(#814d29, #814d29 12px, #a57449 12px, #a57449 15px);
+}
+.deckUpper i {
+  grid-area: 3/1/4/4;
+  background: #efd097;
+}

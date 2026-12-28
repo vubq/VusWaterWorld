@@ -907,20 +907,8 @@ build(
   4,
   'shelter',
   '2×2',
-  'Chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chọn một mức hồi phục theo nơi ngủ.',
+  'Chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chỗ ngủ gắn với nhà, mỗi cư dân giữ một chỗ qua các ca.',
   dwellingLevels,
-)
-build(
-  'bunk',
-  'Chỗ ngủ',
-  4,
-  'shelter',
-  '2×1',
-  'Võng và giường phụ dùng luân ca. Một người nghỉ mỗi lượt, không tăng sức chứa cư dân. Hiệu ứng chỉ tính ở chỗ đang ngủ.',
-  [
-    level('Võng', 'cloth*2 rope*2 bamboo*2', 16, 'Một người nghỉ, giảm mệt nhanh hơn 15% khi khô ráo.'),
-    level('Giường có mái', 'lumber*3 cloth*2 lining', 40, 'Nghỉ khi mưa mà không tăng lạnh.'),
-  ],
 )
 build(
   'patcher',

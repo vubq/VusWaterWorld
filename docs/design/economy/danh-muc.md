@@ -42,7 +42,7 @@
 | 7 | Bình rỗng | Trả sau uống | Không sinh trực tiếp | Đóng nước. Tái dùng nên phải tính tồn vỏ và chỗ trả. |
 | 8 | Phao xốp | Biển Lặng, Eo Thép | Vật liệu phao | Đồ nổi và cách nhiệt. Có thể cứu người bằng dây ở vùng thiếu. |
 | 9 | Rong bẹ | Rừng Chìm, Vườn Rong, Rạn Hồng | Bẹ có túi khí | Mồi, xơ, đất trồng. Bản đầu chưa cho ăn trực tiếp. |
-| 10 | Vải buồm | Cả năm vùng | Cuộn trên cán gỗ gãy | Hứng nước, võng, áo. Ưu tiên mái khi ẩm lạnh. |
+| 10 | Vải buồm | Cả năm vùng | Cuộn trên cán gỗ gãy | Hứng nước, lều, áo. Ưu tiên mái khi ẩm lạnh. |
 | 11 | Đá bọt | Rạn Hồng | Đá xốp có khí | Vật liệu mài tùy chọn. Không bắt buộc cho lưỡi đầu tiên. |
 | ĐX | Suất mưa | Mọi vùng khi mưa lớn | Bề mặt hứng, không chiếm ô kho | Một giàn đang có lệnh và người trực gom 1 suất sau 4 bước mưa. Chứa 6 tại giàn. |
 | ĐX | Lượt lấy nước biển | Mọi vùng có mạn an toàn | Người đứng ở cửa lấy nước | Một lượt cấp đúng cho một mẻ nồi. Gộp thao tác vào công vận hành. |
@@ -70,7 +70,7 @@
 | 0 | **Giải mã tín hiệu** · Kiến thức | 2 Ván tàu + 1 Can nhôm + 3 Hộp dữ liệu | Nghiên cứu | 1 · 0 / 0 | 2 Ván tàu + 1 Can nhôm + 3 Hộp dữ liệu | Đã có. Giữ manh mối và hiệu lực hiện tại. Chưa biến thành mẻ chế tạo. |
 | A | **Bàn ghép tay** · 2×1 | 6 Ván tàu + 2 Dây dù + 1 Can nhôm | Công trường · Xây dựng | 1 · 28 / 28 | 6 Ván tàu + 2 Dây dù + 1 Can nhôm | Một chỗ làm, mặt ghép rộng, can làm khay kẹp. Cho phép ép can, đan, làm đồ nghề. |
 | B | **Mái trú chung** · 2×2 | 5 Ván tàu + 3 Dây dù + 3 Vải buồm | Công trường · Xây dựng | 1 · 32 / 32 | 5 Ván tàu + 3 Dây dù + 3 Vải buồm | Khung thông lối, 2 người hong khô cùng lúc. Cộng 25% hồi ấm tại chỗ, không cộng chồng. |
-| B | **Võng treo** · 2×1 | 2 Ván tàu + 2 Dây dù + 1 Vải buồm | Công trường · Xây dựng | 1 · 16 / 16 | 2 Ván tàu + 2 Dây dù + 1 Vải buồm | Một chỗ ngủ, giảm 20% thời gian hồi mệt. Giữ ngủ cạnh kho khi hết chỗ. |
+| B | **Lều đôi** · 2×2 | 4 Ván tàu + 2 Dây dù + 2 Vải buồm | Công trường · Xây dựng | 1 · 24 / 24 | 4 Ván tàu + 2 Dây dù + 2 Vải buồm | Nhà đầu tiên cho hai người. Thử giảm mệt nhanh hơn 10%. Giữ ngủ tạm gần kho khi thiếu chỗ. |
 | B | **Lan can tháo lắp** · Cạnh | 2 Ván tàu + 1 Dây dù | Công trường · Xây dựng | 1 · 8 / 8 | 2 Ván tàu + 1 Dây dù | Che một mép, cấm xuống nước tại đó. Phải giữ hai cửa tiếp cận nước. |
 | B | **Cửa cứu hộ** · Cạnh | 2 Ván tàu + 2 Dây dù | Công trường · Xây dựng | 1 · 14 / 14 | 2 Ván tàu + 2 Dây dù | Điểm lên xuống được giữ chỗ, phục vụ một ca kéo người. Vẫn có thể lên mạn trống. |
 | B | **Kệ tiếp liệu** · 1×1 | 3 Ván tàu + 1 Dây dù | Công trường · Xây dựng | 1 · 16 / 16 | 3 Ván tàu + 1 Dây dù | Đệm tối đa 2 loại × 6 đơn vị. Người chơi chỉ định từ kho. Hàng rời kho khi thực sự chuyển. |
@@ -159,7 +159,7 @@
 | B | **Kim buồm** · Vật tư | 1 Tấm nhôm | Bàn ghép tay · Chế tác | 1 · 6 / 12 | 1 Can nhôm | Kim bản dẹt lắp bàn may. |
 | B | **Miếng đệm** · Vật tư | 1 Vải buồm | Bàn may và vá · May | 1 · 8 / 8 | 1 Vải buồm | Đệm cho quai và lớp lót, không cộng tải riêng. |
 | B | **Sợi rong khô** · Vật tư | 2 Rong bẹ | Giàn phơi · Chế tác | 1 · 6 / 6 | 2 Rong bẹ | Thêm 60 bước khô, trả nhân công khi phơi. Dùng đan hoặc làm bùi nhùi. |
-| B | **Dây bện** · Vật tư | 2 Sợi rong khô | Bàn ghép tay · Chế tác | 1 · 8 / 20 | 4 Rong bẹ | Thay 1 dây dù cho mái, võng, bó vá hoặc kệ. Không thay trong cứu hộ, tời, đảo. |
+| B | **Dây bện** · Vật tư | 2 Sợi rong khô | Bàn ghép tay · Chế tác | 1 · 8 / 20 | 4 Rong bẹ | Thay 1 dây dù cho mái, lều, bó vá hoặc kệ. Không thay trong cứu hộ, tời, đảo. |
 | B | **Nẹp góc nhôm** · Vật tư | 1 Tấm nhôm | Bàn ghép tay · Chế tác | 1 · 8 / 14 | 1 Can nhôm | Giữ góc kệ, vách và xuồng. Không thay thép. |
 | B | **Bộ vá sàn** · Vật tư | 1 Ván tàu + 1 Dây dù | Bàn ghép tay · Chế tác | 1 · 8 / 8 | 1 Ván tàu + 1 Dây dù | 1 bộ sửa 25 độ bền sàn I trong 10 công xây khi có hệ hư hại. Chưa trừ hao mòn trước đó. |
 | B | **Băng vải** · Tiêu hao | 1 Vải buồm | Bàn may và vá · May | 1 · 6 / 6 | 1 Vải buồm | 1 băng và 12 công tại góc sơ cứu giảm 20 thương tích. Giữ nghỉ tự nhiên. |

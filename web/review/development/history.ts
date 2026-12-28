@@ -4,6 +4,24 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'khong-gian-be',
+    milestone: '28.12.2026 · Thiết kế',
+    icon: 'floor',
+    title: 'Nhà ở và kế hoạch mở rộng bè',
+    lead: 'Chỉ nhà ở có chỗ ngủ cố định. Info bổ sung dự toán nới sàn và gác thử. Game vẫn dùng một tầng trong khung 11×11.',
+    text: [
+      [
+        'Phạm vi',
+        'Đã rút chỗ ngủ độc lập khỏi danh mục. Sức chứa, giá nhà, diện tích và số tầng tiếp tục chờ duyệt.',
+      ],
+    ],
+    check: 'Thử hai cách tăng diện tích và so tổng vật tư. Xem riêng sức chứa ở phần nhà.',
+    links: [
+      ['phat-trien/ke-hoach/mo-rong-be', 'Mở rộng bè'],
+      ['phat-trien/ke-hoach/quy-mo', 'Chỗ ở'],
+    ],
+  },
+  {
     id: 'du-toan-nha-o',
     milestone: '28.12.2026 · Đề xuất',
     icon: 'shelter',
@@ -12,7 +30,7 @@ export const history: (Leaf & { milestone: string })[] = [
     text: [
       [
         'Chờ duyệt',
-        'So mở rộng sàn để dựng thêm lều với lắp giường tầng trong nhà gỗ. Võng nghỉ ca không cấp chỗ cư trú. Cứu hộ và sinh sản để xét riêng.',
+        'So mở rộng sàn để dựng thêm lều với lắp giường tầng trong nhà gỗ. Chỗ ngủ cố định thuộc về nhà. Cứu hộ và sinh sản để xét riêng.',
       ],
     ],
     check: 'So chi phí nhà ở, hai sàn mới và sức chứa khi một nhà ngừng sử dụng.',

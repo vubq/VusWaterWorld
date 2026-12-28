@@ -28,7 +28,7 @@ Trận đại hồng thủy tràn đến từ một chiều không gian khác v�
 
 Production vẫn ở 0.1.0. Trên DEV, ba người sáng lập tự thu gom, vận chuyển, thi công, chế tác và vận hành trạm. [Luật chơi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay) gồm vật rời, vật liên kết, bốn loại kiện, tám mẫu xây và mười một công thức. [Lưới mạn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hau-can) tự giữ hàng, NPC dỡ và giao kho. Thức ăn, nước và nhiên liệu chia sẻ thời gian lao động. Chưa áp dụng toàn bộ danh mục đề xuất.
 
-[Chỗ ở và sức chứa](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) đang chờ duyệt. Thử lều đôi 2×2, nhà gỗ hai giường và tùy chọn giường tầng bốn chỗ, trước hết với ba người hiện có. Mỗi người chỉ chiếm một suất kể cả khi trực đêm. Võng nghỉ giữa ca không tăng dân số. Cứu người ngẫu nhiên, hạng và sở trường, sinh sản và tuổi cần thiết kế riêng. Trước khi chỉnh cân bằng dài hạn, thử nhu cầu theo tuổi, số người đang làm, số người phụ thuộc, thời gian kéo hàng và giới hạn từng trạm. [Tính dự trữ](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/du-tru) hiện chỉ ước lượng nhóm người lớn.
+[Chỗ ở và sức chứa](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) đang chờ duyệt. Thử lều đôi 2×2, nhà gỗ hai giường và tùy chọn giường tầng bốn chỗ, trước hết với ba người hiện có. Mỗi người chỉ chiếm một suất kể cả khi trực đêm. Chủ dự án đã chốt mỗi chỗ ngủ cố định thuộc một nhà. Cứu người ngẫu nhiên, hạng và sở trường, sinh sản và tuổi cần thiết kế riêng. Trước khi chỉnh cân bằng dài hạn, thử nhu cầu theo tuổi, số người đang làm, số người phụ thuộc, thời gian kéo hàng và giới hạn từng trạm. [Tính dự trữ](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#gameplay/du-tru) hiện chỉ ước lượng nhóm người lớn.
 
 ## Các mốc đề xuất
 
@@ -122,13 +122,22 @@ Thứ tự phát triển chỉ dành cho đội dự án. [Đề xuất tài ngu
 
 Khi chuyển từng nguồn, thay cả mô phỏng, HUD, hướng dẫn và kiểm thử trong cùng đợt để tránh cộng đôi. Trước mỗi lần đổi định dạng lưu, kiểm tra bản sao và đường phục hồi theo [quy trình phát hành](release.md). Mỗi đợt thay mã chạy `npm run check`, build và kiểm tra tình huống ở trên. Kiểm tra HUD trên PC và điện thoại dọc, ngang khi có thay đổi hiển thị. Theo dõi chi phí mô phỏng, khung hình, kích thước bản lưu và thời gian lưu khi tăng dân. Các kịch bản dài 30, 300 và 3.000 ngày trong [mục 12](crew-design.md) dùng để tìm lỗi tích lũy.
 
+### [Mở rộng bè và xây thêm tầng](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) · chờ duyệt
+
+DEV vẫn giới hạn trong 11×11 với 25 ô lõi. Chỉ nhà ở có chỗ ngủ cố định là quyết định đã chốt. Giường tầng nằm trong cùng một nhà. Nâng cấp chất liệu sàn, ghép rộng bè và dựng thêm tầng là ba lựa chọn độc lập.
+
+1. Tách địa chỉ ô theo tầng, lưu thử và đọc lại dữ liệu cũ trên bản sao. Giữ vị trí người, hàng, công trình và công việc dở dang.
+2. Mở biên ghép theo bốn hướng. Thử bè 7×17, 21×21, 41×41 và hình bất đối xứng. Kiểm tra dòng trôi, lưới, lối lên xuống và hành lang tới kho.
+3. Cho dịch tâm quan sát, chọn vùng, theo người và trở về toàn cảnh. Chỉ dựng lại vùng đã thay đổi. Đo thời gian khung hình, mô phỏng, lưu và đồng bộ trước khi chốt ngân sách kỹ thuật.
+4. Thử một gác 3×3 có thang. Kiểm tra vùng đỡ, tải, đường đi, che khuất và thao tác đúng tầng. Chỉ mở thêm tầng sau khi thử với hai mặt sàn. Đây là trình tự phát triển, người chơi không cần lấp kín bè mới có thể xây lên.
+
 ### Hướng mở rộng dài hạn
 
 Khi vòng sinh tồn đã ổn định, có thể phát triển các hướng sau theo ưu tiên của chủ dự án. Giải quyết giới hạn sàn và đường đi trước khi mở rộng mật độ dân. Dùng lại quy tắc vật tư và công việc đã kiểm chứng cho thuyền phụ, tiền đồn và phe AI.
 
 | Hướng | Phần cần xây | Tình huống kiểm chứng |
 | --- | --- | --- |
-| Mở rộng nơi ở | Di dời, tháo dỡ, bỏ trần lưới 11×11 bằng cụm ô, định tuyến theo khu, bè phụ và hạm đội | Mở qua biên cũ, đổi lối đi khi có người đang giao hàng và tải lại hành trình vẫn đúng vị trí |
+| Mở rộng nơi ở | Sàn theo cụm, thang, định tuyến liên tầng, bè phụ và hạm đội | Mở qua biên cũ, đổi lối đi khi có người đang giao hàng và tải lại hành trình vẫn đúng vị trí |
 | Nâng cấp cấp độ bè | (Định hướng, chưa triển khai) Bè Cấp 1 (gỗ vớt lệch buộc dây, không đinh) → Cấp 2 (trồng cây lấy gỗ đẹp, xưởng gỗ xẻ ván chuẩn, chế tạo đinh) → Cấp 3+ (gia cố/bọc kim loại chịu bão và chiến đấu) | Nâng cấp sàn đổi hình thái, độ bền và giữ nguyên công trình đặt trên ô sau khi tải lại hành trình |
 | Dân cư qua nhiều thế hệ | Mở rộng từ cứu hộ ở giai đoạn 6 sang sinh sản có kế thừa, **hệ thống sinh tên đa văn hóa (Việt, Anh, Hàn, Trung...) bằng phiên âm chữ cái chuẩn**, vòng đời tuổi tác nén theo "năm biển" (trẻ em → trưởng thành → cao tuổi truyền nghề → mất), kế thừa thuộc tính và tính cách | Nhịp sinh bị giới hạn bởi chỗ ở và dự trữ, chống xoáy chết già đồng loạt; tên không trùng lặp, hiển thị chuẩn font Latinh/tiếng Việt; tải lại hành trình giữ nguyên tuổi, gia phả, thuộc tính và tính cách |
 | Mùa và thân nhiệt | Mở rộng trang bị ở giai đoạn 7 với quần áo theo mùa, ảnh hưởng của lạnh, nóng và ẩm lên độ bền, sức khỏe và năng suất | Khi chuyển mùa hoặc đồ cũ vỡ, NPC đặt chỗ nguyên tử đúng `1` món đồ thường phù hợp trong kho; không tranh đồ đặc biệt và cảnh báo sớm khi thiếu áo ấm |
