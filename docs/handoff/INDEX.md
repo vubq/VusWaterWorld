@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-133` | `done` | `bd3636b` | Bỏ xuồng cứu sinh, dựng lại Mảnh bè trôi chuẩn phiên 114 và Đảo nổi nhỏ chuẩn bán hiện thực phiên 71 | [Phiên 133](sessions/2026-12-28-133-castaway-craft-upgrade.md) |
 | `2026-12-28-132` | `done` | `aefc4a4` | Cơ chế gặp và chiêu mộ người trôi dạt (Gacha: đảo nhỏ, mảnh bè, xuồng), hạng C/B/A/S, JSON 12 và phân trang nhiều dân | [Phiên 132](sessions/2026-12-28-132-castaway-gacha.md) |
 | `2026-12-28-131` | `done` | `ae28280` | Đồng bộ model lều đôi với chất liệu phiên 114 và đưa chỉ số dân số lên thanh HUD chính | [Phiên 131](sessions/2026-12-28-131-tent-hud-population.md) |
 | `2026-12-28-130` | `done` | `2cce8c9` | Lều dùng chung, dân số trên sức chứa, trả chỗ khi thức | [Phiên 130](sessions/2026-12-28-130-occupancy.md) |
