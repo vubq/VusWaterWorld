@@ -424,6 +424,10 @@ export const guides: Leaf[] = [
         'Tệp GLB trong assets/inbox/ chỉ là nguồn chờ. Tích hợp thủ công theo yêu cầu, kiểm tra tỷ lệ một ô, hướng, bóng, vật liệu, điểm gắn và chi phí vẽ. Tách tóc, trang phục, hình thể và đồ cầm tay.',
       ],
       [
+        'Nét mặt 3D',
+        'Giữ mắt bầu dục nhỏ, một điểm sáng gắn với khớp mắt, mày mảnh và miệng cong nhẹ. Tránh đắp khối mũi, má hay mi. Khi thêm màu da hoặc râu, kiểm tra nét miệng, khoảng hở dưới ria và chớp mắt ở góc thẳng lẫn góc nghiêng.',
+      ],
+      [
         'Hành động',
         'Đăng ký hành động, khai báo từng tay, gắn trang bị qua setHandEquipment. Lưới chỉ hiện khi ở dưới nước vớt hoặc mang hàng về, thu trước lúc leo. Bơi vì việc khác không có lưới. Búa hiện ở nhịp gõ.',
       ],
@@ -436,7 +440,7 @@ export const guides: Leaf[] = [
       'Thử đi, đứng, xuống nước qua mạn, lên bè, đổi việc trực tiếp, tải lại và ngắt khi dừng. Kiểm tra hai tay ở nhiều góc.',
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'So ảnh nhân vật trước và sau'],
-      ['phat-trien/ke-hoach/net-mat', 'Mẫu nét mặt chờ duyệt'],
+      ['phat-trien/ke-hoach/net-mat', 'Nét mặt A và ảnh đối chiếu'],
       ['phat-trien/tai-lieu/cong-trinh', 'Mốc thi công'],
       ['phat-trien/lo-trinh/trang-bi', 'Trang bị'],
     ],

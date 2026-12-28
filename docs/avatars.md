@@ -46,7 +46,8 @@ Khi qua mép, `crewMotion.ts` lấy trục từ vị trí trên sàn và điểm
 
 ## Thay diện mạo
 
-**Nét mặt đang cân nhắc** · [So hai mẫu trong Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat). Mẫu A giữ mắt bầu dục và mày mảnh, mẫu B dùng mắt chấm. Cả hai chỉ là ảnh từ bản dựng thử. [face.ts](../web/src/models/characters/face.ts) vẫn giữ nét cũ cho đến khi chủ game chọn hướng.
+**Nét mặt A** · [Ảnh đối chiếu trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat). Trong [face.ts](../web/src/models/characters/face.ts), giữ mắt bầu dục rộng 0,032, cao 72% tham số từng kiểu trước khi thu đầu. Mỗi mắt có một đốm sáng nhỏ cùng khớp để chớp đồng bộ. Mày mảnh gắn với đầu. Đường cười rộng 0,044 gắn với hàm, tăng tương phản khi da sẫm. Giữ mặt gọn, bỏ khối mũi, má, tàn nhang và mi cong. Kiểu `full` của Hải chỉ ôm hàm. Các kiểu `stache`, `goatee`, `trim` giữ ria mảnh, chừa khoảng hở trên miệng. Khi thêm biến thể, kiểm tra cả chớp mắt, chính diện và góc nghiêng trên bè lẫn hồ sơ 3D. Chân dung SVG của HUD độc lập.
+
 
 [fitHead](../web/src/models/characters/rig.ts) thu đầu theo hệ số 0,79 quanh y = 0,79 trong tọa độ dựng, sau đó hạ 0,02 theo trọng số đầu. Khớp Head đặt tại y = 0,77. Tóc, mũ, mặt, râu và điểm gắn theo cùng phép biến đổi với da đầu. Giữ hệ số chiều cao từng người, đỉnh tóc thấp hơn trước. Đối chiếu cằm và cổ áo ở chính diện, góc nghiêng và khi cúi xây.
 

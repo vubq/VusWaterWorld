@@ -4,13 +4,23 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'net-mat-a',
+    milestone: '28.12.2026 · DEV',
+    title: 'Áp dụng nét mặt A',
+    icon: 'star',
+    lead: 'Mắt bầu dục nhỏ, mày mảnh, miệng cười nhẹ. Hải giữ râu ôm hàm và bỏ ria.',
+    text: [['Biến thể', 'Thu gọn các kiểu ria và tăng tương phản nét miệng trên da sẫm. Giữ trang phục và tỉ lệ cơ thể.']],
+    check: 'So ba nhân vật với ảnh đã duyệt và kiểm tra mắt khi chớp.',
+    links: [['phat-trien/ke-hoach/net-mat', 'Xem mẫu A và các biến thể']],
+  },
+  {
     id: 'thu-net-mat',
     milestone: '28.12.2026 · Đề xuất',
     title: 'Hai mẫu nét mặt tối giản',
     icon: 'star',
-    lead: 'Thử trên bản sao của Minh, An và Hải. Mặt trong game giữ nguyên.',
+    lead: 'So mẫu trên bản sao trước khi thay model trong game.',
     text: [['So sánh', 'Mẫu A giữ mày mảnh để phân biệt tính cách. Mẫu B chỉ giữ mắt chấm và nét miệng.']],
-    check: 'Xem cùng góc máy trong hồ sơ và trên bè, chờ chọn hướng.',
+    check: 'Đã chọn mẫu A sau khi so góc hồ sơ và góc chơi.',
     links: [['phat-trien/ke-hoach/net-mat', 'So hai mẫu']],
   },
   {

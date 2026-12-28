@@ -119,6 +119,31 @@ function verifyStarterDefaults() {
     }
   }
 }
+
+// The dark oval and its glint must close together, without moving the brow.
+function inspectEyes(actor: ReturnType<typeof createAvatar>) {
+  const { position, skinIndex, skinWeight, color } = actor.meshes[0].geometry.attributes
+  for (const side of ['LeftEye', 'RightEye'] as const) {
+    const bounds = new T.Box3()
+    const point = new T.Vector3()
+    let highlight = false
+    for (let i = 0; i < position.count; i++) {
+      if (skinIndex.getX(i) !== actor.indices[side]) continue
+      check(skinWeight.getX(i) === 1, 'eye joint weight')
+      bounds.expandByPoint(point.fromBufferAttribute(position, i))
+      if (color.getX(i) > 0.9) highlight = true
+    }
+    const size = bounds.getSize(point)
+    check(highlight && size.x > 0.022 && size.x < 0.028, 'small eye with glint')
+    check(size.y > 0.02 && size.y < 0.038, 'brow outside blink')
+  }
+  for (const t of [0, 0.86, 1]) {
+    pose(actor, t, 0, 0, undefined, undefined, 'clip')
+    for (const eye of [actor.bones.LeftEye, actor.bones.RightEye])
+      check(t === 0.86 ? eye.scale.y < 0.1 : eye.scale.y === 1, 'blink and reopen')
+  }
+}
+
 async function verifyAvatars() {
   verifyStarterDefaults()
   checkRoutes()
@@ -184,6 +209,7 @@ async function verifyAvatars() {
       const avatar = createAvatar(look)
       const { root, meshes, bones, slots } = avatar
       check(meshes.length === 1 && Object.keys(slots).length === 14, 'draw count and slots')
+      inspectEyes(avatar)
       inspect(meshes[0])
       pose(avatar, 0.5, 0, 5, { yaw: 0, strike: 1 })
       root.updateMatrixWorld()

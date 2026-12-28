@@ -16,8 +16,7 @@ const features = {
 export function face(m: Sculpt, a: Appearance) {
   const { skin, hair } = a
   const [jaw, eye, brow, smile] = features[a.face]
-  const ink = '#32202a'
-  const blush = '#' + new Color(skin).lerp(new Color('#c9543f'), 0.39).getHexString()
+  const ear = '#' + new Color(skin).lerp(new Color('#c9543f'), 0.39).getHexString()
   m.use('Head').loft(
     skin,
     [
@@ -39,48 +38,39 @@ export function face(m: Sculpt, a: Appearance) {
   for (const [s, d] of sides) {
     m.use('Head')
     m.gem(skin, [d * 0.181, 0.911, -0.003], [0.061, 0.09, 0.057], [0, 0, d * -0.1])
-    m.gem(blush, [d * 0.197, 0.912, 0.016], [0.024, 0.039, 0.014])
+    m.gem(ear, [d * 0.197, 0.912, 0.016], [0.024, 0.039, 0.014])
     const x = d * 0.077
     const rot: [number, number, number] = [0, 0.18 * d, 0]
+    // Keep the highlight on the eye joint so it closes with the blink.
     m.use(`${s}Eye`)
-    m.gem(ink, [x, 0.931, 0.166], [0.047, eye, 0.026], rot)
-    m.gem('#754030', [x, 0.922, 0.176], [0.027, eye * 0.42, 0.008], rot)
-    m.gem('#fffdf0', [x - 0.005, 0.941, 0.179], [0.014, 0.015, 0.007], rot)
-    if (a.sex === 'female')
-      m.rod(ink, [x + d * 0.009, 0.947, 0.169], [x + d * 0.03, 0.955, 0.16], 0.005, 5, 0.002)
+    m.gem('#35262a', [x, 0.93, 0.166], [0.032, eye * 0.72, 0.015], rot)
+    m.gem('#ffe8bf', [x - 0.003, 0.937, 0.1735], [0.006, 0.006, 0.0025], rot)
     m.use('Head')
-    const thick = a.face === 'bold' ? 0.012 : 0.008
+    const thick = a.face === 'bold' ? 0.006 : 0.0045
     m.lock(
-      tone(hair, 0.6),
+      tone(hair, 0.83),
       [
-        [d * 0.047, 0.976 - brow * 0.45, 0.175, thick * 0.7],
-        [d * 0.083, 0.983 + brow * 0.48, 0.169, thick],
-        [d * 0.119, 0.981 + brow * 0.67, 0.149, 0.003],
+        [d * 0.051, 0.974 - brow * 0.17, 0.174, thick * 0.7],
+        [d * 0.078, 0.978, 0.17, thick],
+        [d * 0.106, 0.975 + brow * 0.14, 0.158, 0.0018],
       ],
-      0.85,
+      0.75,
     )
-    m.gem(blush, [d * 0.113, 0.897, 0.154], [0.062, 0.023, 0.012], [0, d * 0.36, 0])
-    if (a.face === 'gentle' || a.face === 'merry') {
-      for (let i = 0; i < 3; i++)
-        m.gem(
-          tone(skin, 0.47),
-          [d * (0.096 + 0.012 * i), 0.892 + 0.009 * (i % 2), 0.163 - 0.004 * i],
-          [0.006, 0.006, 0.006],
-        )
-    }
   }
-  m.gem(tone(skin, 0.97), [0, 0.903, 0.174], [0.032, 0.034, 0.029])
   m.use('Jaw')
-  const mouth = '#' + new Color(skin).lerp(new Color('#833e3c'), 0.72).getHexString()
+  // Preserve the fine smile on skin tones close to the base lip colour.
+  const complexion = new Color(skin)
+  const ink = new Color('#632f28').multiplyScalar(Math.min(1, complexion.r * 2))
+  const mouth = '#' + complexion.lerp(ink, 0.8).getHexString()
   m.lock(
     mouth,
     [
-      [-0.032, 0.865 + smile * 0.78, 0.169, 0.002],
-      [-0.013, 0.866, 0.17, 0.0042],
-      [0.013, 0.866, 0.17, 0.0042],
-      [0.032, 0.865 + smile * 0.78, 0.169, 0.002],
+      [-0.022, 0.869 + smile * 0.4, 0.1705, 0.0018],
+      [-0.009, 0.869, 0.171, 0.003],
+      [0.009, 0.869, 0.171, 0.003],
+      [0.022, 0.869 + smile * 0.4, 0.1705, 0.0018],
     ],
-    0.72,
+    0.8,
   )
 }
 
@@ -88,17 +78,20 @@ export function beard(m: Sculpt, a: Appearance) {
   if (a.sex !== 'male' || a.beard === 'none') return
   const c = tone(a.hair, 0.91)
   m.use('Jaw')
-  for (const d of [-1, 1]) {
-    m.lock(
-      c,
-      [
-        [0.002 * d, 0.884, 0.178, 0.007],
-        [0.019 * d, 0.887, 0.178, 0.011],
-        [0.047 * d, 0.882, 0.171, 0.013],
-        [0.071 * d, 0.871, 0.164, 0.004],
-      ],
-      0.7,
-    )
+  const full = a.beard === 'full'
+  if (!full) {
+    for (const d of [-1, 1]) {
+      m.lock(
+        c,
+        [
+          [0.002 * d, 0.889, 0.178, 0.005],
+          [0.016 * d, 0.891, 0.178, 0.008],
+          [0.039 * d, 0.887, 0.174, 0.009],
+          [0.058 * d, 0.881, 0.168, 0.002],
+        ],
+        0.7,
+      )
+    }
   }
   if (a.beard === 'stache') return
   if (a.beard === 'goatee') {
@@ -113,15 +106,14 @@ export function beard(m: Sculpt, a: Appearance) {
     )
     return
   }
-  const full = a.beard === 'full'
-  const chin = full ? 0.796 : 0.808
+  const chin = full ? 0.804 : 0.808
   m.lock(
     c,
     [
       [-0.156, 0.834, 0.106, 0.015],
       [-0.108, 0.814, 0.132, 0.033],
       [-0.058, chin, 0.143, 0.038],
-      [0, chin - 0.006, 0.144, full ? 0.047 : 0.036],
+      [0, chin - 0.006, 0.144, 0.036],
       [0.058, chin, 0.143, 0.038],
       [0.108, 0.814, 0.132, 0.033],
       [0.156, 0.834, 0.106, 0.015],
@@ -140,15 +132,5 @@ export function beard(m: Sculpt, a: Appearance) {
       ],
       1,
     )
-    if (full)
-      m.lock(
-        tone(c, 1.21),
-        [
-          [d * 0.044, 0.833, 0.168, 0.015],
-          [d * 0.028, 0.797, 0.166, 0.019],
-          [d * 0.019, 0.755, 0.141, 0.006],
-        ],
-        0.6,
-      )
   }
 }

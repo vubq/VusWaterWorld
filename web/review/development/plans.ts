@@ -10,19 +10,19 @@ export const plans: Plan[] = [
   {
     id: 'net-mat',
     date: '2026-12-28',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['rpg'],
     icon: 'star',
     title: 'Nét mặt tối giản, hơi dễ thương',
-    lead: 'So sánh hai hướng cho Minh, An và Hải trên cùng tỉ lệ đầu, tóc và thân. Các mẫu chỉ để xem trên Info. Game giữ gương mặt hiện tại.',
+    lead: 'Mẫu A đã được chọn cho cả sáu kiểu mặt 3D trên bè và trong hồ sơ. Giữ tỉ lệ đầu, tóc và thân. Mẫu B lưu để đối chiếu.',
     text: [
       [
-        'Vì sao biểu cảm trông hơi hài?',
+        'Vì sao đổi nét mặt cũ?',
         'Mắt có mảng nâu và chấm trắng lớn, mũi tròn nhô, má hồng nổi và miệng cười cùng thu hút mắt. Minh và An có vẻ luôn cười với người xem. Mày Hải chụm xuống giữa, ria cong hai bên và bộ râu dày khiến anh có vẻ đang cau có.',
       ],
       [
         'Điểm chung của hai mẫu',
-        'Giữ nguyên dáng đầu, nước da, tóc, tai và đường hàm. Bỏ khối mũi nổi, mảng má, tàn nhang và mi cong. Thu đường cười từ 0,064 còn 0,044 đơn vị, giảm độ cong. Hải giữ râu ôm hàm và thử bỏ ria để miệng đọc rõ hơn.',
+        'Giữ nguyên dáng đầu, nước da, tóc, tai và đường hàm. Bỏ khối mũi nổi, mảng má, tàn nhang và mi cong. Thu đường cười từ 0,064 còn 0,044 đơn vị, giảm độ cong. Hải giữ râu ôm hàm và bỏ ria để miệng đọc rõ hơn.',
       ],
       [
         'A · Mắt bầu dục và mày mảnh',
@@ -33,16 +33,20 @@ export const plans: Plan[] = [
         'Bỏ mày và đốm sáng. Dùng một cỡ mắt cho cả ba. Cách này rất gọn, song nét riêng chủ yếu dựa vào tóc và râu. Từ trên bè, hai chấm mắt dễ mất khi thu xa.',
       ],
       [
-        'Khuyến nghị chọn A',
-        'Mắt và mày vẫn gợi được tính cách trên gương mặt đơn giản. Sau khi duyệt, thử đủ sáu kiểu mặt và các màu da, kiểm tra chớp mắt, tóc mái, râu, góc nghiêng, ngày đêm và lúc bơi. Giữ tùy chọn ria riêng cho diện mạo khác. Có thể thử nụ cười rõ hơn trong khoảnh khắc vui nếu sau này có hệ cảm xúc.',
+        'Đã chọn A',
+        'Mắt và mày vẫn gợi được tính cách trên gương mặt đơn giản. Giữ điểm sáng cùng khớp mắt để hai phần chớp đồng thời. Giữ tùy chọn ria riêng cho diện mạo khác. Có thể thử nụ cười rõ hơn trong khoảnh khắc vui nếu sau này có hệ cảm xúc.',
+      ],
+      [
+        'Kiểm tra các biến thể',
+        'Nét miệng của mẫu thử dễ chìm vào hai màu da sẫm nhất. Tăng tương phản theo màu da và thu ria ở những kiểu có ria để giữ khoảng hở trên miệng. Tóc, mũ, trang phục và chân dung SVG trên HUD giữ nguyên.',
       ],
     ],
-    check: 'Đã dựng thử bằng Three.js trên bản sao, giữ cùng camera và ánh sáng cho từng cặp. So chính diện, góc nghiêng và trên bè. Chờ chủ game chọn hướng. Chưa áp dụng mẫu nào vào game.',
+    check: 'Ảnh Minh, An và Hải khớp từng điểm ảnh với bản dựng mẫu A ở chính diện, góc nghiêng và ba mức zoom trên bè khi dùng cùng máy và ánh sáng. Đã xem sáu kiểu mặt, tám màu da, chớp mắt, tóc, râu, cảnh ngày đêm và tư thế bơi. Kiểm tra khớp mắt và vòng xuất nhập GLB đã đạt.',
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Tỷ lệ đầu và dáng đứng'],
       ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
     ],
-    sources: ['web/src/models/characters/face.ts', 'web/src/scene/characterStage.ts'],
+    sources: ['web/src/models/characters/face.ts', 'web/src/scene/characterStage.ts', 'tests/avatars.ts', 'docs/avatars.md'],
   },
   {
     id: 'ti-le-nhan-vat',
@@ -81,7 +85,7 @@ export const plans: Plan[] = [
     check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Đã kiểm chứng kỹ thuật, chờ chủ game đánh giá thẩm mỹ.',
     links: [
       ['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh'],
-      ['phat-trien/ke-hoach/net-mat', 'Hai mẫu nét mặt đang cân nhắc'],
+      ['phat-trien/ke-hoach/net-mat', 'Nét mặt A đã chọn'],
     ],
     sources: [
       'docs/avatars.md',

@@ -44,10 +44,12 @@ function comparison(id: string) {
       ].join('')
     case 'net-mat':
       return [
-        shot('face-122-orig-front', 'Hiện tại · Minh, An và Hải', 1350, 366),
-        shot('face-122-a-front', 'A · Mắt bầu dục, một điểm sáng nhỏ và mày mảnh', 1350, 366),
+        shot('face-122-a-front', 'A · Đang dùng trên DEV cho Minh, An và Hải', 1350, 366),
+        shot('face-123-all', 'Sáu kiểu mặt · Tám tông da và các kiểu tóc, râu', 1500, 492),
+        '<details><summary>Chớp mắt, góc nghiêng và so với các mẫu cũ</summary>',
+        shot('face-123-blink', 'A · Ở giữa nhịp chớp mắt', 1500, 492),
+        shot('face-122-orig-front', 'Trước khi áp dụng A · Minh, An và Hải', 1350, 366),
         shot('face-122-b-front', 'B · Mắt chấm, bỏ mày và điểm sáng', 1350, 366),
-        '<details><summary>So hai mẫu ở góc nghiêng và trên bè</summary>',
         shot('face-122-a-angle', 'A · Góc nghiêng', 1350, 366),
         shot('face-122-b-angle', 'B · Góc nghiêng', 1350, 366),
         shot('face-122-a1280-close', 'A · Góc chơi khi phóng gần'),
