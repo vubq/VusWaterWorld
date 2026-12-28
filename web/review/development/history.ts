@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'thu-tay-tron',
+    milestone: '28.12.2026 · Đề xuất',
+    title: 'Bàn tay tròn cho ba nhân vật',
+    icon: 'star',
+    lead: 'Dựng thử hai kích cỡ C và D trên bản sao. Giữ chân đang chơi.',
+    text: [['Hình dáng', 'Nối bàn tay tròn vào cổ tay, bỏ đường gợi ngón cái.']],
+    check: 'Xem cận cảnh và góc toàn thân, so phần cán búa lộ ra khi nắm.',
+    links: [['phat-trien/ke-hoach/ban-tay-ban-chan', 'So hai cỡ tay tròn']],
+  },
+  {
     id: 'thu-tay-chan',
     milestone: '28.12.2026 · Đề xuất',
     title: 'Hai dáng bàn tay và bàn chân',

@@ -44,9 +44,16 @@ function comparison(id: string) {
       ].join('')
     case 'ban-tay-ban-chan':
       return [
+        shot('hands-125-detail0', 'Chính diện và nghiêng · Hiện tại / C tròn gọn / D tròn đầy', 1350, 720),
+        shot('hands-125-body0', 'Toàn thân · Hiện tại / C / D', 1350, 720),
+        '<details><summary>Tay khi cầm búa, bước đi và cả ba người</summary>',
+        shot('hands-125-action0', 'Cầm búa và bước đi · Hiện tại / C / D', 1350, 720),
+        shot('hands-125-crew1', 'C tròn gọn · Minh, An và Hải', 1350, 720),
+        shot('hands-125-crew2', 'D tròn đầy · Minh, An và Hải', 1350, 720),
+        '</details>',
+        '<details><summary>So lại các mẫu tay và chân A, B trước đây</summary>',
         shot('limbs-124-detail0', 'Minh nhìn nghiêng · Hiện tại / A / B', 1350, 720),
         shot('limbs-124-body0', 'Toàn thân · Hiện tại / A / B', 1350, 720),
-        '<details><summary>Góc thẳng, cầm búa, bước đi và hai dáng người khác</summary>',
         shot('limbs-124-front0', 'Minh nhìn thẳng · Hiện tại / A / B', 1350, 720),
         shot('limbs-124-action0', 'Cầm búa và bước đi · Hiện tại / A / B', 1350, 720),
         shot('limbs-124-detail1', 'An · Hiện tại / A / B', 1350, 720),

@@ -13,11 +13,23 @@ export const plans: Plan[] = [
     status: 'Chờ duyệt',
     tracks: ['rpg'],
     icon: 'star',
-    title: 'Bàn tay và bàn chân liền khối',
-    lead: 'Trong mỗi ảnh, từ trái sang phải là bản hiện tại, mẫu A và mẫu B. Chạm ảnh để xem lớn. Hai mẫu tay chân chỉ có trong Info, giữ nguyên mặt, tư thế và điểm gắn dụng cụ.',
+    title: 'Bàn tay tròn và các mẫu chân trần',
+    lead: 'Thử riêng bàn tay tròn theo yêu cầu mới. So hai kích thước trên cùng khung xương, giữ bàn chân hiện tại. Các mẫu chỉ có trong Info.',
     text: [
       [
-        'Quan sát',
+        'C · Tròn gọn',
+        'Tạo bàn tay như một nắm tròn nhỏ, nối mềm vào cổ tay. Bán kính 0,036 nhân hệ số tay của từng dáng người. Không tách ngón, không gợi ngón cái hay chia mặt lòng và mu tay. Ở góc nghiêng, tay vẫn tròn.',
+      ],
+      [
+        'D · Tròn đầy',
+        'Cùng cách tạo hình với bán kính 0,044, lớn hơn C khoảng 22%. Dáng chibi rõ hơn khi nhìn toàn thân, đổi lại tay che nhiều cán búa hơn.',
+      ],
+      [
+        'Đề xuất cho tay',
+        'Ưu tiên C vì cân đối với mặt A và cẳng tay của cả ba người. Giữ khớp cổ tay, vị trí cầm đồ và dáng chân đang chơi. Các ảnh C và D dùng cùng ánh sáng và tư thế. Chọn tay và chân riêng.',
+      ],
+      [
+        'Trước khi thử tay tròn',
         'Bàn tay hiện tại gần đối xứng như hình bầu dục. Lòng bàn tay rộng gần bằng cổ tay khi nhìn thẳng. Mu bàn chân khá cao, đầu bàn chân tròn đều và đáy gần phẳng từ gót đến mũi.',
       ],
       [
@@ -29,15 +41,15 @@ export const plans: Plan[] = [
         'Giữ lòng tay dày, đầu tay tròn và ít khum. Mu bàn chân đầy hơn A, mũi rộng và ngắn hơn. Dễ nhìn ở kích thước nhỏ nhưng khi phóng gần vẫn hơi giống đeo găng và mang giày.',
       ],
       [
-        'Vì sao nghiêng về A?',
+        'Phương án cũ cho tay và chân',
         'A giữ hình dáng đơn giản của nhân vật, đủ gợi một bàn tay thả lỏng và bàn chân trần. Bản thử đầu tiên làm mũi chân nhọn và còn ngấn ở mắt cá. Hai mẫu trong ảnh đã nối lại bề mặt. Không chia rãnh ngón, thêm móng hay tô đậm khớp.',
       ],
       [
         'Khi cầm đồ',
-        'Ảnh dùng tư thế cầm búa hiện có. Bề mặt bàn tay hiện đi theo khớp bàn tay, nên xoay xương ngón riêng chưa làm khối tay ôm cán. Nếu duyệt, có thể cho cả đầu bàn tay khum thêm khi nắm, thả lỏng khi buông, giữ đúng điểm gắn búa và lưới.',
+        'Mẫu C và D dùng điểm cầm búa có sẵn, giữ bàn tay tròn khi nắm. Khi tích hợp cần xem cán búa và mép lưới ở nhiều góc trong cả chu kỳ hoạt ảnh.',
       ],
     ],
-    check: 'Đã xem mẫu 3D của Minh, An và Hải trên bản sao. So góc thẳng, góc nghiêng, toàn thân và hai tư thế làm việc, đi bộ của Minh. Chờ chọn hướng. Khi tích hợp cần kiểm tra cả chu kỳ bước, gót và mũi chạm sàn, bơi, nắm lưới, trang phục dài, dép và giày trên mọi thể hình.',
+    check: 'Đã so mẫu C và D của Minh, An và Hải trên bản sao. Kiểm tra cận cảnh, toàn thân, tư thế đi và cầm búa của Minh. Chờ chọn mẫu. Trước khi áp dụng, kiểm tra các thể hình, ống tay áo, bơi, nắm lưới và xuất GLB. Mẫu chân A và B vẫn là đề xuất riêng.',
     links: [
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A'],
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Thế đứng'],
