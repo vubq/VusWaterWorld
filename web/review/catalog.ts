@@ -907,7 +907,7 @@ build(
   4,
   'shelter',
   '2×2',
-  'Lều đôi đã có trên DEV. Nhà gỗ và giường tầng chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chỗ ngủ gắn với nhà, mỗi cư dân giữ một chỗ qua các ca.',
+  'Lều đôi đã có trên DEV. Nhà gỗ và giường tầng chờ duyệt. Dân số tính cả ba người ban đầu, kể cả khi đi làm. Lều chỉ hiện người đang ngủ. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chỗ ngủ gắn với nhà, mỗi cư dân giữ một chỗ qua các ca.',
   dwellingLevels,
 )
 build(

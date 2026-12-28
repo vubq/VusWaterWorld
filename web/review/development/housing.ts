@@ -79,7 +79,7 @@ export function housingChart(panel: HTMLElement) {
       )
       .join('')
     const state = temporary
-      ? temporary + ' người ngủ tạm'
+      ? 'Thiếu ' + temporary + ' chỗ ở'
       : free
         ? 'Còn ' + free + ' chỗ'
         : 'Đủ chỗ, đã kín'

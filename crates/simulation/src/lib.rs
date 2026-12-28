@@ -388,7 +388,7 @@ impl Game {
             return Err("Unknown parcel");
         }
         self.validate_refits()?;
-        self.assign_homes();
+        self.clear_invalid_sleepers();
         self.validate_production()
     }
     fn record(&mut self, message: &str) {
@@ -487,7 +487,7 @@ impl Game {
             }
             _ => return Err("Thao tác không hợp lệ"),
         }
-        self.assign_homes();
+        self.clear_invalid_sleepers();
         Ok(())
     }
 }

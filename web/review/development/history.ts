@@ -4,11 +4,29 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'cho-ngu-chung',
+    milestone: '28.12.2026 · DEV',
+    title: 'Lều dùng chung và dân số',
+    icon: 'tent',
+    lead: 'Thành viên ghi 3/0 khi chưa có lều và 3/4 khi có hai lều. Trong lều chỉ thấy người đang ngủ.',
+    text: [
+      [
+        'Trả chỗ khi thức dậy',
+        'Người đi làm hay đang tới cửa đều để trống giường cho người khác. Nếu thiếu nhà thì giữ nguyên dân số và cho ngủ tạm gần kho.',
+      ],
+    ],
+    check: 'Đối chiếu chỉ số cả bè và số người ngủ tại từng lều khi đổi ca và tải lại.',
+    links: [
+      ['phat-trien/ke-hoach/quy-mo', 'Sức chứa dân cư'],
+      ['gameplay/tram/11', 'Lều đôi'],
+    ],
+  },
+  {
     id: 'leu-doi',
     milestone: '28.12.2026 · DEV',
     title: 'Lều đôi và chỗ ngủ',
     icon: 'tent',
-    lead: 'Lều hoàn thành cấp hai chỗ. Chạm vào xem ai đang ngủ, ai ở ngoài và bè còn bao nhiêu chỗ.',
+    lead: 'Lều hoàn thành cấp hai chỗ. Cách gán người của phiên đầu đã được thay bằng lều dùng chung.',
     text: [
       [
         'Ngủ trong lều',

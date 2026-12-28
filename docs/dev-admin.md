@@ -42,7 +42,7 @@ npm run dev:admin -- stage tent:1:-2:z tent:-2:1:x sleep:0
 npm run dev:admin -- show
 ```
 
-Mỗi lệnh chỉ ghi một lần khi toàn bộ bước hợp lệ và bản lưu đọc lại được. Cần hoàn tất các lệnh xây và sản xuất trước. `floor:x:z` ghép sàn, `move:x:z:x2:z2` dời bàn hoặc bếp trống, `tent:x:z:x` và `tent:x:z:z` đặt lều có cửa theo trục X và Z. CLI gọi luật kiểm tra vị trí của game rồi cấp ngay công trình hoàn chỉnh trên dữ liệu thử, không tốn vật tư. `sleep:0` đặt mệt mỏi của người đầu thành 98 và chạy mô phỏng bình thường tối đa 60 bước đến khi người đó ngủ. Trong lúc này mọi người vẫn làm việc và tiêu dùng bình thường. Chưa có công cụ tương tự trên production.
+Mỗi lệnh chỉ ghi một lần khi toàn bộ bước hợp lệ và bản lưu đọc lại được. Cần hoàn tất các lệnh xây và sản xuất trước. `floor:x:z` ghép sàn, `move:x:z:x2:z2` dời bàn hoặc bếp trống, `tent:x:z:x` và `tent:x:z:z` đặt lều có cửa theo trục X và Z. CLI gọi luật kiểm tra vị trí của game rồi cấp ngay công trình hoàn chỉnh trên dữ liệu thử, không tốn vật tư. `sleep:0` đặt mệt mỏi của người đầu thành 98 và chạy mô phỏng bình thường tối đa 60 bước đến khi người đó thực sự vào lều. Nếu chỉ ngủ trên sàn thì không ghi thay đổi. Trong lúc này mọi người vẫn làm việc và tiêu dùng bình thường. Chưa có công cụ tương tự trên production.
 
 ## Tăng tốc tạm thời
 

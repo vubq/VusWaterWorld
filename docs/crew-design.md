@@ -8,11 +8,11 @@
 
 ## Chỗ ở và ca nghỉ · DEV 28.12.2026
 
-[Thử bố trí và tính vật tư trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). [Phân chỗ](../crates/simulation/src/housing.rs) giữ nhà cũ trước, sau đó điền chỗ trống theo thứ tự cư dân và nhà. Mỗi người sống dùng một chỗ dù khác ca, ra biển hoặc đi làm. Chỉ lều hoàn chỉnh đang sử dụng mới cấp hai chỗ. Số chỗ trống tối thiểu bằng 0.
+[Thử bố trí trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). [Rust](../crates/simulation/src/housing.rs) tính hai chỗ ở cho mỗi lều đã hoàn thành và dùng được. `can_add_residents(n)` kiểm tra đủ sức chứa cho số người sống cộng n người mới, kể cả trẻ sơ sinh. Cần kiểm tra lại trong cùng thao tác ghi khi phát triển nhận người và sinh sản.
 
 - [Nhu cầu](../crates/simulation/src/wellbeing.rs) tách nghỉ ngắn khỏi ngủ. Giao hàng rồi đến một trong hai cửa thông với kho. Khi ngủ trong lều, cứ mười bước giảm thêm một điểm mệt. Phần lẻ thuộc từng người, giữ qua tải lại. Người thiếu chỗ vẫn ngủ gần kho như cũ.
-- Dời lều giữ danh sách người, tạm nghỉ trên sàn. Tháo xong mới chia lại chỗ còn trống. Không xóa người nếu thiếu nhà. Hủy sửa trả lều cũ.
-- Dự kiến nhà gỗ hai chỗ và giường tầng bốn chỗ. Chưa làm ghim người, cứu hộ, suất đặt trước, tuổi và sinh sản. Chưa tăng số người của dữ liệu.
+- Lều dùng chung. Tìm đường ngắn tới cửa còn chỗ, kiểm tra lại lúc đến. Người đi làm, đang tới cửa hay vừa thức dậy đều để trống giường. Dời hoặc tháo lều đánh thức người bên trong, tạm trừ sức chứa. Hủy sửa trả lại lều trống. Thiếu nhà vẫn giữ người.
+- Dự kiến nhà gỗ hai chỗ và giường tầng bốn chỗ. Chưa làm cứu hộ, suất đặt trước, tuổi và sinh sản. Chưa tăng số người của dữ liệu.
 
 ## Nguyên tắc xuyên suốt · Sinh tồn tự do trong một thế giới liên tục
 

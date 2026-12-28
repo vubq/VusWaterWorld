@@ -199,7 +199,7 @@ function facilities(id: number) {
           ? '<p>Tính cả ép và uốn tại bàn có sẵn, nồi cần tổng cộng 3 ván, 2 dây, 4 can và 56 công. Chưa tính nhiên liệu vận hành.</p>'
           : '') +
         (b.id === 11
-          ? '<h4>Hai chỗ ở</h4><p>Xây xong mới nhận người. NPC đi vào cửa rồi khuất sau rèm. Ngủ trong lều giảm mệt nhanh hơn 10%. Chạm lều để xem chân dung và dấu trăng. Dời lều giữ người, tháo xong chia lại chỗ. Ai thiếu chỗ vẫn ngủ gần kho.</p>' +
+          ? '<h4>Hai chỗ ở</h4><p>Xây xong tăng sức chứa thêm hai. NPC tự chọn lều có chỗ, vào ngủ mới hiện chân dung và dấu trăng. Khi thức dậy, ô đó trống ngay. Ngủ trong lều giảm mệt nhanh hơn 10%. Đang dời hay tháo lều thì ngừng cấp chỗ. Khi hết chỗ có thể ngủ gần kho.</p>' +
             link('phat-trien/ke-hoach/quy-mo', 'Sơ đồ và nâng cấp dự kiến')
           : '') +
         (b.id === 10
@@ -303,7 +303,7 @@ function team() {
     ) +
     card(
       'Nhu cầu và sức khỏe',
-      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Mỗi lều đôi có hai chỗ. Người ngủ trong lều giảm mệt nhanh hơn 10%, người thiếu chỗ ngủ gần kho. Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
+      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Nút Thành viên ghi dân số trên tổng sức chứa, từ 3/0 khi chưa có nhà đến 3/4 khi có hai lều đôi. Mỗi lều có hai chỗ ngủ dùng chung. Người ngủ trong lều giảm mệt nhanh hơn 10%, người thiếu chỗ ngủ gần kho. Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
     ) +
     card(
       'Hành trang',
@@ -467,7 +467,7 @@ function future() {
     '<div class="loggrid">' +
     card(
       'Chỗ ở và dân số',
-      '<p>Khởi đầu với Minh, An và Hải. Đã có lều đôi. Tiếp nhận cư dân mới theo sức chứa đang chờ duyệt. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là nhà đầu tiên. Ca trực thay đổi giờ nghỉ, mỗi cư dân vẫn chỉ có một chỗ. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
+      '<p>Khởi đầu với Minh, An và Hải. Đã có lều đôi. Đã chốt phải còn đủ chỗ cho người mới, kể cả trẻ sơ sinh. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Lều đôi là nhà đầu tiên. Đổi ca giúp nhiều người thay nhau dùng lều, sức chứa vẫn giữ nguyên. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
         link('phat-trien/ke-hoach/quy-mo', 'Thử bố trí nhà') +
         link('cong-trinh/dwelling', 'Nhà ở') +
         link('gameplay/du-tru', 'Thử thay dân số'),

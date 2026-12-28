@@ -106,7 +106,10 @@ async fn run(db: &PgPool, id: i64, args: &[&str]) -> Result<(), Error> {
                 state.game.buildings, state.game.turned
             );
             for p in &state.game.people {
-                println!("Person {} home={:?} resting={}", p.id, p.home, p.resting);
+                println!(
+                    "Person {} sleeping_in={:?} resting={}",
+                    p.id, p.sleeping_in, p.resting
+                );
             }
         }
         ["stage", steps @ ..] => stage::stage(&mut state.game, steps)?,

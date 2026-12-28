@@ -569,12 +569,12 @@ def check_deck(browser, url):
             const pos=far?[0,2]:[0,-1]
             if(turned)pos.reverse()
             const person={health:100,working:false,swimming:false,packages:0,target:null,
-                returning:false,cargo:[],pos,water:[0,0],resting:false,home:[0,0]}
+                returning:false,cargo:[],pos,water:[0,0],resting:false,sleeping_in:[0,0]}
             const game={people:[person],ticks:1,sites:[],buildings:[[11,0,0]],turned:turned?[[0,0]]:[],objects:[]}
             let t=0
             const frame=(speed=1)=>rig.animate(t+=1/60,speed,new Float32Array(4),1)
             rig.sync(structuredClone(game),true); frame()
-            if(!root.visible)throw Error('reserved resident hidden while awake')
+            if(!root.visible)throw Error('awake character hidden at door')
             game.ticks++; person.resting=true; rig.sync(structuredClone(game),false)
             for(let i=0;i<20;i++)frame()
             if(!root.visible)throw Error('hidden before reaching door')
@@ -589,7 +589,7 @@ def check_deck(browser, url):
             game.sites=[{kind:11,x:0,z:0,change:{from:[0,0]}}]
             rig.sync(structuredClone(game),false);frame()
             if(!root.visible)throw Error('resident stranded inside during refit')
-            game.ticks++; person.home=undefined
+            game.ticks++; person.sleeping_in=undefined
             rig.sync(structuredClone(game),true);frame()
             if(!root.visible)throw Error('temporary deck sleep hidden')
         }

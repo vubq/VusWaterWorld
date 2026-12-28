@@ -250,11 +250,6 @@ impl Game {
     pub(crate) fn cancel_build(&mut self, x: i16, z: i16) -> Result<(), &'static str> {
         let index = self.site_index(x, z)?;
         let site = self.sites.remove(index);
-        if site.kind == crate::catalog::TENT
-            && let Some(change) = site.change
-        {
-            self.wake_household(change.from);
-        }
         if let Some(i) = site.worker {
             self.people[i].working = false;
         }

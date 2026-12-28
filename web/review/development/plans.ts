@@ -230,7 +230,7 @@ export const plans: Plan[] = [
     text: [
       [
         'Phạm vi đã chốt',
-        'Chỉ nhà ở có chỗ ngủ cố định. Lều đôi là mẫu nhà đầu tiên trên DEV. Số giường quyết định chỗ ở. Một tầng trống không tự tăng dân số. Giường tầng là đồ trong nhà. Cấp vật liệu quyết định chất lượng từng ô sàn, còn tầng là vị trí theo chiều cao.',
+        'Chỉ nhà ở cấp sức chứa dân cư. Lều đôi là mẫu nhà đầu tiên trên DEV. Số giường quyết định chỗ ở. Một tầng trống không tự tăng dân số. Giường tầng là đồ trong nhà. Cấp vật liệu quyết định chất lượng từng ô sàn, còn tầng là vị trí theo chiều cao.',
       ],
       [
         'Vì sao cần thay giới hạn',
@@ -335,23 +335,23 @@ export const plans: Plan[] = [
     text: [
       [
         'Trên bè hiện tại',
-        'Khi chưa dựng lều, cả ba ngủ gần kho, không phạt thêm, không cộng ba suất vào sức chứa. Một lều còn một người nằm sàn. Hai lều đủ ba người và còn một chỗ. Ba lều còn ba chỗ. Xây nhà không tự sinh dân.',
+        'Nút Thành viên ghi số người còn sống trên bè chia cho tổng sức chứa. Ba người khởi đầu thấy 3/0. Xây xong một lều thành 3/2, hai lều thành 3/4. Khi cả ba đi làm, hai lều đều trống và chỉ số vẫn là 3/4. Có thể nhận thêm tối đa một người khi mở tính năng tăng dân.',
       ],
       [
-        'Mỗi người giữ một chỗ',
-        'Một người đi làm, đi biển hoặc trực đêm vẫn có chỗ khi về. Hai người đổi ca không biến một giường thành hai suất cư trú. Khi xét nhận người, lấy số chỗ ở dùng được trừ cư dân và các suất đã giữ cho người sắp đến. Chỉ nhận khi còn đủ, kiểm tra và giữ chỗ cùng lúc. Trẻ em cũng cần một chỗ khi hệ tuổi được duyệt.',
+        'Dân số và chỗ ngủ dùng chung',
+        'Chủ game chốt ngày 28/12. Bỏ gán lều cố định vì người làm việc ngoài bè vẫn tính vào dân số nhưng không chiếm giường. Tách chỉ số dân số, kiểm tra lúc vào và rời lều, thử tranh chỗ cuối và tải lại dữ liệu cũ. Khi có nhận người hay sinh con, phải đủ sức chứa cho cả số người tăng thêm.',
       ],
       [
         'Nghỉ và ngủ',
-        'NPC tự nhận và giữ chỗ khi đi làm. Tới giờ ngủ, giao hết hàng rồi đi tới một trong hai đầu lều. Nhân vật khuất sau rèm, hiện lại ở cửa khi ra ngoài. Chạm lều xem hai chân dung, dấu trăng và tổng số chỗ của bè. Chạm chân dung để xem nhân vật, nút lùi trả về lều. Chưa có ghim chỗ thủ công.',
+        'Khi mệt hoặc hết ca, NPC giao hết hàng rồi tìm lối ngắn tới lều còn trống. Chỉ khi vào mới chiếm chỗ và khuất sau rèm. Nếu có người vào trước, NPC tìm lều khác hoặc ngủ gần kho. Người thức dậy trả chỗ ngay. Chạm lều xem số đang ngủ và chân dung của họ. Chạm chân dung để xem nhân vật rồi quay lại bằng nút lùi.',
       ],
       [
         'Đặt lều và giữ lối đi',
-        'Xây dựng → Kết cấu → Lều đôi → Đặt xây. Xoay 90° để đổi hướng hai cửa. Chừa một ô đi được ở ít nhất một đầu. Khi có lều, các ô đi bộ phải nối liền và có đường đến kho cùng các trạm. Bè cũ đã kín lối có thể cần nới sàn hoặc dời trạm trước. Lều đang dời giữ cư dân, tạm dừng cấp chỗ. Tháo xong, ai mất chỗ sẽ nhận chỗ trống theo thứ tự cư dân hoặc ngủ cạnh kho.',
+        'Xây dựng → Kết cấu → Lều đôi → Đặt xây. Xoay 90° để đổi hướng hai cửa. Chừa một ô đi được ở ít nhất một đầu. Các ô đi bộ phải nối liền và có đường đến kho cùng các trạm. Bè cũ đã kín lối có thể cần nới sàn hoặc dời trạm trước.',
       ],
       [
         'Quyết định thiết kế',
-        'Hai cửa đối diện giúp lều sát mạn vẫn có lối vào. Sạp thấp, mái vải buồm viền nâu đỏ và dây thừng phân biệt lều với kho lợp ván. Ẩn người ở ngưỡng cửa thay cho dựng cảnh trong nhà. Chỉ giữ liên kết nơi ở và phần lẻ hồi mệt, không lưu bản sao danh sách cư dân ở lều.',
+        'Hai cửa đối diện giúp lều sát mạn vẫn có lối vào. Sạp thấp, mái vải buồm viền nâu đỏ và dây thừng phân biệt lều với kho lợp ván. Chỉ lưu vị trí lều trong lúc ngủ và phần lẻ hồi mệt. Đọc dữ liệu cũ sẽ bỏ phân nhà của người đang ở ngoài.',
       ],
       [
         'Lều đôi · 2×2',
@@ -383,11 +383,11 @@ export const plans: Plan[] = [
       ],
       [
         'Dời nhà trên DEV và dự kiến xử lý sự cố',
-        'Nhà chưa xong không cấp chỗ. Cải tạo giữ suất cũ đến khi bàn giao nếu nhà còn an toàn. Khi dời nhà, giữ danh sách cư dân và cho ngủ tạm. Nếu cửa bị chặn hay nhà hỏng, chuyển người sang chỗ trống rồi mới cho ngủ gần kho. Sáu người mất một lều còn bốn chỗ thì hai người ngủ tạm. Không mất dân, ngừng nhận thêm cho đến khi còn chỗ trống. Báo hậu quả trước khi tháo nhà.',
+        'Lều chưa xây xong, đang chuyển hoặc đang tháo không cấp chỗ. Người trong lều ra ngoài và có thể tìm chỗ khác. Hoàn tất di chuyển hoặc hủy sửa sẽ khôi phục sức chứa. Dù thiếu nhà vẫn giữ nguyên dân số. Dự kiến áp dụng cùng quy tắc cho nhà bị hỏng.',
       ],
       [
         'Khi cứu người hoặc có em bé',
-        'Đề nghị cho cứu khẩn cấp khi đầy nhà. Người được cứu là khách cần ăn uống, chưa nhận việc thường xuyên. Chỉ cho gia nhập khi có chỗ. Để riêng luật khách, giới hạn cứu hộ, tuổi và sinh sản. Nếu duyệt sinh sản, giữ trước một suất cho em bé, không hủy khi nhà hỏng. Lúc sinh chuyển suất giữ sang cư dân đúng một lần.',
+        'Điều kiện đã chốt cho cả hai nguồn tăng dân là số người hiện có cộng số người sắp thêm không vượt sức chứa. Lều vắng ban ngày không tạo thêm suất. Khi phát triển hai hệ này, cần tính cả các suất chờ trong cùng lần kiểm tra để tránh vượt giới hạn. Luật cứu hộ, tuổi và sinh sản sẽ thiết kế riêng.',
       ],
       [
         'Thử cân bằng',
@@ -395,11 +395,11 @@ export const plans: Plan[] = [
       ],
       [
         'Thứ tự triển khai và phần để sau',
-        'Chủ game chốt lều đôi, ngủ tạm gần kho và ẩn người khi đã vào lều. Làm thi công và lối đi trước, sau đó phân chỗ, hiển thị người trong lều và kiểm tra lưu lại. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt nâng cấp, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
+        'Đã chốt lều dùng chung, ngủ tạm gần kho và ẩn người khi đã vào lều. Tách sức chứa ở máy chủ trước, đồng bộ HUD và kiểm tra dữ liệu cũ. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Chưa chốt nâng cấp, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
       ],
     ],
     check:
-      'Đã thử ba cư dân, tải lại khi xây dở và đang ngủ, chặn cửa, dời và tháo lều. Sau 10 bước ngủ, người ở lều giảm 11 điểm mệt, người ngủ tạm giảm 10. Đã kiểm tra ảnh, chân dung và nút lùi trên máy tính, màn dọc và ngang giả lập. Cần thử thiết bị thật và đo lại khi tăng dân số.',
+      'Đã kiểm tra 3/0, 3/2, 3/4, lều trống, tranh chỗ cuối, trả chỗ khi dậy, đọc dữ liệu cũ, tải lại khi xây dở và đang ngủ, chặn cửa, dời và tháo lều. Sau 10 bước ngủ, người ở lều giảm 11 điểm mệt, người ngủ tạm giảm 10. Đã kiểm tra ảnh, chân dung và nút lùi trên máy tính, màn dọc và ngang giả lập. Cần thử thiết bị thật và đo lại khi tăng dân số.',
     links: [
       ['gameplay/tram/11', 'Lều đôi trên DEV'],
       ['cong-trinh/dwelling', 'Chi phí nhà ở'],

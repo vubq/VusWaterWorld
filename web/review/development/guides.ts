@@ -141,7 +141,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hồi sức',
-        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Một lều có hai chỗ cố định. Chỉ tăng 10% khi đã tới cửa và ngủ trong lều. Giữ chỗ khi đổi ca. Dùng cùng điều kiện cho ẩn người, bỏ bóng và dấu trăng trên thẻ cư dân. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
+        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Lều cấp hai chỗ ở dùng chung. Chỉ ghi người đã vào ngủ và tăng tốc độ giảm mệt 10% cho họ. Nút Thành viên luôn đếm người sống trên tổng sức chứa. Dùng cùng điều kiện cho ẩn người, bỏ bóng và dấu trăng trên thẻ cư dân. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
       ],
       [
         'Tay nghề',

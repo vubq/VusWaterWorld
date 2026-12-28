@@ -60,7 +60,7 @@ python3 -m venv "$venv"
 
 ### Thử nhà ở
 
-Sau `npm run build`, chạy `python tests/smoke_local.py --housing` trên PostgreSQL tạm. Kiểm tra đặt lều từ Kết cấu, giữ vật tư khi mới đặt, tải lại lúc xây dở, ngủ, mở chân dung, quay lại lều trên PC và hai hướng điện thoại. `tests/models.py` kiểm tra qua cửa hai hướng, tạm dừng và tải lại. Kiểm thử Rust trong `housing.rs` đo hồi mệt, bảo vệ lối đi, dời và tháo nhà.
+Sau `npm run build`, chạy `python tests/smoke_local.py --housing` trên PostgreSQL tạm. Kiểm tra đặt lều từ Kết cấu, giữ vật tư khi mới đặt, tải lại lúc xây dở, ngủ, so 3/0, 3/2 và 3/4, kiểm tra ô trống, mở chân dung người ngủ, quay lại lều trên PC và hai hướng điện thoại. `tests/models.py` kiểm tra qua cửa hai hướng, tạm dừng và tải lại. Kiểm thử Rust trong `housing.rs` đo hồi mệt, bảo vệ lối đi, dời và tháo nhà.
 
 ### Kiểm tra HUD và thao tác
 

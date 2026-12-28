@@ -1,5 +1,5 @@
 import { buildGroups, inGroup } from '../../game/buildCatalog'
-import { doorway } from '../../game/housing'
+import { doorway, sleepingAt, tentKind } from '../../game/housing'
 import { stationInput } from './production'
 import { orderInput } from './orderWindow'
 import { items } from '../../game/inventory'
@@ -181,6 +181,14 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     h.preview(kind, turned, moving)
     changed()
   }
+  function leftTent(id: number) {
+    return (
+      s.panel === 'station' &&
+      s.station?.kind === tentKind &&
+      !sleepingAt(s.g, s.g.people[id], s.station.x, s.station.z)
+    )
+  }
+
   function action(key: string) {
     if (key === 'rotate-build') {
       s.turned = !s.turned
@@ -266,7 +274,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
         if (s.focus) s.focus = 'restart'
       } else {
         show(s.characterBack)
-        if (s.characterBack && s.focus) s.focus = 'person' + s.person
+        if (s.characterBack && s.focus && !leftTent(s.person)) s.focus = 'person' + s.person
       }
       return
     }
@@ -529,6 +537,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     }
     if (s.panel === 'station' && s.station) {
       const station = s.station
+      if (/^person\d+$/.test(s.focus) && leftTent(Number(s.focus.slice(6)))) s.focus = 'close'
       const here = (o: { x: number; z: number }) => o.x === station.x && o.z === station.z
       if (!next.buildings.some(([k, x, z]) => station.kind === k && here({ x, z }))) show('')
       else if (prior.production.some(here) && !next.production.some(here)) {

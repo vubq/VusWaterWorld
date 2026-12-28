@@ -7,18 +7,22 @@ export function unavailable(g: Game, x: number, z: number) {
   return g.sites.some((s) => s.kind === tentKind && s.change?.from[0] === x && s.change.from[1] === z)
 }
 
-// The server parks sleepers on the approach cell. A resident asleep on deck
-// during a refit must remain visible even if the household still owns the tent.
+// Only hide a sleeper at the entrance recorded by the simulation.
 export function doorway(g: Game, p: Person) {
-  if (!p.home || !p.resting || !p.health || p.swimming || p.returning) return
-  const [x, z] = p.home
-  if (unavailable(g, x, z)) return
+  if (!p.sleeping_in || !p.resting || !p.health || p.swimming || p.returning) return
+  const [x, z] = p.sleeping_in
+  if (unavailable(g, x, z) || !g.buildings.some(([k, u, v]) => k === tentKind && x === u && z === v))
+    return
   const turned = hasCell(g.turned, x, z)
   const offset = turned ? p.pos[0] - x : p.pos[1] - z
   const across = turned ? p.pos[1] - z : p.pos[0] - x
   if ((offset !== -1 && offset !== 2) || (across !== 0 && across !== 1)) return
   const side = offset === -1 ? -0.5 : 0.5
   return { x: x + 0.5 + (turned ? side : 0), z: z + 0.5 + (turned ? 0 : side) }
+}
+
+export function sleepingAt(g: Game, p: Person, x: number, z: number) {
+  return p?.sleeping_in?.[0] === x && p.sleeping_in[1] === z && !!doorway(g, p)
 }
 
 export function housing(g: Game) {

@@ -28,19 +28,22 @@ pub fn stage(game: &mut Game, steps: &[&str]) -> Result<(), Error> {
             }
             ["sleep", id] => {
                 let i = id.parse::<usize>()?;
+                if game.housing_capacity() == 0 {
+                    return Err("No usable tent".into());
+                }
                 let p = game.people.get_mut(i).ok_or("Invalid person")?;
-                if p.home.is_none() || p.health == 0 {
-                    return Err("No assigned home".into());
+                if p.health == 0 {
+                    return Err("Person is not alive".into());
                 }
                 p.fatigue = 98;
                 for _ in 0..60 {
                     game.apply(Action::Tick { steps: 1 }, &rules)?;
-                    if game.people[i].resting {
+                    if game.people[i].sleeping_in.is_some() {
                         break;
                     }
                 }
-                if !game.people[i].resting {
-                    return Err("Resident did not reach home".into());
+                if game.people[i].sleeping_in.is_none() {
+                    return Err("Person did not enter a tent".into());
                 }
                 continue;
             }
@@ -76,7 +79,7 @@ mod tests {
         let mut g = Game::default();
         stage(&mut g, &["tent:1:-2:z", "sleep:0"]).unwrap();
         assert!(g.people[0].resting);
-        assert_eq!(g.people[0].home, Some((1, -2)));
+        assert_eq!(g.people[0].sleeping_in, Some((1, -2)));
         assert!(stage(&mut g, &["tent:1:-2:z"]).is_err());
     }
 }

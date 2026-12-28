@@ -40,7 +40,7 @@ export function refitWindow(f: PaperFrame, safe: Rect, layer: RefitWindow) {
   const sub =
     kind === 11
       ? mode === 'move'
-        ? 'Tạm nghỉ ngoài lều'
+        ? 'Tạm giảm 2 chỗ ở'
         : 'Mất 2 chỗ ở'
       : mode === 'move'
         ? 'Tháo · chuyển · lắp lại'

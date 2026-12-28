@@ -747,24 +747,36 @@ test('extended coordinates preserve cargo ids and protect an inlet from being en
   assert.equal(field.data[Math.floor((n * 44) / 48) * n + Math.floor((n * 4) / 48)], 4)
 })
 
-import { doorway, housing } from '../web/src/game/housing.ts'
-test('tent keeps a door open and two permanent beds across shifts', () => {
+import { doorway, housing, sleepingAt } from '../web/src/game/housing.ts'
+test('tent keeps a door open and counts population separately from sleep', () => {
   const b = [[4, -1, -1]]
   const offered = (cells) => cells.some(([x, z]) => x === 1 && z === -2)
   assert.ok(offered(availableCells(b, 11)))
   assert.ok(!offered(availableCells([...b, [5, 1, 0]], 11)))
   const g = {
     buildings: b,
-    people: [{ health: 100, home: [1, -2], pos: [1, 0], resting: true }, { health: 90 }, { health: 80 }],
+    people: [
+      { health: 100, sleeping_in: [1, -2], pos: [1, 0], resting: true },
+      { health: 90 },
+      { health: 80 },
+    ],
     sites: [],
     turned: [],
   }
   assert.equal(housing(g).capacity, 0)
+  assert.equal(doorway(g, g.people[0]), undefined)
   b.push([11, 1, -2])
   assert.deepEqual(housing(g), { capacity: 2, residents: 3, free: 0 })
   assert.deepEqual(doorway(g, g.people[0]), { x: 1.5, z: -1 })
   b.push([11, -2, 1])
   assert.equal(housing(g).free, 1)
+  assert.ok(sleepingAt(g, g.people[0], 1, -2))
+  assert.ok(!sleepingAt(g, g.people[0], -2, 1))
+  g.people[0].resting = false
+  assert.ok(!sleepingAt(g, g.people[0], 1, -2))
+  assert.equal(doorway(g, g.people[0]), undefined)
+  assert.deepEqual(housing(g), { capacity: 4, residents: 3, free: 1 })
+  g.people[0].resting = true
   g.sites.push({ kind: 11, change: { from: [1, -2] } })
   assert.equal(housing(g).capacity, 2)
   assert.equal(doorway(g, g.people[0]), undefined)

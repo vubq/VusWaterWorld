@@ -27,6 +27,7 @@ def exercise(d):
         p["priorities"][0] = 0
     g["extra"][4] = 4
     seed(d, g)
+    assert "3/0" in d.hit("team")[0]["label"]
     d.key("build")
     d.key("filter-structure")
     d.key("plan11")
@@ -39,7 +40,7 @@ def exercise(d):
     d.viewport_tap(*projected_cell(d, 1.5, -1.5))
     d.wait("s.g.sites[0]?.kind===11 && s.g.sites[0].x===1 && s.g.sites[0].z===-2")
     game = d.snapshot()["game"]
-    assert all(not p.get("home") for p in game["people"])
+    assert all(not p.get("sleeping_in") for p in game["people"])
     assert game["stock"][:2] == g["stock"][:2] and game["extra"][4] == 4
     if not d.t:
         d.key("speed3")
@@ -61,10 +62,18 @@ def exercise(d):
         d.wait("s.g.buildings.some(b=>b[0]===11)",timeout=35000)
         d.pause()
         game = d.snapshot()["game"]
-        assert sum(bool(p.get("home")) for p in game["people"]) == 2
+        assert all(not p.get("sleeping_in") for p in game["people"])
     else:
         game["sites"] = []
         game["buildings"].append([11,1,-2])
+    seed(d,game)
+    assert "3/2" in d.hit("team")[0]["label"]
+    d.viewport_tap(*projected_cell(d,1.5,-1.5))
+    d.wait("s.panel==='station' && s.page.title==='Lều đôi'")
+    d.p.wait_for_timeout(300)
+    assert not any(h["key"].startswith("person") for h in d.hud()["hits"])
+    d.screen("tent-empty")
+    d.close()
     for p in game["people"]:
         p.update(shift=2, fatigue=70)
     seed(d,game)
@@ -82,10 +91,34 @@ def exercise(d):
     d.p.wait_for_timeout(300)
     d.screen("tent")
     assert len([h for h in d.hud()["hits"] if "Đang ngủ" in h.get("label","")])==2
-    d.key("person0")
+    sleeping = [p["id"] for p in d.snapshot()["game"]["people"] if p.get("sleeping_in")]
+    assert len(sleeping)==2
+    d.key("person"+str(sleeping[0]))
     d.wait("s.panel==='character'")
     d.key("back")
     d.wait("s.panel==='station'")
+    d.close()
+    game = d.snapshot()["game"]
+    game["buildings"].append([11,-2,-2])
+    for p in game["people"]:
+        p.update(shift=0,fatigue=16)
+    seed(d,game)
+    d.viewport_tap(*projected_cell(d,1.5,-1.5))
+    d.wait("s.panel==='station'")
+    d.key("person"+str(sleeping[0]))
+    d.wait("s.panel==='character'")
+    d.key("speed3")
+    d.wait("s.g.people.every(p=>!p.resting && !p.sleeping_in)",timeout=16000)
+    d.pause()
+    d.key("back")
+    d.wait("s.panel==='station'")
+    assert not any(h["key"].startswith("person") for h in d.hud()["hits"])
+    d.close()
+    assert "3/4" in d.hit("team")[0]["label"]
+    d.screen("population")
+    d.key("team")
+    d.p.wait_for_timeout(300)
+    d.screen("team-population")
     d.close()
     d.finish()
 

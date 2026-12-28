@@ -330,11 +330,11 @@ export const roadmap: Milestone[] = [
     text: [
       [
         'Thử nơi ở với ba người trước',
-        'Lều đôi đã có trên DEV. Mỗi người giữ một chỗ kể cả khi đi làm. Người thiếu chỗ ngủ tạm gần kho. Nhà gỗ và giường tầng còn là đề xuất.',
+        'Lều đôi đã có trên DEV. Giường dùng chung, chỉ ghi người đã vào ngủ. Cần đủ sức chứa cho tổng dân số sau khi nhận người hoặc sinh con. Nhà gỗ và giường tầng còn là đề xuất.',
       ],
       [
         'Nhiều hơn ba người',
-        'Dự kiến gặp người cần cứu với hồ sơ ngẫu nhiên. Cần chốt điều kiện tiếp nhận, chỗ ngủ, mất chỗ sau sự cố và cách chăm sóc người phụ thuộc.',
+        'Dự kiến gặp người cần cứu với hồ sơ ngẫu nhiên. Cần chốt quy trình cứu hộ, mất chỗ sau sự cố và cách chăm sóc người phụ thuộc.',
       ],
       [
         'Vòng đời',

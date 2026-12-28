@@ -139,7 +139,7 @@ impl Game {
                 self.handle_death(i)
             }
         }
-        self.assign_homes();
+        self.clear_invalid_sleepers();
         if t == 320 {
             self.record(
                 "Nửa đêm. La bàn quay không ngừng. Dưới đáy biển có ánh đèn của một thành phố lạ.",

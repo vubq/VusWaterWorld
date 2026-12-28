@@ -1,3 +1,4 @@
+import { housing } from '../../game/housing'
 import type { PaperFrame } from './paperFrame'
 import type { Rect } from './types'
 import { crew } from '../../game/catalog'
@@ -198,6 +199,7 @@ export function character(f: PaperFrame, safe: Rect) {
   f.hit('', team ? 'Thành viên' : crew[s.person], x, y, w, h, false, 'shield')
   const frame = new Panel(f, { x, y, w, h })
   const job = s.setup.professions.find((t) => t.id === p.job)!
+  const population = team ? housing(s.g) : null
   frame.paint((c) => {
     woodFrame(c, 1, 1, w - 2, h - 3, 15, paper)
     enamel(c, 5, 5, w - 10, head - 5, 10)
@@ -231,13 +233,14 @@ export function character(f: PaperFrame, safe: Rect) {
     } else
       text(
         c,
-        s.g.people.filter((t) => t.health).length + ' / ' + s.g.people.length,
+        (w < 320 ? '' : 'Dân số  ') + population!.residents + '/' + population!.capacity,
         w - 65,
         cy + 1,
         17,
         '#ffe7a5',
         true,
         'right',
+        Math.max(44, w - 234),
       )
   })
   frame.button('close', 'Đóng', w - 51, 4, 44, 44, (c) => {
@@ -257,6 +260,7 @@ export function character(f: PaperFrame, safe: Rect) {
       text(c, 'Tải lại', 40, 22, 15, ink, true, 'center')
     })
   frame.finish('sheet', [
+    population,
     retry,
     compactNotice ? s.notice : '',
     team,

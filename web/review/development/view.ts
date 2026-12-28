@@ -34,8 +34,8 @@ function comparison(id: string) {
   switch (id) {
     case 'quy-mo':
       return (
-        shot('tent-129', 'Chạm lều · Hai người ngủ trong lều, một người ngủ tạm') +
-        shot('tent-plan-129', 'Xây dựng · Kết cấu · Lều đôi')
+        shot('tent-empty-130', 'Cả nhóm đang làm việc · Hai chỗ ngủ đều trống') +
+        shot('tent-130', 'Hai người vào ngủ · Dân số vẫn là 3/2')
       )
     case 'chat-lieu-be':
       return (

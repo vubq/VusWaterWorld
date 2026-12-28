@@ -3,11 +3,11 @@
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
 - **Cập nhật lần cuối**: 2026-12-28 13:51 (+07)
-- **Trạng thái công việc**: `done` · Phiên 129 đã đưa lều đôi lên DEV và chuẩn bị dữ liệu thử có hai lều.
+- **Trạng thái công việc**: `in_progress` · Phiên 130 đã kiểm tra lều, Info và hồi quy HUD. Chờ phát hành DEV.
 - **Nhánh & Commit**: `dev` · game và Info DEV `aec645c` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-135057` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-28-129-housing.md](sessions/2026-12-28-129-housing.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-28-130-occupancy.md](sessions/2026-12-28-130-occupancy.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
@@ -16,7 +16,7 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
-- **[Lều đôi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) (phiên 129)** · ID 11, 2×2, 2 chỗ, 4 ván + 2 dây + 2 vải buồm, 24 công. Giảm mệt nhanh hơn 10% khi đã vào lều. Hai đầu có cửa, xoay 90°. Chạm xem người đang ngủ. `home` và `sleep_credit` tùy chọn, JSON 11. Thử `python tests/smoke_local.py --housing`.
+- **[Lều đôi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) (phiên 129–130)** · ID 11, 2×2, 2 chỗ, 4 ván + 2 dây + 2 vải buồm, 24 công. Giảm mệt nhanh hơn 10% khi đã vào lều. Hai đầu có cửa, xoay 90°. Chạm chỉ xem người đang ngủ, thức dậy trả chỗ. HUD Thành viên hiện dân số trên sức chứa. `sleeping_in` và `sleep_credit` tùy chọn, JSON 11. Thử `python tests/smoke_local.py --housing`.
 - **[Tay chân B và đầu](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan) (phiên 126–128)** · Đầu 0,70, giữ mặt A. Tay chân liền khối, tiếp giáp cổ tay và mắt cá mềm. Giữ khớp cầm và chuyển trọng số từ mũi về gót rồi lên cẳng chân.
 - **[Mặt 3D A](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat) (phiên 123)** · Mắt bầu dục nhỏ, mày mảnh, nét miệng gọn, không đắp khối mũi và má. Râu Hải ôm hàm không ria. Ảnh 12 biến thể trong Info. Giữ nguyên chân dung SVG.
 - **[Tỷ lệ nhân vật](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ti-le-nhan-vat) (phiên 121)** · So ảnh trước và sau chính diện, góc nghiêng và trên bè. Khớp đầu y = 0,77. Mở chân 0,035 mỗi bên khi đứng. Giữ bước đi và trang phục.
@@ -44,7 +44,7 @@
 ## 4. Việc đang dở & Ràng buộc quan trọng
 - **[Đề xuất 60 FPS](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hieu-nang-60)** · Tạm gác theo yêu cầu chủ game. Mới đo cục bộ. Thử vẽ mặt nước sau bè giúp đạt 60 FPS ở góc chơi 41×41. Bè nhỏ và toàn cảnh cần tối ưu chi phí điểm ảnh. Giữ nét HUD và thử thiết bị thật trước khi chốt.
 - **Tiếp theo** · Đo trên điện thoại thật với nhiều trạm và cư dân trước khi tăng ngân sách. Gác thử 3×3, cầu thang, tải trọng và nhà ở tầng trên thuộc nhánh thiết kế sau. Chưa có tầng trên trong dữ liệu chơi.
-- **Để sau** · Nhà gỗ, giường tầng, ghim chỗ, tuổi, cứu hộ và tăng dân số chưa chốt.
+- **Để sau** · Nhà gỗ, giường tầng, tuổi, cứu hộ và sinh sản chưa triển khai. Đã chốt phải đủ sức chứa cho số dân sau khi tăng, không phụ thuộc số người đang ngủ.
 - **Đang dở**: Chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) và [dự toán Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/go).
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, `<= 4800` đỉnh, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.

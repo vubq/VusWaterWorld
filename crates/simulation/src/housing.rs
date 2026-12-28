@@ -1,5 +1,8 @@
-//! A bed belongs to a resident across shifts. Only finished homes grant beds.
+//! Population capacity is independent of which beds are in use.
 use crate::{Game, catalog::TENT, crew::Cell};
+use std::collections::HashMap;
+
+const BEDS: usize = 2;
 
 pub(crate) fn doors((x, z): Cell, turned: bool) -> [Cell; 4] {
     if turned {
@@ -16,9 +19,10 @@ pub(crate) enum RestPlace {
 }
 
 impl Game {
-    pub(crate) fn wake_household(&mut self, home: Cell) {
+    pub(crate) fn wake_sleepers(&mut self, home: Cell) {
         for p in &mut self.people {
-            if p.home == Some(home) && p.resting {
+            if p.sleeping_in == Some(home) {
+                p.sleeping_in = None;
                 p.resting = false;
                 p.reason = "Đổi chỗ nghỉ".into();
             }
@@ -28,64 +32,89 @@ impl Game {
         self.buildings.iter().any(|b| b.0 == TENT) || self.sites.iter().any(|s| s.kind == TENT)
     }
 
-    pub(crate) fn assign_homes(&mut self) {
-        if !self.has_housing() && self.people.iter().all(|p| p.home.is_none()) {
-            return;
-        }
-        let mut homes: Vec<_> = self
-            .buildings
+    fn open_tents(&self) -> impl Iterator<Item = Cell> + '_ {
+        self.buildings
             .iter()
-            .filter(|b| b.0 == TENT)
-            .map(|&(_, x, z)| ((x, z), 2, self.locked((x, z))))
-            .collect();
-        // Reserve existing places first. During refits keep the household together,
-        // but sleep on deck until the house is handed back.
-        for p in &mut self.people {
-            let Some(home) = p.home else { continue };
-            if let Some((_, free, _)) = homes
-                .iter_mut()
-                .find(|(pos, free, _)| *pos == home && *free > 0 && p.health > 0)
+            .filter_map(|&(k, x, z)| (k == TENT && !self.locked((x, z))).then_some((x, z)))
+    }
+
+    pub fn housing_capacity(&self) -> usize {
+        self.open_tents().count() * BEDS
+    }
+
+    /// Admission limit for future arrivals and births, independent of sleep shifts.
+    pub fn can_add_residents(&self, count: usize) -> bool {
+        let alive = self.people.iter().filter(|p| p.health > 0).count();
+        count > 0 && count <= self.housing_capacity().saturating_sub(alive)
+    }
+
+    // Old saves also contain a home for workers away on shift. Only sleepers
+    // already at a usable entrance can carry occupancy across a reload.
+    pub(crate) fn clear_invalid_sleepers(&mut self) {
+        for i in 0..self.people.len() {
+            let p = &self.people[i];
+            let Some(tent) = p.sleeping_in else { continue };
+            if !p.resting
+                || p.health == 0
+                || p.swimming
+                || p.returning
+                || !self.open_tents().any(|c| c == tent)
+                || !doors(tent, self.turned.contains(&tent)).contains(&p.pos)
+                || !self.floor(p.pos.0, p.pos.1)
+                || self.occupied(p.pos)
+                || self.people[..i]
+                    .iter()
+                    .filter(|q| q.sleeping_in == Some(tent))
+                    .count()
+                    >= BEDS
             {
-                *free -= 1;
-            } else {
-                p.home = None;
-                p.resting = false;
-            }
-        }
-        for p in &mut self.people {
-            if p.health > 0
-                && p.home.is_none()
-                && let Some((pos, free, _)) = homes
-                    .iter_mut()
-                    .find(|(_, free, locked)| *free > 0 && !*locked)
-            {
-                p.home = Some(*pos);
-                p.resting = false;
-                *free -= 1;
+                self.people[i].sleeping_in = None;
             }
         }
     }
 
     pub(crate) fn go_to_bed(&mut self, i: usize) -> RestPlace {
-        if let Some(home) = self.people[i].home.filter(|&c| !self.locked(c)) {
-            let start = self.people[i].pos;
-            let entries = doors(home, self.turned.contains(&home));
-            let clear = |c: Cell| self.floor(c.0, c.1) && !self.occupied(c);
-            if entries.contains(&start) && clear(start) {
-                return RestPlace::Tent;
-            }
-            if let Some(route) = self.route_to(start, |c, _| entries.contains(&c) && clear(c), true)
-                && let Some(&next) = route.get(1)
-            {
-                let p = &mut self.people[i];
-                p.resting = false;
-                p.pos = next;
-                p.reason = "Về lều".into();
-                return RestPlace::OnWay;
+        let p = &self.people[i];
+        if p.resting {
+            return if p.sleeping_in.is_some() {
+                RestPlace::Tent
+            } else {
+                RestPlace::Deck
+            };
+        }
+        let start = p.pos;
+        let mut entries = HashMap::new();
+        for tent in self.open_tents() {
+            let occupied = self
+                .people
+                .iter()
+                .filter(|q| q.resting && q.health > 0 && q.sleeping_in == Some(tent))
+                .count();
+            if occupied < BEDS {
+                for c in doors(tent, self.turned.contains(&tent)) {
+                    entries.entry(c).or_insert(tent);
+                }
             }
         }
-        // Legacy layouts and active refits can leave a worker behind a station.
-        // Keep the reservation but never give a bonus when sleeping on deck.
+        // Recheck the remaining beds on arrival. Walking never reserves a place.
+        if let Some(&tent) = entries.get(&start)
+            && self.floor(start.0, start.1)
+            && !self.occupied(start)
+        {
+            self.people[i].sleeping_in = Some(tent);
+            return RestPlace::Tent;
+        }
+        if !entries.is_empty()
+            && let Some(route) =
+                self.route_to(start, |c, _| entries.contains_key(&c) && c != start, true)
+            && let Some(&next) = route.get(1)
+        {
+            let p = &mut self.people[i];
+            p.pos = next;
+            p.reason = "Tới lều".into();
+            return RestPlace::OnWay;
+        }
+        // Full tents or inaccessible entrances leave the deck as a fallback.
         let (store, area) = self.nearest_store(i);
         if self.walk_area(i, store, area, "Tìm chỗ nghỉ") {
             RestPlace::Deck
@@ -135,16 +164,14 @@ mod tests {
         assert_eq!(g.sites[0].order.total, 24);
         let mut partial = false;
         for _ in 0..150 {
-            assert!(g.people.iter().all(|p| p.home.is_none()));
+            assert!(g.people.iter().all(|p| p.sleeping_in.is_none()));
             step(&mut g);
             let Some(site) = g.sites.first() else { break };
             partial |= (1..8).contains(&site.order.spent.iter().sum::<u16>());
         }
         assert!(partial && g.sites.is_empty());
-        assert_eq!(
-            g.people.iter().filter(|p| p.home == Some((1, -2))).count(),
-            2
-        );
+        assert_eq!(g.housing_capacity(), 2);
+        assert!(g.people.iter().all(|p| p.sleeping_in.is_none()));
         assert_eq!(
             (
                 before[0] - g.stock[0],
@@ -163,11 +190,14 @@ mod tests {
             p.shift = 2;
             p.fatigue = 70;
         }
-        g.assign_homes();
         for _ in 0..8 {
             step(&mut g)
         }
-        for p in &g.people[..2] {
+        assert_eq!(
+            g.people.iter().filter(|p| p.sleeping_in.is_some()).count(),
+            2
+        );
+        for p in g.people.iter().filter(|p| p.sleeping_in.is_some()) {
             assert!(p.resting && doors((1, -2), false).contains(&p.pos));
         }
         let before: Vec<_> = g.people.iter().map(|p| p.fatigue).collect();
@@ -180,14 +210,98 @@ mod tests {
             .zip(before)
             .map(|(p, n)| n - p.fatigue)
             .collect();
-        assert_eq!(deltas, [11, 11, 10]);
-        assert!(g.people[2].home.is_none());
+        for (p, delta) in g.people.iter().zip(deltas) {
+            assert!(p.resting);
+            assert_eq!(delta, if p.sleeping_in.is_some() { 11 } else { 10 });
+        }
     }
     #[test]
-    fn preserve_households_on_move_and_rehouse_on_loss() {
+    fn last_bed_can_change_hands_without_reservations() {
+        let mut g = fixture();
+        assert_eq!(g.housing_capacity(), 0);
+        assert!(!g.can_add_residents(1));
+        g.buildings.push((TENT, 1, -2));
+        g.people[0].pos = (-1, 1);
+        g.people[0].fatigue = 98;
+        step(&mut g);
+        assert_eq!(g.people[0].reason, "Tới lều");
+        assert!(g.people.iter().all(|p| p.sleeping_in.is_none()));
+        for p in &mut g.people[1..] {
+            p.pos = (1, 0);
+            p.fatigue = 98;
+        }
+        step(&mut g);
+        assert!(g.people[1..].iter().all(|p| p.sleeping_in == Some((1, -2))));
+        assert!(g.people[0].sleeping_in.is_none());
+        g.people[1].fatigue = 0;
+        g.people[0].fatigue = 0;
+        step(&mut g);
+        assert!(g.people[1].sleeping_in.is_none());
+        g.people[0].fatigue = 98;
+        for _ in 0..6 {
+            step(&mut g);
+        }
+        assert_eq!(g.people[0].sleeping_in, Some((1, -2)));
+        assert!(!g.can_add_residents(1));
+    }
+
+    #[test]
+    fn first_available_entrance_wins_and_a_full_tent_is_bypassed() {
+        let mut g = fixture();
+        g.buildings.extend([(TENT, -2, -2), (TENT, 1, -2)]);
+        g.people[0].pos = (1, 0);
+        g.people[0].fatigue = 98;
+        step(&mut g);
+        assert_eq!(g.people[0].sleeping_in, Some((1, -2)));
+        g.people[1].pos = (1, 0);
+        g.people[1].fatigue = 98;
+        step(&mut g);
+        g.people[2].pos = (1, 0);
+        g.people[2].fatigue = 98;
+        for _ in 0..12 {
+            step(&mut g);
+        }
+        assert_eq!(g.people[2].sleeping_in, Some((-2, -2)));
+        assert!(g.can_add_residents(1));
+        assert!(!g.can_add_residents(2));
+    }
+
+    #[test]
+    fn legacy_assignments_are_discarded_unless_asleep_inside() {
         let mut g = fixture();
         g.buildings.push((TENT, 1, -2));
-        g.assign_homes();
+        let mut data = serde_json::to_value(&g).unwrap();
+        for (i, p) in data["people"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .enumerate()
+        {
+            p["home"] = serde_json::json!([1, -2]);
+            p["resting"] = serde_json::json!(i != 1);
+            p["pos"] = if i == 2 {
+                serde_json::json!([-1, 1])
+            } else {
+                serde_json::json!([1, 0])
+            };
+        }
+        let mut restored: Game = serde_json::from_value(data).unwrap();
+        restored.upgrade(11).unwrap();
+        assert_eq!(restored.people[0].sleeping_in, Some((1, -2)));
+        assert!(restored.people[1..].iter().all(|p| p.sleeping_in.is_none()));
+        assert!(
+            !serde_json::to_string(&restored)
+                .unwrap()
+                .contains(r#""home""#)
+        );
+    }
+    #[test]
+    fn moving_and_dismantling_release_sleepers_and_change_capacity() {
+        let mut g = fixture();
+        g.buildings.push((TENT, 1, -2));
+        g.people[0].pos = (1, 0);
+        g.people[0].sleeping_in = Some((1, -2));
+        g.people[0].resting = true;
         g.apply(
             Action::Refit {
                 kind: TENT,
@@ -200,16 +314,21 @@ mod tests {
             &RULES,
         )
         .unwrap();
+        assert_eq!(g.housing_capacity(), 0);
+        assert!(!g.people[0].resting);
+        assert!(g.people[0].sleeping_in.is_none());
         for _ in 0..100 {
             step(&mut g);
             if g.sites.is_empty() {
                 break;
             }
         }
-        assert_eq!(g.people[0].home, Some((-2, 1)));
+        assert!(g.buildings.contains(&(TENT, -2, 1)));
+        assert_eq!(g.housing_capacity(), 2);
         g.buildings.push((TENT, 1, -2));
-        g.assign_homes();
-        assert_eq!(g.people[2].home, Some((1, -2)));
+        assert_eq!(g.housing_capacity(), 4);
+        assert!(g.can_add_residents(1));
+        assert!(!g.can_add_residents(2));
         g.apply(
             Action::Refit {
                 kind: TENT,
@@ -228,11 +347,9 @@ mod tests {
                 break;
             }
         }
-        assert_eq!(g.people[2].home, Some((1, -2)));
-        assert_eq!(
-            g.people.iter().filter(|p| p.home == Some((1, -2))).count(),
-            2
-        );
+        assert!(!g.can_add_residents(1));
+        assert_eq!(g.housing_capacity(), 2);
+        assert!(g.people.iter().all(|p| p.sleeping_in.is_none()));
         assert!(g.people.iter().all(|p| p.health > 0));
     }
     #[test]
@@ -242,13 +359,12 @@ mod tests {
         g.people[0].pos = (-1, 1);
         g.people[0].shift = 2;
         g.people[0].fatigue = 80;
-        g.assign_homes();
         for _ in 0..10 {
             step(&mut g);
         }
         assert!(g.people[0].resting);
         assert_eq!(g.people[0].fatigue, 70);
-        assert_eq!(g.people[0].home, Some((1, -2)));
+        assert!(g.people[0].sleeping_in.is_none());
     }
 
     #[test]

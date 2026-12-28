@@ -232,7 +232,7 @@ impl Game {
             return Err("Kho còn lại thiếu chỗ");
         }
         if kind == TENT {
-            self.wake_household(from);
+            self.wake_sleepers(from);
         }
         Ok(())
     }
@@ -376,14 +376,6 @@ impl Game {
             self.record("Đã chuyển vật tư thu hồi vào kho.");
         } else {
             self.buildings.push((kind, dest.0, dest.1));
-            if kind == TENT {
-                for p in &mut self.people {
-                    if p.home == Some(from) {
-                        p.home = Some(dest);
-                        p.resting = false;
-                    }
-                }
-            }
             if done.turned {
                 self.turned.push(dest)
             }

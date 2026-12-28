@@ -48,8 +48,8 @@ pub struct Person {
     pub mood: u16,
     pub shift: u8,
     pub resting: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub home: Option<Cell>,
+    #[serde(alias = "home", skip_serializing_if = "Option::is_none")]
+    pub sleeping_in: Option<Cell>,
     #[serde(skip_serializing_if = "is_zero")]
     pub sleep_credit: u8,
     pub mentor: Option<usize>,
