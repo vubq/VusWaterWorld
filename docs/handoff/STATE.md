@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 10:58 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 125 đã so hai cỡ tay tròn, đang kiểm tra Info.
-- **Nhánh & Commit**: `dev` · game `ec71a12`, Info DEV `7b94783` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-105745` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 11:01 (+07)
+- **Trạng thái công việc**: `done` · Phiên 125 đã đăng ảnh hai cỡ tay tròn trong Info. Game giữ nguyên.
+- **Nhánh & Commit**: `dev` · game `ec71a12`, Info DEV `97e762f` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-110126` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-125-round-hands.md](sessions/2026-12-28-125-round-hands.md) · [Mục lục các phiên](INDEX.md)
 
@@ -39,7 +39,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
-- **[Mẫu tay chân](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan)** · Chờ chọn hướng, nghiêng về A thon khum. Bản dựng thử phiên 124 ở `/tmp/vww124`. Nếu duyệt cần tích hợp cả quần dài, giày dép và kiểm tra chuyển động.
+- **[Mẫu tay chân](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan)** · Chờ chọn tay tròn C (gọn, ưu tiên) hoặc D (đầy hơn), dựng bằng `/tmp/vww125/design.py`. Chân giữ nguyên. Mẫu A, B phiên 124 ở `/tmp/vww124` để đối chiếu riêng.
 - **[Đề xuất 60 FPS](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hieu-nang-60)** · Tạm gác theo yêu cầu chủ game. Mới đo cục bộ. Thử vẽ mặt nước sau bè giúp đạt 60 FPS ở góc chơi 41×41. Bè nhỏ và toàn cảnh cần tối ưu chi phí điểm ảnh. Giữ nét HUD và thử thiết bị thật trước khi chốt.
 - **Tiếp theo** · Đo trên điện thoại thật với nhiều trạm và cư dân trước khi tăng ngân sách. Gác thử 3×3, cầu thang, tải trọng và nhà ở thuộc nhánh thiết kế sau. Chưa có tầng trên trong dữ liệu chơi.
 - **Chờ duyệt [sức chứa và dự toán chỗ ở](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo)** · Lều đôi và nhà gỗ 2 chỗ, giường tầng 4 chỗ. Chỉ nhà ở có chỗ ngủ cố định. Mọi định mức ở đây chỉ thuộc Info. DEV vẫn ba người ngủ gần kho.
