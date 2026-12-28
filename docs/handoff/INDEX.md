@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-128` | `done` | `fc3105c` | Thử đầu 0,70 và so với 0,74 trên ba nhân vật ở Info DEV | [Phiên 128](sessions/2026-12-28-128-head.md) |
 | `2026-12-28-127` | `done` | `ebf7cf4` | Thu đầu 0,76 xuống 0,74 và so ảnh ba nhân vật trên Info DEV | [Phiên 127](sessions/2026-12-28-127-head.md) |
 | `2026-12-28-126` | `done` | `6fbb750` | Áp dụng tay chân B, thu đầu 3,8% và kiểm tra hồ sơ, quần áo, GLB trên DEV | [Phiên 126](sessions/2026-12-28-126-limbs-b.md) |
 | `2026-12-28-125` | `done` | `97e762f` | So hai cỡ bàn tay tròn C và D trên Info DEV, giữ nguyên chân | [Phiên 125](sessions/2026-12-28-125-round-hands.md) |
