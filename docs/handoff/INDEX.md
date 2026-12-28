@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-121` | `done` | `64b3f1c` | Chỉnh đầu, cổ, gối và thế đứng của nhân vật, so ảnh trên Info DEV | [Phiên 121](sessions/2026-12-28-121-stance.md) |
 | `2026-12-28-120` | `done` | `bef489f` | Đo chi phí GPU và Rust, so thứ tự vẽ biển, đề xuất 60 FPS trên Info DEV | [Phiên 120](sessions/2026-12-28-120-fps.md) |
 | `2026-12-28-119` | `done` | `0f64f58` | Mở sàn lên 1.681 ô, dịch camera, đồng bộ đường đi, vật trôi và thử tải DEV | [Phiên 119](sessions/2026-12-28-119-expansion.md) |
 | `2026-12-28-118` | `done` | `6f17d8c` | Bỏ võng rời, lập kế hoạch và dự toán mở rộng bè, gác và nhà ở trên Info DEV | [Phiên 118](sessions/2026-12-28-118-decks.md) |
