@@ -8,6 +8,61 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'cuu-ho-gacha',
+    date: '2026-12-28',
+    status: 'Đã kiểm chứng',
+    tracks: ['dan-cu', 'rpg'],
+    icon: 'team',
+    title: 'Cơ chế gặp và chiêu mộ người trôi dạt (Gacha)',
+    lead: 'Định kỳ theo dòng chảy +X, một hòn đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh chở người sống sót sẽ trôi ngang mạn bè. Người chơi chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thực và chọn Thu nhận (khi đủ chỗ ở) hoặc Bỏ qua.',
+    text: [
+      [
+        'Căn cứ và nguyên tắc',
+        'Giữ bối cảnh Đại Hồng Thủy trên thế giới nước vô tận: không mở khung quay thẻ trừu tượng mà đưa người mới xuất hiện trực tiếp trên mặt biển như vật tư trôi. Giữ luật đã chốt ở phiên 129–131: chỉ được thu nhận khi sức chứa lều đôi đủ cho tổng dân số mới (can_add_residents(1)), không phụ thuộc số người đang ngủ. Không công khai trọng số quay hạng trên HUD người chơi.',
+      ],
+      [
+        'Phương án kênh xuất hiện và đánh đổi',
+        'Phương án A (đã chọn): tách luồng người trôi dạt (castaway) độc lập với 12 ô vật tư (objects[0..12]) và dùng nguồn ngẫu nhiên tách khỏi drift_seed vật tư. Đảm bảo không làm giảm lưu lượng ván/dây/nước hay ảnh hưởng lưới đón vật trôi, đồng thời cho phép tốc độ trôi chậm hơn (~14 cm/bước, kéo dài ~85–110 bước) để người chơi đủ thời gian quan sát và quyết định. Phương án B (loại): dùng chung 1 trong 12 ô vật tư — dễ làm hụt tài nguyên sinh tồn và gây xung đột với ưu tiên bơi vớt/lưới mạn.',
+      ],
+      [
+        'Phương án chi phí thu nhận và đánh đổi',
+        'Phương án A (đã chọn): thu nhận không tốn nguyên liệu triệu hồi, nhưng bắt buộc còn chỗ ở trống (Lều đôi) và người mới vào bè trong tình trạng hơi đói/khát/mệt từ chuyến trôi dạt, lập tức tạo áp lực thật lên nước uống và khẩu phần mỗi ngày. Phương án B (loại): thu phí vật tư cố định — dễ gây kẹt hoặc làm loãng ý nghĩa kinh tế của chỗ ở và dây chuyền bếp nước.',
+      ],
+      [
+        'Ba cụm vật thể trôi 3D trên mặt biển',
+        'Mảnh bè gỗ nhỏ (6 thân gỗ ghép dây gai, cột buồm gãy buộc cờ vải buồm rách, mái chèo và hòm tiếp tế), Đảo nổi nhỏ (cồn cát-đá bán hiện thực theo chuẩn phiên 71 nối liền phần ngập dưới nước để khúc xạ/bọt bám sát mép, mỏm đá tầng, bụi cây ven biển tán mảnh tự nhiên và cành gỗ dạt), và Xuồng cứu sinh (thân xuồng hai mũi bo cong, sườn gỗ, ghế ngang, dây cứu sinh và đèn tín hiệu). Nhân vật 3D với đúng diện mạo đã quay đứng vẫy tay trên cụm trôi và để lại vệt bọt sóng trên shader mặt biển.',
+      ],
+      [
+        'Hạng C / B / A / S và đặc điểm có hiệu lực thật',
+        'Minh, An, Hải giữ nguyên vai trò khởi đầu. Người mới quay 1 trong 4 hạng C / B / A / S theo trọng số máy chủ (kèm cơ chế bảo hiểm sau chuỗi nhiều lượt C/B để tránh đen kéo dài). Hạng cao hơn đảm bảo cao hơn nghiêm ngặt ở chỉ số nền (traits[0..9] tác động trực tiếp lên tốc độ làm việc Person::rate và sức mang Person::capacity), cấp nghề khởi điểm và hệ số kinh nghiệm (+0% / +15% / +35% / +60% XP trong Game::credit). Mỗi người có 1 đặc điểm thật (9 đặc điểm mới tác động lên lạnh khi bơi, đói, mệt, hồi thể lực, sức mang hoặc tốc độ từng nghề). Tên dùng chữ Latin/Việt đa văn hóa, không trùng người đang có.',
+      ],
+      [
+        'Khả năng mở rộng nhiều cư dân trên Canvas HUD',
+        'Nâng trần dân số lên 24, chuyển mảng trust cố định 3 người sang vector động, giữ tương thích ngược bản lưu cũ (định dạng 11 → 12). Bổ sung chân dung SVG procedural đồng bộ với model 3D, thẻ chiêu mộ Hải đồ có nhân vật 3D xoay được, ghim nổi trên biển, và phân trang tại chỗ cho Thành viên, Người hướng dẫn, Công trường và Trạm sản xuất để vùng chạm luôn >= 44×44 px từ 320×640 đến 1440×900.',
+      ],
+      [
+        'Thứ tự thực hiện',
+        '1. Mô phỏng Rust (castaway.rs, crew.rs, lifecycle/wellbeing, nâng cấp bản lưu, dev-admin). 2. Model 3D 3 cụm trôi + nhân vật động + bọt nước + picking. 3. Canvas HUD chiêu mộ, chân dung procedural và phân trang nhiều dân. 4. Kiểm thử Rust/Node/Playwright, chụp ảnh xác minh, cập nhật tài liệu, chuẩn bị tài khoản DEV #1 và deploy DEV.',
+      ],
+    ],
+    check:
+      'Đã kiểm thử Rust (đơn điệu hạng S > A > B > C, bảo hiểm lượt quay, hiệu lực XP/đặc điểm thật, ràng buộc sức chứa lều đôi, nâng cấp bản lưu định dạng 11→12), 47 bài Node, tests/models.py, tests/avatars.py và Playwright WebGL2 trên 1280×800, 390×844, 320×640, 844×390 (3 cụm trôi 3D, thẻ chiêu mộ, khóa khi thiếu lều, thu nhận lên 5 dân, tải lại, phân trang Thành viên/Hướng dẫn/Công trường/Trạm sản xuất và bỏ qua).',
+    links: [
+      ['phat-trien/lo-trinh/dan-cu', 'Nơi ở và cứu người'],
+      ['phat-trien/lo-trinh/rpg', 'Hạng và hồ sơ nhân vật'],
+      ['phat-trien/ke-hoach/quy-mo', 'Lều đôi và sức chứa'],
+      ['phat-trien/tai-lieu/hud', 'Chuẩn HUD Hải đồ'],
+    ],
+    sources: [
+      'crates/simulation/src/castaway.rs',
+      'crates/simulation/src/crew.rs',
+      'crates/storage/src/lib.rs',
+      'web/src/models/encounters/castawayCraft.ts',
+      'web/src/scene/castaway.ts',
+      'web/src/ui/canvas/castaway.ts',
+    ],
+  },
+  {
     id: 'ban-tay-ban-chan',
     date: '2026-12-28',
     status: 'Đã kiểm chứng',

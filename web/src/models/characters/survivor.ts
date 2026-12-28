@@ -4,6 +4,7 @@ import * as T from 'three'
 import { entityScale } from '../../render/scale'
 import { starterOutfits } from './wardrobe/catalog'
 import { createAvatar } from './avatar'
+import { decodeLook } from './appearance'
 import { pose, type ConstructionMotion } from './motion'
 import { minh } from './minh'
 import { an } from './an'
@@ -11,16 +12,17 @@ import { hai } from './hai'
 import { bindings } from '../library/bindings'
 import { customModel } from '../library'
 import { characterIds } from '../library/catalog'
+import type { Look } from '../../game/types'
 
 const crew = {
   'characters/minh': minh,
   'characters/an': an,
   'characters/hai': hai,
 }
-export function survivor(id: number) {
-  const key = characterIds[id]
-  const imported = customModel(key)
-  const look = crew[key]
+export function survivor(id: number, customLook?: Look | null) {
+  const key = id < characterIds.length && !customLook ? characterIds[id] : undefined
+  const imported = key ? customModel(key) : undefined
+  const look = customLook ? decodeLook(customLook) : key ? crew[key] : minh
   const avatar = imported ? undefined : createAvatar(look, starterOutfits[look.sex])
   const root = imported ?? avatar!.root
   root.scale.multiplyScalar(entityScale)
@@ -42,10 +44,11 @@ export function survivor(id: number) {
     const onFoot = construction?.stride !== undefined
     const atSite = !onFoot && job === 5
     const working = atSite && construction?.working !== false
-    const yaw = construction?.yaw ?? [1.08, 0.354, -0.513][id] + job * 0.075
+    const defaultYaw = [1.08, 0.354, -0.513][id] ?? ((id * 1.13) % 3) - 1.5
+    const yaw = construction?.yaw ?? defaultYaw + job * 0.075
     const turn = yaw - root.rotation.y
     root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (first ? 1 : 1 - Math.exp(-dt * 15))
-    if (imported && mixer) {
+    if (imported && mixer && key) {
       const name = onFoot
         ? 'Walk'
         : working
@@ -86,6 +89,7 @@ export function survivor(id: number) {
         working,
         workCycle,
         low: blend.low,
+        waving: construction?.waving,
       },
       blend,
     )

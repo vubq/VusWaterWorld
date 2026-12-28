@@ -1,4 +1,5 @@
-import { crew, units } from '../../game/catalog'
+import { units } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import { shortage, siteKey } from '../../game/sites'
 import type { Game, Site, Action } from '../../game/types'
 import type { HudState } from './types'
@@ -12,15 +13,16 @@ export function workStatus(site: Site, g: Game) {
     )
     return k >= 0 ? 'Chờ ' + units[k] : 'Đang phân công'
   }
-  if (g.people[site.worker].haul != null) return crew[site.worker] + ' · Giao vật tư'
-  if (g.ticks < site.arrival) return crew[site.worker] + ' đang đến'
+  const workerName = personName(g.people[site.worker])
+  if (g.people[site.worker].haul != null) return workerName + ' · Giao vật tư'
+  if (g.ticks < site.arrival) return workerName + ' đang đến'
   const missing = shortage(
     site,
     [...g.stock, ...g.extra].map((n, i) => n + site.supplied[i]),
   )
   return missing >= 0
     ? 'Chờ ' + units[missing].toLowerCase()
-    : crew[site.worker] + ' · ' + g.people[site.worker].reason
+    : workerName + ' · ' + g.people[site.worker].reason
 }
 
 // Staffing is always resolved against the latest authoritative server snapshot.

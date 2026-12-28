@@ -1,3 +1,6 @@
+import { hairToneList, nauticalShirts, skinToneList } from '../../game/crew'
+import type { Look } from '../../game/types'
+
 export const hairstyles = {
   male: ['sweep', 'crop', 'quiff', 'curls', 'knot', 'part'],
   female: ['bun', 'bob', 'pony', 'braid', 'waves', 'pixie'],
@@ -23,6 +26,35 @@ export type Appearance = {
       style: (typeof hairstyles.female)[number]
     }
 )
+
+export function decodeLook(look: Look): Appearance {
+  const skin = skinToneList[look.skin % skinToneList.length]
+  const hair = hairToneList[look.hair % hairToneList.length]
+  const shirt = nauticalShirts[look.shirt % nauticalShirts.length]
+  const face = faces[look.face % faces.length]
+  const build = builds[look.build % builds.length]
+  if (look.sex === 1) {
+    return {
+      sex: 'female',
+      skin,
+      hair,
+      shirt,
+      face,
+      build,
+      style: hairstyles.female[look.style % hairstyles.female.length],
+    }
+  }
+  return {
+    sex: 'male',
+    skin,
+    hair,
+    shirt,
+    face,
+    build,
+    style: hairstyles.male[look.style % hairstyles.male.length],
+    beard: beards[look.beard % beards.length],
+  }
+}
 
 export type { Outfit } from './wardrobe/catalog'
 

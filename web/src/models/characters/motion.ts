@@ -11,6 +11,7 @@ export type ConstructionMotion = {
   working?: boolean
   workCycle?: number
   low?: number
+  waving?: boolean
 }
 export type Blend = { walk: number; rest: number; build: number; work?: number; low?: number }
 
@@ -149,5 +150,14 @@ export function pose(
       b[`${side}${digit}1`].rotation.z = -d * (0.08 + 0.07 * walk + 0.017 * breath + 0.14 * active)
       b[`${side}${digit}2`].rotation.z = -d * (0.07 + 0.052 * walk + 0.12 * active)
     }
+  }
+  if (work?.waving) {
+    const wave = Math.sin(t * 5.2 + id)
+    b.Chest.rotation.z -= 0.06 + 0.03 * wave
+    b.Head.rotation.x -= 0.06
+    b.RightClavicle.rotation.z = -0.34
+    b.RightUpperArm.rotation.set(-2.55, -0.18, -0.38 - 0.16 * wave)
+    b.RightForearm.rotation.set(-0.32 + 0.14 * wave, 0.12, -0.22 - 0.28 * wave)
+    b.RightHand.rotation.set(0.08, 0, -0.2 * wave)
   }
 }

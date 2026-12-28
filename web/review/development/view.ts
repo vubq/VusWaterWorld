@@ -32,6 +32,25 @@ function comparison(id: string) {
       <a href="${src}" target="_blank" rel="noopener"><img width="${width}" height="${height}" alt="${label}" src="${src}"></a></figure>`
   }
   switch (id) {
+    case 'cuu-ho-gacha':
+      return [
+        shot(
+          'castaway-132-islet',
+          'Đảo nổi nhỏ bán hiện thực chở người trôi dạt vẫy tay ngoài mạn bè, ghim Hải đồ hiện hạng S và bọt sóng bám mép bờ',
+        ),
+        shot(
+          'castaway-132-card',
+          'Thẻ chiêu mộ Hải đồ với nhân vật 3D xoay được, hạng S (+60% XP), đặc điểm thật, chỉ số nền, kiểm tra chỗ ở và nút Bỏ qua / Thu nhận',
+        ),
+        '<details><summary>Hai cụm trôi còn lại (mảnh bè gỗ, xuồng cứu sinh) và bảng Thành viên phân trang nhiều dân</summary>',
+        shot('castaway-132-raft', 'Mảnh bè gỗ nhỏ buộc dây gai, cột cờ vải buồm phất phơ cùng người sống sót hạng A'),
+        shot('castaway-132-boat', 'Xuồng cứu sinh hai mũi có đèn bão, cuộn dây mũi và người trôi dạt hạng B'),
+        shot(
+          'castaway-132-roster',
+          'Bảng Thành viên với 5 cư dân, chân dung SVG procedural đồng bộ 3D, huy hiệu hạng và phân trang tại chỗ Trang 1/2',
+        ),
+        '</details>',
+      ].join('')
     case 'quy-mo':
       return [
         shot(

@@ -58,7 +58,9 @@ Dán trọn mã vào ô đã có nội dung sẽ thay mã cũ. Gõ ký tự đ�
 | --- | --- | --- |
 | <img src="team.png" width="210" alt="Thẻ chân dung của ba người trên bè"> | <img src="character.png" width="210" alt="Nhân vật 3D, ô trang bị khóa, thanh sinh tồn và tab"> | <img src="skills.png" width="210" alt="Tab kỹ năng với cấp và kinh nghiệm nghề"> |
 
-**Hai lối vào cùng một khung.** Chạm người trên bè → hiện ⓘ → chạm ⓘ để mở. Hoặc mở **Thành viên** → chọn thẻ chân dung. Trên thẻ chỉ cần đủ thông tin để chọn đúng người, nhận ra nghề và tình trạng khẩn. Khi đông người, phân trang theo nhóm chân dung. Tránh đặt cả đội dọc mép biển hoặc biến khung chọn người thành bảng so sánh chỉ số.
+**Hai lối vào cùng một khung.** Chạm người trên bè → hiện ⓘ → chạm ⓘ để mở. Hoặc mở **Thành viên** → chọn thẻ chân dung. Trên thẻ chỉ cần đủ thông tin để chọn đúng người, nhận ra nghề, huy hiệu hạng (`C/B/A/S`) và tình trạng khẩn. Khi có trên 3–4 cư dân, dùng **phân trang tại chỗ** (3 thẻ/trang trên màn hẹp, 4 thẻ/trang trên màn rộng) ở cả **Thành viên**, **Người hướng dẫn**, **Công trường** và **Trạm sản xuất** để mọi vùng chạm giữ tối thiểu 44 × 44 px.
+
+**Người trôi dạt (chiêu mộ trên biển).** Khi có đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh trôi ngang mạn, hiện ghim Hải đồ nổi phía trên cụm trôi (hoặc thẻ gọn ở góc phải trên khi thu phóng sát bè). Chạm cụm 3D hoặc ghim mở **Thẻ chiêu mộ**: nhân vật 3D vẫy tay xoay được, hạng `C/B/A/S` kèm thưởng XP thật, nghề sở trường, đặc điểm, 3 chỉ số nền + sức mang, tình trạng sinh tồn và kiểm tra chỗ ở (`Chỗ ở X/Y`). Chọn **Thu nhận** (chỉ mở khi còn chỗ ở lều đôi trống) để đưa người lên bè hoặc **Bỏ qua** để cụm trôi rẽ sóng rời đi. Không hiển thị tỉ lệ hay trọng số quay hạng trên HUD.
 
 **Giữ nhân vật làm tâm.** Tên, hình 3D xoay được, huy hiệu nghề và các ô trang bị nằm ở phần ổn định. Tab chỉ thay vùng thao tác. Giữ người, góc nhìn và ngữ cảnh khi xem một món rồi quay lại. Trên màn ngang thấp, chia nhân vật và tab thành hai vùng cạnh nhau. Trên màn dọc, xếp hình người phía trên vùng thao tác. Tránh để khung cắt đầu, bàn chân hoặc che ô đồ.
 
@@ -80,7 +82,7 @@ Dán trọn mã vào ô đã có nội dung sẽ thay mã cũ. Gõ ký tự đ�
 
 ### Cấp, thay đồ và cây kỹ năng khi được triển khai
 
-**Giới hạn hiện nay.** DEV có bốn nghề thu gom, xây dựng, chế tác và bếp nước, XP nghề, kỹ thuật, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật, hạng, phân điểm, đổi trang bị và cây kỹ năng phân nhánh dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.
+**Giới hạn hiện nay.** DEV có bốn nghề thu gom, xây dựng, chế tác và bếp nước, XP nghề, kỹ thuật, hạng `C/B/A/S` cùng đặc điểm thật cho người chiêu mộ mới, túi bốn ô và năm ô trang bị khóa. Quần áo trên model là ngoại hình mặc định. Cấp nhân vật riêng, phân điểm tự do, đổi trang bị và cây kỹ năng phân nhánh sâu dưới đây là quy tắc thiết kế cho tương lai. Không tự mở tính năng, dựng chỉ số giả hoặc cho bấm nút chưa có tác dụng.
 
 - **Lên cấp.** Cấp nhân vật và thanh XP chung ở cạnh tên. Cấp nghề và XP nghề ở nhánh nghề. Hạng bẩm sinh có huy hiệu riêng. Khi còn điểm, đánh dấu nhỏ ở tab liên quan. Chạm dấu cộng trên thuộc tính để xem giá trị sau nâng và số điểm còn lại, cho sửa trước khi áp dụng. Không bật cửa sổ ép phân điểm khi đang điều quân.
 - **Thay đồ.** Chọn ô trên người → hiện lưới món phù hợp. Hoặc chọn món trong túi → chỉ ra ô đích. Cửa sổ so sánh cho thấy món đang mặc và món mới, chỉ số thay đổi bằng dấu +/−, hình xem thử và nơi nhận món cũ. Nút **Mặc**, **Đổi** hoặc **Tháo** phải nêu đúng kết quả. Khi thay ba lô, xem số ô và tải sau đổi. Chặn tháo nếu hàng không còn chỗ, chỉ rõ số ô cần giải phóng.

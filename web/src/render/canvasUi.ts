@@ -18,7 +18,22 @@ export type HudFrame = (
 ) => {
   regions: readonly Region[]
   overlay?: readonly Region[]
-  preview?: { person: number; angle: number; inset: number }
+  preview?: {
+    person: number
+    angle: number
+    inset: number
+    look?: {
+      sex: number
+      skin: number
+      hair: number
+      style: number
+      face: number
+      beard: number
+      build: number
+      shirt: number
+    } | null
+    waving?: boolean
+  }
 }
 
 interface Tile {

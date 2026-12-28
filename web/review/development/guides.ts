@@ -25,6 +25,10 @@ export const commands = {
   pause_production: 'Tạm dừng hoặc tiếp tục lệnh hiện có.',
   cancel_production: 'Kết thúc lệnh. Giữ hàng chưa dùng và thành phẩm.',
   research: 'Giải mã tín hiệu bằng nguyên liệu trong kho.',
+  recruit_castaway:
+    'Thu nhận người trôi dạt đang trong tầm khi còn chỗ ở trống (Lều đôi) và chưa vượt trần 24 dân.',
+  dismiss_castaway:
+    'Bỏ qua người trôi dạt hiện tại để cụm trôi tự rẽ sóng rời khỏi tầm mà không nhắc lại.',
   restart:
     'Đặt lại hành trình sau xác nhận, giữ tài khoản và tăng phiên bản. Đây là lệnh duy nhất khi cả nhóm đã mất.',
 } satisfies Record<Action['type'], string>

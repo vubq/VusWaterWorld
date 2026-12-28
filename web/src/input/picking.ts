@@ -4,6 +4,7 @@ import type { Viewport } from '../render/viewport'
 export type Pick =
   | { type: 'site'; key: number }
   | { type: 'float'; slot: number }
+  | { type: 'castaway'; id: number }
   | { type: 'person'; person: number }
   | { type: 'building'; turned?: boolean; kind: number; x: number; z: number }
   | { type: 'build'; turned?: boolean; kind: number; x: number; z: number }
@@ -19,6 +20,7 @@ export function createPicker(
   construction: Targets,
   people: T.Object3D[],
   drifts: T.Object3D[],
+  castaway?: T.Object3D,
 ) {
   const vec = new T.Vector3(),
     ray = new T.Raycaster()
@@ -70,6 +72,14 @@ export function createPicker(
       }
     }
     if (result) return result
+    if (castaway?.visible && castaway.userData.castawayId && !castaway.userData.dismissed) {
+      castaway.getWorldPosition(vec)
+      vec.y += 0.42
+      vec.project(camera)
+      const distance = Math.hypot(((vec.x + 1) * w) / 2 - x, ((1 - vec.y) * h) / 2 - y)
+      const radius = Math.max(42, (w * 0.95) / (camera.right * 2))
+      if (distance < radius) return { type: 'castaway', id: castaway.userData.castawayId }
+    }
     drifts.forEach((p, i) => {
       if (!p.userData.outOfReach) check(p, 0.119 * driftScale, { type: 'float', slot: i })
     })

@@ -1,4 +1,4 @@
-import { crewColours } from '../../../game/appearance'
+import { crewColours } from '../../../game/appearance.ts'
 export const hai = {
   name: 'hai',
   sea: '#82b9cd',

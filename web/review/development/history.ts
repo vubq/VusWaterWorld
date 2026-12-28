@@ -4,6 +4,24 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'cuu-ho-gacha',
+    milestone: '28.12.2026 · DEV',
+    title: 'Gặp và chiêu mộ người trôi dạt (Gacha) trên mặt biển',
+    icon: 'team',
+    lead: 'Đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh chở người sống sót trôi ngang bè theo luồng riêng. Chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thật và chọn Thu nhận (khi còn chỗ lều đôi) hoặc Bỏ qua.',
+    text: [
+      [
+        'Mở rộng nhiều cư dân',
+        'Nâng trần dân số lên 24, lưu định dạng JSON 12 tương thích ngược bản 1–11, dựng chân dung SVG procedural đồng bộ 3D và phân trang tại chỗ ở Thành viên, Người hướng dẫn, Công trường và Trạm sản xuất.',
+      ],
+    ],
+    check: 'Đã chạy Rust/Node, tests/models.py, tests/avatars.py và Playwright --castaway trên 4 cỡ màn hình.',
+    links: [
+      ['phat-trien/ke-hoach/cuu-ho-gacha', 'Phân tích và ảnh kiểm chứng'],
+      ['phat-trien/lo-trinh/dan-cu', 'Nơi ở và cứu người'],
+    ],
+  },
+  {
     id: 'dong-bo-leu-dan-so',
     milestone: '28.12.2026 · DEV',
     title: 'Đồng bộ model lều đôi và dân số trên HUD chính',

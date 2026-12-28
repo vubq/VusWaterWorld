@@ -2,6 +2,7 @@ import { buildGroups, inGroup } from '../../game/buildCatalog'
 import { doorway, sleepingAt, tentKind } from '../../game/housing'
 import { stationInput } from './production'
 import { orderInput } from './orderWindow'
+import { personName } from '../../game/crew'
 import { items } from '../../game/inventory'
 import { shortcut } from './commandBar'
 import type { Setup, Action, Game, Tile } from '../../game/types'
@@ -63,8 +64,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
     hover: '',
     pressed: '',
     sheet: 0,
+    mentorPage: 0,
+    workCrewPage: 0,
+    opPage: 0,
   }
   let npcPoint: { x: number; y: number } | undefined
+  let castawayTag: { id: number; x: number; y: number; inView: boolean } | null = null
   const tags = new Map<number, { x: number; y: number }>()
   let lastSpeed = 1
   let dirty = true,
@@ -92,7 +97,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       width = w
       height = he
       dirty = false
-      cache = deck(s, w, he, tags, redraw, npcPoint)
+      cache = deck(s, w, he, tags, redraw, npcPoint, castawayTag)
       s.sheet = Math.min(s.sheet, cache.sheetCount - 1)
     }
     return animate(cache, s, w, he)
@@ -190,6 +195,36 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
   }
 
   function action(key: string) {
+    if (key === 'castaway-open' && s.g.castaway && !s.g.castaway.dismissed) {
+      cancelPlacement()
+      s.facing = 0
+      h.sound.play('open')
+      show('castaway', 'castaway-open')
+      return
+    }
+    if (key === 'recruit-castaway' && s.g.castaway && !s.g.castaway.dismissed) {
+      h.send({ type: 'recruit_castaway', id: s.g.castaway.id })
+      return
+    }
+    if (key === 'dismiss-castaway' && s.g.castaway && !s.g.castaway.dismissed) {
+      h.send({ type: 'dismiss_castaway', id: s.g.castaway.id })
+      show('')
+      return
+    }
+    if (key === 'mentor-prev' || key === 'mentor-next') {
+      const others = Math.max(1, s.g.people.length - 1)
+      const pages = Math.max(1, Math.ceil(others / 2))
+      s.mentorPage = Math.max(0, Math.min(pages - 1, s.mentorPage + (key === 'mentor-next' ? 1 : -1)))
+      h.sound.play('page')
+      changed()
+      return
+    }
+    if (key === 'work-crew-next') {
+      s.workCrewPage += 1
+      h.sound.play('page')
+      changed()
+      return
+    }
     if (key === 'rotate-build') {
       s.turned = !s.turned
       h.preview(s.placing, s.turned, s.moving)
@@ -448,6 +483,7 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       s.characterBack =
         s.panel === 'team' ? 'team' : s.panel === 'station' && s.station?.kind === 11 ? 'station' : ''
       s.characterTab = 'stats'
+      s.mentorPage = 0
       s.facing = 0
       s.chosenSkill = s.g.people[i].job
       cancelPlacement()
@@ -595,6 +631,18 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       announce('Đã đặt ' + structures[a.kind].toLowerCase() + ' · Tự phân công')
     }
     if (a?.type === 'research') toast('Đã học ' + techs[a.tech])
+    if (a?.type === 'recruit_castaway') {
+      const newcomer = next.people.at(-1)
+      show('')
+      toast('Đã thu nhận ' + personName(newcomer) + ' lên bè')
+    }
+    if (a?.type === 'dismiss_castaway') {
+      if (s.panel === 'castaway') show('')
+      toast('Đã bỏ qua người trôi dạt')
+    }
+    if (a?.type === 'tick' && !prior.castaway && next.castaway && !next.castaway.dismissed) {
+      toast('Phát hiện người trôi dạt gần bè · ' + next.castaway.name)
+    }
     if (a?.type === 'restart') {
       cancelPlacement()
       show('')
@@ -602,6 +650,9 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       h.camera('reset')
       s.gains = undefined
       s.person = 0
+      s.mentorPage = 0
+      s.workCrewPage = 0
+      s.opPage = 0
       toast('Bắt đầu hải trình mới')
     }
     if (a?.type === 'tick' && next.buildings.length > prior.buildings.length)
@@ -733,6 +784,20 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       const was = tags.get(k)
       if (!was || Math.abs(was.x - x) >= 2 || Math.abs(was.y - y) >= 2) {
         tags.set(k, { x, y })
+        if (!s.panel) dirty = true
+      }
+    },
+    projectCastaway: (p: { id: number; x: number; y: number; inView: boolean } | null) => {
+      const same =
+        (!p && !castawayTag) ||
+        (!!p &&
+          !!castawayTag &&
+          p.id === castawayTag.id &&
+          p.inView === castawayTag.inView &&
+          Math.abs(p.x - castawayTag.x) < 2 &&
+          Math.abs(p.y - castawayTag.y) < 2)
+      if (!same) {
+        castawayTag = p
         if (!s.panel) dirty = true
       }
     },

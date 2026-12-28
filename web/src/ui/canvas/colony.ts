@@ -1,4 +1,4 @@
-import { crew } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import type { Action } from '../../game/types'
 import type { HudState, Page, Row } from './types'
 import { items, icons } from '../../game/inventory'
@@ -17,12 +17,12 @@ const panel = (title: string, icon: string, rows: Row[], tag = ''): Page => ({
 })
 export function colonyPage(s: HudState): Page | undefined {
   const { g, panel: name } = s
-  if (name === 'character') return panel(crew[s.person], 'team', [])
+  if (name === 'character') return panel(personName(g.people[s.person]), 'team', [])
   if (name === 'team')
     return panel(
       'Thành viên',
       'team',
-      g.people.map((_, j) => row('person' + j, crew[j], 'person' + j)),
+      g.people.map((p, j) => row('person' + j, personName(p), 'person' + j)),
     )
   if (name === 'float') {
     const slot = g.objects.findIndex((f) => f.id === s.floatId),
@@ -53,7 +53,7 @@ export function colonyPage(s: HudState): Page | undefined {
       ['Vật trôi', 'Hộp cứu sinh', 'Hòm tiếp tế', 'Kiện tàu buôn', 'Hòm ngư cụ'][f.parcel] ?? 'Vật trôi',
       'hook',
       rows,
-      by ? crew[by.id] : 'Trên biển',
+      by ? personName(by) : 'Trên biển',
     )
   }
 }

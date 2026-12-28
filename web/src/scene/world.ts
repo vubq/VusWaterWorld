@@ -20,6 +20,7 @@ import { footprintCenter } from '../models/raft/starter'
 import { createRaft } from './raft'
 import { createWildlife } from './wildlife'
 import { createDrifts } from './drift'
+import { createCastaway, type CastawayProjection } from './castaway'
 import type { ProjectSite } from './sites'
 import { construction } from './construction'
 import { refraction } from '../terrain/ocean/refraction'
@@ -38,6 +39,7 @@ export function createWorld(
   trackNpc: (locate: (id: number) => { x: number; y: number }) => void,
   speed: () => number,
   hudFrame?: HudFrame,
+  projectCastaway?: (p: CastawayProjection | null) => void,
 ) {
   const renderer = createRenderer(canvas)
   const uiPass = hudFrame ? createCanvasUi(renderer) : undefined
@@ -49,6 +51,7 @@ export function createWorld(
   let invalidate = () => {}
   const view = createViewport(renderer, onTurn, () => invalidate())
   const drift = createDrifts(scene, view.camera)
+  const castaway = createCastaway(scene)
   const building = construction(
     raft.deck,
     () => {
@@ -57,7 +60,7 @@ export function createWorld(
     },
     view.fit,
   )
-  const sea = ocean(drift.targets, floatReach, building.floatWakes)
+  const sea = ocean(drift.targets, floatReach, [...building.floatWakes, castaway.target])
   scene.add(sea.mesh)
   const shower = rain(scene, sea)
   const splashes = spray(scene)
@@ -90,7 +93,7 @@ export function createWorld(
   const mirror = reflection(renderer, scene, view.camera)
   sea.uniforms.mirror.value = mirror.texture
   const shadows = contactShadows(raft.deck)
-  const pick = createPicker(view, building, raft.people, drift.targets)
+  const pick = createPicker(view, building, raft.people, drift.targets, castaway.target)
   const stage = characterStage(renderer)
   let overlay: ReturnType<typeof createCanvasUi> | undefined
   const screen = new T.Vector3()
@@ -125,6 +128,7 @@ export function createWorld(
     if (raft.shadowChanged) renderer.shadowMap.needsUpdate = true
     wildlife(t, voyage.distance)
     drift.animate(t, sea.phases, sky.gain, voyage.visualTick)
+    castaway.animate(t, sea.phases, sky.gain, voyage.visualTick)
     sea.updateWakes(pose)
     if (wet !== sky.rain > 0.08) {
       wet = !wet
@@ -139,6 +143,7 @@ export function createWorld(
     splashes.animate(t, sea.uniforms.day.value)
     raft.deck.updateMatrixWorld()
     building.sites.project(view, project)
+    if (projectCastaway) castaway.project(view, projectCastaway)
     const bake = renderer.shadowMap.needsUpdate
     if (!bake) light.trackDeck(raft.deck, false)
     underwater.draw()
@@ -163,6 +168,8 @@ export function createWorld(
           { x: rect.x + inset, y: rect.y + 3, w: rect.w - 2 * inset, h: rect.h * 0.94 },
           view.h,
           t,
+          preview.look,
+          preview.waving,
         )
       }
       if (frame.overlay) {
@@ -183,6 +190,7 @@ export function createWorld(
       chips.clear()
     }
     if (reset || action?.type === 'tick') drift.sync(next, reset, approaches)
+    castaway.sync(next, reset)
     climate.sync(next.ticks, next.zone, reset)
     const oldFloors = building.floors
     building.sync(

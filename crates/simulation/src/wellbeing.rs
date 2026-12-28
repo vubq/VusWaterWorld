@@ -33,10 +33,16 @@ impl Person {
     pub(crate) fn exertion(&mut self, tick: u32, rain: bool) {
         let clock = tick + self.id as u32;
         if self.swimming {
-            self.cold = (self.cold + if rain { 5 } else { 3 }).min(100);
+            let cold_step = if rain { 5 } else { 3 };
+            let cold_gain = if self.effective_trait() == 3 {
+                cold_step - 1
+            } else {
+                cold_step
+            };
+            self.cold = (self.cold + cold_gain).min(100);
             if self.stamina < 15 || self.cold >= 90 {
                 self.injury = (self.injury + 4).min(100);
-                self.mood = self.mood.saturating_sub(2);
+                self.mood = self.mood.saturating_sub(if self.effective_trait() == 11 { 1 } else { 2 });
             }
         } else {
             self.cold = if self.resting || self.recovering {
@@ -52,21 +58,23 @@ impl Person {
             if self.working {
                 self.stamina = self.stamina.saturating_sub(1);
             } else {
+                let extra = u16::from(self.effective_trait() == 11) * 2;
                 self.stamina = (self.stamina
                     + if self.resting || self.recovering {
                         6
                     } else {
                         3
-                    })
+                    }
+                    + extra)
                 .min(100);
             }
         }
         if !self.resting {
             let work = self.working || self.swimming || self.haul.is_some();
-            let strain = u16::from(work && clock.is_multiple_of(16));
+            let strain = u16::from(work && clock.is_multiple_of(16) && self.effective_trait() != 7);
             self.fatigue = (self.fatigue + strain + u16::from(clock.is_multiple_of(5))).min(100);
             if self.fatigue >= 75 && clock.is_multiple_of(8) {
-                self.mood = self.mood.saturating_sub(2);
+                self.mood = self.mood.saturating_sub(if self.effective_trait() == 11 { 1 } else { 2 });
             }
         }
     }

@@ -39,6 +39,7 @@ async function start() {
       else if (hit.type === 'site') ui?.handle('site' + hit.key)
       else if (hit.type === 'person') ui?.selectNpc(hit.person, world.locate(hit.person))
       else if (hit.type === 'building') ui?.building(hit.kind, hit.x, hit.z)
+      else if (hit.type === 'castaway') ui?.handle('castaway-open')
       else if (hit.type === 'float') ui?.handle('float' + hit.slot)
       else ui?.place(hit.x, hit.z, hit.turned)
     },
@@ -48,6 +49,7 @@ async function start() {
     (locate) => ui?.trackNpc(locate),
     () => ui?.speed ?? 0,
     (w, h) => ui?.frame(w, h) ?? { regions: [] },
+    (p) => ui?.projectCastaway(p),
   )
   const send = session(api, setup, { sync, stop: () => ui?.stop(), toast: (m) => ui?.toast(m) })
   ui = gameHud(canvas, setup, {

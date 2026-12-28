@@ -78,6 +78,7 @@ impl Game {
         let t = self.ticks;
         self.voyage.advance(&mut self.zone);
         self.tide(rules);
+        self.advance_castaway(rules);
         self.validate_assignments();
         self.restock();
         for p in &mut self.people {
@@ -87,8 +88,8 @@ impl Game {
             p.exertion(t, rain);
             p.working = false;
             if (t + p.id as u32 * 5).is_multiple_of(rules.needs_interval) {
-                p.hunger = p.hunger.saturating_sub(4);
-                p.thirst = p.thirst.saturating_sub(if p.id == 1 { 3 } else { 4 });
+                p.hunger = p.hunger.saturating_sub(if p.effective_trait() == 6 { 3 } else { 4 });
+                p.thirst = p.thirst.saturating_sub(if p.effective_trait() == 1 { 3 } else { 4 });
                 if p.hunger == 0 || p.thirst == 0 {
                     p.health = p.health.saturating_sub(6);
                     p.mood = p.mood.saturating_sub(8);

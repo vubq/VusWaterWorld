@@ -13,6 +13,17 @@ pub struct Balance {
     pub(crate) respawn_ticks: u32,
     pub needs_interval: u32,
     pub(crate) work_speed: [u16; 4],
+    #[serde(default = "default_castaway_interval")]
+    pub(crate) castaway_interval: [u32; 2],
+    #[serde(default = "default_castaway_weights")]
+    pub(crate) castaway_weights: [u16; 4],
+}
+
+fn default_castaway_interval() -> [u32; 2] {
+    [720, 1200]
+}
+fn default_castaway_weights() -> [u16; 4] {
+    [52, 30, 14, 4]
 }
 
 fn read_build<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<crate::Goods>, D::Error> {
@@ -80,6 +91,10 @@ impl Balance {
                 .flatten()
                 .chain(result.research.iter().flatten())
                 .any(|&n| n > 99)
+            || result.castaway_interval[0] < 60
+            || result.castaway_interval[1] < result.castaway_interval[0]
+            || result.castaway_interval[1] > 9600
+            || result.castaway_weights.iter().map(|&w| u32::from(w)).sum::<u32>() != 100
         {
             return Err("Balance outside allowed bounds".into());
         }

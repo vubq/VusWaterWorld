@@ -1,6 +1,6 @@
 import type { RefitWindow } from './refit'
 import type { BuildGroup } from '../../game/buildCatalog'
-import type { Game, Setup, CollectionRule } from '../../game/types'
+import type { Game, Setup, CollectionRule, Look } from '../../game/types'
 export interface ItemWindow {
   kind: 'item'
   source: 'stock' | 'pocket' | 'float' | 'region' | 'net'
@@ -55,6 +55,9 @@ export interface HudState {
   hover: string
   pressed: string
   sheet: number
+  mentorPage: number
+  workCrewPage: number
+  opPage: number
 }
 export interface Rect {
   x: number
@@ -79,7 +82,7 @@ export interface Region extends Rect {
 export interface Frame {
   regions: Region[]
   hits: Hit[]
-  preview?: { person: number; angle: number; inset: number }
+  preview?: { person: number; angle: number; inset: number; look?: Look | null; waving?: boolean }
   page?: Page
   sheetCount: number
   bottomAnchored?: boolean

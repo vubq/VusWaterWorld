@@ -1,3 +1,4 @@
+import { personCapacity } from './crew.ts'
 import { siteKey } from './sites.ts'
 import { hasCell, storageSlotsPerDepot, storageStackLimit as limitFor } from './catalog'
 import type { Game, Person } from './types'
@@ -146,5 +147,5 @@ export function inventory(p: Person) {
     stacks.push({ item: -1, n: 1, index: 0 })
     weight += 2
   }
-  return { stacks, counts, caps, weight, limit: p.traits[0] * 2 + 6 + pocketSize * 2 }
+  return { stacks, counts, caps, weight, limit: personCapacity(p) }
 }

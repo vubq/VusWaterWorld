@@ -1,5 +1,41 @@
+export interface Look {
+  sex: number
+  skin: number
+  hair: number
+  style: number
+  face: number
+  beard: number
+  build: number
+  shirt: number
+}
+export interface Castaway {
+  id: number
+  kind: number
+  x: number
+  z: number
+  speed: number
+  dismissed: boolean
+  name: string
+  rank: number
+  job: number
+  secondary: number
+  xp: number
+  secondary_xp: number
+  trait_id: number
+  traits: number[]
+  look: Look
+  health: number
+  hunger: number
+  thirst: number
+  fatigue: number
+  mood: number
+}
 export interface Person {
   id: number
+  name?: string
+  rank?: number
+  trait_id?: number
+  look?: Look | null
   job: number
   priorities: number[]
   cold: number
@@ -128,6 +164,10 @@ export interface Game {
   gear: Gear[]
   objects: CargoFloat[]
   drops: [number, number, number[]][]
+  castaway?: Castaway | null
+  castaway_next?: number
+  castaway_serial?: number
+  castaway_pity?: number
   collected: number
   log: string[]
 }
@@ -179,3 +219,5 @@ export type Action =
   | { type: 'cancel_build'; x: number; z: number }
   | { type: 'restart' }
   | { type: 'research'; tech: number }
+  | { type: 'recruit_castaway'; id: number }
+  | { type: 'dismiss_castaway'; id: number }

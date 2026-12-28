@@ -1,7 +1,7 @@
 import { housing } from '../../game/housing'
+import { personName, rankInfo } from '../../game/crew'
 import type { PaperFrame } from './paperFrame'
 import type { Rect } from './types'
-import { crew } from '../../game/catalog'
 import { condition } from '../../game/condition'
 import { gearArt, slots } from './equipmentArt'
 import { Panel } from './rpgFrame'
@@ -24,45 +24,93 @@ import {
   meter,
   tileFace,
   focus,
+  rankBadge,
 } from './paint'
 import { notice } from './notice'
 import { colonyPage } from './colony'
 
+const cardTints = ['#81cbc0', '#88bdd3', '#eba45c', '#88c59e', '#9db8d4', '#dfb07c']
+
 function roster(a: Panel) {
   const { s, w, h } = a
-  const cw = w / s.g.people.length
-  s.g.people.forEach((p, i) => {
+  const perPage = w >= 520 ? 4 : 3
+  const pageCount = Math.max(1, Math.ceil(s.g.people.length / perPage))
+  a.f.frame.sheetCount = pageCount
+  const current = Math.min(s.sheet, pageCount - 1)
+  const pagerH = pageCount > 1 ? 48 : 0
+  const cardH = h - pagerH
+  const slice = s.g.people.slice(current * perPage, (current + 1) * perPage)
+  const cols = pageCount > 1 ? perPage : Math.max(1, slice.length)
+  const cw = w / cols
+  slice.forEach((p, idx) => {
+    const i = p.id
+    const name = personName(p)
     const job = s.setup.professions.find((t) => t.id === p.job)!
-    const r = Math.min(49, cw * 0.35, h * 0.22)
-    a.button('person' + i, crew[i], i * cw, 0, cw, h, (c) => {
-      tileFace(c, 3, 1, cw - 6, h - 2, { warm: true })
+    const r = Math.min(46, cw * 0.34, cardH * 0.21)
+    a.button('person' + i, name, idx * cw, 0, cw, cardH, (c) => {
+      tileFace(c, 3, 1, cw - 6, cardH - 2, { warm: true })
       const mid = cw / 2
-      shape(c, 7, 5, cw - 14, h * 0.48, 8, ['#81cbc0', '#88bdd3', '#eba45c'][i], ink, 1.1)
-      medallion(c, i, condition(p), mid, h * 0.25, r, a.redraw)
-      dot(c, mid + r * 0.77, h * 0.25 + r * 0.68, 14, ink)
-      dot(c, mid + r * 0.77, h * 0.25 + r * 0.68, 12.5, paper)
-      a.icon(c, job.icon, mid + r * 0.77, h * 0.25 + r * 0.68, 21)
-      text(c, crew[i], mid, h * 0.56, 20, ink, true, 'center')
+      shape(c, 7, 5, cw - 14, cardH * 0.48, 8, cardTints[i % cardTints.length], ink, 1.1)
+      medallion(c, p, condition(p), mid, cardH * 0.25, r, a.redraw)
+      if ((p.rank ?? 0) > 0) rankBadge(c, p.rank!, 21, 19, 11)
+      dot(c, mid + r * 0.77, cardH * 0.25 + r * 0.68, 14, ink)
+      dot(c, mid + r * 0.77, cardH * 0.25 + r * 0.68, 12.5, paper)
+      a.icon(c, job.icon, mid + r * 0.77, cardH * 0.25 + r * 0.68, 21)
+      text(c, name, mid, cardH * 0.56, 19, ink, true, 'center', cw - 14)
       text(
         c,
         p.health ? job.name + ' ' + level(p, p.job) : 'Đã mất',
         mid,
-        h * 0.677,
-        14,
+        cardH * 0.677,
+        13.5,
         sea,
         true,
         'center',
         cw - 16,
       )
-      a.icon(c, 'heart', 20, h * 0.79, 17)
-      meter(c, 30, h * 0.79 - 3, cw - 44, p.health, '#d7bc90', '#d75b43', 6)
-      text(c, p.health ? p.reason : '—', mid, h * 0.9, 13, ink, false, 'center', cw - 18)
+      a.icon(c, 'heart', 20, cardH * 0.79, 17)
+      meter(c, 30, cardH * 0.79 - 3, cw - 44, p.health, '#d7bc90', '#d75b43', 6)
+      text(c, p.health ? p.reason : '—', mid, cardH * 0.9, 13, ink, false, 'center', cw - 18)
     })
   })
-  a.finish(
-    'roster',
-    s.g.people.map((p) => [p.job, p.health, p.reason, p.hunger, p.thirst, p.xp]),
-  )
+  if (pageCount > 1) {
+    const py = cardH + 4
+    const bw = Math.min(116, Math.max(54, Math.floor(w * 0.26)))
+    a.button(
+      'prev-page',
+      'Trang trước',
+      4,
+      py,
+      bw,
+      44,
+      (c) => {
+        tileFace(c, 1, 2, bw - 2, 40, { warm: current > 0 }, 8)
+        text(c, '‹  Trước', bw / 2, 23, 14, ink, true, 'center', bw - 10)
+      },
+      current <= 0,
+    )
+    a.paint((c) => {
+      text(c, 'Trang ' + (current + 1) + ' / ' + pageCount, w / 2, py + 23, 14, sea, true, 'center')
+    })
+    a.button(
+      'next-page',
+      'Trang sau',
+      w - bw - 4,
+      py,
+      bw,
+      44,
+      (c) => {
+        tileFace(c, 1, 2, bw - 2, 40, { warm: current < pageCount - 1 }, 8)
+        text(c, 'Sau  ›', bw / 2, 23, 14, ink, true, 'center', bw - 10)
+      },
+      current >= pageCount - 1,
+    )
+  }
+  a.finish('roster', [
+    current,
+    pageCount,
+    s.g.people.map((p) => [p.id, p.job, p.health, p.reason, p.hunger, p.thirst, p.xp, p.rank]),
+  ])
 }
 function stage(a: Panel) {
   const { s, w, h, person: p } = a
@@ -154,8 +202,13 @@ function stage(a: Panel) {
       i !== 5,
     )
   }
-  a.finish('stage', [p.id])
-  a.f.frame.preview = { person: p.id, angle: 0.32 + (s.facing * Math.PI) / 2, inset: side + 6 }
+  a.finish('stage', [p.id, p.look ?? null])
+  a.f.frame.preview = {
+    person: p.id,
+    angle: 0.32 + (s.facing * Math.PI) / 2,
+    inset: side + 6,
+    look: p.look ?? null,
+  }
 }
 function tabs(a: Panel) {
   const { s, w, h } = a
@@ -179,12 +232,13 @@ function tabs(a: Panel) {
 }
 export function character(f: PaperFrame, safe: Rect) {
   const { s } = f,
-    p = s.g.people[s.person],
+    p = s.g.people[s.person] ?? s.g.people[0],
     team = s.panel === 'team'
   const wide = safe.w >= 510 || safe.h < 390,
     compact = safe.h < 390
-  const w = Math.floor(Math.min(safe.w, team ? 534 : wide ? 756 : 432)),
-    h = Math.floor(Math.min(safe.h, team ? 306 : wide ? 427 : 665))
+  const hasPager = team && s.g.people.length > (safe.w >= 560 ? 4 : 3)
+  const w = Math.floor(Math.min(safe.w, team ? (s.g.people.length > 3 ? 640 : 534) : wide ? 756 : 432)),
+    h = Math.floor(Math.min(safe.h, team ? (hasPager ? 354 : 306) : wide ? 427 : 665))
   const x = Math.round(safe.x + (safe.w - w) / 2),
     y = Math.round(safe.y + (safe.h - h) / 2)
   const head = compact ? 48 : 57,
@@ -193,13 +247,15 @@ export function character(f: PaperFrame, safe: Rect) {
   const compactNotice = !!s.notice && y < safe.y + 58
   const retry = compactNotice && !s.speed && /Mất kết nối|gián đoạn|tải lại trang/i.test(s.notice)
   const back = !team && !!s.characterBack
+  const name = personName(p)
   f.frame.page = colonyPage(s)
   f.frame.sheetBody = { x, y, w, h }
   f.hit('close', 'Đóng', 0, 0, f.w, f.h, false, 'shield')
-  f.hit('', team ? 'Thành viên' : crew[s.person], x, y, w, h, false, 'shield')
+  f.hit('', team ? 'Thành viên' : name, x, y, w, h, false, 'shield')
   const frame = new Panel(f, { x, y, w, h })
   const job = s.setup.professions.find((t) => t.id === p.job)!
   const population = team ? housing(s.g) : null
+  const rank = rankInfo(p.rank ?? 0)
   frame.paint((c) => {
     woodFrame(c, 1, 1, w - 2, h - 3, 15, paper)
     enamel(c, 5, 5, w - 10, head - 5, 10)
@@ -209,8 +265,12 @@ export function character(f: PaperFrame, safe: Rect) {
       return
     }
     const cy = head / 2 + 2
-    if (!back) frame.icon(c, team ? 'team' : job.icon, 30, cy, 30)
-    text(c, team ? 'Thành viên' : crew[p.id], 56, cy + (!team && w < 475 ? -6 : 1), 23, pale, true)
+    if (!back) {
+      if (!team && rank.code) rankBadge(c, p.rank!, 30, cy, 15)
+      else frame.icon(c, team ? 'team' : job.icon, 30, cy, 30)
+    }
+    const titleText = team ? 'Thành viên' : rank.code && back ? name + ' · ' + rank.code : name
+    text(c, titleText, 56, cy + (!team && w < 475 ? -6 : 1), 22, pale, true, 'left', w - 220)
     if (!team && w < 475)
       text(
         c,
@@ -290,8 +350,9 @@ export function character(f: PaperFrame, safe: Rect) {
       s.characterTab,
       s.chosenSkill,
       s.sheet,
+      s.mentorPage,
       p,
-      s.g.people.map((q) => [q.health, q.hunger, q.thirst]),
+      s.g.people.map((q) => [q.id, q.health, q.hunger, q.thirst]),
     ])
   }
   f.frame.tabKeys = f.frame.hits.filter((b) => b.key && !b.kind && !b.disabled).map((b) => b.key)
@@ -302,9 +363,11 @@ export function character(f: PaperFrame, safe: Rect) {
 }
 export function npcButton(f: PaperFrame, point: { x: number; y: number }, safe: Rect) {
   const id = f.s.selectedNpc!
+  const p = f.s.g.people[id]
+  const name = personName(p)
   const key = 'info',
     state = f.state(key)
-  const w = 99,
+  const w = Math.min(126, Math.max(99, 54 + name.length * 9)),
     h = 46
   const x = Math.round(Math.min(safe.x + safe.w - w, Math.max(safe.x, point.x - w / 2)))
   let y = point.y - 59
@@ -324,12 +387,12 @@ export function npcButton(f: PaperFrame, point: { x: number; y: number }, safe: 
       }
     }
   }
-  f.hit(key, 'Xem ' + crew[id], x, y, w, h)
-  f.region('npc-info', { x, y, w, h }, [id, state], (c) => {
+  f.hit(key, 'Xem ' + name, x, y, w, h)
+  f.region('npc-info', { x, y, w, h }, [id, name, state], (c) => {
     woodFrame(c, 1, 1, w - 2, h - 5, 19, deep)
-    text(c, crew[id], 12, 21, 16, pale, true)
-    socket(c, 76, 21, 16, state === 'pressed')
-    text(c, 'i', 76, 22, 21, ink, true, 'center')
+    text(c, name, 12, 21, 16, pale, true, 'left', w - 48)
+    socket(c, w - 23, 21, 16, state === 'pressed')
+    text(c, 'i', w - 23, 22, 21, ink, true, 'center')
     focus(c, 1, 1, w - 2, h - 5, state)
   })
 }

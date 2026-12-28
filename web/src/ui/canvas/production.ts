@@ -1,5 +1,6 @@
 import { plans } from '../../game/buildCatalog'
-import { crew, hasCell, structures } from '../../game/catalog'
+import { hasCell, structures } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import { depotPlan, occupiedSlots, provisions } from '../../game/inventory'
 import { condition } from '../../game/condition'
 import { icons, items } from '../../game/materials'
@@ -34,9 +35,9 @@ function needs(r: Recipe, n: number) {
   return bill
 }
 function status(s: HudState, o: Production) {
-  if (o.delivery !== null) return crew[o.delivery] + ' · Giao thành phẩm'
+  if (o.delivery !== null) return personName(s.g.people[o.delivery]) + ' · Giao thành phẩm'
   if (o.paused) return 'Đang tạm dừng'
-  if (o.worker !== null) return crew[o.worker] + ' · ' + s.g.people[o.worker].reason
+  if (o.worker !== null) return personName(s.g.people[o.worker]) + ' · ' + s.g.people[o.worker].reason
   if (!o.loaded) {
     const stock = [...s.g.stock, ...s.g.extra]
     const size = Math.min(o.quantity - o.completed, o.recipe.batch)
@@ -56,7 +57,7 @@ function status(s: HudState, o: Production) {
   }
   if (s.g.people.every((p) => !p.health || !p.priorities[o.recipe.skill]) && o.assigned === null)
     return 'Chưa bật nghề'
-  return o.assigned === null ? 'Chờ người nhận việc' : 'Chờ ' + crew[o.assigned]
+  return o.assigned === null ? 'Chờ người nhận việc' : 'Chờ ' + personName(s.g.people[o.assigned])
 }
 const progress = (o: Production) =>
   Math.floor((100 * (o.completed * o.recipe.work + o.work)) / (o.quantity * o.recipe.work))
@@ -86,8 +87,13 @@ export function stationInput(s: HudState, key: string, send: (a: Action) => void
     if (key === 'discard' && o) send({ type: 'cancel_production', x, z })
     else if (['keep', 'back', 'dismiss', 'close'].includes(key)) top.confirm = false
     else return false
-  } else if (/^operator[0-3]$/.test(key)) {
-    const person = key === 'operator3' ? null : Number(key.slice(-1))
+  } else if (key === 'op-prev' || key === 'op-next') {
+    const perPage = s.g.people.length > 3 ? 2 : 3
+    const pages = Math.max(1, Math.ceil(s.g.people.length / perPage))
+    s.opPage = (s.opPage + (key === 'op-next' ? 1 : pages - 1)) % pages
+  } else if (key === 'operator-auto' || /^operator\d+$/.test(key)) {
+    const person = key === 'operator-auto' ? null : Number(key.slice(8))
+    if (person !== null && !s.g.people[person]) return false
     if (o) send({ type: 'assign_production', x, z, person })
     else top.person = person
   } else if (!o && (key === 'less' || key === 'more')) {
@@ -128,7 +134,7 @@ export function stationPanel(f: PaperFrame, safe: Rect, side: boolean) {
   const disabled = net && net.items.length > 0 && s.g.people.every((p) => !p.health || !p.priorities[0])
   const msg = net
     ? unloading
-      ? crew[unloading.id] + ' · ' + unloading.reason
+      ? personName(unloading) + ' · ' + unloading.reason
       : blocked
         ? store.protectedItems.length
           ? 'Kho giữ ô dự trữ'
@@ -247,7 +253,7 @@ export function recipeWindow(f: PaperFrame, safe: Rect, layer: RecipeWindow) {
     icon: icons[r.item],
     width: 350,
     height: Math.min(safe.h, confirm ? 218 : 310),
-    stamp: [layer, o, stock, msg, s.g.people.map((p) => [condition(p), p.health > 0])],
+    stamp: [layer, o, stock, msg, s.opPage, s.g.people.map((p) => [p.id, condition(p), p.health > 0])],
     draw() {},
     controls(a) {
       const { w, h } = a
@@ -374,35 +380,68 @@ export function recipeWindow(f: PaperFrame, safe: Rect, layer: RecipeWindow) {
           true,
         )
       }
-      const step = (w - 28) / 4
-      for (let i = 0; i < 4; i++) {
-        const auto = i === 3
-        const selected = auto ? person === null : i === person
-        const label = auto ? 'Tự chọn' : crew[i]
-        const p = s.g.people[i]
+      const paged = s.g.people.length > 3
+      const perPage = paged ? 2 : 3
+      const pages = Math.max(1, Math.ceil(s.g.people.length / perPage))
+      const page = s.opPage % pages
+      const shown = s.g.people.slice(page * perPage, (page + 1) * perPage)
+      const pagerW = paged ? 44 : 0
+      const slotsCount = shown.length + 1
+      const innerW = w - 28 - pagerW * 2
+      const step = innerW / slotsCount
+      if (paged) {
+        a.button('op-prev', 'Thành viên trước', 14, crewY, 44, 46, (c) => {
+          tileFace(c, 2, 4, 40, 38, { warm: true }, 8)
+          text(c, '‹', 22, 24, 20, ink, true, 'center')
+        })
+        a.button('op-next', 'Thành viên tiếp', w - 58, crewY, 44, 46, (c) => {
+          tileFace(c, 2, 4, 40, 38, { warm: true }, 8)
+          text(c, '›', 22, 24, 20, ink, true, 'center')
+        })
+      }
+      shown.forEach((p, idx) => {
+        const selected = p.id === person
+        const label = personName(p)
         a.button(
-          'operator' + i,
+          'operator' + p.id,
           label,
-          14 + i * step,
+          14 + pagerW + idx * step,
           crewY,
           step,
           46,
           (c) => {
             const cx = step / 2
             if (selected) dot(c, cx, 23, 22, sea)
-            if (auto) {
-              if (!selected) dot(c, cx, 23, 21, '#e3bb82')
-              text(c, 'Tự', cx, 17, 12, selected ? pale : ink, true, 'center')
-              text(c, 'chọn', cx, 29, 12, selected ? pale : ink, true, 'center')
-            } else medallion(c, i, condition(p), cx, 23, 18, a.redraw)
+            medallion(c, p, condition(p), cx, 23, 18, a.redraw)
             if (selected) {
               dot(c, cx + 14, 36, 8, sea)
               glyph(c, 'check', cx + 7, 29, 14, a.redraw, pale)
             }
           },
-          !auto && !p.health,
+          !p.health,
         )
-      }
+      })
+      const autoSelected = person === null
+      a.button(
+        'operator-auto',
+        'Tự chọn',
+        14 + pagerW + shown.length * step,
+        crewY,
+        step,
+        46,
+        (c) => {
+          const cx = step / 2
+          if (autoSelected) dot(c, cx, 23, 22, sea)
+          else dot(c, cx, 23, 21, '#e3bb82')
+          text(c, 'Tự', cx, 17, 12, autoSelected ? pale : ink, true, 'center')
+          text(c, 'chọn', cx, 29, 12, autoSelected ? pale : ink, true, 'center')
+          if (autoSelected) {
+            dot(c, cx + 14, 36, 8, sea)
+            glyph(c, 'check', cx + 7, 29, 14, a.redraw, pale)
+          }
+        },
+        false,
+      )
     },
   })
 }

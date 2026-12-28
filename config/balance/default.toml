@@ -31,3 +31,6 @@ respawn_ticks = 48
 needs_interval = 20
 # Hệ số bơi ra thu gom. Ba vị trí còn lại dự phòng để đọc cấu hình cũ.
 work_speed = [1, 1, 1, 1]
+# Khoảng cách xuất hiện người trôi dạt (bước mô phỏng, 480 bước = 1 ngày) và trọng số hạng C/B/A/S (giữ kín ở máy chủ).
+castaway_interval = [720, 1200]
+castaway_weights = [52, 30, 14, 4]

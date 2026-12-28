@@ -4,7 +4,34 @@ use serde::{Deserialize, Serialize};
 pub type Cell = (i16, i16);
 pub const STORE: Cell = (-2, 1);
 pub const HOME: [Cell; 3] = [(-1, 1), (1, 2), (1, 0)];
+pub const MAX_CREW: usize = 24;
 pub const GEAR_SLOT: [usize; 8] = [3, 3, 4, 4, 4, 0, 1, 2]; // hook, hammer, packs, hat, coat, boots
+
+#[derive(Clone, Copy, Default, Serialize, Deserialize, Debug, PartialEq, Eq)]
+#[serde(default)]
+pub struct Look {
+    pub sex: u8,
+    pub skin: u8,
+    pub hair: u8,
+    pub style: u8,
+    pub face: u8,
+    pub beard: u8,
+    pub build: u8,
+    pub shirt: u8,
+}
+impl Look {
+    pub(crate) fn valid(&self) -> bool {
+        self.sex <= 1
+            && self.skin < 8
+            && self.hair < 8
+            && self.style < 6
+            && self.face < 6
+            && self.beard < 5
+            && (self.sex == 0 || self.beard == 0)
+            && self.build < 4
+            && self.shirt < 8
+    }
+}
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct Gear {
     pub id: u32,
@@ -18,6 +45,14 @@ pub struct Gear {
 #[serde(default)]
 pub struct Person {
     pub id: usize,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub rank: u8,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub trait_id: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<Look>,
     pub job: usize,
     pub priorities: Vec<u8>,
     pub cold: u16,
@@ -53,7 +88,8 @@ pub struct Person {
     #[serde(skip_serializing_if = "is_zero")]
     pub sleep_credit: u8,
     pub mentor: Option<usize>,
-    pub trust: [u16; 3],
+    #[serde(default)]
+    pub trust: Vec<u16>,
     pub memory: String,
     pub branches: Vec<u8>,
     pub traits: [u16; 9],
@@ -84,7 +120,8 @@ impl Person {
             priorities: Self::initial_priorities(job),
             xp,
             branches: vec![0; crate::catalog::SKILLS],
-            pos: HOME[id],
+            pos: HOME.get(id).copied().unwrap_or(STORE),
+            trust: vec![0; 3],
             health: 100,
             hunger: 90,
             thirst: 95,
@@ -97,6 +134,35 @@ impl Person {
                 [5, 5, 5, 5, 7, 8, 5, 5, 5],
             ][id],
             ..Self::default()
+        }
+    }
+    pub fn display_name(&self) -> &str {
+        if !self.name.is_empty() {
+            &self.name
+        } else {
+            ["Minh", "An", "Hải"]
+                .get(self.id)
+                .copied()
+                .unwrap_or("Thủy thủ")
+        }
+    }
+    pub fn effective_trait(&self) -> u8 {
+        if self.id < 3 {
+            self.id as u8
+        } else {
+            self.trait_id
+        }
+    }
+    pub fn xp_bonus_pct(&self) -> u32 {
+        if self.id == 2 {
+            10
+        } else {
+            match self.rank {
+                2 => 15,
+                3 => 35,
+                4 => 60,
+                _ => 0,
+            }
         }
     }
     pub fn level(&self, k: usize) -> u32 {
@@ -137,6 +203,12 @@ impl Person {
                     _ => 0,
                 }
                 + 5 * i32::from(self.id == 0 && k == 4)
+                + 10 * i32::from(
+                    (self.effective_trait() == 4 && k == crate::catalog::CRAFT)
+                        || (self.effective_trait() == 8 && k == crate::catalog::WATER)
+                        || (self.effective_trait() == 9 && k == crate::catalog::CONSTRUCTION)
+                        || (self.effective_trait() == 10 && k == crate::catalog::SALVAGE),
+                )
                 - 12 * i32::from(self.mood < 40)
                 - 15 * i32::from(self.fatigue >= 75)
                 - 12 * i32::from(self.hunger < 30 || self.thirst < 30)
@@ -190,7 +262,7 @@ impl Person {
             + u16::from(self.found.is_some()) * 2
     }
     pub fn capacity(&self) -> u16 {
-        self.traits[0] * 2 + 6 + self.slots() * 2
+        self.traits[0] * 2 + 6 + self.slots() * 2 + if self.effective_trait() == 5 { 4 } else { 0 }
     }
     pub fn full(&self) -> bool {
         self.weight() * 4 >= self.capacity() * 3
@@ -209,19 +281,24 @@ impl Game {
             .ok_or("Người không sẵn sàng")
     }
     pub(crate) fn credit(&mut self, i: usize, k: usize, amount: u32) {
-        let tutor = self.people[i].mentor.filter(|&j| {
-            self.people[j].health > 0 && self.people[j].level(k) > self.people[i].level(k)
-        });
+        let tutor = self.people[i]
+            .mentor
+            .filter(|&j| j < self.people.len() && self.people[j].health > 0 && self.people[j].level(k) > self.people[i].level(k))
+            .map(|j| (j, self.people[j].display_name().to_string()));
+        let len = self.people.len();
         let p = &mut self.people[i];
-        let bonus = if let Some(j) = tutor {
+        if p.trust.len() < len {
+            p.trust.resize(len, 0);
+        }
+        let bonus = if let Some((j, tutor_name)) = tutor {
             p.trust[j] = (p.trust[j] + 1).min(100);
-            p.memory = format!("Học việc cùng {}", ["Minh", "An", "Hải"][j]);
+            p.memory = format!("Học việc cùng {tutor_name}");
             amount.div_ceil(if p.trust[j] >= 25 { 2 } else { 3 })
         } else {
             0
         };
-        p.xp[k] =
-            p.xp[k].saturating_add(amount + bonus + if i == 2 { amount.div_ceil(10) } else { 0 });
+        let rank_bonus = (amount * p.xp_bonus_pct()).div_ceil(100);
+        p.xp[k] = p.xp[k].saturating_add(amount + bonus + rank_bonus);
     }
     pub(crate) fn unwear(&mut self, i: usize, slot: usize) {
         for g in &mut self.gear {

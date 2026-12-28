@@ -1,4 +1,5 @@
-import { crew, places, storageStackLimit } from '../../game/catalog'
+import { places, storageStackLimit } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import {
   committed,
   depotPlan,
@@ -40,7 +41,7 @@ function details(s: HudState, layer: ItemWindow) {
     const { counts, caps, stacks } = inventory(p)
     const n = stacks.find((a) => a.item === k && a.index === index)?.n ?? 0
     return {
-      title: 'Túi của ' + crew[p.id],
+      title: 'Túi của ' + personName(p),
       n,
       summary: n ? 'Trong ô  ' + n + ' / ' + caps[k] : 'Đã rời ô này',
       note: p.cargo[k]

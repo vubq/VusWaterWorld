@@ -1,7 +1,9 @@
 import { hudFont } from './boot'
 import { iconNames, iconUrl } from '../assets/art'
 import { compass } from '../assets/compass'
-import { portrait } from '../assets/portrait'
+import { portrait, proceduralPortrait } from '../assets/portrait'
+import { lookKey, rankInfo } from '../../game/crew'
+import type { Look, Person } from '../../game/types'
 import type { Chip } from './types'
 
 type C = CanvasRenderingContext2D
@@ -48,8 +50,17 @@ export function art(name: string, redraw: () => void, pending?: Promise<void>[])
     url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dial)
   } else {
     const match = /^portrait([0-2]):(.*)$/.exec(name)
+    const proc = !match && /^portraitL:([\d-]+):(.*)$/.exec(name)
     if (match) {
       const svg = portrait(Number(match[1]), match[2]).replace(
+        '<svg ',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ',
+      )
+      url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+    } else if (proc) {
+      const [sex, skin, hair, style, face, beard, build, shirt] = proc[1].split('-').map(Number)
+      const look: Look = { sex, skin, hair, style, face, beard, build, shirt }
+      const svg = proceduralPortrait(look, proc[2]).replace(
         '<svg ',
         '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ',
       )
@@ -570,7 +581,7 @@ export function meter(
 
 export function medallion(
   c: C,
-  index: number,
+  who: number | Pick<Person, 'id' | 'look'>,
   mood: string,
   cx: number,
   cy: number,
@@ -584,8 +595,24 @@ export function medallion(
   c.beginPath()
   c.arc(cx, cy, r - 3, 0, Math.PI * 2)
   c.clip()
-  glyph(c, 'portrait' + index + ':' + mood, cx - r + 2, cy - r + 2, 2 * r - 4, redraw)
+  const key =
+    typeof who === 'number'
+      ? 'portrait' + who + ':' + mood
+      : who.look
+        ? 'portraitL:' + lookKey(who.look) + ':' + mood
+        : 'portrait' + who.id + ':' + mood
+  glyph(c, key, cx - r + 2, cy - r + 2, 2 * r - 4, redraw)
   c.restore()
+}
+
+export function rankBadge(c: C, rank: number, cx: number, cy: number, r = 12) {
+  const meta = rankInfo(rank)
+  if (!meta.code) return
+  dot(c, cx, cy + 0.8, r + 0.6, 'rgba(28,20,12,0.28)')
+  dot(c, cx, cy, r, ink)
+  dot(c, cx, cy, r - 1.5, meta.rim)
+  dot(c, cx, cy, r - 3, meta.badge)
+  text(c, meta.code, cx, cy + 0.8, Math.round(r * 1.12), meta.text, true, 'center')
 }
 
 export function pin(c: C, x: number, y: number) {

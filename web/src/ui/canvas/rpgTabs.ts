@@ -1,6 +1,6 @@
 import type { Person } from '../../game/types'
 import { items, icons, equipment, inventory, pocketSize } from '../../game/inventory'
-import { crew, traits } from '../../game/catalog'
+import { personName, personTrait, personXpBonus, rankInfo } from '../../game/crew'
 import { condition } from '../../game/condition'
 import { itemSlot } from './inventorySlots'
 import { Panel } from './rpgFrame'
@@ -12,11 +12,14 @@ export function stats(a: Panel) {
   const values = [p.health, p.hunger, p.thirst, p.stamina, p.mood, p.fatigue, 100 - p.cold, p.injury]
   const gap = (h - 44 - (short ? 21 : 54)) / 4
   a.paint((c) => {
-    const [trait, effect] = traits[p.id].split(' · ')
+    const [trait, effect] = personTrait(p)
+    const xpBonus = personXpBonus(p)
+    const rank = rankInfo(p.rank ?? 0)
+    const note = xpBonus && rank.code ? effect + ' · +' + xpBonus + '% XP' : effect
     if (!short) {
       a.icon(c, 'star', 17, 14, 22)
-      text(c, trait, 34, 15, 16, sea, true)
-      text(c, effect, w - 7, 15, 14, ink, false, 'right', w - 128)
+      text(c, trait, 34, 15, 15, sea, true, 'left', 112)
+      text(c, note, w - 7, 15, 13, ink, false, 'right', w - 140)
       rule(c, 6, 29, w - 12)
     }
     const y0 = short ? 0 : 35
@@ -81,7 +84,7 @@ export function stats(a: Panel) {
     a.icon(c, short ? 'star' : 'heart', 15, h - 22, 22)
     text(
       c,
-      short && on === 'Khỏe mạnh' ? traits[p.id].split(' · ')[0] : on,
+      short && on === 'Khỏe mạnh' ? personTrait(p)[0] : on,
       32,
       h - 21,
       15,
@@ -281,6 +284,10 @@ export function social(a: Panel) {
   const { s, w, h, person: p } = a
   const others = s.g.people.filter((q) => q.id !== p.id)
   const compact = h < 212
+  const perPage = Math.max(2, Math.min(3, Math.floor(w / 92)))
+  const pages = Math.max(1, Math.ceil(others.length / perPage))
+  const page = Math.min(s.mentorPage, pages - 1)
+  const shown = others.slice(page * perPage, (page + 1) * perPage)
   a.action(
     'jobs',
     'Phân việc · Ca ' + ['linh hoạt', 'ngày', 'đêm'][p.shift],
@@ -291,28 +298,72 @@ export function social(a: Panel) {
     false,
     !p.health,
   )
+  const paged = pages > 1
+  const headerY = paged ? 66 : 57
+  if (paged) {
+    a.button(
+      'mentor-prev',
+      'Người hướng dẫn trước',
+      0,
+      46,
+      44,
+      44,
+      (c) => {
+        tileFace(c, 2, 4, 40, 36, { warm: page > 0 }, 8)
+        text(c, '‹', 22, 23, 20, ink, true, 'center')
+      },
+      page <= 0,
+    )
+    a.button(
+      'mentor-next',
+      'Người hướng dẫn tiếp',
+      w - 44,
+      46,
+      44,
+      44,
+      (c) => {
+        tileFace(c, 2, 4, 40, 36, { warm: page < pages - 1 }, 8)
+        text(c, '›', 22, 23, 20, ink, true, 'center')
+      },
+      page >= pages - 1,
+    )
+  }
   a.paint((c) => {
-    text(c, 'Người hướng dẫn', w / 2, 57, 14, sea, true, 'center')
+    text(
+      c,
+      paged ? 'Người hướng dẫn  ' + (page + 1) + '/' + pages : 'Người hướng dẫn',
+      w / 2,
+      headerY,
+      14,
+      sea,
+      true,
+      'center',
+      paged ? w - 96 : w - 12,
+    )
     if (!compact && p.memory) text(c, p.memory, w / 2, h - 14, 14, ink, false, 'center', w - 6)
   })
-  const ch = h - 69 - (compact ? 0 : 30),
-    cw = w / others.length
-  others.forEach(({ id, health }, i) =>
+  const topY = paged ? 92 : 69
+  const ch = h - topY - (compact ? 0 : 28),
+    cols = paged ? perPage : Math.max(1, shown.length),
+    cw = w / cols
+  shown.forEach((other, i) => {
+    const { id, health } = other
+    const name = personName(other)
     a.button(
       'mentor' + id,
-      crew[id],
+      name,
       i * cw,
-      69,
+      topY,
       cw,
       ch,
       (c) => {
-        const r = Math.min(36, (ch - 49) / 2)
+        const r = Math.min(34, (ch - 49) / 2)
         tileFace(c, 3, 2, cw - 6, ch - 4, { active: p.mentor === id })
-        if (r >= 15) medallion(c, id, condition(s.g.people[id]), cw / 2, r + 7, r, a.redraw)
-        text(c, (id === p.mentor ? '✓ ' : '') + crew[id], cw / 2, ch - 26, 15, ink, true, 'center')
-        text(c, 'Tin cậy ' + p.trust[id], cw / 2, ch - 12, 12, sea, true, 'center')
+        if (r >= 15) medallion(c, other, condition(other), cw / 2, r + 7, r, a.redraw)
+        text(c, (id === p.mentor ? '✓ ' : '') + name, cw / 2, ch - 26, 14.5, ink, true, 'center', cw - 12)
+        text(c, 'Tin cậy ' + (p.trust[id] ?? 0), cw / 2, ch - 12, 12, sea, true, 'center')
       },
       !health || !p.health,
-    ),
-  )
+    )
+  })
 }

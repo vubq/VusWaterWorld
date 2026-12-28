@@ -2,9 +2,11 @@
 use serde::{Deserialize, Serialize};
 
 mod balance;
+mod castaway;
 mod catalog;
 mod construction;
 mod refit;
+pub use castaway::Castaway;
 pub use refit::{Alter, rack_cost};
 mod crew;
 mod economy;
@@ -26,7 +28,7 @@ pub use scoop::Scoop;
 mod voyage;
 mod wellbeing;
 pub use catalog::{BUILDABLE, PROFESSIONS, Profession, STORAGE_SLOTS, footprint, stack_limit};
-pub use crew::Gear;
+pub use crew::{Gear, Look, MAX_CREW};
 pub use salvage::{Approach, Float};
 pub use voyage::{Voyage, ZONES};
 
@@ -139,6 +141,12 @@ pub enum Action {
     Research {
         tech: usize,
     },
+    RecruitCastaway {
+        id: u32,
+    },
+    DismissCastaway {
+        id: u32,
+    },
     Restart,
 }
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
@@ -177,6 +185,14 @@ pub struct Game {
     pub drift: [u32; 12],
     #[serde(default)]
     pub collection: [Collection; ITEMS],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub castaway: Option<Castaway>,
+    #[serde(default)]
+    pub castaway_next: u32,
+    #[serde(default)]
+    pub castaway_serial: u32,
+    #[serde(default)]
+    pub castaway_pity: u8,
     pub collected: u32,
     pub log: Vec<String>,
 }
@@ -208,6 +224,10 @@ impl Default for Game {
             voyage: Voyage::default(),
             drift: [0; 12],
             collection: [Collection::Auto; ITEMS],
+            castaway: None,
+            castaway_next: 0,
+            castaway_serial: 0,
+            castaway_pity: 0,
             collected: 0,
             log: vec![intro.into()],
         }
@@ -247,7 +267,7 @@ impl Game {
         }
     }
     pub fn upgrade(&mut self, format: i64) -> Result<(), &'static str> {
-        if self.people.len() != 3 {
+        if !(3..=crew::MAX_CREW).contains(&self.people.len()) {
             return Err("Invalid crew");
         }
         if format == 4 {
@@ -305,6 +325,7 @@ impl Game {
             return Err("Invalid collection policy");
         }
         // New professions only append IDs. Grow existing profiles in memory.
+        let crew_len = self.people.len();
         for person in &mut self.people {
             if !catalog::active(person.job)
                 || person.shift > 2
@@ -313,8 +334,16 @@ impl Game {
                 || person.cold > 100
                 || person.sleep_credit >= 10
                 || person.injury > 100
+                || person.rank > 4
+                || person.trait_id > 11
+                || person.look.is_some_and(|l| !l.valid())
+                || person.mentor.is_some_and(|m| m >= crew_len || m == person.id)
+                || person.trust.len() > crew_len
             {
                 return Err("Invalid crew orders");
+            }
+            if person.trust.len() < crew_len {
+                person.trust.resize(crew_len, 0);
             }
             if format < 7 || person.priorities.is_empty() {
                 person.priorities = Person::initial_priorities(person.job);
@@ -364,7 +393,7 @@ impl Game {
             self.buildings.insert(0, (catalog::STORAGE, sx, sz));
             for p in &mut self.people {
                 if !p.swimming && catalog::covers((sx, sz), catalog::STORAGE, p.pos) {
-                    p.pos = crew::HOME[p.id];
+                    p.pos = crew::HOME.get(p.id).copied().unwrap_or(crew::STORE);
                 }
             }
         }
@@ -386,6 +415,9 @@ impl Game {
             .any(|f| usize::from(f.parcel) > PARCELS.len())
         {
             return Err("Unknown parcel");
+        }
+        if self.castaway.as_ref().is_some_and(|c| !c.valid()) {
+            return Err("Invalid castaway");
         }
         self.validate_refits()?;
         self.clear_invalid_sleepers();
@@ -485,6 +517,8 @@ impl Game {
                     "Giải mã tín hiệu lạ. Cơn mưa đến từ một vùng biển ngoài thế giới này.",
                 );
             }
+            Action::RecruitCastaway { id } => self.recruit_castaway(id, rules)?,
+            Action::DismissCastaway { id } => self.dismiss_castaway(id)?,
             _ => return Err("Thao tác không hợp lệ"),
         }
         self.clear_invalid_sleepers();

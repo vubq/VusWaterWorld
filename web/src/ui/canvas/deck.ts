@@ -9,6 +9,8 @@ import { orderWindow } from './orderWindow'
 import { itemWindow } from './itemWindow'
 import { contextualHint, delivery } from './feedback'
 import { character, npcButton } from './character'
+import { castawayPanel } from './castaway'
+import { craftInfo, rankInfo } from '../../game/crew'
 import { committed } from '../../game/inventory'
 import { notice } from './notice'
 import type { HudState, Rect, Tags } from './types'
@@ -33,6 +35,7 @@ import {
   brass,
   oxide,
   sea,
+  rankBadge,
 } from './paint'
 import { modal } from './chartPage'
 import { depotPanel } from './depot'
@@ -75,6 +78,7 @@ export function deck(
   tags: Tags,
   redraw: () => void,
   selected?: { x: number; y: number },
+  castawayTag?: { id: number; x: number; y: number; inView: boolean } | null,
 ) {
   const f = new PaperFrame(s, w, h, redraw, version()),
     [sl, sr, st, sb] = insets(w, h)
@@ -104,6 +108,8 @@ export function deck(
     const top = side ? t : t + hh + 6
     if (s.panel === 'team' || s.panel === 'character')
       character(f, { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 })
+    else if (s.panel === 'castaway')
+      castawayPanel(f, { x: l, y: t + hh + 6, w: sw, h: b - t - hh - 6 })
     else if (s.panel === 'station')
       (s.station?.kind === 11 ? housingPanel : stationPanel)(
         f,
@@ -418,6 +424,67 @@ export function deck(
   if (s.site !== null || s.placing >= 0) contextualHint(f, safe)
   else if (!s.notice && !s.hover && !s.focus && s.selectedNpc === null)
     delivery(f, (l + r) / 2, stacked ? dy - 48 : dy, sw - 12)
+
+  // Floating offshore castaway rescue pin (or edge pill when zoomed in / off-screen).
+  if (s.placing < 0 && s.g.castaway && !s.g.castaway.dismissed) {
+    const c = s.g.castaway
+    const key = 'castaway-open'
+    const state = f.state(key)
+    const rank = rankInfo(c.rank)
+    const craft = craftInfo(c.kind)
+    const label = 'Người trôi dạt · ' + c.name + ' · ' + rank.label + ' · ' + craft.title
+    const collides = (rx: number, ry: number, rw: number, rh: number) =>
+      rx < l ||
+      rx + rw > r ||
+      ry < t ||
+      ry + rh > b ||
+      f.frame.regions.some((v) => rx < v.x + v.w && rx + rw > v.x && ry < v.y + v.h && ry + rh > v.y)
+    let placedPin = false
+    if (castawayTag?.inView && castawayTag.id === c.id) {
+      const pw = 58,
+        ph = 48
+      const px = Math.round(castawayTag.x - pw / 2)
+      const py = Math.round(castawayTag.y - ph)
+      if (!collides(px, py, pw, ph)) {
+        placedPin = true
+        f.hit(key, label, px, py, pw, ph)
+        f.region(key, { x: px, y: py, w: pw, h: ph }, [c.id, c.rank, state], (ctx) => {
+          woodFrame(ctx, 1, 1, pw - 2, 36, 11, paper)
+          glyph(ctx, 'team', 8, 7, 22, redraw, ink)
+          rankBadge(ctx, c.rank, pw - 16, 18, 11)
+          ctx.beginPath()
+          ctx.moveTo(pw / 2 - 6, 35)
+          ctx.lineTo(pw / 2, 43)
+          ctx.lineTo(pw / 2 + 6, 35)
+          ctx.fillStyle = ink
+          ctx.fill()
+          ctx.beginPath()
+          ctx.moveTo(pw / 2 - 4.5, 34)
+          ctx.lineTo(pw / 2, 40.5)
+          ctx.lineTo(pw / 2 + 4.5, 34)
+          ctx.fillStyle = '#c5753a'
+          ctx.fill()
+          focus(ctx, 2, 1, pw - 4, 34, state)
+        })
+      }
+    }
+    if (!placedPin) {
+      const pw = Math.min(148, Math.max(114, sw - 12)),
+        ph = 44
+      const px = r - pw
+      const py = (squeeze ? resourceY + hh + 6 : t + hh + 6)
+      if (!collides(px, py, pw, ph)) {
+        f.hit(key, label, px, py, pw, ph)
+        f.region(key, { x: px, y: py, w: pw, h: ph }, ['pill', c.id, c.rank, c.name, state], (ctx) => {
+          woodFrame(ctx, 1, 1, pw - 2, ph - 3, 18, deep)
+          rankBadge(ctx, c.rank, 21, ph / 2 - 1, 13)
+          text(ctx, c.name, 40, ph / 2 - 6, 14, pale, true, 'left', pw - 50)
+          text(ctx, craft.title, 40, ph / 2 + 8, 11, '#fae4a9', true, 'left', pw - 50)
+          focus(ctx, 2, 1, pw - 4, ph - 4, state)
+        })
+      }
+    }
+  }
 
   // Prefer the selected site at distant zoom. All sites remain pickable on
   // the raft and in the build list even if their percentage tags would collide.

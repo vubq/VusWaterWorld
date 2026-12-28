@@ -75,7 +75,7 @@ export class Panel {
       (c) => {
         if (active) shape(c, 2, 3, w - 4, 37, 10, sea, ink)
         else tileFace(c, 2, 3, w - 4, 38, { warm: true }, 10)
-        this.icon(c, icon, 22, 21, 25)
+        glyph(c, icon, 22 - 12.5, 21 - 12.5, 25, this.redraw, active ? pale : ink)
         text(c, label, w / 2 + 12, 22, 15, active ? pale : ink, true, 'center', w - 48)
       },
       off,

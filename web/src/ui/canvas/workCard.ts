@@ -2,7 +2,8 @@ import type { Rect } from './types'
 import { PaperFrame } from './paperFrame'
 import { workStatus, cellName } from './worksite'
 import { percent, siteKey } from '../../game/sites'
-import { structures, crew } from '../../game/catalog'
+import { structures } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import { resources } from '../assets/art'
 import { condition } from '../../game/condition'
 import {
@@ -79,22 +80,42 @@ export function workCard(f: PaperFrame, safe: Rect) {
       },
     )
   } else {
-    const actionsX = w - 7 - 44 * 3,
-      personW = (actionsX - summaryW - 21) / g.people.length
-    g.people.forEach((p, i) => {
+    const actionsX = w - 7 - 44 * 3
+    const stripW = actionsX - summaryW - 21
+    const maxDirect = Math.max(1, Math.floor(stripW / 46))
+    const paged = g.people.length > maxDirect
+    const perPage = paged ? Math.max(1, Math.floor((stripW - 44) / 46)) : g.people.length
+    const pages = Math.max(1, Math.ceil(g.people.length / perPage))
+    const page = s.workCrewPage % pages
+    const slice = g.people.slice(page * perPage, (page + 1) * perPage)
+    const crewSpan = paged ? stripW - 44 : stripW
+    const personW = crewSpan / Math.max(1, slice.length)
+    slice.forEach((p, idx) => {
+      const i = p.id
+      const name = personName(p)
       const busy =
           !p.health || p.swimming || g.sites.some((other) => other !== site && other.worker === i),
         selected = site.worker === i
       list.push({
         key: 'staff' + i,
-        name: crew[i],
-        label: crew[i] + ' · ' + (selected ? 'Đang xây' : busy ? 'Không sẵn sàng' : 'Phân công'),
+        name,
+        label: name + ' · ' + (selected ? 'Đang xây' : busy ? 'Không sẵn sàng' : 'Phân công'),
         person: i,
-        start: summaryW + 9 + personW * i,
+        start: summaryW + 9 + personW * idx,
         width: personW,
         off: busy || selected,
       })
     })
+    if (paged) {
+      list.push({
+        key: 'work-crew-next',
+        name: (page + 1) + '/' + pages,
+        label: 'Xem thêm thành viên (' + (page + 1) + '/' + pages + ')',
+        start: summaryW + 9 + crewSpan,
+        width: 44,
+        off: false,
+      })
+    }
     list.push({
       key: 'priority-work',
       name: '',
@@ -143,6 +164,8 @@ export function workCard(f: PaperFrame, safe: Rect) {
       n,
       status,
       s.confirmSite,
+      s.workCrewPage,
+      g.people.length,
       list.map((b) => [b.key, b.off]),
       g.people.map(condition),
       spent,
@@ -245,7 +268,7 @@ export function workCard(f: PaperFrame, safe: Rect) {
           const named = bw >= 76
           const px = named ? bx + 22 : cx
           if (chosen) dot(c, px, cy, 22, sea)
-          medallion(c, b.person, condition(g.people[b.person]), px, cy, 19, redraw)
+          medallion(c, g.people[b.person], condition(g.people[b.person]), px, cy, 19, redraw)
           if (chosen) {
             dot(c, px + 14, cy + 12, 8, sea)
             glyph(c, 'check', px + 7, cy + 5, 14, redraw, pale)

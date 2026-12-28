@@ -781,3 +781,46 @@ test('tent keeps a door open and counts population separately from sleep', () =>
   assert.equal(housing(g).capacity, 2)
   assert.equal(doorway(g, g.people[0]), undefined)
 })
+
+import {
+  castawayCapacity,
+  craftInfo,
+  lookKey,
+  personCapacity,
+  personName,
+  personTrait,
+  personXpBonus,
+  rankInfo,
+} from '../web/src/game/crew.ts'
+import { proceduralPortrait } from '../web/src/ui/assets/portrait.ts'
+test('castaway ranks, traits, capacities and procedural portraits stay consistent', () => {
+  assert.deepEqual(
+    [1, 2, 3, 4].map((r) => [rankInfo(r).code, rankInfo(r).xpBonus]),
+    [
+      ['C', 0],
+      ['B', 15],
+      ['A', 35],
+      ['S', 60],
+    ],
+  )
+  assert.equal(craftInfo(0).title, 'Mảnh bè trôi')
+  assert.equal(craftInfo(1).title, 'Đảo nổi nhỏ')
+  assert.equal(craftInfo(2).title, 'Xuồng cứu sinh')
+  const recruited = {
+    id: 3,
+    name: 'Linh',
+    rank: 4,
+    trait_id: 5,
+    traits: [8, 7, 9, 7, 7, 7, 7, 7, 7],
+    look: { sex: 1, skin: 2, hair: 3, style: 4, face: 1, beard: 0, build: 1, shirt: 2 },
+  }
+  assert.equal(personName(recruited), 'Linh')
+  assert.equal(personXpBonus(recruited), 60)
+  assert.equal(personXpBonus({ id: 2, rank: 0 }), 10)
+  assert.deepEqual(personTrait(recruited), ['Khỏe vai', 'Sức mang +4'])
+  assert.equal(personCapacity(recruited), 8 * 2 + 14 + 4)
+  assert.equal(castawayCapacity(recruited), 34)
+  assert.equal(lookKey(recruited.look), '1-2-3-4-1-0-1-2')
+  const svg = proceduralPortrait(recruited.look, 'Khỏe mạnh')
+  assert.ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 80 80"'))
+})

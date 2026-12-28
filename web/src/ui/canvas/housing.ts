@@ -1,4 +1,5 @@
-import { crew, structures } from '../../game/catalog'
+import { structures } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import { bedsPerTent, sleepingAt, tentKind, unavailable } from '../../game/housing'
 import { condition } from '../../game/condition'
 import {
@@ -62,13 +63,14 @@ export function housingPanel(f: PaperFrame, safe: Rect, side: boolean) {
       continue
     }
     const label = 'Đang ngủ'
-    panel.button('person' + p.id, crew[p.id] + ' · ' + label, bx, 53, step, ch, (c) => {
+    const name = personName(p)
+    panel.button('person' + p.id, name + ' · ' + label, bx, 53, step, ch, (c) => {
       tileFace(c, 4, 3, step - 8, ch - 5, { warm: true }, 12)
       const r = Math.min(26, ch * 0.225)
-      medallion(c, p.id, condition(p), mid, ch * 0.31, r, redraw)
+      medallion(c, p, condition(p), mid, ch * 0.31, r, redraw)
       dot(c, mid + r * 0.8, ch * 0.31 + r * 0.58, 12, sea)
       panel.icon(c, 'moon', mid + r * 0.8, ch * 0.31 + r * 0.58, 20)
-      text(c, crew[p.id], mid, ch * 0.65, 16, ink, true, 'center', step - 12)
+      text(c, name, mid, ch * 0.65, 16, ink, true, 'center', step - 12)
       text(c, label, mid, ch * 0.84, 14, sea, false, 'center', step - 12)
     })
   }

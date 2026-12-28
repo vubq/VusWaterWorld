@@ -110,8 +110,9 @@ export function hudMotion(invalidate: () => void) {
     const side = body && body.x > w * 0.25
     const target = body?.h ?? 0
     const delta = bodyHeight(now, target) - target
+    const rawDy = (side ? 0 : 16 * opening) - (frame.bottomAnchored ? delta : 0)
     const dx = side ? 12 * opening : 0,
-      dy = (side ? 0 : 16 * opening) - (frame.bottomAnchored ? delta : 0)
+      dy = body ? Math.min(rawDy, Math.max(0, h - (body.y + body.h))) : rawDy
     const regions = frame.regions.map((r) => {
       if (chart(r)) {
         if (!opening && (!delta || (!frame.bottomAnchored && r.id === 'chart-sheet'))) return r

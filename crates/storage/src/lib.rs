@@ -13,7 +13,7 @@ pub struct Snapshot {
 }
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
-pub const FORMAT: i64 = 11;
+pub const FORMAT: i64 = 12;
 
 pub async fn open(role: &str, check: Option<&str>) -> Result<PgPool, Error> {
     if !matches!(role, "dev" | "production" | "local") {
@@ -370,4 +370,25 @@ fn format_nine_retains_cargo_claims_orders_and_parcels() {
     }
     v["drops"][0][2].as_array_mut().unwrap().truncate(18);
     assert_eq!(decode(9, &v.to_string()).unwrap(), g);
+}
+
+#[cfg(test)]
+#[test]
+fn format_eleven_upgrades_cleanly_and_persists_recruited_castaways() {
+    let mut g = Game::default();
+    let rules = simulation::Balance::load("").unwrap();
+    let mut v11 = serde_json::to_value(&g).unwrap();
+    for key in ["castaway", "castaway_next", "castaway_serial", "castaway_pity"] {
+        v11.as_object_mut().unwrap().remove(key);
+    }
+    assert_eq!(decode(11, &v11.to_string()).unwrap(), g);
+
+    g.buildings.extend([(11, -2, -2), (11, 1, -2)]);
+    g.drift_seed = 99;
+    g.spawn_castaway_now(&rules, Some(1), Some(3));
+    let id = g.castaway.as_ref().unwrap().id;
+    g.apply(simulation::Action::RecruitCastaway { id }, &rules)
+        .unwrap();
+    assert_eq!(g.people.len(), 4);
+    assert_eq!(decode(FORMAT, &serde_json::to_string(&g).unwrap()).unwrap(), g);
 }

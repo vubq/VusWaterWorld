@@ -2,6 +2,12 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-28 · Cơ chế gặp và chiêu mộ người trôi dạt (Gacha) & phân trang nhiều dân (DEV)
+
+- Thêm luồng người trôi dạt độc lập trên mặt biển với 3 cụm 3D (**Đảo nổi nhỏ** bán hiện thực, **Mảnh bè trôi** và **Xuồng cứu sinh**) chở người sống sót vẫy tay, có bọt sóng riêng, ghim Hải đồ và thao tác chạm chọn trực tiếp.
+- Triển khai hệ thống hạng `C / B / A / S` (trọng số phía máy chủ kèm bảo hiểm chuỗi), tên Latin đa văn hóa, diện mạo 3D + chân dung SVG procedural đồng bộ, thưởng kinh nghiệm (`+0%..+60% XP`) và 9 đặc điểm có hiệu lực thật; chỉ cho **Thu nhận** khi còn chỗ ở Lều đôi hoặc chọn **Bỏ qua** để trôi tiếp.
+- Mở rộng trần dân số lên 24, nâng định dạng bản lưu JSON 12 tương thích ngược bản 1–11 và bổ sung phân trang tại chỗ cho **Thành viên**, **Người hướng dẫn**, **Công trường** và **Trạm sản xuất** trên cả PC lẫn mobile.
+
 ## 2026-12-28 · Lều đôi dùng chung và dân số trên thanh HUD chính (DEV)
 
 - Thêm Lều đôi (`2×2`, 2 chỗ ngủ dùng chung, hồi mệt nhanh hơn 10%, xoay 90°); dựng đồng bộ dầm kê gỗ dầm nước, hai sạp ván tàu, khung chữ A chằng dây gai 3 tao, vải buồm dệt khâu dọc sờn muối và bản vẽ nét mực Hải đồ.

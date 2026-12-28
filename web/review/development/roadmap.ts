@@ -333,8 +333,8 @@ export const roadmap: Milestone[] = [
         'Lều đôi đã có trên DEV. Giường dùng chung, chỉ ghi người đã vào ngủ. Cần đủ sức chứa cho tổng dân số sau khi nhận người hoặc sinh con. Nhà gỗ và giường tầng còn là đề xuất.',
       ],
       [
-        'Nhiều hơn ba người',
-        'Dự kiến gặp người cần cứu với hồ sơ ngẫu nhiên. Cần chốt quy trình cứu hộ, mất chỗ sau sự cố và cách chăm sóc người phụ thuộc.',
+        'Nhiều hơn ba người · đã có trên DEV',
+        'Người sống sót trôi ngang bè trên đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh với hồ sơ ngẫu nhiên (tên Latin đa văn hóa, diện mạo 3D, hạng C/B/A/S và đặc điểm thật). Cần đủ sức chứa lều đôi để Thu nhận; chọn Bỏ qua sẽ để cụm trôi rẽ sóng đi tiếp. Trần hiện tại là 24 cư dân có phân trang tại chỗ.',
       ],
       [
         'Vòng đời',
@@ -344,6 +344,7 @@ export const roadmap: Milestone[] = [
     check:
       'Mô phỏng tăng và giảm dân, hết chỗ ở, thiếu người trực, nhiều lứa tuổi. Đo khẩu phần mỗi người và chi phí vẽ từng nhóm dân trên điện thoại.',
     links: [
+      ['phat-trien/ke-hoach/cuu-ho-gacha', 'Gặp và chiêu mộ người trôi dạt'],
       ['phat-trien/ke-hoach/quy-mo', 'Lều đôi và sức chứa'],
       ['cong-trinh/dwelling', 'Nhà ở trên bè'],
       ['gameplay/du-tru', 'Thử quy mô dân số'],
@@ -354,13 +355,13 @@ export const roadmap: Milestone[] = [
     id: 'rpg',
     title: 'Hạng, cấp nhân vật và quan hệ',
     icon: 'star',
-    stage: 'Để sau',
+    stage: 'Một phần',
     needs: ['dan-cu'],
-    lead: 'Mở rộng hồ sơ từng người từ nền nghề hiện tại. Phân biệt tiềm năng ban đầu, kinh nghiệm cá nhân và tay nghề.',
+    lead: 'Người mới trên DEV đã có hạng C/B/A/S với chỉ số nền, cấp nghề khởi đầu, hệ số XP và đặc điểm thật. Cấp nhân vật riêng, phân điểm và kế thừa vẫn để sau.',
     text: [
       [
-        'Hồ sơ ngẫu nhiên',
-        'Dự kiến hạng S khởi điểm cao hơn A về chỉ số và kinh nghiệm. Chưa chốt khoảng điểm, tần suất hay cách để người hạng thấp vẫn có vai trò lâu dài.',
+        'Hồ sơ ngẫu nhiên · đã có trên DEV',
+        'Hạng S > A > B > C nghiêm ngặt ở bộ chỉ số nền (ảnh hưởng tốc độ làm và sức mang), cấp nghề khởi đầu và thưởng kinh nghiệm (+0% / +15% / +35% / +60% XP), kèm 9 đặc điểm có hiệu lực thật. Người hạng thấp vẫn trưởng thành được qua luyện nghề và học nhánh.',
       ],
       [
         'Lựa chọn của người chơi',
@@ -370,6 +371,7 @@ export const roadmap: Milestone[] = [
     check:
       'So hai người cùng nghề khác hạng và cùng hạng khác nghề. Tải lại giữ hồ sơ, điểm đã chi và quan hệ. Không tạo thưởng lặp.',
     links: [
+      ['phat-trien/ke-hoach/cuu-ho-gacha', 'Hạng C/B/A/S và người mới'],
       ['gameplay/doi', 'Nghề hiện có'],
       ['phat-trien/tai-lieu/hud', 'Hồ sơ RPG'],
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Tỷ lệ và dáng đứng hiện tại'],

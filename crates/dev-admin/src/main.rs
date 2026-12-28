@@ -71,6 +71,8 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
             let i = ["minh", "an", "hai"]
                 .iter()
                 .position(|x| x == name)
+                .or_else(|| name.parse::<usize>().ok())
+                .filter(|&idx| idx < game.people.len())
                 .ok_or("Unknown person")?;
             let person = &mut game.people[i];
             let n = n.parse::<u16>()?;
@@ -83,6 +85,27 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
                 "thirst" => person.thirst = n,
                 _ => return Err("Expected health, hunger or thirst".into()),
             }
+        }
+        ["castaway", "clear"] => {
+            game.castaway = None;
+        }
+        ["castaway", "spawn", rest @ ..] => {
+            let rules = simulation::Balance::load("")?;
+            let mut kind = None;
+            let mut rank = None;
+            for tok in rest {
+                match tok.to_ascii_lowercase().as_str() {
+                    "raft" | "0" => kind = Some(0),
+                    "islet" | "island" | "1" => kind = Some(1),
+                    "boat" | "skiff" | "2" => kind = Some(2),
+                    "c" => rank = Some(1),
+                    "b" => rank = Some(2),
+                    "a" => rank = Some(3),
+                    "s" => rank = Some(4),
+                    _ => return Err("Expected raft|islet|boat and/or C|B|A|S".into()),
+                }
+            }
+            game.spawn_castaway_now(&rules, kind, rank);
         }
         _ => return Err("See docs/dev-admin.md for supported commands".into()),
     }
@@ -107,8 +130,18 @@ async fn run(db: &PgPool, id: i64, args: &[&str]) -> Result<(), Error> {
             );
             for p in &state.game.people {
                 println!(
-                    "Person {} sleeping_in={:?} resting={}",
-                    p.id, p.sleeping_in, p.resting
+                    "Person {} ({}) rank={} sleeping_in={:?} resting={}",
+                    p.id,
+                    p.display_name(),
+                    p.rank,
+                    p.sleeping_in,
+                    p.resting
+                );
+            }
+            if let Some(c) = &state.game.castaway {
+                println!(
+                    "Castaway id={} name={} rank={} kind={} pos=({},{}) dismissed={}",
+                    c.id, c.name, c.rank, c.kind, c.x, c.z, c.dismissed
                 );
             }
         }
@@ -200,6 +233,11 @@ mod tests {
         assert_eq!(sample.extra[5], 105);
         edit(&mut sample, &["take", "pumice", "6"]).unwrap();
         assert_eq!(sample.extra[5], 99);
+        edit(&mut sample, &["castaway", "spawn", "islet", "A"]).unwrap();
+        let c = sample.castaway.as_ref().unwrap();
+        assert_eq!((c.kind, c.rank), (1, 3));
+        edit(&mut sample, &["castaway", "clear"]).unwrap();
+        assert!(sample.castaway.is_none());
     }
     #[tokio::test]
     #[ignore = "run by tests/smoke_local.py against an isolated PostgreSQL cluster"]

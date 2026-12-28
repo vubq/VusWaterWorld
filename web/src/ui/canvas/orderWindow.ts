@@ -1,5 +1,5 @@
 import type { Action, CollectionRule } from '../../game/types'
-import { crew } from '../../game/catalog'
+import { personName } from '../../game/crew'
 import { items, icons } from '../../game/inventory'
 import { detailWindow } from './detailWindow'
 import { itemSlot } from './inventorySlots'
@@ -211,7 +211,7 @@ export function orderWindow(base: PaperFrame, safe: Rect, layer: OrderWindow) {
   const edit = layer.kind === 'rule'
   detailWindow(base, safe, {
     id: 'window-' + layer.kind,
-    title: edit ? items[layer.item] : work ? 'Phân việc · ' + crew[s.person] : 'Thu gom',
+    title: edit ? items[layer.item] : work ? 'Phân việc · ' + personName(person) : 'Thu gom',
     icon: work ? 'team' : 'hook',
     width: work ? 380 : 348,
     height: Math.min(safe.h, work ? 356 : edit ? 292 : 278),

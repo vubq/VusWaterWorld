@@ -23,6 +23,8 @@ const cues = {
   staff: 'assignment',
   cancel_build: 'assignment',
   research: 'discovery',
+  recruit_castaway: 'discovery',
+  dismiss_castaway: 'assignment',
   restart: 'newJourney',
 } as const satisfies Record<Exclude<Action['type'], 'tick'>, string>
 export type Cue = (typeof cues)[keyof typeof cues]
