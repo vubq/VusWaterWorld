@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-123` | `done` | `ec71a12` | Áp dụng mẫu mặt A vào game, so ảnh chuẩn và kiểm tra chớp mắt, hồ sơ 3D | [Phiên 123](sessions/2026-12-28-123-face-a.md) |
 | `2026-12-28-122` | `done` | `81f54c1` | So hai mẫu nét mặt tối giản trong Info DEV, giữ game nguyên trạng | [Phiên 122](sessions/2026-12-28-122-face.md) |
 | `2026-12-28-121` | `done` | `64b3f1c` | Chỉnh đầu, cổ, gối và thế đứng của nhân vật, so ảnh trên Info DEV | [Phiên 121](sessions/2026-12-28-121-stance.md) |
 | `2026-12-28-120` | `done` | `bef489f` | Đo chi phí GPU và Rust, so thứ tự vẽ biển, đề xuất 60 FPS trên Info DEV | [Phiên 120](sessions/2026-12-28-120-fps.md) |

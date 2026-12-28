@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 10:46 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 123 đã kiểm tra mẫu A trong game, đang phát hành DEV.
-- **Nhánh & Commit**: `dev` · game `64b3f1c`, Info DEV `81f54c1` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-104536` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 10:51 (+07)
+- **Trạng thái công việc**: `done` · Phiên 123 đã triển khai mẫu A trên DEV, kiểm tra hồ sơ và cảnh bè.
+- **Nhánh & Commit**: `dev` · game và Info DEV `ec71a12` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-105117` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-123-face-a.md](sessions/2026-12-28-123-face-a.md) · [Mục lục các phiên](INDEX.md)
 
@@ -16,6 +16,7 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
+- **[Mặt 3D A](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat) (phiên 123)** · Mắt bầu dục nhỏ, mày mảnh, nét miệng gọn, không đắp khối mũi và má. Râu Hải ôm hàm không ria. Ảnh 12 biến thể trong Info. Giữ nguyên chân dung SVG.
 - **[Tỷ lệ nhân vật](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ti-le-nhan-vat) (phiên 121)** · So ảnh trước và sau chính diện, góc nghiêng và trên bè. Hệ số đầu 0,79, khớp đầu y = 0,77. Mở chân 0,035 mỗi bên khi đứng. Giữ bước đi và trang phục.
 - **[Bè mở rộng trên DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) (phiên 119)** · 1.681 ô gồm 25 ô lõi và sàn đặt xây, biên ±40. Giữ JSON 11 và mã `haul` cũ. Kéo chuột phải, Shift + kéo hoặc hai ngón, chọn người trên bè lớn để theo dõi. Thử `python tests/smoke_local.py --expansion` với PostgreSQL tạm.
 - **[Nâng cấp đồng bộ model bè, trạm, vật tư và kiện](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/dong-bo-do-hoa) (phiên 113–114)** · Dựng lại 6 trạm thiết bị, kệ kho, phao mạn 18 cạnh, búa/cọc thi công, nhóm vật tư 12–20 và 4 dáng kiện kín; thêm bóng tiếp xúc định hướng dưới trạm, quầng lửa đêm dưới bếp/nồi đang đốt, bọt phao lưới và 15 icon/minh họa HUD đồng bộ. Bè 37 ô bật HUD ở `1280×800` đạt `5,07 ms` trên Intel UHD (`54` lượt vẽ trong Rừng Chìm).
