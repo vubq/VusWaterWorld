@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 11:08 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 127 đã so hình đầu 0,74, đang xác minh Info.
-- **Nhánh & Commit**: `dev` · game và Info DEV `6fbb750` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-110818` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 11:17 (+07)
+- **Trạng thái công việc**: `done` · Phiên 127 đã thu đầu thêm 2,6% trên DEV.
+- **Nhánh & Commit**: `dev` · game và Info DEV `ebf7cf4` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-111652` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-127-head.md](sessions/2026-12-28-127-head.md) · [Mục lục các phiên](INDEX.md)
 
@@ -16,7 +16,7 @@
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
 ## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
-- **[Tay chân B và đầu](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan) (phiên 126)** · Đầu 0,76, giữ mặt A. Tay chân liền khối, tiếp giáp cổ tay và mắt cá mềm. Giữ khớp cầm và chuyển trọng số từ mũi về gót rồi lên cẳng chân.
+- **[Tay chân B và đầu](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan) (phiên 126–127)** · Đầu 0,74, giữ mặt A. Tay chân liền khối, tiếp giáp cổ tay và mắt cá mềm. Giữ khớp cầm và chuyển trọng số từ mũi về gót rồi lên cẳng chân.
 - **[Mặt 3D A](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat) (phiên 123)** · Mắt bầu dục nhỏ, mày mảnh, nét miệng gọn, không đắp khối mũi và má. Râu Hải ôm hàm không ria. Ảnh 12 biến thể trong Info. Giữ nguyên chân dung SVG.
 - **[Tỷ lệ nhân vật](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ti-le-nhan-vat) (phiên 121)** · So ảnh trước và sau chính diện, góc nghiêng và trên bè. Khớp đầu y = 0,77. Mở chân 0,035 mỗi bên khi đứng. Giữ bước đi và trang phục.
 - **[Bè mở rộng trên DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be) (phiên 119)** · 1.681 ô gồm 25 ô lõi và sàn đặt xây, biên ±40. Giữ JSON 11 và mã `haul` cũ. Kéo chuột phải, Shift + kéo hoặc hai ngón, chọn người trên bè lớn để theo dõi. Thử `python tests/smoke_local.py --expansion` với PostgreSQL tạm.
