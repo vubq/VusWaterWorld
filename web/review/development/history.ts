@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'thu-dau-074',
+    milestone: '28.12.2026 · DEV',
+    title: 'Thu đầu thêm 2,6%',
+    icon: 'star',
+    lead: 'Giữ mặt A, tay chân B và chiều dài cổ.',
+    text: [['Tỉ lệ', 'Đổi hệ số từ 0,76 thành 0,74. Tóc, râu và mũ thu cùng đầu.']],
+    check: 'So ba người ở chính diện và góc nghiêng.',
+    links: [['phat-trien/ke-hoach/ban-tay-ban-chan', 'Ảnh trước và sau']],
+  },
+  {
     id: 'tay-chan-b',
     milestone: '28.12.2026 · DEV',
     title: 'Tay chân B và đầu nhỏ hơn',

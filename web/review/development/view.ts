@@ -44,11 +44,12 @@ function comparison(id: string) {
       ].join('')
     case 'ban-tay-ban-chan':
       return [
-        shot('crew-126-old-front', 'Trước · Đầu 0,79 và tay chân cũ', 1350, 650),
-        shot('crew-126-new-front', 'Sau · Đầu 0,76 và tay chân B', 1350, 650),
+        shot('crew-126-new-front', 'Trước · Đầu 0,76 và tay chân B', 1350, 650),
+        shot('crew-127-front', 'Sau · Đầu 0,74 và tay chân B', 1350, 650),
         shot('crew-126-live-detail0', 'Cận cảnh · Minh, An và Hải', 1350, 720),
         '<details><summary>Góc nghiêng, cầm búa và bước đi</summary>',
-        shot('crew-126-new-angle', 'Cùng ba nhân vật nhìn nghiêng', 1350, 650),
+        shot('crew-126-new-angle', 'Trước · Góc nghiêng 0,76', 1350, 650),
+        shot('crew-127-angle', 'Sau · Góc nghiêng 0,74', 1350, 650),
         shot('crew-126-live-action0', 'Tư thế cầm búa và bước đi', 1350, 720),
         '</details>',
         '<details><summary>Các mẫu tay tròn C, D trước đây</summary>',
@@ -59,6 +60,7 @@ function comparison(id: string) {
         shot('hands-125-crew2', 'D tròn đầy · Minh, An và Hải', 1350, 720),
         '</details>',
         '<details><summary>So lại các mẫu tay và chân A, B trước đây</summary>',
+        shot('crew-126-old-front', 'Đầu 0,79 và tay chân cũ', 1350, 650),
         shot('limbs-124-detail0', 'Minh nhìn nghiêng · Bản cũ / A / B', 1350, 720),
         shot('limbs-124-body0', 'Toàn thân · Bản cũ / A / B', 1350, 720),
         shot('limbs-124-front0', 'Minh nhìn thẳng · Bản cũ / A / B', 1350, 720),

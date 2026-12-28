@@ -35,7 +35,7 @@ export type Slot =
 // Keep a single head size for all faces and hats. Bake the same transform
 // into bind vertices, facial joint pivots and sockets (no runtime bone scaling).
 const headPivotY = 0.79
-const headRatio = 0.76
+const headRatio = 0.74
 const headDrop = 0.02
 const headJoints: ReadonlySet<Joint> = new Set(['Head', 'Jaw', 'LeftEye', 'RightEye'])
 export function fitHead(p: T.Vector3, influence = 1) {
