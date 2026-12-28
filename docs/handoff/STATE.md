@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 10:39 (+07)
-- **Trạng thái công việc**: `in_progress` · Phiên 122 đã so hai mẫu mặt trên bản sao, đang kiểm tra Info.
-- **Nhánh & Commit**: `dev` · game và Info DEV `64b3f1c` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-103945` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 10:46 (+07)
+- **Trạng thái công việc**: `done` · Phiên 122 đã so hai hướng nét mặt trong Info DEV. Chờ chọn mẫu, game giữ nguyên.
+- **Nhánh & Commit**: `dev` · game `64b3f1c`, Info DEV `81f54c1` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-104536` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-122-face.md](sessions/2026-12-28-122-face.md) · [Mục lục các phiên](INDEX.md)
 
@@ -41,7 +41,7 @@
 - **[Đề xuất 60 FPS](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hieu-nang-60)** · Tạm gác theo yêu cầu chủ game. Mới đo cục bộ. Thử vẽ mặt nước sau bè giúp đạt 60 FPS ở góc chơi 41×41. Bè nhỏ và toàn cảnh cần tối ưu chi phí điểm ảnh. Giữ nét HUD và thử thiết bị thật trước khi chốt.
 - **Tiếp theo** · Đo trên điện thoại thật với nhiều trạm và cư dân trước khi tăng ngân sách. Gác thử 3×3, cầu thang, tải trọng và nhà ở thuộc nhánh thiết kế sau. Chưa có tầng trên trong dữ liệu chơi.
 - **Chờ duyệt [sức chứa và dự toán chỗ ở](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo)** · Lều đôi và nhà gỗ 2 chỗ, giường tầng 4 chỗ. Chỉ nhà ở có chỗ ngủ cố định. Mọi định mức ở đây chỉ thuộc Info. DEV vẫn ba người ngủ gần kho.
-- **Đang dở**: Chờ chủ game xem ảnh tỷ lệ nhân vật phiên 121, chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) và [dự toán Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/go).
+- **Đang dở**: Chờ chọn [mẫu nét mặt](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat) phiên 122 (ưu tiên A giữ mày mảnh), chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) và [dự toán Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/go).
 - **Ràng buộc**:
   - Giữ weight Signika ≤ `700`, Baloo 2 ≤ `800`; giữ `ink = '#3d271d'` (`r < 80`); không kéo WebP HUD cũ vào `web/dist`; không commit `assets/characters/`; đỉnh ván & dây buộc sàn `<= 0.0042`; `raft/floats`, `raft/floatCaps`, `raft/lashings` dưới `y = 0`; giữ `hull.ts` (`edge = 0` tại `±2.50`), `floatReach = 0.187`, `createAvatar()` chuẩn `1.0m`; mọi model vật tư giữ `maxR <= 0.45`, `min.y < 0`, `max.y > 0.04`, `<= 4800` đỉnh, 1 `T.Mesh` & 1 `material` chung; mọi tần số shader dùng `passage`/`waterPassage` giữ bội nguyên trên chu kỳ `256`.
   - File `.glb` trong `assets/inbox/` chỉ tích hợp thủ công khi có yêu cầu; ảnh mới đưa prompt lưới theo [AGENTS.md](../../AGENTS.md).
