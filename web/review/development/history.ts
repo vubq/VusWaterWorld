@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'dang-dung',
+    milestone: '28.12.2026 · DEV',
+    title: 'Tỷ lệ và dáng đứng của nhân vật',
+    icon: 'star',
+    lead: 'Đầu và tóc nhỏ hơn, cổ ngắn lại, hai chân đứng rộng hơn trên bè.',
+    text: [['Hoạt ảnh', 'Mở chân theo tư thế, giữ bước đi và nhịp làm việc. Hồ sơ dùng cùng model với người trên bè.']],
+    check: 'So góc chính diện, góc nghiêng và cảnh trên bè.',
+    links: [['phat-trien/ke-hoach/ti-le-nhan-vat', 'Ảnh trước và sau']],
+  },
+  {
     id: 'do-60-fps',
     milestone: '28.12.2026 · Đo cục bộ',
     title: 'Đo chi phí mặt biển',

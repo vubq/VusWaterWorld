@@ -8,9 +8,54 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'ti-le-nhan-vat',
+    date: '2026-12-28',
+    status: 'Đã kiểm chứng',
+    tracks: ['rpg'],
+    icon: 'star',
+    title: 'Tỷ lệ đầu, cổ và dáng đứng',
+    lead: 'Cùng một người trong hồ sơ và trên bè. Giữ nét mặt, tóc, trang phục, dáng thân và kiểm tra riêng phần chân lúc đứng và đi.',
+    text: [
+      [
+        'Quan sát ban đầu',
+        'Ở chính diện, đầu gần bằng bề ngang hai vai, cổ lộ rõ thành đoạn thẳng dưới cằm. Khi hai cổ chân nằm ngay dưới khớp háng, gấu quần gần chạm nhau. Lúc chuyển trọng tâm, hai gối có vẻ khép vào trong.',
+      ],
+      [
+        'Trình tự đối chiếu',
+        'Chụp góc cố định. Thu đầu cùng tóc và hạ khớp xoay, kiểm tra cằm sát cổ áo. Mở thế đứng từ hông rồi kiểm tra đế chân, bước đi và tư thế cúi xây. So lại ở góc chơi.',
+      ],
+      [
+        'Đầu và cổ',
+        'Thu đồng bộ đầu, tóc, râu và mũ từ hệ số 0,875 xuống 0,79, nhỏ hơn khoảng 9,7% mỗi chiều. Hạ khớp đầu 0,02 đơn vị để rút ngắn phần cổ lộ ra. Nếu chỉ thu đầu quanh khớp cũ, khoảng hở dưới cằm vẫn lớn. Mẫu thử đầu tiên dùng 0,8 và hạ 0,023 khiến râu Hải gần sát cổ áo.',
+      ],
+      [
+        'Nét mặt và chiều cao',
+        'Giữ mắt, nét mặt và tỉ lệ thân để nhận ra từng người khi thu nhỏ. Đỉnh tóc thấp đi một chút. Kéo dài thân để bù chiều cao sẽ làm thay đổi vị trí vai, quần áo và tay cầm đạo cụ.',
+      ],
+      [
+        'Thế đứng trên ván',
+        'Mở mỗi chân 0,035 đơn vị từ khớp háng. Mẫu 0,043 hơi dạng. Chỉ xoay bàn chân sẽ giữ hai đầu gối quá gần nhau. Mũi chân mở gần 7 độ, một chân nhích trước và chân kia lùi nhẹ theo bên trụ. Giữ bàn chân tại chỗ khi người đổi trọng tâm.',
+      ],
+      [
+        'Di chuyển và làm việc',
+        'Giảm dần độ mở và độ lệch khi chuyển sang đi, giữ độ dài bước. Khi xây vẫn có chân trước chân sau theo động tác gõ. Bỏ dần góc bù của bàn chân khi đạp nước để tránh bàn chân vặn theo tư thế đứng.',
+      ],
+    ],
+    check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Đã kiểm chứng kỹ thuật, chờ chủ game đánh giá thẩm mỹ.',
+    links: [['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh']],
+    sources: [
+      'docs/avatars.md',
+      'web/src/models/characters/rig.ts',
+      'web/src/models/characters/motion.ts',
+      'web/src/models/characters/animation/walk.ts',
+      'web/src/models/characters/animation/swim.ts',
+      'tests/animation.ts',
+    ],
+  },
+  {
     id: 'hieu-nang-60',
     date: '2026-12-28',
-    status: 'Chờ duyệt',
+    status: 'Để sau',
     tracks: ['be', 'bien'],
     icon: 'floor',
     title: 'Mục tiêu 60 FPS trên bè và ngoài biển',
@@ -58,7 +103,7 @@ export const plans: Plan[] = [
       ],
     ],
     check:
-      'Chờ duyệt triển khai. Đo lại ít nhất ba lượt 60 giây mỗi cảnh sau khi làm nóng, đánh giá FPS, phân vị 95 và 99, khung trên 33 ms, độ nét và nhiệt trên thiết bị thật. Thử cảnh mưa, xoay, zoom, vùng có cây và bè có nhiều trạm. Đạt trung bình gần 60 trong thử ngắn chưa đảm bảo ổn định trên mọi máy.',
+      'Tạm gác theo yêu cầu của chủ game. Khi tiếp tục, đo lại ít nhất ba lượt 60 giây mỗi cảnh sau khi làm nóng, đánh giá FPS, phân vị 95 và 99, khung trên 33 ms, độ nét và nhiệt trên thiết bị thật. Thử cảnh mưa, xoay, zoom, vùng có cây và bè có nhiều trạm. Đạt trung bình gần 60 trong thử ngắn chưa đảm bảo ổn định trên mọi máy.',
     links: [
       ['phat-trien/ke-hoach/mo-rong-be', 'Mở rộng bè'],
       ['phat-trien/tai-lieu/kiem-thu', 'Cách kiểm thử'],

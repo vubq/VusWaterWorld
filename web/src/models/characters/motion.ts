@@ -63,10 +63,10 @@ export function pose(
   b.Hips.position.set(
     0.009 * shift + 0.01 * lean + 0.018 * transfer * walk + (craft?.hipX ?? 0) * active,
     hips -
-      (0.003 - 0.002 * breath) * still * (1 - active) -
+      (0.004 - 0.002 * breath) * still * (1 - active) -
       (0.014 + 0.032 * contact * contact) * walk -
       0.102 * rest -
-      0.006 * free -
+      0.004 * free -
       0.014 * waiting -
       (craft?.hipDrop ?? 0) * active,
     -0.055 * rest + (craft?.hipZ ?? 0) * active - 0.008 * waiting,
@@ -104,7 +104,7 @@ export function pose(
     0.039 * shift + 0.026 * glance + 0.024 * walk * transfer + (craft?.headZ ?? 0) * active,
   )
   b.Jaw.rotation.x = 0.013 * (1 + breath)
-  const stanceZ = (craft?.stanceZ ?? 0) * active + 0.032 * waiting
+  const stanceZ = (craft?.stanceZ ?? 0) * active + 0.032 * waiting + 0.018 * bias
   for (const [side, d] of sides) {
     b[`${side}Eye`].scale.y = 1 - 0.94 * Math.max(rest, blink)
     // Left foot braces slightly forward (+Z), right foot slightly back (-Z) during build.

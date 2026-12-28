@@ -35,11 +35,12 @@ export type Slot =
 // Keep a single head size for all faces and hats. Bake the same transform
 // into bind vertices, facial joint pivots and sockets (no runtime bone scaling).
 const headPivotY = 0.79
-const headRatio = 0.875
+const headRatio = 0.79
+const headDrop = 0.02
 const headJoints: ReadonlySet<Joint> = new Set(['Head', 'Jaw', 'LeftEye', 'RightEye'])
 export function fitHead(p: T.Vector3, influence = 1) {
   const k = 1 + (headRatio - 1) * influence
-  return p.set(p.x * k, headPivotY + (p.y - headPivotY) * k, p.z * k)
+  return p.set(p.x * k, headPivotY + (p.y - headPivotY) * k - headDrop * influence, p.z * k)
 }
 
 // Absolute bind coordinates. +Y up, +Z forward, origin between the soles.
@@ -81,7 +82,7 @@ export function makeRig(shape: Shape) {
   joint('Spine', 'Hips', 0, 0.508)
   joint('Chest', 'Spine', 0, 0.609)
   joint('Neck', 'Chest', 0, 0.717)
-  joint('Head', 'Neck', 0, headPivotY)
+  joint('Head', 'Neck', 0, headPivotY - headDrop)
   joint('Jaw', 'Head', 0, 0.881, 0.055)
   slot('Belt', 'Hips', 0, 0.48)
   slot('Back', 'Chest', 0, 0.645, -0.101 * shape.depth)

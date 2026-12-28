@@ -108,6 +108,29 @@ export function checkBuild(rig: Rig) {
 
 export function checkFootwork(rig: Rig) {
   const foot = new T.Vector3()
+  const knee = new T.Vector3()
+  const toes = new T.Vector3()
+  // Both soles stay planted while weight shifts, even when the leading foot differs.
+  for (const id of [0, 1, 2]) {
+    const feet = [new T.Vector3(), new T.Vector3()]
+    for (let i = 0; i <= 240; i++) {
+      pose(rig, i / 4, id, 0)
+      rig.root.updateMatrixWorld()
+      for (const side of ['Left', 'Right'] as const) {
+        const d = side === 'Left' ? 1 : -1
+        const anchor = feet[d === 1 ? 0 : 1]
+        const hip = rig.rest[`${side}Thigh`][0] * d
+        rig.slots[`${side}Boot`].getWorldPosition(foot).divideScalar(rig.root.scale.x)
+        rig.bones[`${side}Shin`].getWorldPosition(knee).divideScalar(rig.root.scale.x)
+        rig.bones[`${side}Toes`].getWorldPosition(toes).divideScalar(rig.root.scale.x)
+        if (i === 0) anchor.copy(foot)
+        assert(foot.distanceTo(anchor) < 0.001 && Math.abs(foot.y) < 0.001, 'idle sole drift')
+        assert(knee.x * d > hip && knee.x * d < foot.x * d, 'knee line')
+        assert(foot.x * d > hip + 0.025 && foot.x * d < hip + 0.05, 'stance width')
+        assert((toes.x - foot.x) * d > 0 && (toes.x - foot.x) * d < 0.015, 'toe turnout')
+      }
+    }
+  }
   for (let i = 0; i <= 120; i++) {
     const stride = i / 120
     pose(rig, stride * walkSeconds, 0, 5, { yaw: 0, strike: 0, stride })

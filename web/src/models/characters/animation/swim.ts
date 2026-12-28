@@ -21,6 +21,9 @@ export function swim({ bones: b }: Rig, t: number, mix: number) {
       shin = b[`${side}Shin`]
     leg.rotation.x = blend(leg.rotation.x, -0.32 * bend)
     leg.rotation.z = blend(leg.rotation.z, d * (0.16 + 0.22 * bend))
+    const foot = b[`${side}Foot`]
+    foot.rotation.y = blend(foot.rotation.y, 0)
+    foot.rotation.z = blend(foot.rotation.z, 0)
     shin.rotation.x = blend(shin.rotation.x, 0.25 + 1.08 * bend)
   }
 }

@@ -32,8 +32,12 @@ export function plant(
     walk * strideLength * (0.25 - phase + MathUtils.smoothstep(swing, 0, 1))
   const lift = 0.072 * walk * rise
   const drop = b.Hips.position.y - 0.003 - 0.064 - lift
-  const roll = Math.atan2(-b.Hips.position.x, drop)
-  const down = Math.hypot(drop, b.Hips.position.x)
+  // Open the stance from the hip, while keeping each sole fixed during weight shifts.
+  // Narrow back to the original tracks for walking and seated rest.
+  const stance = (side === 'Left' ? 1 : -1) * (1 - walk) * (1 - rest)
+  const lateral = 0.035 * stance - b.Hips.position.x
+  const roll = Math.atan2(lateral, drop)
+  const down = Math.hypot(drop, lateral)
   const reach = Math.hypot(down, z - b.Hips.position.z * (1 - walk) * (1 - rest))
   const a = angle((upper * upper + reach * reach - lower * lower) / (2 * upper * reach))
   const c = angle((lower * lower + reach * reach - upper * upper) / (2 * lower * reach))
@@ -43,6 +47,6 @@ export function plant(
   const pitch = 0.29 * walk * rise * Math.sin(swing * Math.PI * 2)
   b[`${side}Thigh`].rotation.set(thigh, 0, roll, 'ZXY')
   b[`${side}Shin`].rotation.x = knee
-  b[`${side}Foot`].rotation.set(pitch - thigh - knee, 0, -roll, 'XZY')
+  b[`${side}Foot`].rotation.set(pitch - thigh - knee, 0.12 * stance, -roll, 'XZY')
   b[`${side}Toes`].rotation.x = -pitch * 0.4
 }

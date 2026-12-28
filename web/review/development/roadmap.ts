@@ -371,6 +371,7 @@ export const roadmap: Milestone[] = [
     links: [
       ['gameplay/doi', 'Nghề hiện có'],
       ['phat-trien/tai-lieu/hud', 'Hồ sơ RPG'],
+      ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Tỷ lệ và dáng đứng hiện tại'],
     ],
   },
   {

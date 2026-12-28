@@ -416,6 +416,10 @@ export const guides: Leaf[] = [
     lead: 'Bè, công trình và nhân vật theo phong cách diorama 3D cách điệu. Khung xương chung có 55 xương, gốc giữa hai bàn chân. Trục Y hướng lên, Z hướng mặt.',
     text: [
       [
+        'Tỷ lệ và dáng chân',
+        'Dùng chung phép chỉnh cho da, tóc, râu, mũ, khớp mặt và điểm gắn. Đối chiếu cằm với cổ áo ở chính diện và góc nghiêng. Giữ bàn chân bám sàn khi đổi trọng tâm, mở gối theo hướng chân và thu bước khi đi.',
+      ],
+      [
         'Tích hợp',
         'Tệp GLB trong assets/inbox/ chỉ là nguồn chờ. Tích hợp thủ công theo yêu cầu, kiểm tra tỷ lệ một ô, hướng, bóng, vật liệu, điểm gắn và chi phí vẽ. Tách tóc, trang phục, hình thể và đồ cầm tay.',
       ],
@@ -431,6 +435,7 @@ export const guides: Leaf[] = [
     check:
       'Thử đi, đứng, xuống nước qua mạn, lên bè, đổi việc trực tiếp, tải lại và ngắt khi dừng. Kiểm tra hai tay ở nhiều góc.',
     links: [
+      ['phat-trien/ke-hoach/ti-le-nhan-vat', 'So ảnh nhân vật trước và sau'],
       ['phat-trien/tai-lieu/cong-trinh', 'Mốc thi công'],
       ['phat-trien/lo-trinh/trang-bi', 'Trang bị'],
     ],

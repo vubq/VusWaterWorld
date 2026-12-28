@@ -25,6 +25,38 @@ const links = (list: [string, string][]) =>
     .join('') +
   '</div>'
 
+function comparison(id: string) {
+  const shot = (name: string, label: string, width = 1280, height = 800) => {
+    const src = './art/' + name + '.webp'
+    return `<figure class="raftComparison"><figcaption>${label}</figcaption>
+      <a href="${src}" target="_blank" rel="noopener"><img width="${width}" height="${height}" alt="${label}" src="${src}"></a></figure>`
+  }
+  switch (id) {
+    case 'chat-lieu-be':
+      return shot('raft-112-before', 'Bè khởi đầu · Trước hiệu chỉnh') +
+        shot('raft-112-after', 'Bè khởi đầu · Sau hiệu chỉnh')
+    case 'dong-bo-do-hoa':
+      return [
+        shot('raft-113-developed', 'Trước nâng cấp (phiên 113) · trạm và kệ còn màu gỗ cam, thiếu bóng chân và bọt phao lưới'),
+        shot('raft-114-developed', 'Sau nâng cấp (phiên 114) · đồng bộ gỗ tận dụng, kim loại xước, 4 dáng kiện, bóng trạm và bọt phao lưới'),
+        shot('raft-114-close', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'),
+        shot('raft-114-night', 'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ'),
+      ].join('')
+    case 'ti-le-nhan-vat':
+      return [
+        shot('stance-121-before', 'Trước · Minh, An và Hải', 1350, 650),
+        shot('stance-121-after', 'Sau · Cùng góc máy, ánh sáng và nhịp đứng', 1350, 650),
+        '<details><summary>Góc nghiêng và so sánh trên bè</summary>',
+        shot('stance-121-angle', 'Sau · Cổ áo, cằm và vị trí hai chân', 1350, 650),
+        shot('stance-121-before-deck', 'Trên bè · Trước'),
+        shot('stance-121-after-deck', 'Trên bè · Sau'),
+        '</details>',
+      ].join('')
+    default:
+      return ''
+  }
+}
+
 export function development(main: HTMLElement, key: string, id: string) {
   const shelf = shelves.find((s) => s.key === key) ?? shelves[0]
   const root = 'phat-trien/' + shelf.key
@@ -57,39 +89,7 @@ export function development(main: HTMLElement, key: string, id: string) {
     reader.innerHTML = `<a class="docReturn" href="#${root}">${symbol('ChevronLeft')} ${shelf.name}</a>
   <div class="docHeading"><div class="docSeal">${image(page.icon)}</div><div>${badge(tag(page))} ${'date' in page ? '<time>' + page.date + '</time>' : ''}<h2>${page.title}</h2></div></div>
   <p class="docLead">${page.lead}</p>
-  ${
-    page.id === 'chat-lieu-be'
-      ? ['before', 'after']
-          .map((version, i) => {
-            const src = './art/raft-112-' + version + '.webp'
-            const label = i ? 'Sau hiệu chỉnh' : 'Trước hiệu chỉnh'
-            return `<figure class="raftComparison"><figcaption>${label}</figcaption>
-      <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="Bè khởi đầu · ${label}" src="${src}"></a></figure>`
-          })
-          .join('')
-      : page.id === 'dong-bo-do-hoa'
-        ? [
-            [
-              './art/raft-113-developed.webp',
-              'Trước nâng cấp (phiên 113) · trạm và kệ còn màu gỗ cam, thiếu bóng chân và bọt phao lưới',
-            ],
-            [
-              './art/raft-114-developed.webp',
-              'Sau nâng cấp (phiên 114) · đồng bộ gỗ tận dụng, kim loại xước, 4 dáng kiện, bóng trạm và bọt phao lưới',
-            ],
-            ['./art/raft-114-close.webp', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'],
-            [
-              './art/raft-114-night.webp',
-              'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ',
-            ],
-          ]
-            .map(([src, label]) => {
-              return `<figure class="raftComparison"><figcaption>${label}</figcaption>
-      <a href="${src}" target="_blank" rel="noopener"><img width="1280" height="800" alt="${label}" src="${src}"></a></figure>`
-            })
-            .join('')
-        : ''
-  }
+  ${comparison(page.id)}
   ${charts.has(page.id) ? '<div class="mixChart"></div>' : ''}
   <div class="docText ${page.id === 'lenh' ? 'docCommands' : ''}">${page.text.map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
   <div class="docCheck"><h3>${symbol('Shield')} Cách kiểm chứng</h3><p>${page.check}</p></div>
