@@ -14,11 +14,11 @@ export const plans: Plan[] = [
     tracks: ['rpg'],
     icon: 'star',
     title: 'Tay chân mẫu B và tỉ lệ đầu',
-    lead: 'Minh, An và Hải dùng tay chân bo mềm theo mẫu B. Đầu thu thêm 2,6% theo mỗi chiều so với phiên 126, giữ nét mặt A và thế đứng. Ảnh trước và sau dùng cùng góc máy, ánh sáng và nhịp thở.',
+    lead: 'Minh, An và Hải dùng tay chân bo mềm theo mẫu B. Đầu thu thêm 5,4% theo mỗi chiều so với phiên 127, giữ nét mặt A và thế đứng. Ảnh trước và sau dùng cùng góc máy, ánh sáng và nhịp thở.',
     text: [
       [
         'Tỉ lệ đầu',
-        'Phiên 126 giảm hệ số từ 0,79 xuống 0,76. Phiên 127 giảm tiếp đến 0,74. Bước chỉnh nhỏ hơn để giữ nét dễ thương và khả năng nhận ra từng người trên bè. Giữ trục xoay ở y = 0,77 để giữ độ dài cổ. Tóc, mũ, râu, mắt và điểm gắn thu đồng bộ. Đỉnh tóc thấp đi một chút, vai và thân giữ nguyên.',
+        'Phiên 126 giảm hệ số từ 0,79 xuống 0,76. Phiên 127 giảm tiếp đến 0,74. Phiên 128 thử 0,70 theo yêu cầu chủ game để so tỉ lệ đầu và thân, kiểm tra độ rõ khuôn mặt trên bè. Giữ trục xoay ở y = 0,77 để giữ độ dài cổ. Tóc, mũ, râu, mắt và điểm gắn thu đồng bộ. Đỉnh tóc thấp đi một chút, vai và thân giữ nguyên.',
       ],
       [
         'Bàn tay liền cẳng tay',
@@ -37,7 +37,7 @@ export const plans: Plan[] = [
         'A thon hơn, đầu tay khum và vòm chân cao hơn. C và D thử bàn tay hình cầu với hai kích cỡ khác nhau, giữ chân cũ. Chủ game chọn B cho dáng đầy và mềm, giữ được đường chuyển từ cổ tay sang bàn tay.',
       ],
     ],
-    check: 'Đã so đầu 0,74 với 0,76 trên ba người, kiểm tra mũ và râu khi xoay. Đã kiểm tra chân trụ, độ gập ở mũi, tay liền khối, trang phục và vòng xuất nhập GLB trên bộ mẫu. Xem ba người ở góc thẳng, nghiêng, trên bè và lúc cầm búa, đi, bơi. Khung hình điện thoại được giả lập trong trình duyệt.',
+    check: 'Đã so đầu 0,70 với 0,74 trên ba người, kiểm tra mũ và râu khi xoay. Đã kiểm tra chân trụ, độ gập ở mũi, tay liền khối, trang phục và vòng xuất nhập GLB trên bộ mẫu. Xem ba người ở góc thẳng, nghiêng, trên bè và lúc cầm búa, đi, bơi. Khung hình điện thoại được giả lập trong trình duyệt.',
     links: [
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A'],
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Thế đứng'],
@@ -108,8 +108,8 @@ export const plans: Plan[] = [
         'Thu đồng bộ đầu, tóc, râu và mũ từ hệ số 0,875 xuống 0,79, nhỏ hơn khoảng 9,7% mỗi chiều. Hạ khớp đầu 0,02 đơn vị để rút ngắn phần cổ lộ ra. Nếu chỉ thu đầu quanh khớp cũ, khoảng hở dưới cằm vẫn lớn. Mẫu thử đầu tiên dùng 0,8 và hạ 0,023 khiến râu Hải gần sát cổ áo.',
       ],
       [
-        'Điều chỉnh ở phiên 126 và 127',
-        'Giảm hệ số đầu từ 0,79 xuống 0,76 rồi 0,74, giữ nét mặt A và vị trí khớp cổ. Ảnh mới nằm trong mục tay chân B.',
+        'Điều chỉnh từ phiên 126 đến 128',
+        'Giảm hệ số đầu từ 0,79 qua các mức 0,76 và 0,74 xuống 0,70, giữ nét mặt A và vị trí khớp cổ. Ảnh mới nằm trong mục tay chân B.',
       ],
       [
         'Nét mặt và chiều cao',

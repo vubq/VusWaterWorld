@@ -417,7 +417,7 @@ export const guides: Leaf[] = [
     text: [
       [
         'Tỷ lệ và dáng chân',
-        'Thu đầu theo hệ số 0,74 cho da, tóc, râu, mũ, khớp mặt và điểm gắn. Đối chiếu cằm với cổ áo ở chính diện và góc nghiêng. Giữ bàn chân bám sàn khi đổi trọng tâm, mở gối theo hướng chân và thu bước khi đi.',
+        'Thu đầu theo hệ số 0,70 cho da, tóc, râu, mũ, khớp mặt và điểm gắn. Đối chiếu cằm với cổ áo ở chính diện và góc nghiêng. Giữ bàn chân bám sàn khi đổi trọng tâm, mở gối theo hướng chân và thu bước khi đi.',
       ],
       [
         'Tích hợp',
