@@ -417,11 +417,15 @@ export const guides: Leaf[] = [
     text: [
       [
         'Tỷ lệ và dáng chân',
-        'Dùng chung phép chỉnh cho da, tóc, râu, mũ, khớp mặt và điểm gắn. Đối chiếu cằm với cổ áo ở chính diện và góc nghiêng. Giữ bàn chân bám sàn khi đổi trọng tâm, mở gối theo hướng chân và thu bước khi đi.',
+        'Thu đầu theo hệ số 0,76 cho da, tóc, râu, mũ, khớp mặt và điểm gắn. Đối chiếu cằm với cổ áo ở chính diện và góc nghiêng. Giữ bàn chân bám sàn khi đổi trọng tâm, mở gối theo hướng chân và thu bước khi đi.',
       ],
       [
         'Tích hợp',
         'Tệp GLB trong assets/inbox/ chỉ là nguồn chờ. Tích hợp thủ công theo yêu cầu, kiểm tra tỷ lệ một ô, hướng, bóng, vật liệu, điểm gắn và chi phí vẽ. Tách tóc, trang phục, hình thể và đồ cầm tay.',
+      ],
+      [
+        'Bàn tay và bàn chân',
+        'Giữ khối bo mềm của mẫu B. Nối tay với cẳng tay, chân với mắt cá. Giữ điểm gắn đạo cụ, kiểm tra mũi chân gập, gót chạm sàn và thay quần dài với chân trần, dép, giày kín.',
       ],
       [
         'Nét mặt 3D',
@@ -441,7 +445,7 @@ export const guides: Leaf[] = [
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'So ảnh nhân vật trước và sau'],
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A và ảnh đối chiếu'],
-      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'Tay tròn C, D và các mẫu chân A, B'],
+      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'Tay chân mẫu B và tỉ lệ đầu'],
       ['phat-trien/tai-lieu/cong-trinh', 'Mốc thi công'],
       ['phat-trien/lo-trinh/trang-bi', 'Trang bị'],
     ],

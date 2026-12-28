@@ -59,10 +59,20 @@ function inspectSoftExtremities(actor: ReturnType<typeof createAvatar>) {
       const sole = Math.abs(p.getY(n) - 0.004) < 1e-6
       if (a === foot && w.getX(n) > 0.999 && sole && p.getZ(n) < 0) heel = true
       if (a === toes && w.getX(n) > 0.999 && sole && p.getZ(n) > actor.rest[`${side}Toes`][2]) forefoot = true
-      if (a === foot && b === toes && w.getX(n) > 0 && w.getY(n) > 0) blended = true
+      // The chain now runs from toes to shin. The deformation depends on
+      // each joint's weight, independent of which channel it occupies.
+      const toeWeight = a === toes ? w.getX(n) : b === toes ? w.getY(n) : 0
+      const footWeight = a === foot ? w.getX(n) : b === foot ? w.getY(n) : 0
+      if (footWeight > 0 && toeWeight > 0) {
+        check(Math.abs(footWeight + toeWeight - 1) < 1e-5, 'toe blend')
+        check(p.getZ(n) > 0.04 && p.getY(n) <= 0.045, 'flex only at ball of foot')
+        blended = true
+      }
       if (a === hand && p.getY(n) < actor.rest[`${side}Hand`][1] - 0.06) palm = true
     }
-    check(heel && forefoot && blended && palm, 'soft hand and articulated planted foot: ' + side)
+    check(heel && forefoot, 'planted heel and forefoot: ' + side)
+    check(blended, 'articulated forefoot: ' + side)
+    check(palm, 'continuous hand: ' + side)
   }
 }
 
@@ -270,6 +280,17 @@ async function verifyAvatars() {
         const mesh = wear.find((m) => m.name === 'Wear_' + slot + '_' + id)
         check(!!mesh && mesh.skeleton === split.meshes[0].skeleton, 'starter slot ' + slot + ' shares rig')
         inspect(mesh!)
+      }
+      // Trousers hide the shin but must not hide the bare foot. Closed
+      // shoes, in contrast, should never have a second foot poking through.
+      for (const boots of [undefined, 'sandals', 'canvas', 'deck'] as const) {
+        split.setOutfit({ top: 'jacket', bottom: 'trousers', boots })
+        if (!boots || boots === 'sandals') inspectSoftExtremities(split)
+        else {
+          const body = split.meshes.find((mesh) => mesh.name === 'Body')!
+          body.geometry.computeBoundingBox()
+          check(body.geometry.boundingBox!.min.y > 0.08, 'covered feet under trousers')
+        }
       }
       for (const outfit of [...Object.values(kits), starter]) {
         actor.setOutfit(outfit)

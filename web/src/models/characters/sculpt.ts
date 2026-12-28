@@ -6,6 +6,8 @@ import { fitHead, type Joint, type Rig } from './rig'
 export type Ring = [number, number, number, number?, number?]
 type Blend = readonly (readonly [joint: Joint, coordinate: number])[]
 type Binding = Joint | Blend
+type Coordinate = (y: number, z: number) => number
+type Profile = (ring: Ring, sin: number, cos: number) => Point
 
 const orbSmall = new T.IcosahedronGeometry(0.5, 1)
 const orbLarge = new T.IcosahedronGeometry(0.5, 2)
@@ -124,10 +126,10 @@ export function tone(color: string, factor: number) {
 }
 
 export class Sculpt extends Model {
-  private spans: { start: number; binding: Binding; axis: 'y' | 'z' }[] = []
+  private spans: { start: number; binding: Binding; coordinate?: Coordinate }[] = []
   private parts: number[] = []
-  use(binding: Binding, axis: 'y' | 'z' = 'y') {
-    this.spans.push({ start: this.vertexCount, binding, axis })
+  use(binding: Binding, coordinate?: Coordinate) {
+    this.spans.push({ start: this.vertexCount, binding, coordinate })
     return this
   }
 
@@ -141,14 +143,20 @@ export class Sculpt extends Model {
     this.add(geo, c, p, s, r)
   }
 
-  // Stylized elliptical sections with optional squared sides.
-  loft(c: string, rings: Ring[], sides = 14, round = 1) {
+  // A custom profile can continue a changing outline across joints in one surface.
+  loft(c: string, rings: Ring[], sides = 14, round: number | Profile = 1) {
     const vertices: number[] = []
-    const curve = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), round)
-    const points = rings.map(([y, w, h, x = 0, z = 0]) =>
-      Array.from({ length: sides }, (_, i): Point => {
+    const section: Profile = typeof round === 'function'
+      ? round
+      : ([y, w, h, x = 0, z = 0], sin, cos) => [
+          x + w * Math.sign(sin) * Math.abs(sin) ** round,
+          y,
+          z + h * Math.sign(cos) * Math.abs(cos) ** round,
+        ]
+    const points = rings.map((ring) =>
+      Array.from({ length: sides }, (_, i) => {
         const a = ((i + 0.5) * Math.PI * 2) / sides
-        return [x + w * curve(Math.sin(a)), y, z + h * curve(Math.cos(a))]
+        return section(ring, Math.sin(a), Math.cos(a))
       }),
     )
     for (let j = 1; j < points.length; j++)
@@ -160,10 +168,8 @@ export class Sculpt extends Model {
       }
     const first = points[0],
       last = points[points.length - 1]
-    const [fy, , , fx = 0, fz = 0] = rings[0]
-    const [ly, , , lx = 0, lz = 0] = rings[rings.length - 1]
-    const fCenter: Point = [fx, fy, fz]
-    const lCenter: Point = [lx, ly, lz]
+    const fCenter = section(rings[0], 0, 0)
+    const lCenter = section(rings[rings.length - 1], 0, 0)
     for (let i = 0; i < sides; i++) {
       const k = (i + 1) % sides
       vertices.push(...fCenter, ...first[k], ...first[i], ...lCenter, ...last[i], ...last[k])
@@ -241,7 +247,7 @@ export class Sculpt extends Model {
     const positions = geometry.getAttribute('position')
     const indices = new Uint16Array(positions.count * 4)
     const weights = new Float32Array(indices.length)
-    for (const [n, { start, binding, axis }] of this.spans.entries()) {
+    for (const [n, { start, binding, coordinate }] of this.spans.entries()) {
       const end = this.spans[n + 1]?.start ?? positions.count
       for (let i = start; i < end; i++) {
         const k = i * 4
@@ -249,7 +255,8 @@ export class Sculpt extends Model {
           indices[k] = rig.indices[binding]
           weights[k] = 1
         } else {
-          const coord = axis === 'z' ? positions.getZ(i) : positions.getY(i)
+          const y = positions.getY(i)
+          const coord = coordinate ? coordinate(y, positions.getZ(i)) : y
           let j = 0
           while (j < binding.length - 2 && coord > binding[j + 1][1]) j++
           const [a, low] = binding[j],

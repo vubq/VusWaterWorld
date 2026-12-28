@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'tay-chan-b',
+    milestone: '28.12.2026 · DEV',
+    title: 'Tay chân B và đầu nhỏ hơn',
+    icon: 'star',
+    lead: 'Dùng bàn tay và bàn chân bo mềm. Đầu thu thêm 3,8%, giữ mặt A.',
+    text: [['Chuyển động', 'Mũi chân tiếp tục gập khi bước. Giữ điểm gắn ở tay, tóc và mũ theo đầu.']],
+    check: 'So ảnh trước và sau, xem tư thế cầm búa và bước đi.',
+    links: [['phat-trien/ke-hoach/ban-tay-ban-chan', 'Ảnh đối chiếu']],
+  },
+  {
     id: 'thu-tay-tron',
     milestone: '28.12.2026 · Đề xuất',
     title: 'Bàn tay tròn cho ba nhân vật',

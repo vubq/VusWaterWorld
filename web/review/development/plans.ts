@@ -10,52 +10,40 @@ export const plans: Plan[] = [
   {
     id: 'ban-tay-ban-chan',
     date: '2026-12-28',
-    status: 'Chờ duyệt',
+    status: 'Đã kiểm chứng',
     tracks: ['rpg'],
     icon: 'star',
-    title: 'Bàn tay tròn và các mẫu chân trần',
-    lead: 'Thử riêng bàn tay tròn theo yêu cầu mới. So hai kích thước trên cùng khung xương, giữ bàn chân hiện tại. Các mẫu chỉ có trong Info.',
+    title: 'Tay chân mẫu B và tỉ lệ đầu',
+    lead: 'Minh, An và Hải dùng tay chân bo mềm theo mẫu B. Đầu nhỏ hơn 3,8% theo mỗi chiều, giữ nét mặt A và thế đứng. Ảnh trước và sau dùng cùng góc máy, ánh sáng và nhịp thở.',
     text: [
       [
-        'C · Tròn gọn',
-        'Tạo bàn tay như một nắm tròn nhỏ, nối mềm vào cổ tay. Bán kính 0,036 nhân hệ số tay của từng dáng người. Không tách ngón, không gợi ngón cái hay chia mặt lòng và mu tay. Ở góc nghiêng, tay vẫn tròn.',
+        'Tỉ lệ đầu',
+        'Đổi hệ số từ 0,79 xuống 0,76 vì đầu vẫn hơi lớn khi nhìn toàn thân. Giữ trục xoay ở y = 0,77 để giữ độ dài cổ. Tóc, mũ, râu, mắt và điểm gắn thu đồng bộ. Đỉnh tóc thấp đi một chút, vai và thân giữ nguyên.',
       ],
       [
-        'D · Tròn đầy',
-        'Cùng cách tạo hình với bán kính 0,044, lớn hơn C khoảng 22%. Dáng chibi rõ hơn khi nhìn toàn thân, đổi lại tay che nhiều cán búa hơn.',
+        'Bàn tay liền cẳng tay',
+        'Mẫu B giữ lòng tay đầy và đầu tay bo tròn. Cổ tay thu nhẹ rồi mở ra liền mạch, không chia ngón. Giữ điểm cầm búa và lưới. Hình dáng tay cố định khi cầm đồ, chưa có động tác co từng ngón.',
       ],
       [
-        'Đề xuất cho tay',
-        'Ưu tiên C vì cân đối với mặt A và cẳng tay của cả ba người. Giữ khớp cổ tay, vị trí cầm đồ và dáng chân đang chơi. Các ảnh C và D dùng cùng ánh sáng và tư thế. Chọn tay và chân riêng.',
+        'Chân trần',
+        'Nối vòm chân, gót, mu và cổ chân thành một bề mặt. Mũi tròn rộng và gọn hơn bản cũ, phía trong bàn chân nhấc nhẹ. Gót và phần trước bàn chân có điểm tì riêng. Mũi chân gập theo bước đi.',
       ],
       [
-        'Trước khi thử tay tròn',
-        'Bàn tay hiện tại gần đối xứng như hình bầu dục. Lòng bàn tay rộng gần bằng cổ tay khi nhìn thẳng. Mu bàn chân khá cao, đầu bàn chân tròn đều và đáy gần phẳng từ gót đến mũi.',
+        'Quần áo và giày dép',
+        'Giữ bàn chân khi mặc quần dài và khi mang dép. Với giày kín, ẩn phần da nằm trong giày để tránh xuyên. Áo dài tay che cẳng tay đến cổ tay.',
       ],
       [
-        'A · Thon và khum nhẹ',
-        'Nối liền cẳng tay với bàn tay, thu cổ tay vừa đủ. Bàn tay dẹt hơn, đầu ngón khum vào trong, chỉ gợi gốc ngón cái bằng một đường cong. Hạ mu chân, thu gót và tạo vòm nhẹ phía trong. Mũi chân hơi lệch về phía ngón cái. Khi nhìn nghiêng, đường từ bắp chân xuống mu chân liền mạch.',
-      ],
-      [
-        'B · Đầy và tròn hơn',
-        'Giữ lòng tay dày, đầu tay tròn và ít khum. Mu bàn chân đầy hơn A, mũi rộng và ngắn hơn. Dễ nhìn ở kích thước nhỏ nhưng khi phóng gần vẫn hơi giống đeo găng và mang giày.',
-      ],
-      [
-        'Phương án cũ cho tay và chân',
-        'A giữ hình dáng đơn giản của nhân vật, đủ gợi một bàn tay thả lỏng và bàn chân trần. Bản thử đầu tiên làm mũi chân nhọn và còn ngấn ở mắt cá. Hai mẫu trong ảnh đã nối lại bề mặt. Không chia rãnh ngón, thêm móng hay tô đậm khớp.',
-      ],
-      [
-        'Khi cầm đồ',
-        'Mẫu C và D dùng điểm cầm búa có sẵn, giữ bàn tay tròn khi nắm. Khi tích hợp cần xem cán búa và mép lưới ở nhiều góc trong cả chu kỳ hoạt ảnh.',
+        'Các phương án đã thử',
+        'A thon hơn, đầu tay khum và vòm chân cao hơn. C và D thử bàn tay hình cầu với hai kích cỡ khác nhau, giữ chân cũ. Chủ game chọn B cho dáng đầy và mềm, giữ được đường chuyển từ cổ tay sang bàn tay.',
       ],
     ],
-    check: 'Đã so mẫu C và D của Minh, An và Hải trên bản sao. Kiểm tra cận cảnh, toàn thân, tư thế đi và cầm búa của Minh. Chờ chọn mẫu. Trước khi áp dụng, kiểm tra các thể hình, ống tay áo, bơi, nắm lưới và xuất GLB. Mẫu chân A và B vẫn là đề xuất riêng.',
+    check: 'Đã kiểm tra chân trụ, độ gập ở mũi, tay liền khối, trang phục và vòng xuất nhập GLB trên bộ mẫu. Xem ba người ở góc thẳng, nghiêng, trên bè và lúc cầm búa, đi, bơi. Khung hình điện thoại được giả lập trong trình duyệt.',
     links: [
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A'],
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Thế đứng'],
       ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
     ],
-    sources: ['web/src/models/characters/body.ts', 'web/src/models/characters/rig.ts', 'tests/avatars.ts'],
+    sources: ['web/src/models/characters/body.ts', 'web/src/models/characters/rig.ts', 'web/src/models/characters/sculpt.ts', 'tests/avatars.ts', 'docs/avatars.md'],
   },
   {
     id: 'net-mat',
@@ -116,8 +104,12 @@ export const plans: Plan[] = [
         'Chụp góc cố định. Thu đầu cùng tóc và hạ khớp xoay, kiểm tra cằm sát cổ áo. Mở thế đứng từ hông rồi kiểm tra đế chân, bước đi và tư thế cúi xây. So lại ở góc chơi.',
       ],
       [
-        'Đầu và cổ',
+        'Đầu và cổ ở phiên 121',
         'Thu đồng bộ đầu, tóc, râu và mũ từ hệ số 0,875 xuống 0,79, nhỏ hơn khoảng 9,7% mỗi chiều. Hạ khớp đầu 0,02 đơn vị để rút ngắn phần cổ lộ ra. Nếu chỉ thu đầu quanh khớp cũ, khoảng hở dưới cằm vẫn lớn. Mẫu thử đầu tiên dùng 0,8 và hạ 0,023 khiến râu Hải gần sát cổ áo.',
+      ],
+      [
+        'Điều chỉnh tiếp ở phiên 126',
+        'Giảm hệ số đầu từ 0,79 xuống 0,76, giữ nét mặt A và vị trí khớp cổ. Ảnh mới nằm trong mục tay chân B.',
       ],
       [
         'Nét mặt và chiều cao',
@@ -132,11 +124,11 @@ export const plans: Plan[] = [
         'Giảm dần độ mở và độ lệch khi chuyển sang đi, giữ độ dài bước. Khi xây vẫn có chân trước chân sau theo động tác gõ. Bỏ dần góc bù của bàn chân khi đạp nước để tránh bàn chân vặn theo tư thế đứng.',
       ],
     ],
-    check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Đã kiểm chứng kỹ thuật, chờ chủ game đánh giá thẩm mỹ.',
+    check: 'Đã kiểm tra hai giới và bốn dáng mỗi giới, chân trụ trong 60 giây hoạt ảnh, chu kỳ đi, cúi xây, mẫu GLB và ảnh góc chơi trên máy tính cùng khung hình di động giả lập. Ảnh tại đây là mốc phiên 121. Xem tỉ lệ hiện tại tại mục tay chân mẫu B.',
     links: [
       ['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh'],
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A đã chọn'],
-      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'So dáng bàn tay và bàn chân'],
+      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'Tay chân B và đầu thu thêm 3,8%'],
     ],
     sources: [
       'docs/avatars.md',
