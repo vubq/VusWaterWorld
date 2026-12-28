@@ -42,6 +42,17 @@ function comparison(id: string) {
         shot('raft-114-close', 'Cận cảnh các trạm, kho, kệ kho và vật liệu sau nâng cấp'),
         shot('raft-114-night', 'Cảnh đêm sau nâng cấp · quầng lửa ấm dưới buồng đốt bếp kín và nồi ngưng tụ'),
       ].join('')
+    case 'ban-tay-ban-chan':
+      return [
+        shot('limbs-124-detail0', 'Minh nhìn nghiêng · Hiện tại / A / B', 1350, 720),
+        shot('limbs-124-body0', 'Toàn thân · Hiện tại / A / B', 1350, 720),
+        '<details><summary>Góc thẳng, cầm búa, bước đi và hai dáng người khác</summary>',
+        shot('limbs-124-front0', 'Minh nhìn thẳng · Hiện tại / A / B', 1350, 720),
+        shot('limbs-124-action0', 'Cầm búa và bước đi · Hiện tại / A / B', 1350, 720),
+        shot('limbs-124-detail1', 'An · Hiện tại / A / B', 1350, 720),
+        shot('limbs-124-detail2', 'Hải · Hiện tại / A / B', 1350, 720),
+        '</details>',
+      ].join('')
     case 'net-mat':
       return [
         shot('face-122-a-front', 'A · Đang dùng trên DEV cho Minh, An và Hải', 1350, 366),

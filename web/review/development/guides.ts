@@ -441,6 +441,7 @@ export const guides: Leaf[] = [
     links: [
       ['phat-trien/ke-hoach/ti-le-nhan-vat', 'So ảnh nhân vật trước và sau'],
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A và ảnh đối chiếu'],
+      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'Hai mẫu tay chân chờ duyệt'],
       ['phat-trien/tai-lieu/cong-trinh', 'Mốc thi công'],
       ['phat-trien/lo-trinh/trang-bi', 'Trang bị'],
     ],

@@ -8,6 +8,44 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'ban-tay-ban-chan',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['rpg'],
+    icon: 'star',
+    title: 'Bàn tay và bàn chân liền khối',
+    lead: 'Trong mỗi ảnh, từ trái sang phải là bản hiện tại, mẫu A và mẫu B. Chạm ảnh để xem lớn. Hai mẫu tay chân chỉ có trong Info, giữ nguyên mặt, tư thế và điểm gắn dụng cụ.',
+    text: [
+      [
+        'Quan sát',
+        'Bàn tay hiện tại gần đối xứng như hình bầu dục. Lòng bàn tay rộng gần bằng cổ tay khi nhìn thẳng. Mu bàn chân khá cao, đầu bàn chân tròn đều và đáy gần phẳng từ gót đến mũi.',
+      ],
+      [
+        'A · Thon và khum nhẹ',
+        'Nối liền cẳng tay với bàn tay, thu cổ tay vừa đủ. Bàn tay dẹt hơn, đầu ngón khum vào trong, chỉ gợi gốc ngón cái bằng một đường cong. Hạ mu chân, thu gót và tạo vòm nhẹ phía trong. Mũi chân hơi lệch về phía ngón cái. Khi nhìn nghiêng, đường từ bắp chân xuống mu chân liền mạch.',
+      ],
+      [
+        'B · Đầy và tròn hơn',
+        'Giữ lòng tay dày, đầu tay tròn và ít khum. Mu bàn chân đầy hơn A, mũi rộng và ngắn hơn. Dễ nhìn ở kích thước nhỏ nhưng khi phóng gần vẫn hơi giống đeo găng và mang giày.',
+      ],
+      [
+        'Vì sao nghiêng về A?',
+        'A giữ hình dáng đơn giản của nhân vật, đủ gợi một bàn tay thả lỏng và bàn chân trần. Bản thử đầu tiên làm mũi chân nhọn và còn ngấn ở mắt cá. Hai mẫu trong ảnh đã nối lại bề mặt. Không chia rãnh ngón, thêm móng hay tô đậm khớp.',
+      ],
+      [
+        'Khi cầm đồ',
+        'Ảnh dùng tư thế cầm búa hiện có. Bề mặt bàn tay hiện đi theo khớp bàn tay, nên xoay xương ngón riêng chưa làm khối tay ôm cán. Nếu duyệt, có thể cho cả đầu bàn tay khum thêm khi nắm, thả lỏng khi buông, giữ đúng điểm gắn búa và lưới.',
+      ],
+    ],
+    check: 'Đã xem mẫu 3D của Minh, An và Hải trên bản sao. So góc thẳng, góc nghiêng, toàn thân và hai tư thế làm việc, đi bộ của Minh. Chờ chọn hướng. Khi tích hợp cần kiểm tra cả chu kỳ bước, gót và mũi chạm sàn, bơi, nắm lưới, trang phục dài, dép và giày trên mọi thể hình.',
+    links: [
+      ['phat-trien/ke-hoach/net-mat', 'Nét mặt A'],
+      ['phat-trien/ke-hoach/ti-le-nhan-vat', 'Thế đứng'],
+      ['phat-trien/tai-lieu/hoat-anh', 'Model và hoạt ảnh'],
+    ],
+    sources: ['web/src/models/characters/body.ts', 'web/src/models/characters/rig.ts', 'tests/avatars.ts'],
+  },
+  {
     id: 'net-mat',
     date: '2026-12-28',
     status: 'Đã kiểm chứng',
@@ -86,6 +124,7 @@ export const plans: Plan[] = [
     links: [
       ['phat-trien/tai-lieu/hoat-anh', 'Khung xương và hoạt ảnh'],
       ['phat-trien/ke-hoach/net-mat', 'Nét mặt A đã chọn'],
+      ['phat-trien/ke-hoach/ban-tay-ban-chan', 'So dáng bàn tay và bàn chân'],
     ],
     sources: [
       'docs/avatars.md',

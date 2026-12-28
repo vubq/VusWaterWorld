@@ -3,11 +3,11 @@
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
 - **Cập nhật lần cuối**: 2026-12-28 10:51 (+07)
-- **Trạng thái công việc**: `done` · Phiên 123 đã triển khai mẫu A trên DEV, kiểm tra hồ sơ và cảnh bè.
+- **Trạng thái công việc**: `in_progress` · Phiên 124 đã so hai hướng tay chân, đang kiểm tra Info.
 - **Nhánh & Commit**: `dev` · game và Info DEV `ec71a12` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-105117` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-28-123-face-a.md](sessions/2026-12-28-123-face-a.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-28-124-limbs.md](sessions/2026-12-28-124-limbs.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.

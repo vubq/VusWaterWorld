@@ -46,6 +46,8 @@ Khi qua mép, `crewMotion.ts` lấy trục từ vị trí trên sàn và điểm
 
 ## Thay diện mạo
 
+**Bàn tay và bàn chân đang cân nhắc** · [Ảnh dựng thử trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan). A thon và khum nhẹ, B tròn hơn. Bản chơi vẫn dùng hình khối cũ. Nếu tích hợp, giữ khối ngón liền, điểm gắn và chuyển trọng số từ gót sang mũi. Kiểm tra cả ống tay dài, quần dài, dép, giày và lúc cầm đạo cụ.
+
 **Nét mặt A** · [Ảnh đối chiếu trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat). Trong [face.ts](../web/src/models/characters/face.ts), giữ mắt bầu dục rộng 0,032, cao 72% tham số từng kiểu trước khi thu đầu. Mỗi mắt có một đốm sáng nhỏ cùng khớp để chớp đồng bộ. Mày mảnh gắn với đầu. Đường cười rộng 0,044 gắn với hàm, tăng tương phản khi da sẫm. Giữ mặt gọn, bỏ khối mũi, má, tàn nhang và mi cong. Kiểu `full` của Hải chỉ ôm hàm. Các kiểu `stache`, `goatee`, `trim` giữ ria mảnh, chừa khoảng hở trên miệng. Khi thêm biến thể, kiểm tra cả chớp mắt, chính diện và góc nghiêng trên bè lẫn hồ sơ 3D. Chân dung SVG của HUD độc lập.
 
 

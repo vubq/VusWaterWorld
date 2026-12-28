@@ -4,6 +4,16 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'thu-tay-chan',
+    milestone: '28.12.2026 · Đề xuất',
+    title: 'Hai dáng bàn tay và bàn chân',
+    icon: 'star',
+    lead: 'Thử khối thon và khối tròn trên bản sao. Model trong game giữ nguyên.',
+    text: [['So sánh', 'Giữ tư thế và góc máy để nhìn riêng thay đổi ở cổ tay, đầu bàn tay, mắt cá và mu chân.']],
+    check: 'Xem cả lúc đứng, cầm búa và bước đi trước khi chọn hướng.',
+    links: [['phat-trien/ke-hoach/ban-tay-ban-chan', 'So các mẫu']],
+  },
+  {
     id: 'net-mat-a',
     milestone: '28.12.2026 · DEV',
     title: 'Áp dụng nét mặt A',
