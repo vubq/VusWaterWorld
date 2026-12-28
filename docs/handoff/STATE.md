@@ -2,10 +2,10 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 10:02 (+07)
-- **Trạng thái công việc**: `in_progress` · Đã đồng bộ nhà ở, dự toán bè và kiểm tra bảng tính. Đang xác minh Info DEV.
-- **Nhánh & Commit**: `dev` · mốc game `0f0e7a6` (phiên 114), Info DEV `c042395` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-095344` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 10:04 (+07)
+- **Trạng thái công việc**: `done` · Phiên 118 đã cập nhật và kiểm tra Info DEV về nhà ở, mở rộng bè và gác. Game vẫn giữ giới hạn 11×11, một tầng.
+- **Nhánh & Commit**: `dev` · mốc game `0f0e7a6` (phiên 114), Info DEV `6f17d8c` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-100358` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
 - **Phiên chi tiết gần nhất**: [2026-12-28-118-decks.md](sessions/2026-12-28-118-decks.md) · [Mục lục các phiên](INDEX.md)
 
@@ -36,6 +36,7 @@
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
+- **Chờ duyệt [mở rộng bè và xây thêm tầng](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/mo-rong-be)** · Bỏ khung tọa độ cố định sau khi tách mã ô, luồng vật trôi, lối về và camera. Thử tải 21×21 và 41×41 rồi thử gác 3×3. Dự toán tương tác chỉ có trong Info DEV.
 - **Chờ duyệt [sức chứa và dự toán chỗ ở](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo)** · Lều đôi và nhà gỗ 2 chỗ, giường tầng 4 chỗ. Chỉ nhà ở có chỗ ngủ cố định. Mọi định mức ở đây chỉ thuộc Info. DEV vẫn ba người ngủ gần kho.
 - **Đang dở**: Model nhân vật 3D chờ chủ dự án giao đợt làm riêng; chờ duyệt [hướng tách ván đóng đinh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/sat) và [dự toán Vườn bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/go).
 - **Ràng buộc**:
