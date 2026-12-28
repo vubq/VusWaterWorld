@@ -4,6 +4,7 @@ Mỗi phiên công việc được lưu thành một tệp riêng trong [session
 
 | Phiên | Trạng thái | Mốc Git | Tóm tắt 1 dòng | Tệp chi tiết |
 | --- | --- | --- | --- | --- |
+| `2026-12-28-124` | `done` | `7b94783` | So hai hướng tạo hình bàn tay và chân trần trên Info, chưa thay model | [Phiên 124](sessions/2026-12-28-124-limbs.md) |
 | `2026-12-28-123` | `done` | `ec71a12` | Áp dụng mẫu mặt A vào game, so ảnh chuẩn và kiểm tra chớp mắt, hồ sơ 3D | [Phiên 123](sessions/2026-12-28-123-face-a.md) |
 | `2026-12-28-122` | `done` | `81f54c1` | So hai mẫu nét mặt tối giản trong Info DEV, giữ game nguyên trạng | [Phiên 122](sessions/2026-12-28-122-face.md) |
 | `2026-12-28-121` | `done` | `64b3f1c` | Chỉnh đầu, cổ, gối và thế đứng của nhân vật, so ảnh trên Info DEV | [Phiên 121](sessions/2026-12-28-121-stance.md) |
