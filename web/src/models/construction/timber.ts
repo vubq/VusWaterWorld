@@ -7,7 +7,8 @@ import type { Model } from '../../render/geometry'
 //   with medullary rays (x = 401..512, y = 4..125), and pure neutral corner (0, 0).
 // - Right half (x = 512..1024): brushed/pitted salvaged alloy ('metal'), forged heat-patina
 //   firebox iron ('iron'), mottled coastal bamboo culm ('bambooSkin'), deeply furrowed
-//   waterlogged bilge driftwood ('driftwood'), and tarred braided net twine ('twine').
+//   waterlogged bilge driftwood ('driftwood'), tarred braided net twine ('twine'), and
+//   sea-weathered stitched maritime duck canvas ('sailcloth').
 function atlas() {
   const canvas = document.createElement('canvas')
   canvas.width = 1024
@@ -193,6 +194,25 @@ function atlas() {
     return [lit - 8, lit + 2, lit + 4]
   })
 
+  // 9) Sea-weathered woven maritime duck canvas with felled seams ('sailcloth': x = 772..1020, y = 520..764).
+  paint(772, 520, 248, 244, (x, y) => {
+    const warp = sin((x / 248) * 56 * Math.PI * 2)
+    const weft = sin((y / 244) * 56 * Math.PI * 2)
+    const weave = 22 * warp * weft + 9 * (warp + weft) * 0.5
+    const slub = field(x / 2.8, y * 0.95) * 24 + field(x * 0.95, y / 2.8) * 21
+    const mottle = fbm(x / 24 + 19, y / 20 + 43) * 48 + fbm(x / 8 + 71, y / 8 + 13) * 22
+    const salt = Math.max(0, fbm(x / 14 + 37, y / 14 + 91) - 0.14) * 92
+    const seamDist = Math.min(abs(x - 62), abs(x - 124), abs(x - 186))
+    const lap = 18 * exp(-((seamDist - 3.4) ** 2) / 5.5) - 44 * exp(-(seamDist * seamDist) / 3.4)
+    const stitch =
+      seamDist > 1.3 && seamDist < 3.8 && sin((y / 244) * 44 * Math.PI * 2) > 0.28 ? -34 : 0
+    const tideline = Math.max(0, (y - 178) / 66)
+    const damp = -22 * tideline * (0.65 + 0.5 * fbm(x / 18 + 5, y / 12 + 9))
+    const fold = sin((x / 248) * Math.PI * 8 + fbm(x / 32, y / 32) * 2) * 11
+    const v = 208 + weave + slub + mottle + salt * 0.45 + lap + stitch + damp + fold
+    return [v + 6, v + 1, v - 11]
+  })
+
   const map = new T.CanvasTexture(canvas)
   map.flipY = false
   return map
@@ -276,6 +296,9 @@ function material() {
         } else if (rightHalf && vMapUv.y < 0.5) {
           // Waxy bamboo culm vs wet bilge driftwood.
           spec = vMapUv.x < 0.75 ? pow(cNdotH, 18.0) * 0.13 : pow(cNdotH, 10.0) * 0.06;
+        } else if (rightHalf && vMapUv.x > 0.75 && vMapUv.y < 0.75) {
+          // Matte woven sailcloth micro-fiber grazing rim without plastic mirror glare.
+          spec = fres * 0.05;
         } else if (!rightHalf && vMapUv.y > 0.125) {
           // Sun-warmed weathered deck & shed timber subtle grain sheen.
           spec = pow(cNdotH, 11.0) * 0.055 * smoothstep(0.45, 0.88, diffuseColor.g);
@@ -351,5 +374,12 @@ export function twine(m: Model, start: number, project: Project) {
   m.texture(start, material(), (x, y, z) => {
     const [u, v] = project(x, y, z)
     return [(520 + 240 * wrap01(u)) / 1024, (524 + 236 * wrap01(v)) / 1024]
+  })
+}
+
+export function sailcloth(m: Model, start: number, project: Project) {
+  m.texture(start, material(), (x, y, z) => {
+    const [u, v] = project(x, y, z)
+    return [(776 + 240 * wrap01(u)) / 1024, (524 + 236 * clamp01(v)) / 1024]
   })
 }

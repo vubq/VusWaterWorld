@@ -3,6 +3,7 @@ import { orientation } from '../../game/placement'
 import { icons } from '../../game/inventory'
 import { floorPlan } from '../assets/floorPlan'
 import { storagePlan } from '../assets/storagePlan'
+import { tentPlan } from '../assets/tentPlan'
 import { detailWindow } from './detailWindow'
 import { itemSlot } from './inventorySlots'
 import { glyph, text, ink, sea, pale, oxide, shape, tileFace, rule, focus } from './paint'
@@ -14,6 +15,7 @@ type C = CanvasRenderingContext2D
 function illustration(c: C, icon: string, x: number, y: number, w: number, redraw: () => void) {
   if (icon === 'floor') floorPlan(c, x, y, w)
   else if (icon === 'storage') storagePlan(c, x, y, w)
+  else if (icon === 'tent') tentPlan(c, x, y, w)
   else glyph(c, icon, x + w * 0.1, y, w * 0.8, redraw)
 }
 

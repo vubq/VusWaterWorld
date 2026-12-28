@@ -33,10 +33,23 @@ function comparison(id: string) {
   }
   switch (id) {
     case 'quy-mo':
-      return (
-        shot('tent-empty-130', 'Cả nhóm đang làm việc · Hai chỗ ngủ đều trống') +
-        shot('tent-130', 'Hai người vào ngủ · Dân số vẫn là 3/2')
-      )
+      return [
+        shot(
+          'tent-131-before',
+          'Trước phiên 131 · Mái lều màu phẳng chưa áp vân vải và thanh tổng quát trên cùng chưa có dân số',
+        ),
+        shot(
+          'tent-131-after',
+          'Sau phiên 131 · Vải buồm dệt khâu dọc đồng bộ kho/trạm và dân số 3/4 ngay trên thanh HUD chính',
+        ),
+        '<details><summary>Cận cảnh chất liệu lều đôi và trạng thái ngủ trong lều</summary>',
+        shot(
+          'tent-131-close',
+          'Cận cảnh lều đôi (0° và 90°) cạnh kho và trạm · khung chữ A chằng dây gai, vải buồm dệt và sạp gỗ',
+        ),
+        shot('tent-130', 'Hai người đang ngủ trong lều · Chạm chân dung để mở hồ sơ nhân vật'),
+        '</details>',
+      ].join('')
     case 'chat-lieu-be':
       return (
         shot('raft-112-before', 'Bè khởi đầu · Trước hiệu chỉnh') +

@@ -2,6 +2,11 @@
 
 Các mốc dưới đây cùng thuộc phiên bản workspace Rust 0.1.0. Ngày ghi theo lịch dự án. Xem [lộ trình](docs/roadmap.md) cho các tính năng chưa triển khai.
 
+## 2026-12-28 · Lều đôi dùng chung và dân số trên thanh HUD chính (DEV)
+
+- Thêm Lều đôi (`2×2`, 2 chỗ ngủ dùng chung, hồi mệt nhanh hơn 10%, xoay 90°); dựng đồng bộ dầm kê gỗ dầm nước, hai sạp ván tàu, khung chữ A chằng dây gai 3 tao, vải buồm dệt khâu dọc sờn muối và bản vẽ nét mực Hải đồ.
+- Đưa chỉ số dân số / tổng sức chứa (`3/0`, `3/4`,...) lên thẳng thanh tổng quát trên cùng của HUD chính (chạm để mở Thành viên), tách khỏi trạng thái đang ngủ cục bộ trong cửa sổ từng lều.
+
 ## 2026-12-28 · Đồng bộ model bè, trạm, vật tư và kiện trên DEV
 
 - Nâng cấp sàn, phao bè, kho, kệ và 6 công trình thiết bị sang thớ gỗ, kim loại, tre và dây bện tận dụng với pháp tuyến mượt chọn lọc và đủ mốc thi công.

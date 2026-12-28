@@ -1,5 +1,5 @@
 import { crew, structures } from '../../game/catalog'
-import { bedsPerTent, sleepingAt, housing, tentKind, unavailable } from '../../game/housing'
+import { bedsPerTent, sleepingAt, tentKind, unavailable } from '../../game/housing'
 import { condition } from '../../game/condition'
 import {
   dot,
@@ -13,7 +13,6 @@ import {
   text,
   tileFace,
   woodFrame,
-  oxide,
 } from './paint'
 import type { PaperFrame } from './paperFrame'
 import { Panel } from './rpgFrame'
@@ -23,7 +22,6 @@ export function housingPanel(f: PaperFrame, safe: Rect, side: boolean) {
   const { s, redraw } = f
   const { x: tx, z: tz } = s.station!
   const sleepers = s.g.people.filter((p) => sleepingAt(s.g, p, tx, tz))
-  const stats = housing(s.g)
   const shut = unavailable(s.g, tx, tz)
   const title = structures[tentKind]
   const w = Math.min(342, safe.w),
@@ -38,19 +36,8 @@ export function housingPanel(f: PaperFrame, safe: Rect, side: boolean) {
   panel.paint((c) => {
     woodFrame(c, 1, 1, w - 2, h - 2, 14, paper)
     heading(c, w, 49, 'tent', title, w - 108, redraw)
-    const night = 'Đang ngủ ' + sleepers.length + '/' + bedsPerTent
-    text(c, shut ? 'Tạm ngưng sử dụng' : night, w / 4 + 6, h - 24, 14, sea, true, 'center', w / 2 - 16)
-    text(
-      c,
-      'Dân số ' + stats.residents + '/' + stats.capacity,
-      w * 0.75 - 6,
-      h - 24,
-      14,
-      stats.residents > stats.capacity ? oxide : sea,
-      true,
-      'center',
-      w / 2 - 16,
-    )
+    const night = 'Đang ngủ ' + sleepers.length + '/' + bedsPerTent + ' · Hồi mệt +10%'
+    text(c, shut ? 'Tạm ngưng sử dụng' : night, w / 2, h - 24, 14, sea, true, 'center', w - 32)
   })
   panel.button('close', 'Đóng', w - 52, 3, 48, 46, (c) => {
     dot(c, 24, 23, 17, ink)
@@ -85,5 +72,5 @@ export function housingPanel(f: PaperFrame, safe: Rect, side: boolean) {
       text(c, label, mid, ch * 0.84, 14, sea, false, 'center', step - 12)
     })
   }
-  panel.finish('housing', [tx, tz, stats, shut, sleepers.map((p) => [p.id, condition(p)])])
+  panel.finish('housing', [tx, tz, shut, sleepers.map((p) => [p.id, condition(p)])])
 }

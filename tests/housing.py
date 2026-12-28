@@ -27,6 +27,7 @@ def exercise(d):
         p["priorities"][0] = 0
     g["extra"][4] = 4
     seed(d, g)
+    assert "3/0" in d.hit("population")[0]["label"]
     assert "3/0" in d.hit("team")[0]["label"]
     d.key("build")
     d.key("filter-structure")
@@ -67,6 +68,7 @@ def exercise(d):
         game["sites"] = []
         game["buildings"].append([11,1,-2])
     seed(d,game)
+    assert "3/2" in d.hit("population")[0]["label"]
     assert "3/2" in d.hit("team")[0]["label"]
     d.viewport_tap(*projected_cell(d,1.5,-1.5))
     d.wait("s.panel==='station' && s.page.title==='Lều đôi'")
@@ -114,9 +116,11 @@ def exercise(d):
     d.wait("s.panel==='station'")
     assert not any(h["key"].startswith("person") for h in d.hud()["hits"])
     d.close()
+    assert "3/4" in d.hit("population")[0]["label"]
     assert "3/4" in d.hit("team")[0]["label"]
     d.screen("population")
-    d.key("team")
+    d.key("population")
+    d.wait("s.panel==='team'")
     d.p.wait_for_timeout(300)
     d.screen("team-population")
     d.close()

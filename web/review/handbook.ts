@@ -49,7 +49,7 @@ const info = [
   'Nấu cá thành khẩu phần ăn liền. Chọn số chẵn để tận dụng nhiên liệu. Không dùng cá sống khi đói.',
   'Chọn theo đầu ra. Tháo ván trả đồng thời gỗ và dây. Tước vải lấy dây, gỡ phao lấy lưới hoặc tháo tre lấy cả ống và dây.',
   'Chọn hai ô liền nhau ở cạnh ngoài cùng. Lưới tự quay ra mũi, đuôi hoặc một trong hai mạn. Chừa vùng nước 2×2 phía trước. Hai phao đi theo sóng, miệng lưới ngập nước. Mép bắt cách tâm ô neo 2 ô. Khi sàn nhô xa hơn cùng phía, dòng có thể lệch khỏi lưới.',
-  'Hai chỗ ngủ cố định. Giữ một lối đi ở ít nhất một đầu lều. Ván tàu, dây dù và vải buồm đều có thể vớt ở cả năm vùng biển.',
+  'Hai chỗ ngủ dùng chung, giảm mệt nhanh hơn 10%. Giữ một lối đi ở ít nhất một đầu lều. Ván tàu, dây dù và vải buồm đều có thể vớt ở cả năm vùng biển.',
 ]
 type Job = (typeof rules.recipes)[number]
 function formula(r: Job) {
@@ -303,7 +303,7 @@ function team() {
     ) +
     card(
       'Nhu cầu và sức khỏe',
-      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Nút Thành viên ghi dân số trên tổng sức chứa, từ 3/0 khi chưa có nhà đến 3/4 khi có hai lều đôi. Mỗi lều có hai chỗ ngủ dùng chung. Người ngủ trong lều giảm mệt nhanh hơn 10%, người thiếu chỗ ngủ gần kho. Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
+      '<p>Độ no ≤55 dùng một khẩu phần, hồi 50. Nước ≤68 uống một bình, hồi 34. Cạn ăn hoặc nước sẽ mất sức khỏe. Mưa, lạnh, thiếu sức, mệt, chấn thương và tinh thần thấp làm việc chậm hơn.</p><p>Thanh tổng quát trên cùng của HUD luôn hiện dân số trên tổng sức chứa, từ 3/0 khi chưa có nhà đến 3/4 khi có hai lều đôi (chạm để mở Thành viên). Mỗi lều có hai chỗ ngủ dùng chung. Người ngủ trong lều giảm mệt nhanh hơn 10%, người thiếu chỗ ngủ gần kho. Hồi sức ngắn khác với ngủ. Người bơi lạnh phải lên bè hong khô. Người qua đời để lại đồ. Khi cả nhóm qua đời, hành trình kết thúc.</p>',
     ) +
     card(
       'Hành trang',

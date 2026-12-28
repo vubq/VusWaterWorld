@@ -141,7 +141,7 @@ export const guides: Leaf[] = [
       ],
       [
         'Hồi sức',
-        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Lều cấp hai chỗ ở dùng chung. Chỉ ghi người đã vào ngủ và tăng tốc độ giảm mệt 10% cho họ. Nút Thành viên luôn đếm người sống trên tổng sức chứa. Dùng cùng điều kiện cho ẩn người, bỏ bóng và dấu trăng trên thẻ cư dân. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
+        'Độ no còn 55 hoặc thấp hơn thì ăn, nước còn 68 hoặc thấp hơn thì uống. Nghỉ ngắn hồi thể lực, ngủ giảm mệt. Lều cấp hai chỗ ở dùng chung. Chỉ ghi người đã vào ngủ và tăng tốc độ giảm mệt 10% cho họ. Thanh tổng quát trên cùng của HUD luôn hiện số người sống trên tổng sức chứa. Dùng cùng điều kiện cho ẩn người, bỏ bóng và dấu trăng trên thẻ cư dân. Lạnh, mưa, thương tích, đói, khát và tinh thần ảnh hưởng tốc độ làm việc.',
       ],
       [
         'Tay nghề',
@@ -385,7 +385,7 @@ export const guides: Leaf[] = [
     text: [
       [
         'Bố cục',
-        'Kho, kiện và túi dùng ô lõm với số ở góc. Mẫu xây có hình vật liệu. Lật trang tại chỗ, giữ mép dưới trên màn hẹp. Nút quay lại ở góc. Không tiêu vật tư khi xem.',
+        'Thanh tổng quát trên cùng hiện dân số / sức chứa cạnh năm vật tư chính. Kho, kiện và túi dùng ô lõm với số ở góc. Mẫu xây có hình vật liệu. Lật trang tại chỗ, giữ mép dưới trên màn hẹp. Nút quay lại ở góc. Không tiêu vật tư khi xem.',
       ],
       [
         'Nhân vật',

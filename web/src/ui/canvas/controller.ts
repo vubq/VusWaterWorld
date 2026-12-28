@@ -430,6 +430,12 @@ export function gameHud(canvas: HTMLCanvasElement, setup: Setup, h: Hooks) {
       changed()
       return
     }
+    if (key === 'population') {
+      h.sound.play('open')
+      cancelPlacement()
+      show('team', 'population')
+      return
+    }
     if (pages.includes(key) || (!s.panel && /^person\d+$/.test(key))) h.sound.play('open')
     else if (!/^(job|tech|confirm)/.test(key)) h.sound.play('click')
     if (pages.includes(key)) {

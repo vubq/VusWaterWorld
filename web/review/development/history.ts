@@ -4,6 +4,24 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'dong-bo-leu-dan-so',
+    milestone: '28.12.2026 · DEV',
+    title: 'Đồng bộ model lều đôi và dân số trên HUD chính',
+    icon: 'tent',
+    lead: 'Dựng lại lều đôi với vải buồm dệt sờn muối, dầm gỗ dầm nước, khung chữ A chằng dây gai 3 tao và đưa chỉ số dân số 3/4 lên thanh tổng quát trên cùng của HUD.',
+    text: [
+      [
+        'HUD và chất liệu đồng bộ',
+        'Người chơi xem ngay dân số / sức chứa trên thanh HUD trên cùng mà không cần bấm vào lều, chạm ô dân số để mở Thành viên; cửa sổ lều chỉ hiển thị người đang ngủ và mức hồi mệt +10%.',
+      ],
+    ],
+    check: 'So ảnh trước và sau ở góc mặc định, cận cảnh, màn dọc 390×844 và màn hẹp 320×640.',
+    links: [
+      ['phat-trien/ke-hoach/quy-mo', 'Chỗ ở và sức chứa'],
+      ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Đồng bộ chất liệu bè và trạm'],
+    ],
+  },
+  {
     id: 'cho-ngu-chung',
     milestone: '28.12.2026 · DEV',
     title: 'Lều dùng chung và dân số',

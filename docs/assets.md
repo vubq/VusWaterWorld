@@ -18,7 +18,7 @@ Hai [base trưởng thành có rig](avatars.md) dùng chung 55 xương và 14 đ
 
 ### Lều đôi
 
-[Model lều](../web/src/models/buildings/tent.ts) dùng cùng chín nhóm cho xem trước, thi công và hoàn thiện. Hai sạp gỗ, khung chữ A, dây chằng, mái vải buồm và nẹp nóc. Cửa ở hai đầu trục Z cục bộ. Xoay 90° đổi sang trục X, giữ diện tích 2×2. [Hình HUD](../web/src/ui/assets/icons/tent.svg) dùng cùng mái kem viền đỏ.
+[Model lều](../web/src/models/buildings/tent.ts) dùng cùng chín nhóm (`sleepers`, `portCot`, `starboardCot`, `frames`, `ridgeKnots`, `guyLines`, `portSail`, `starboardSail`, `ridgeCover`) cho xem trước, thi công và hoàn thiện trên cùng [atlas 1024×1024](../web/src/models/construction/timber.ts). Dầm kê gỗ dầm nước, hai sạp ván tàu có thớ cắt đầu gỗ, khung chữ A vát ngọn chằng dây gai 3 tao, bốn cọc neo căng dây chằng, mái vải buồm dệt bốn khổ khâu dọc có pháp tuyến mượt liên tục, sọc nâu đỏ hàng hải kèm dây thu buồm, rèm cửa vén buộc hai đầu và nẹp nóc vải nhuộm vỏ cây. Cửa ở hai đầu trục Z cục bộ; xoay 90° đổi sang trục X, giữ diện tích 2×2. [Bản vẽ nét mực](../web/src/ui/assets/tentPlan.ts) và [biểu tượng SVG](../web/src/ui/assets/icons/tent.svg) dùng chung dáng lều đồng bộ với kho và sàn.
 
 ### Hình thái thi công bắt buộc
 
@@ -37,6 +37,7 @@ Mỗi loại có một model chia thành bộ phận. Khi chọn vị trí, tr�
 | [Bếp kín (1×1)](../web/src/models/buildings/stove.ts) | Skids, Plinth, Firebox, Skillet, Vents | 17, 51, 84, 93, 100 |
 | [Lưới mạn (2×1)](../web/src/models/buildings/scoop.ts) | Hai dây chằng, hai cần tre, hai phao và ba phần lưới, đảo hướng theo mạn | 8, 18, 30, 41, 52, 64, 74, 85, 96 |
 | [Bàn tháo dỡ (2×1)](../web/src/models/buildings/split.ts) | Runners, Braces, Slats, Wedges, Lashings, Hank | 10, 28, 43, 61, 76, 94 |
+| [Lều đôi (2×2)](../web/src/models/buildings/tent.ts) | sleepers, portCot, starboardCot, frames, ridgeKnots, guyLines, portSail, starboardSail, ridgeCover | 8, 20, 33, 46, 58, 70, 83, 94, 100 |
 
 [Ba cỡ kiện](../web/src/models/props/parcel.ts) giữ ngoại hình riêng khi đổi số món bên trong. Chỉ hàng lấy ra xuất hiện trong lưới. [Cá](../web/src/models/props/salvage/fish.ts), [ván chằng](../web/src/models/props/salvage/lashed.ts) và [bó cành](../web/src/models/props/salvage/twig.ts) có model và icon riêng.
 
@@ -78,7 +79,7 @@ Chạy [kiểm thử model](../tests/models.py) để kiểm tra các mốc củ
 
 [So sánh màu gỗ](raft-colors.jpg) ở cùng góc máy. Bên trái là phiên 73. Bên phải là phiên 74, với sàn vàng mật ong, gỗ mạn sẫm hơn, mái nâu đỏ và dây kem. Màu nằm trên model, giữ nguyên ánh sáng chung của vùng biển.
 
-**[Bản thử chất gỗ trên DEV](raft-timber.jpg)** dùng [một texture chung](../web/src/models/construction/timber.ts) 1024×1024 tạo bằng code khi cần. Nửa trái chứa tám dải thớ gỗ có mắt và vết nứt, vùng dây gai 3 tao, mặt cắt đầu gỗ và góc trắng giữ màu gốc; nửa phải chứa nhôm xước rỗ muối, sắt rèn ám khói, vỏ tre, gỗ dầm nước và sợi lưới bện, kèm phản xạ ánh nắng theo vùng vật liệu. UV được tính trước khi thu nhỏ công trình. Dùng cùng cách chọn dải theo tọa độ ô và làn cho sàn đang thi công và sàn đã ghép. Khi thay đổi, đối chiếu hai cách trong `tests/models.py` và kiểm tra ba mức zoom. Chỉ ván sàn dùng màu theo instance trên vật liệu này. Toàn bộ kho, kệ và trạm hoàn thành nhận bóng tiếp xúc định hướng (và quầng lửa ấm ban đêm dưới buồng đốt bếp, nồi đang chạy) trong cùng một `InstancedMesh` tại [contactShadows.ts](../web/src/render/contactShadows.ts); phao ngoài của lưới mạn hoàn thành gửi dấu tiếp nước vào [surface.ts](../web/src/terrain/ocean/surface.ts).
+**[Bản thử chất gỗ trên DEV](raft-timber.jpg)** dùng [một texture chung](../web/src/models/construction/timber.ts) 1024×1024 tạo bằng code khi cần. Nửa trái chứa tám dải thớ gỗ có mắt và vết nứt, vùng dây gai 3 tao, mặt cắt đầu gỗ và góc trắng giữ màu gốc; nửa phải chứa nhôm xước rỗ muối, sắt rèn ám khói, vỏ tre, gỗ dầm nước, sợi lưới bện và vải buồm dệt khâu mí sờn muối, kèm phản xạ ánh nắng theo vùng vật liệu. UV được tính trước khi thu nhỏ công trình. Dùng cùng cách chọn dải theo tọa độ ô và làn cho sàn đang thi công và sàn đã ghép. Khi thay đổi, đối chiếu hai cách trong `tests/models.py` và kiểm tra ba mức zoom. Chỉ ván sàn dùng màu theo instance trên vật liệu này. Toàn bộ kho, kệ và trạm hoàn thành nhận bóng tiếp xúc định hướng (và quầng lửa ấm ban đêm dưới buồng đốt bếp, nồi đang chạy) trong cùng một `InstancedMesh` tại [contactShadows.ts](../web/src/render/contactShadows.ts); phao ngoài của lưới mạn hoàn thành gửi dấu tiếp nước vào [surface.ts](../web/src/terrain/ocean/surface.ts).
 
 [Thanh gỗ nổi, đầu vát và dây neo](../web/src/models/raft/floats.ts) tách thành ba `InstancedMesh` độc lập để không bao giờ bị co/dãn méo hoặc tạo vết thắt khi ghép ô:
 - `raft/floats` (`1` `InstancedMesh`): thân gỗ tròn 16 cạnh ngả sẫm về phía ngập nước. Đảo chiều thớ dưới dây buộc để hai đầu tại ±0,5 có cùng UV và nối liền khi ghép ô.

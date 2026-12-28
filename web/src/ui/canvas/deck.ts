@@ -3,6 +3,7 @@ import { EDIT } from '../../game/placement'
 import { rotatable } from '../../game/catalog'
 import { buildWindow } from './buildPlan'
 import { housingPanel } from './housing'
+import { housing } from '../../game/housing'
 import { stationPanel, recipeWindow } from './production'
 import { orderWindow } from './orderWindow'
 import { itemWindow } from './itemWindow'
@@ -92,7 +93,7 @@ export function deck(
     minute = minuteOfDay(s.g),
     time = String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
   const sky = s.rain ? 'rain' : minute < 360 || minute >= 1110 ? 'moon' : 'sun'
-  const squeeze = sw < (short ? 578 : 640),
+  const squeeze = sw < (short ? 592 : 656),
     step = 44,
     clockW = squeeze ? Math.min(short ? 252 : 320, sw - 50) : short ? 248 : skinny ? 264 : 288,
     timeW = clockW - 4 * step,
@@ -167,26 +168,49 @@ export function deck(
     return f.frame
   }
 
-  const cell = squeeze
-      ? Math.min(sw, 380) / 5
-      : short && sw < 640
-        ? 44
+  const fitW = Math.min(sw, 430),
+    popW = squeeze
+      ? Math.max(58, Math.round(fitW * 0.21))
+      : short && sw < 700
+        ? 68
         : skinny
-          ? 52
-          : sw < 960
+          ? 72
+          : sw < 980
+            ? 76
+            : 86,
+    cell = squeeze
+      ? Math.floor((fitW - popW) / 5)
+      : short && sw < 700
+        ? 52
+        : skinny
+          ? 54
+          : sw < 980
             ? 58
-            : 68,
+            : 66,
+    barW = popW + 5 * cell,
     resourceX = squeeze
-      ? Math.round((l + r - 5 * cell) / 2)
-      : Math.max(l + clockW + 8, Math.round((l + r - 5 * cell) / 2)),
+      ? Math.round((l + r - barW) / 2)
+      : Math.min(r - 50 - barW, Math.max(l + clockW + 8, Math.round((l + r - barW) / 2))),
     resourceY = squeeze ? t + hh + 4 : t
+  const { residents, capacity, free } = housing(s.g),
+    popText = residents + '/' + capacity,
+    shortHousing = residents > capacity,
+    popLabel =
+      'Dân số · ' +
+      popText +
+      (shortHousing
+        ? ' · Thiếu ' + (residents - capacity) + ' chỗ ở'
+        : free
+          ? ' · Còn ' + free + ' chỗ trống'
+          : ' · Đủ chỗ ở')
+  f.hit('population', popLabel, resourceX, resourceY, popW, hh)
   const resourceKeys = resources.slice(0, 5).map((_, i) => 'item' + i),
     counts = s.g.stock.slice(0, 5).map((n, k) => n + committed(s.g, k))
   resourceKeys.forEach((key, i) =>
     f.hit(
       key,
       units[i] + ' · ' + counts[i] + (i >= 3 && counts[i] <= 5 ? ' · Sắp cạn' : ''),
-      resourceX + i * cell,
+      resourceX + popW + i * cell,
       resourceY,
       cell,
       hh,
@@ -194,20 +218,42 @@ export function deck(
   )
   f.region(
     'cargo',
-    { x: resourceX, y: resourceY, w: 5 * cell, h: hh },
-    [counts, f.states(resourceKeys)],
+    { x: resourceX, y: resourceY, w: barW, h: hh },
+    [popText, shortHousing, counts, f.state('population'), f.states(resourceKeys)],
     (c) => {
-      woodFrame(c, 1, 1, 5 * cell - 2, hh - 3, hh / 2, paper)
+      woodFrame(c, 1, 1, barW - 2, hh - 3, hh / 2, paper)
+      const cy = hh / 2 - 1
+      const popIcon = popW < 68 ? 19 : popW < 78 ? 22 : 25
+      const popNumSize = popW < 70 ? 14 : 15.5
+      const popNumW = popW - popIcon - 11
+      const popShift = Math.min(popNumW, measureText(popText, popNumSize, true)) / 2
+      const popCx = popW / 2 + 1
+      glyph(c, 'team', popCx - popShift - popIcon / 2 - 2, cy - popIcon / 2, popIcon, redraw)
+      text(
+        c,
+        popText,
+        popCx + popIcon / 2 + 1.5,
+        cy + 1,
+        popNumSize,
+        shortHousing ? oxide : ink,
+        true,
+        'center',
+        popNumW,
+      )
+      focus(c, 4, cy - 15, popW - 7, 30, f.state('population'))
+      c.fillStyle = '#c89e63'
+      c.fillRect(popW - 1.5, cy - 11, 1, 22)
+      c.fillStyle = '#dfc08e'
+      c.fillRect(popW + 0.5, cy - 11, 1, 22)
       counts.forEach((n, i) => {
-        const x = i * cell,
+        const x = popW + i * cell,
           low = i >= 3 && n <= 5
-        const cy = hh / 2 - 1
         if (i) {
           c.fillStyle = '#d6b27b'
           c.fillRect(x, cy - 9, 1, 18)
         }
-        const iconSize = cell < 48 ? 18 : cell < 55 ? 21 : cell < 64 ? 24 : 27
-        const cx = x + cell / 2 + (i === 0 ? 2 : i === 4 ? -2 : 0)
+        const iconSize = cell < 50 ? 18 : cell < 56 ? 21 : cell < 64 ? 24 : 26
+        const cx = x + cell / 2 + (i === 4 ? -2 : 0)
         const numberW = cell - iconSize - 10
         const numSize = cell < 55 ? 14 : 16
         const shift = Math.min(numberW, measureText(String(n), numSize, true)) / 2

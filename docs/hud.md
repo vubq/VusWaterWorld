@@ -20,7 +20,7 @@ Dán trọn mã vào ô đã có nội dung sẽ thay mã cũ. Gõ ký tự đ�
 
 | Lúc người chơi cần biết | Cách thể hiện | Ví dụ |
 | --- | --- | --- |
-| Liên tục trong lúc quan sát bè | Cụm nhỏ ở mép màn hình | Giờ và tốc độ, biểu tượng tài nguyên kèm số |
+| Liên tục trong lúc quan sát bè | Cụm nhỏ ở mép màn hình | Giờ và tốc độ, chỉ số dân số / sức chứa cạnh năm biểu tượng tài nguyên trên thanh tổng quát |
 | Ngay nơi có việc cần xử lý | Dấu bám đối tượng, mất đi khi hết lý do | Tiến độ trên ô đang xây, nút ⓘ bên người được chọn |
 | Khi chọn giữa nhiều đối tượng | Lưới hình, thẻ chân dung hoặc nút trên cây | Chồng vật tư, mẫu sàn, thành viên |
 | Khi muốn hiểu một đối tượng | Cửa sổ con hoặc vùng chi tiết riêng sau khi chọn | Tác dụng, điều kiện, chi phí, nguồn thay đổi chỉ số |
@@ -44,7 +44,7 @@ Dán trọn mã vào ô đã có nội dung sẽ thay mã cũ. Gõ ký tự đ�
 
 **Xây dựng.** Chạm hình sàn → xem công dụng, cách đặt, nguyên liệu **Có / Cần** → **Đặt xây** → ngắm và chọn ô hợp lệ. Mở hình, đọc, đóng hoặc hủy ngắm đều giữ nguyên kho. Thiếu nguyên liệu vẫn được lập kế hoạch theo luật hiện tại. Hết vị trí thì khóa nút và ghi lý do. Tách công trường đã đặt khỏi lưới mẫu. Dùng sơ đồ ô, tiến độ và chân dung thợ để điều phối. Chi phí dự toán và vật tư đã lắp phải phân biệt rõ.
 
-**Nhà ở.** Chạm lều để xem hai ô chân dung cùng sức chứa của bè. Dấu trăng và nhãn Đang ngủ chỉ hiện khi đã vào trong. Khi ra ngoài, ô trở lại trống ngay. Hiển thị riêng số đang ngủ trong lều và dân số / sức chứa chung. Nút Thành viên cũng hiện chỉ số chung, kể cả 3/0 khi chưa có nhà. Ô trống không phát lệnh. Chạm chân dung mở nhân vật, nút lùi ở góc trả về lều. Khi lều mất trong lúc mở nhân vật, không quay về một lều đã tháo.
+**Nhà ở.** Thanh tổng quát trên cùng của HUD chính luôn hiện chỉ số dân số / sức chứa chung của toàn bè (kể cả `3/0` khi chưa có nhà, chạm để mở bảng Thành viên) để người chơi theo dõi ngay mà không cần bấm vào từng lều. Chạm một lều chỉ xem hai ô chân dung và trạng thái cục bộ của lều đó (`Đang ngủ 0/2..2/2 · Hồi mệt +10%`). Dấu trăng và nhãn Đang ngủ chỉ hiện khi đã vào trong; khi ra ngoài, ô trở lại trống ngay. Ô trống không phát lệnh. Chạm chân dung mở nhân vật, nút lùi ở góc trả về lều. Khi lều mất trong lúc mở nhân vật, không quay về một lều đã tháo.
 
 **Kho tổng, túi, vật trôi.** Dùng chung kiểu ô lõm và hình của cùng một món. Chạm một chồng để xem đúng nguồn, số lượng, công dụng và lệnh hợp lệ của chồng đó. Kho có thể chứa món cùng loại với túi nhưng hai số lượng độc lập. Thức ăn và nước chiếm ô như mọi món. Ăn hết một chồng trả ô trống. Uống một bình nước trả lại một bình rỗng. Dùng cùng [biểu tượng vật tư](materials.md) khi hiển thị món trong chi phí, trên thanh tài nguyên và ở Vùng biển. Nếu món đã chuyển đi khi cửa sổ còn mở, báo trạng thái mới và vô hiệu lệnh cũ.
 

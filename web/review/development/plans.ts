@@ -331,15 +331,19 @@ export const plans: Plan[] = [
     tracks: ['dan-cu', 'be', 'dieu-phoi', 'rpg'],
     icon: 'shelter',
     title: 'Chỗ ở và sức chứa dân cư',
-    lead: 'DEV có lều đôi 2×2, hai người ngủ cùng lúc và giảm mệt nhanh hơn 10%. Chạm lều để xem người đang ở trong. Sơ đồ cho thử thêm nhà gỗ, giường tầng và dân số tương lai. Game hiện có ba người.',
+    lead: 'DEV có lều đôi 2×2, hai người ngủ cùng lúc và giảm mệt nhanh hơn 10%. Chỉ số dân số trên tổng sức chứa hiển thị trực tiếp trên thanh tổng quát trên cùng của HUD chính, còn chạm lều chỉ xem người đang ngủ bên trong. Model lều đôi và hình vẽ Hải đồ được dựng lại đồng bộ với chất liệu gỗ tàu, dây gai và vải buồm của phiên 114.',
     text: [
       [
         'Trên bè hiện tại',
-        'Nút Thành viên ghi số người còn sống trên bè chia cho tổng sức chứa. Ba người khởi đầu thấy 3/0. Xây xong một lều thành 3/2, hai lều thành 3/4. Khi cả ba đi làm, hai lều đều trống và chỉ số vẫn là 3/4. Có thể nhận thêm tối đa một người khi mở tính năng tăng dân.',
+        'Thanh tổng quát trên cùng của HUD chính luôn hiện dân số còn sống chia cho tổng sức chứa chỗ ở ngay cạnh năm vật tư thiết yếu, không cần bấm vào từng lều mới xem được. Ba người khởi đầu thấy 3/0. Xây xong một lều thành 3/2, hai lều thành 3/4. Khi cả ba đi làm, hai lều đều trống và chỉ số vẫn là 3/4. Chạm ô dân số mở ngay danh sách Thành viên.',
+      ],
+      [
+        'Đồng bộ model lều đôi và HUD · phiên 131',
+        'Bản đầu của lều đôi vẽ mái bằng tam giác màu phẳng chưa ánh xạ vân vải, vòng buộc đòn nóc bằng khối trụ trơn và đưa nhãn Dân số vào chân cửa sổ chi tiết lều khiến người chơi phải mở nhà hoặc dò huy hiệu nhỏ ở thanh nút dưới. Phiên 131 bổ sung vùng vải buồm dệt sờn muối có đường may gập đôi và ánh sợi mờ vào cùng atlas 1024×1024 của timber.ts, dựng lại dầm kê gỗ dầm nước, hai sạp ván tàu có thớ cắt đầu gỗ, khung chữ A vát ngọn chằng dây gai 3 tao, cọc neo căng dây chằng, mái vải buồm bốn khổ khâu dọc võng mượt theo pháp tuyến liên tục có sọc nâu đỏ hàng hải kèm dây thu buồm, rèm cửa vén buộc hai đầu cùng đệm gối vải gấp bên trong, đồng thời bổ sung bản vẽ nét mực tentPlan.ts trong Xây dựng → Kết cấu.',
       ],
       [
         'Dân số và chỗ ngủ dùng chung',
-        'Chủ game chốt ngày 28/12. Bỏ gán lều cố định vì người làm việc ngoài bè vẫn tính vào dân số nhưng không chiếm giường. Tách chỉ số dân số, kiểm tra lúc vào và rời lều, thử tranh chỗ cuối và tải lại dữ liệu cũ. Khi có nhận người hay sinh con, phải đủ sức chứa cho cả số người tăng thêm.',
+        'Chủ game chốt ngày 28/12. Bỏ gán lều cố định vì người làm việc ngoài bè vẫn tính vào dân số nhưng không chiếm giường. Tách chỉ số dân số chung trên thanh HUD trên cùng khỏi số người đang ngủ trong từng lều, kiểm tra lúc vào và rời lều, thử tranh chỗ cuối và tải lại dữ liệu cũ. Khi có nhận người hay sinh con, phải đủ sức chứa cho cả số người tăng thêm.',
       ],
       [
         'Nghỉ và ngủ',
@@ -402,6 +406,7 @@ export const plans: Plan[] = [
       'Đã kiểm tra 3/0, 3/2, 3/4, lều trống, tranh chỗ cuối, trả chỗ khi dậy, đọc dữ liệu cũ, tải lại khi xây dở và đang ngủ, chặn cửa, dời và tháo lều. Sau 10 bước ngủ, người ở lều giảm 11 điểm mệt, người ngủ tạm giảm 10. Đã kiểm tra ảnh, chân dung và nút lùi trên máy tính, màn dọc và ngang giả lập. Cần thử thiết bị thật và đo lại khi tăng dân số.',
     links: [
       ['gameplay/tram/11', 'Lều đôi trên DEV'],
+      ['phat-trien/ke-hoach/dong-bo-do-hoa', 'Đồng bộ model bè và trạm'],
       ['cong-trinh/dwelling', 'Chi phí nhà ở'],
       ['phat-trien/ke-hoach/mo-rong-be', 'Nới bè và thêm tầng'],
       ['gameplay/du-tru', 'Tính dự trữ'],
@@ -416,7 +421,10 @@ export const plans: Plan[] = [
       'web/review/development/housing.ts',
       'web/review/provisions.ts',
       'crates/simulation/src/housing.rs',
+      'web/src/models/construction/timber.ts',
       'web/src/models/buildings/tent.ts',
+      'web/src/ui/assets/tentPlan.ts',
+      'web/src/ui/canvas/deck.ts',
       'web/src/ui/canvas/housing.ts',
       'tests/housing.py',
       'crates/simulation/src/wellbeing.rs',
