@@ -10,6 +10,13 @@ Trong phần đăng nhập của `python tests/smoke_local.py`, thử nhập m�
 
 Sau khi build, chạy `python tests/smoke_local.py --expansion` trong môi trường Playwright. Dùng PostgreSQL tạm kiểm tra đặt công trường qua cạnh cũ, tải lại, kéo camera và WebGL2 với 441 và 1.681 ô. Đối chiếu ảnh toàn cảnh, lúc kéo và góc mặc định. Số FPS là mẫu tại thời điểm đọc trên trình duyệt máy thử. Đo lại trên phần cứng di động trước khi nâng hạn mức. Chạy thêm `python tests/models.py` để kiểm tra mốc lắp và model thay thế.
 
+## [Kiểm tra mục tiêu 60 FPS](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/hieu-nang-60)
+
+Dùng dữ liệu tạm như `tests/expansion.py`. So cùng camera, độ phân giải, thiết bị, số người, trạm, vùng biển, mức zoom, thời tiết và tốc độ. Khóa tỉ lệ điểm ảnh trong từng phép đo. Đo bản gốc, thử một thay đổi, quay lại bản gốc. Với mặt nước, thử `mesh.renderOrder = 1` trên bản sao cục bộ rồi kiểm tra vật che, khe ván, va chạm mặt nước và HUD. Đọc điểm ảnh để so sánh trong lượt riêng, tránh làm chậm lượt đo.
+
+- Ghi khoảng cách các khung bằng đồng hồ trình duyệt, trung vị, phân vị 95 và 99, số khung trên 33 ms. Nếu có `EXT_disjoint_timer_query_webgl2`, đọc bất đồng bộ và bỏ mẫu mất đồng bộ. GPU, CPU và máy chủ có thể chạy chồng thời gian. Tách bước Rust cùng dự báo khỏi lưu DB và truyền mạng.
+- Đo nhanh chỉ để chọn hướng. Trước khi công bố đạt ổn định, làm nóng rồi đo 3 lượt 60 giây trên mỗi cấu hình, so bè nhỏ và lớn, nhìn gần, xa, kéo camera, mưa, khu có nhiều cảnh vật, thiết bị di động thật. Ghi nhiệt và mức giảm chất lượng.
+
 ## Kiểm tra mã và build
 
 ```sh

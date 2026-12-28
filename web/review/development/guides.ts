@@ -538,6 +538,7 @@ export const guides: Leaf[] = [
     check:
       'Ghi môi trường, kịch bản, mong đợi, quan sát, giới hạn và đường dẫn đã kiểm tra. Khi chưa đo, giữ trạng thái chờ kiểm chứng.',
     links: [
+      ['phat-trien/ke-hoach/hieu-nang-60', 'Đo và tối ưu 60 FPS'],
       ['phat-trien/tai-lieu/phat-hanh', 'Phát hành'],
       ['phat-trien/tai-lieu/quy-trinh', 'Cập nhật Info'],
     ],

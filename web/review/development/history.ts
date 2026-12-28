@@ -4,6 +4,21 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'do-60-fps',
+    milestone: '28.12.2026 · Đo cục bộ',
+    title: 'Đo chi phí mặt biển',
+    icon: 'floor',
+    lead: 'Thử đổi thứ tự vẽ trên bản sao. Game DEV giữ nguyên.',
+    text: [
+      [
+        'Kết quả',
+        'Ở góc nhìn bè lớn, GPU tiết kiệm khoảng 12 ms mỗi khung. Trên bè đầu tiên và khi thu xa cần giảm thêm chi phí mặt nước.',
+      ],
+    ],
+    check: 'Đo lại trên thiết bị thật sau khi triển khai.',
+    links: [['phat-trien/ke-hoach/hieu-nang-60', 'Kết quả và đề xuất']],
+  },
+  {
     id: 'san-rong',
     milestone: '28.12.2026 · DEV',
     title: 'Bè lớn và camera di chuyển',

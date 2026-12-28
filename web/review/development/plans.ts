@@ -8,6 +8,72 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'hieu-nang-60',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['be', 'bien'],
+    icon: 'floor',
+    title: 'Mục tiêu 60 FPS trên bè và ngoài biển',
+    lead: 'Đã đo thử cục bộ trên bản game 0f64f58. Đề xuất vẽ biển sau bè để tránh tính màu nước ở những điểm bị gỗ che. Bản chơi DEV chưa đổi.',
+    text: [
+      [
+        'Ngân sách 16,67 ms',
+        'Mỗi giây có 60 khung thì mỗi khung cách nhau khoảng 16,67 ms. Ở 37 FPS, khoảng cách này gần 27 ms. Cần giảm khoảng 10 ms. Đo nhịp trình duyệt và thời gian GPU riêng vì hai phần có thể chạy song song.',
+      ],
+      [
+        'Cách đo',
+        'Chrome chạy không cửa sổ, WebGL2 qua ANGLE trên Intel UHD CML GT2, 1280×800, ba người và một kho, tốc độ 1×. Dữ liệu PostgreSQL tạm. So sánh các lượt ngắn cùng bố trí và góc nhìn, khóa tỉ lệ điểm ảnh, bật khử răng cưa. Đọc bộ đếm thời gian GPU bất đồng bộ và bỏ mẫu mất đồng bộ.',
+      ],
+      [
+        'Bè 41×41 ở góc chơi mặc định',
+        'Cách vẽ hiện tại đạt 37,1–39,4 FPS. Khi vẽ mặt nước sau các vật thể đặc, hai lần thử đạt 60,0 FPS. Trung vị thời gian GPU giảm từ 19,76–20,04 xuống 7,69–8,12 ms. Khoảng cách khung hình phân vị 95 còn 17,3–17,6 ms. Không đổi độ phân giải hoặc bỏ sóng.',
+      ],
+      [
+        'Bè 5×5 và góc toàn cảnh',
+        'Với bè đầu tiên, đổi thứ tự nâng 46,1–47,6 lên 48,3–49,3 FPS. Với bè 41×41 thu xa, từ 35,2–35,4 lên 45,4–45,5 FPS. Hai cảnh còn nhiều nước nhìn thấy. Chỉ đổi thứ tự chưa đủ.',
+      ],
+      [
+        'Thử giảm số điểm ảnh',
+        'Kết hợp thứ tự mới với tỉ lệ 0,75 mỗi chiều đưa cảnh 5×5 lên 59,6 FPS và toàn cảnh 41×41 lên 59,8 FPS. Phân vị 95 tương ứng 17,5 và 19,2 ms. Thử nghiệm này vẽ toàn canvas ở 960×600 rồi phóng lên. Chữ và đường nét có thể mờ. Chưa đề xuất đặt cố định tỉ lệ này.',
+      ],
+      [
+        'Chất lượng hình ảnh',
+        'Khi chỉ đổi thứ tự vẽ, so ba cặp khung trước HUD cho mỗi cảnh 1280×800. Hai góc bè 41×41 trùng từng điểm ảnh, bè 5×5 có 2–3 điểm ảnh khác mỗi khung. Trong một thử nghiệm khác trên bè nhỏ, bỏ khử răng cưa đa mẫu và đổi thứ tự cho 58,8 FPS nhưng dễ lộ cạnh răng cưa. Giữ khử răng cưa khi thử thay đổi đầu tiên.',
+      ],
+      [
+        'Mô phỏng và các lớp khác',
+        'Đo riêng 960 bước mỗi cỡ, gồm Rust và dự báo vật trôi, chưa tính lưu trữ và mạng. Trung vị lần lượt 0,016 / 0,113 / 0,443 ms với bè 5×5 / 21×21 / 41×41. Tắt từng phần HUD, lượt phản chiếu và khúc xạ, hoặc bóng trên bè 41×41 vẫn chỉ đạt khoảng 37–39 FPS. Bỏ mặt nước khi chẩn đoán đạt gần 60. Ưu tiên mặt nước trước.',
+      ],
+      [
+        '1 · Giảm phần nước bị che',
+        'Thử đặt renderOrder của mặt biển bằng 1 trong nhóm vật thể đặc, sau các vật thể đặc mặc định. Giữ kiểm tra độ sâu, vật liệu, lớp trong suốt và HUD. Kiểm tra phao, chân người bơi, lưới, khe giữa ván và phản chiếu khi xoay máy.',
+      ],
+      [
+        '2 · Khi nhìn thấy nhiều biển',
+        'Đo riêng chi phí sóng, bọt, lấy mẫu chi tiết và quang học. Ưu tiên giảm mẫu xa bè, giữ bọt tiếp xúc và sóng sát mạn. Nếu vẫn quá tải, thử giảm riêng độ phân giải cảnh 3D và ghép HUD ở độ phân giải gốc. Kiểm tra biên che khuất, chính xác khi chạm và độ nét.',
+      ],
+      [
+        '3 · Điều chỉnh theo máy',
+        'Hiện chỉ hạ tỉ lệ khi dưới 36 FPS, có sàn 1× trên PC thông thường và nâng khi vượt 56. Đề xuất thử điều chỉnh theo thời gian khung, chừa khoảng dự phòng, đợi tải ổn định mới tăng lại để tránh thay đổi độ nét liên tục. Không đổi tốc độ chạy game hoặc tần suất xử lý NPC.',
+      ],
+    ],
+    check:
+      'Chờ duyệt triển khai. Đo lại ít nhất ba lượt 60 giây mỗi cảnh sau khi làm nóng, đánh giá FPS, phân vị 95 và 99, khung trên 33 ms, độ nét và nhiệt trên thiết bị thật. Thử cảnh mưa, xoay, zoom, vùng có cây và bè có nhiều trạm. Đạt trung bình gần 60 trong thử ngắn chưa đảm bảo ổn định trên mọi máy.',
+    links: [
+      ['phat-trien/ke-hoach/mo-rong-be', 'Mở rộng bè'],
+      ['phat-trien/tai-lieu/kiem-thu', 'Cách kiểm thử'],
+    ],
+    sources: [
+      'docs/testing.md',
+      'web/src/scene/world.ts',
+      'web/src/terrain/ocean/surface.ts',
+      'web/src/terrain/ocean/water.frag.glsl',
+      'web/src/render/viewport.ts',
+      'web/src/render/loop.ts',
+      'tests/expansion.py',
+    ],
+  },
+  {
     id: 'mo-rong-be',
     date: '2026-12-28',
     status: 'Đã kiểm chứng',
@@ -84,6 +150,7 @@ export const plans: Plan[] = [
     check:
       'Đã kiểm tra đặt qua biên, tải lại công trường, vận chuyển tới ô thứ 17 cả bốn phía, bơi về mạn và chặn tháo cầu. Thử bè ghép kín 21×21 và 41×41 trên Chrome ở 1280×800, 390×844 và 844×390. Chỉ phần sàn nổi đã chạy. Các con số của gác và nhà là dự toán.',
     links: [
+      ['phat-trien/ke-hoach/hieu-nang-60', 'Đo và tối ưu 60 FPS'],
       ['gameplay/tram/0', 'Sàn hiện tại'],
       ['cong-trinh/floor', 'Vật liệu sàn'],
       ['phat-trien/ke-hoach/quy-mo', 'Nhà ở và số giường'],
