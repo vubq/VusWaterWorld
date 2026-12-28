@@ -76,7 +76,6 @@ export function rankInfo(rank = 0): RankMeta {
 const craftTable = [
   { title: 'Mảnh bè trôi', icon: 'floor' },
   { title: 'Đảo nổi nhỏ', icon: 'region' },
-  { title: 'Xuồng cứu sinh', icon: 'hook' },
 ] as const
 
 export function craftInfo(kind: number) {

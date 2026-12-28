@@ -8,7 +8,7 @@ export const history: (Leaf & { milestone: string })[] = [
     milestone: '28.12.2026 · DEV',
     title: 'Gặp và chiêu mộ người trôi dạt (Gacha) trên mặt biển',
     icon: 'team',
-    lead: 'Đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh chở người sống sót trôi ngang bè theo luồng riêng. Chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thật và chọn Thu nhận (khi còn chỗ lều đôi) hoặc Bỏ qua.',
+    lead: 'Đảo nổi nhỏ (bán hiện thực phiên 71) hoặc mảnh bè gỗ nhỏ (đồng bộ chất liệu phiên 114) chở người sống sót trôi ngang bè theo luồng riêng. Chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thật và chọn Thu nhận (khi còn chỗ lều đôi) hoặc Bỏ qua.',
     text: [
       [
         'Mở rộng nhiều cư dân',

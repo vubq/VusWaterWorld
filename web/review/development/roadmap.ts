@@ -334,7 +334,7 @@ export const roadmap: Milestone[] = [
       ],
       [
         'Nhiều hơn ba người · đã có trên DEV',
-        'Người sống sót trôi ngang bè trên đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh với hồ sơ ngẫu nhiên (tên Latin đa văn hóa, diện mạo 3D, hạng C/B/A/S và đặc điểm thật). Cần đủ sức chứa lều đôi để Thu nhận; chọn Bỏ qua sẽ để cụm trôi rẽ sóng đi tiếp. Trần hiện tại là 24 cư dân có phân trang tại chỗ.',
+        'Người sống sót trôi ngang bè trên đảo nổi nhỏ hoặc mảnh bè gỗ nhỏ với hồ sơ ngẫu nhiên (tên Latin đa văn hóa, diện mạo 3D, hạng C/B/A/S và đặc điểm thật). Cần đủ sức chứa lều đôi để Thu nhận; chọn Bỏ qua sẽ để cụm trôi rẽ sóng đi tiếp. Trần hiện tại là 24 cư dân có phân trang tại chỗ.',
       ],
       [
         'Vòng đời',

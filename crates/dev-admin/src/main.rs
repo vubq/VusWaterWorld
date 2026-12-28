@@ -97,12 +97,11 @@ fn edit(game: &mut Game, args: &[&str]) -> Result<(), Error> {
                 match tok.to_ascii_lowercase().as_str() {
                     "raft" | "0" => kind = Some(0),
                     "islet" | "island" | "1" => kind = Some(1),
-                    "boat" | "skiff" | "2" => kind = Some(2),
                     "c" => rank = Some(1),
                     "b" => rank = Some(2),
                     "a" => rank = Some(3),
                     "s" => rank = Some(4),
-                    _ => return Err("Expected raft|islet|boat and/or C|B|A|S".into()),
+                    _ => return Err("Expected raft|islet and/or C|B|A|S".into()),
                 }
             }
             game.spawn_castaway_now(&rules, kind, rank);

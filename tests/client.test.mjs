@@ -805,7 +805,7 @@ test('castaway ranks, traits, capacities and procedural portraits stay consisten
   )
   assert.equal(craftInfo(0).title, 'Mảnh bè trôi')
   assert.equal(craftInfo(1).title, 'Đảo nổi nhỏ')
-  assert.equal(craftInfo(2).title, 'Xuồng cứu sinh')
+  assert.equal(craftInfo(99).title, 'Mảnh bè trôi')
   const recruited = {
     id: 3,
     name: 'Linh',

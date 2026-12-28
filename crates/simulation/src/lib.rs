@@ -416,8 +416,14 @@ impl Game {
         {
             return Err("Unknown parcel");
         }
-        if self.castaway.as_ref().is_some_and(|c| !c.valid()) {
-            return Err("Invalid castaway");
+        if let Some(c) = self.castaway.as_mut() {
+            // Legacy DEV snapshots that rolled the retired lifeboat kind map cleanly to a makeshift raft.
+            if c.kind == 2 {
+                c.kind = 0;
+            }
+            if !c.valid() {
+                return Err("Invalid castaway");
+            }
         }
         self.validate_refits()?;
         self.clear_invalid_sleepers();

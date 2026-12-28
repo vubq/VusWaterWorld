@@ -8,7 +8,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const CRAFT_KINDS: u8 = 3; // 0 = makeshift raft, 1 = rocky sandbar islet, 2 = salvage lifeboat
+pub const CRAFT_KINDS: u8 = 2; // 0 = makeshift raft, 1 = small rocky coastal islet
 const ACTIVE_JOBS: [usize; 4] = [SALVAGE, CONSTRUCTION, CRAFT, WATER];
 
 const MALE_NAMES: [&str; 24] = [
@@ -107,8 +107,7 @@ fn rank_label(rank: u8) -> &'static str {
 fn craft_label(kind: u8) -> &'static str {
     match kind {
         0 => "mảnh bè trôi",
-        1 => "đảo nổi nhỏ",
-        _ => "xuồng cứu sinh",
+        _ => "đảo nổi nhỏ",
     }
 }
 
@@ -577,7 +576,7 @@ mod tests {
         assert_eq!(g.sites[0].order.credit.len(), 4);
 
         // Second castaway cannot be recruited when full (4/4).
-        g.spawn_castaway_now(&rules, Some(2), Some(4));
+        g.spawn_castaway_now(&rules, Some(0), Some(4));
         let id2 = g.castaway.as_ref().unwrap().id;
         assert!(g.apply(Action::RecruitCastaway { id: id2 }, &rules).is_err());
 

@@ -28,7 +28,7 @@ npm run dev:admin -- snapshot restore before-build
 - Kho có [21 mã vật tư](materials.md) theo thứ tự `plank cord can ration canteen recorder bamboo empty foam kelp sailcloth pumice sheet coil fuel fish lashed twig mesh snag reedbundle`. `give` cộng tới sức chứa còn lại, `take` trừ tới 0, `set` đặt chính xác trong giới hạn kho. Mỗi ô tối đa 99 món, riêng cá 10, ván chằng 5, bó cành 20. Không có mã vỏ kiện.
 - `unlock signal` giải mã tín hiệu. Hai nâng cấp máy cũ đã gỡ.
 - `person` nhận `minh an hai` hoặc chỉ số số nguyên (`0..23`), chỉ số `health hunger thirst` và giá trị 0–100. Sức khỏe 0 là qua đời.
-- `castaway spawn [raft|islet|boat] [C|B|A|S]` thả ngay một người trôi dạt mới ngay sát mạn bè để thử chiêu mộ/bỏ qua trên DEV; `castaway clear` xóa người trôi dạt hiện tại nếu cần.
+- `castaway spawn [raft|islet] [C|B|A|S]` thả ngay một người trôi dạt mới (mảnh bè nhỏ hoặc đảo nổi nhỏ) sát mạn bè để thử chiêu mộ/bỏ qua trên DEV; `castaway clear` xóa người trôi dạt hiện tại nếu cần.
 - `time set-day` đặt 08:00 ngày 1–100000, giữ thời gian chờ vật trôi còn lại. Đây là chỉnh đồng hồ trực tiếp, bỏ qua sản lượng, tiêu hao và sự kiện giữa hai mốc.
 - Snapshot lưu trong bảng `dev_snapshots` riêng từng tài khoản. Tên 1–48 ký tự ASCII gồm chữ, số, gạch dưới hoặc gạch ngang. Trùng tên sẽ báo lỗi. Restore thay nội dung tài khoản hiện tại và tăng phiên bản. Snapshot phục vụ thử nghiệm, vẫn cần backup DB.
 

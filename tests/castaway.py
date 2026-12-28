@@ -92,18 +92,12 @@ def exercise(d, capture=False):
     d.close()
 
     if capture:
-        # Capture makeshift raft & salvage lifeboat in 3D as well.
+        # Capture makeshift raft in 3D as well (plus zoomed close-ups of both islet & raft).
         g["castaway"] = make_castaway(2, 0, 3, "Leo", x=-120, z=430, sex=0, trait_id=9)
         seed(d, g)
         d.wait("s.hits.some(h => h.key === 'castaway-open')")
         d.p.wait_for_timeout(350)
         d.p.screenshot(path=str(SHOTS / "castaway-raft.png"))
-
-        g["castaway"] = make_castaway(3, 2, 2, "Sora", x=-120, z=430, sex=0, trait_id=3)
-        seed(d, g)
-        d.wait("s.hits.some(h => h.key === 'castaway-open')")
-        d.p.wait_for_timeout(350)
-        d.p.screenshot(path=str(SHOTS / "castaway-boat.png"))
 
     # 2) Build 3 Double Tents (6 beds) + workbench + floor site so we can recruit up to 5 residents
     #    and test pagination across Roster, Mentors, Worksite, and Production!
@@ -215,7 +209,7 @@ def exercise(d, capture=False):
 
     # 3) Test Dismiss ("Bỏ qua") flow -> pin disappears, castaway marked dismissed and drifts away.
     g = d.snapshot()["game"]
-    g["castaway"] = make_castaway(12, 2, 1, "Hana", x=-120, z=430, sex=1, trait_id=6)
+    g["castaway"] = make_castaway(12, 0, 1, "Hana", x=-120, z=430, sex=1, trait_id=6)
     seed(d, g)
     d.wait("s.hits.some(h => h.key === 'castaway-open')")
     d.key("castaway-open")

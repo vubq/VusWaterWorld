@@ -51,7 +51,7 @@ Nguồn đối chiếu gồm [kiểu TypeScript](../web/src/game/types.ts), [ki�
 | `game.ticks` | Số bước kể từ 08:00 ngày 1 |
 | `game.stock` | 6 số theo thứ tự ván tàu, dây dù, can nhôm, khẩu phần, bình nước, hộp dữ liệu |
 | `game.people` | 3–24 thành viên: Minh, An, Hải khởi đầu và người trôi dạt đã thu nhận (kèm `name`, `rank` 0–4, `trait_id` 0–11, `look`, `trust` động theo số dân) |
-| `game.castaway` | Tùy chọn. Người trôi dạt đang ngang mạn trên đảo nổi nhỏ (`kind=1`), mảnh bè gỗ (`0`) hoặc xuồng cứu sinh (`2`), gồm `id,x,z,speed,dismissed,name,rank,job,secondary,xp,secondary_xp,trait_id,traits,look` và chỉ số sinh tồn |
+| `game.castaway` | Tùy chọn. Người trôi dạt đang ngang mạn trên mảnh bè gỗ nhỏ (`kind=0`) hoặc đảo nổi nhỏ (`kind=1`), gồm `id,x,z,speed,dismissed,name,rank,job,secondary,xp,secondary_xp,trait_id,traits,look` và chỉ số sinh tồn |
 | `game.buildings` | Chỉ gồm các công trình đã hoàn thành. Danh sách bộ ba `[kind,x,z]`. Sàn ban đầu là ngầm định. Sàn mở rộng và công trình trên đó là hai phần tử có cùng tọa độ |
 | `game.sites` | Công trường theo thứ tự đặt, tối đa một công trường mỗi tọa độ |
 | `game.tech` | Ba cờ boolean. Hai ô đầu giữ tương thích, ô 2 là Giải mã tín hiệu |

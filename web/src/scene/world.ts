@@ -51,7 +51,6 @@ export function createWorld(
   let invalidate = () => {}
   const view = createViewport(renderer, onTurn, () => invalidate())
   const drift = createDrifts(scene, view.camera)
-  const castaway = createCastaway(scene)
   const building = construction(
     raft.deck,
     () => {
@@ -60,8 +59,25 @@ export function createWorld(
     },
     view.fit,
   )
-  const sea = ocean(drift.targets, floatReach, [...building.floatWakes, castaway.target])
+  const underwater = refraction(renderer, view.camera)
+  const castawayTarget = new T.Group()
+  const castawayWakeFootprint = new T.Object3D()
+  castawayTarget.add(castawayWakeFootprint)
+  const sea = ocean(drift.targets, floatReach, [...building.floatWakes, castawayTarget])
   scene.add(sea.mesh)
+  const castaway = createCastaway(scene, underwater.scene, sea.uniforms.time, sea.uniforms.detail)
+  castawayTarget.visible = false
+  const syncCastawayWake = () => {
+    castawayTarget.visible = castaway.target.visible
+    if (!castawayTarget.visible) return
+    castawayTarget.position.copy(castaway.target.position)
+    castawayTarget.rotation.copy(castaway.target.rotation)
+    const child = castaway.target.children[0]
+    if (child) {
+      castawayWakeFootprint.userData.washX = child.userData.washX
+      castawayWakeFootprint.userData.washZ = child.userData.washZ
+    }
+  }
   const shower = rain(scene, sea)
   const splashes = spray(scene)
   const stations = stationWork(raft.deck)
@@ -85,7 +101,6 @@ export function createWorld(
       chips.hit(worker, time, cx + (p.x - cx) * 0.49, y, cz + (p.z - cz) * 0.49)
     }
   }
-  const underwater = refraction(renderer, view.camera)
   const voyage = createVoyage(scene, underwater.scene, sea, view.camera)
   const wildlife = createWildlife(underwater.scene)
   sea.uniforms.submerged.value = underwater.texture
@@ -129,6 +144,7 @@ export function createWorld(
     wildlife(t, voyage.distance)
     drift.animate(t, sea.phases, sky.gain, voyage.visualTick)
     castaway.animate(t, sea.phases, sky.gain, voyage.visualTick)
+    syncCastawayWake()
     sea.updateWakes(pose)
     if (wet !== sky.rain > 0.08) {
       wet = !wet

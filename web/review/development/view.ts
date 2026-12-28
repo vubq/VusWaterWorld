@@ -36,15 +36,17 @@ function comparison(id: string) {
       return [
         shot(
           'castaway-132-islet',
-          'Đảo nổi nhỏ bán hiện thực chở người trôi dạt vẫy tay ngoài mạn bè, ghim Hải đồ hiện hạng S và bọt sóng bám mép bờ',
+          'Đảo nổi nhỏ chuẩn bán hiện thực phiên 71 (hai lớp nổi/chìm có khúc xạ thềm cát-đá và rễ đước, tán lá gió thổi) chở người trôi dạt hạng S',
         ),
+        shot(
+          'castaway-132-raft',
+          'Mảnh bè trôi đồng bộ chất liệu phiên 114 (ván tàu, phao gỗ 18 cạnh đầu gỗ xẻ, dây gai 3 tao, vải buồm khâu mí, hòm đai sắt) cùng người trôi dạt hạng A',
+        ),
+        '<details><summary>Thẻ chiêu mộ 3D và bảng Thành viên phân trang nhiều cư dân</summary>',
         shot(
           'castaway-132-card',
           'Thẻ chiêu mộ Hải đồ với nhân vật 3D xoay được, hạng S (+60% XP), đặc điểm thật, chỉ số nền, kiểm tra chỗ ở và nút Bỏ qua / Thu nhận',
         ),
-        '<details><summary>Hai cụm trôi còn lại (mảnh bè gỗ, xuồng cứu sinh) và bảng Thành viên phân trang nhiều dân</summary>',
-        shot('castaway-132-raft', 'Mảnh bè gỗ nhỏ buộc dây gai, cột cờ vải buồm phất phơ cùng người sống sót hạng A'),
-        shot('castaway-132-boat', 'Xuồng cứu sinh hai mũi có đèn bão, cuộn dây mũi và người trôi dạt hạng B'),
         shot(
           'castaway-132-roster',
           'Bảng Thành viên với 5 cư dân, chân dung SVG procedural đồng bộ 3D, huy hiệu hạng và phân trang tại chỗ Trang 1/2',

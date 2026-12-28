@@ -1,491 +1,589 @@
 import * as T from 'three'
 import { Model, type Point } from '../../render/geometry'
-import { SalvageMesh, rust, steel } from '../props/salvage/shapes'
+import {
+  bambooSkin,
+  driftwood,
+  endGrain,
+  hemp,
+  iron,
+  metal,
+  sailcloth,
+  wood,
+} from '../construction/timber'
+import { coastMaterials } from '../props/seascape/material'
+import { offset, patch, tau, type Patch } from '../props/seascape/patch'
 
-const brass = '#cca250'
-function addTorus(
-  m: SalvageMesh,
-  color: string,
-  tile: 'hemp' | 'canvas',
-  pos: Point,
-  r: number,
-  tube: number,
-  radial: number,
-  tubular: number,
-  rot: Point = [0, 0, 0],
-) {
-  m.add(new T.TorusGeometry(r, tube, radial, tubular), color, tile, pos, [1, 1, 1], rot)
+// Two drifting sea-encounter dioramas matching the game's two art pillars:
+// 0 · Mảnh bè trôi — High-Craft Stylized Low-Poly Diorama sharing the Session 114 1024×1024
+//     timber.ts atlas (salvaged ship planks, smooth 18-sided wet driftwood floaters with split
+//     end-grain caps, 3-ply twisted hemp bindings, stitched maritime sailcloth pennant & iron-banded crate).
+// 1 · Đảo nổi nhỏ — Stylized Semi-Realistic Session 71 coastal islet built with Surface +
+//     coastMaterials (dual-layer emergent + refracted underwater shoal & stilt roots, stratified
+//     mossy coastal rocks, damp tidal shoreline, warm sand clearing, and backlit wind-swaying
+//     botanical mangrove leaf sprays).
+
+export interface CastawayCraft {
+  above: T.Group
+  below?: T.Group
 }
 
-// Three distinct drifting sea-encounter crafts carrying a stranded survivor:
-// 0 · Mảnh bè trôi (lashed makeshift log raft + distress sailcloth pennant)
-// 1 · Đảo nổi nhỏ (Stylized Semi-Realistic Session 71 rocky sandbar islet + coastal mangrove tuft)
-// 2 · Xuồng cứu sinh (weathered double-ended salvage lifeboat + lantern & coiled rope)
+const plankPalette = ['#c8a37a', '#d5b791', '#ad8663', '#c69e74', '#be9f80', '#a77b57', '#cfb089']
 
-let isletTextures: { rock: T.CanvasTexture; frond: T.CanvasTexture } | undefined
-
-function ensureIsletTextures() {
-  if (isletTextures) return isletTextures
-  // 1) Organic coastal rock & damp sandbar surface grain (256×256)
-  const rc = document.createElement('canvas')
-  rc.width = 256
-  rc.height = 256
-  const rx = rc.getContext('2d')!
-  let seed = 4127
-  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  const img = rx.createImageData(256, 256)
-  const noise = Float32Array.from({ length: 16384 }, () => rnd() - 0.5)
-  const sample = (x: number, y: number) => {
-    const a = Math.floor(x) & 127,
-      b = Math.floor(y) & 127
-    const u = x - Math.floor(x),
-      v = y - Math.floor(y)
-    const i0 = a + b * 128,
-      i1 = ((a + 1) & 127) + b * 128
-    const j0 = a + ((b + 1) & 127) * 128,
-      j1 = ((a + 1) & 127) + ((b + 1) & 127) * 128
-    return (noise[i0] * (1 - u) + noise[i1] * u) * (1 - v) + (noise[j0] * (1 - u) + noise[j1] * u) * v
+// ---------------------------------------------------------------------------
+// 0 · Mảnh bè trôi (Session 114 raft/tent/station timber craft)
+// ---------------------------------------------------------------------------
+function addFloatLog(m: Model, cx: number, cy: number, cz: number, length: number, radius: number) {
+  const sides = 18
+  const half = length / 2
+  const capLen = 0.032
+  const topCol = new T.Color('#8e6a4e')
+  const midCol = new T.Color('#5e4638')
+  const wetCol = new T.Color('#343d3e')
+  const tmp = new T.Color()
+  const ringColor = (sinA: number) => {
+    if (sinA >= 0) tmp.copy(midCol).lerp(topCol, Math.pow(sinA, 0.78))
+    else tmp.copy(midCol).lerp(wetCol, Math.pow(-sinA, 0.72))
+    return '#' + tmp.getHexString()
   }
-  for (let y = 0; y < 256; y++) {
-    for (let x = 0; x < 256; x++) {
-      const strata = Math.sin(y * 0.17 + sample(x * 0.06, y * 0.04) * 5.2) * 12
-      const fbm =
-        sample(x * 0.08, y * 0.08) * 34 +
-        sample(x * 0.21 + 17, y * 0.21 + 31) * 19 +
-        sample(x * 0.48 + 5, y * 0.48 + 11) * 10
-      const v = Math.max(150, Math.min(255, Math.round(224 + strata + fbm)))
-      const idx = (x + y * 256) * 4
-      img.data[idx] = v
-      img.data[idx + 1] = Math.max(145, Math.min(255, v - 2))
-      img.data[idx + 2] = Math.max(140, Math.min(255, v - 6))
-      img.data[idx + 3] = 255
-    }
+  const start = m.vertexCount
+  for (let k = 0; k < sides; k++) {
+    const a0 = (k / sides) * tau
+    const a1 = ((k + 1) / sides) * tau
+    const s0 = Math.sin(a0),
+      c0 = Math.cos(a0)
+    const s1 = Math.sin(a1),
+      c1 = Math.cos(a1)
+    const n0: Point = [0, s0, c0]
+    const n1: Point = [0, s1, c1]
+    const col = ringColor(Math.sin((a0 + a1) / 2))
+    const p0a: Point = [cx - half, cy + s0 * radius, cz + c0 * radius]
+    const p0b: Point = [cx - half, cy + s1 * radius, cz + c1 * radius]
+    const p1a: Point = [cx + half, cy + s0 * radius, cz + c0 * radius]
+    const p1b: Point = [cx + half, cy + s1 * radius, cz + c1 * radius]
+    m.tri(col, p0b, p0a, p1a, n1, n0, n0)
+    m.tri(col, p0b, p1a, p1b, n1, n0, n1)
   }
-  rx.putImageData(img, 0, 0)
-  const rock = new T.CanvasTexture(rc)
-  rock.wrapS = rock.wrapT = T.RepeatWrapping
-  rock.colorSpace = T.SRGBColorSpace
+  driftwood(m, start, (x, py, pz) => [
+    0.08 + 0.9 * ((x - (cx - half)) / Math.max(0.1, length)),
+    0.5 + (0.46 * Math.atan2(py - cy, pz - cz)) / Math.PI,
+  ])
 
-  // 2) Feathered coastal mangrove-palm leaf cluster alpha card (256×256)
-  const fc = document.createElement('canvas')
-  fc.width = 256
-  fc.height = 256
-  const fx = fc.getContext('2d')!
-  fx.clearRect(0, 0, 256, 256)
-  // Central stem
-  fx.strokeStyle = '#5f7337'
-  fx.lineWidth = 6
-  fx.lineCap = 'round'
-  fx.beginPath()
-  fx.moveTo(128, 246)
-  fx.quadraticCurveTo(132, 130, 128, 18)
-  fx.stroke()
-  // Paired botanical leaflets with natural overlap & midrib highlights (no solid blobs)
-  const leafPalette = ['#688d42', '#7a9e49', '#537c3f', '#89a74c', '#477041']
-  for (let i = 0; i < 15; i++) {
-    const t = i / 14
-    const y = 228 - t * 198
-    const len = 54 + Math.sin(t * Math.PI) * 58
-    const w = 13 + Math.sin(t * Math.PI) * 7
-    for (const side of [-1, 1]) {
-      fx.save()
-      fx.translate(128, y)
-      fx.rotate(side * (0.48 + (1 - t) * 0.36 + (rnd() - 0.5) * 0.14))
-      fx.fillStyle = leafPalette[(i + (side > 0 ? 1 : 0)) % leafPalette.length]
-      fx.beginPath()
-      fx.moveTo(0, 0)
-      fx.quadraticCurveTo(side * len * 0.45, -w, side * len, -w * 0.25)
-      fx.quadraticCurveTo(side * len * 0.52, w * 0.9, 0, 2)
-      fx.closePath()
-      fx.fill()
-      fx.strokeStyle = '#9db559'
-      fx.lineWidth = 1.6
-      fx.beginPath()
-      fx.moveTo(0, 0)
-      fx.lineTo(side * len * 0.82, -w * 0.18)
-      fx.stroke()
-      fx.restore()
-    }
-  }
-  const frond = new T.CanvasTexture(fc)
-  frond.colorSpace = T.SRGBColorSpace
-  isletTextures = { rock, frond }
-  return isletTextures
-}
-
-function buildMakeshiftRaft() {
-  const root = new T.Group()
-  const m = new SalvageMesh()
-  // 6 weathered driftwood logs of organic lengths & radii, dark wet lower hull underwater.
-  const xs = [-0.52, -0.31, -0.1, 0.11, 0.32, 0.52]
-  const lens = [1.34, 1.56, 1.62, 1.54, 1.48, 1.28]
-  const rads = [0.098, 0.108, 0.112, 0.106, 0.102, 0.095]
-  const tones = ['#966b47', '#ac8158', '#8b6241', '#b48a61', '#9f754f', '#89603f']
-  for (let i = 0; i < 6; i++) {
-    const first = m.vertexCount
-    const zShift = (i % 2 === 0 ? -0.04 : 0.03) + (i === 2 ? 0.05 : 0)
-    m.cyl(tones[i], 'wood', [xs[i], -0.015, zShift], rads[i], lens[i], 10, rads[i] * 0.94, [
-      Math.PI / 2,
-      0,
-      (i - 2.5) * 0.018,
+  // Axe-beveled bark shoulders + concentric split end-grain rings at both log tips.
+  for (const dir of [-1, 1] as const) {
+    const tipX = cx + dir * half
+    const bevelStart = m.vertexCount
+    const cyl = new T.CylinderGeometry(radius * 0.84, radius, capLen, sides, 1, true)
+    m.add(cyl, '#5c4438', [tipX + dir * (capLen / 2), cy, cz], [1, 1, 1], [0, 0, -dir * (Math.PI / 2)])
+    cyl.dispose()
+    driftwood(m, bevelStart, (x, py, pz) => [
+      Math.abs(x - tipX) / capLen,
+      0.5 + Math.atan2(py - cy, pz - cz) / tau,
     ])
-    // Darken wet underwater belly so the waterline reads seamlessly.
-    m.shade(first, (_x, y) => (y < 0.01 ? 0.52 + Math.max(0, y + 0.12) * 2.2 : 0.96 + y * 0.35))
-  }
-  // Two transverse cross-stringers + uneven lashed deck slats.
-  for (const sz of [-0.46, 0.44]) {
-    m.roundedBox('#7f583a', 'wood', [0, 0.082, sz], [1.22, 0.052, 0.105], 0.014, 1)
-    for (const sx of [-0.44, -0.1, 0.24, 0.46]) {
-      addTorus(m, '#c7a776', 'hemp', [sx, 0.045, sz], 0.072, 0.018, 7, 12, [0, Math.PI / 2, 0])
-    }
-  }
-  // Extra center platform planks where the survivor stands stably.
-  for (let j = -2; j <= 2; j++) {
-    const col = j % 2 ? '#b88e64' : '#a47952'
-    m.roundedBox(col, 'wood', [0.04, 0.102, j * 0.155], [0.92, 0.028, 0.132], 0.008, 1, [
-      0,
-      (j - 0.5) * 0.014,
-      0,
-    ])
-  }
-  // Broken driftwood stub mast + hemp lashing collar on aft-left corner.
-  m.cyl('#7a5438', 'wood', [-0.36, 0.54, -0.44], 0.044, 1.04, 9, 0.029, [0.06, 0, -0.09])
-  addTorus(m, '#cfb080', 'hemp', [-0.36, 0.16, -0.44], 0.062, 0.018, 6, 12, [Math.PI / 2, 0, 0])
-  m.cyl('#876042', 'wood', [-0.14, 0.9, -0.44], 0.022, 0.54, 7, 0.016, [0, 0, Math.PI / 2 - 0.12])
-  // Small battered crate + water canteen + angled rescue oar.
-  m.roundedBox('#8f6644', 'wood', [0.36, 0.185, -0.34], [0.27, 0.2, 0.23], 0.014, 1, [0, 0.22, 0])
-  m.roundedBox(rust, 'metal', [0.36, 0.188, -0.34], [0.285, 0.032, 0.245], 0.006, 1, [0, 0.22, 0])
-  m.cyl('#3684b5', 'metal', [0.24, 0.16, -0.14], 0.055, 0.14, 10)
-  m.cyl('#d67c32', 'metal', [0.24, 0.24, -0.14], 0.024, 0.03, 8)
-  // Rescue oar tucked across starboard logs.
-  m.cyl('#b58b60', 'wood', [0.43, 0.13, 0.14], 0.019, 1.12, 8, 0.018, [Math.PI / 2 - 0.06, 0.15, 0.08])
-  m.roundedBox('#c79c6d', 'wood', [0.51, 0.11, 0.66], [0.11, 0.018, 0.34], 0.006, 1, [0.06, 0.15, 0])
+    m.shade(bevelStart, (_x, py) => (py < cy - 0.02 ? 0.7 : 1))
 
-  const raftMesh = m.mesh()
-  raftMesh.castShadow = false
-  raftMesh.receiveShadow = true
-  root.add(raftMesh)
-
-  // Fluttering coral-cream stitched cloth distress pennant (animated gently in castaway.ts).
-  const flagGeo = new T.PlaneGeometry(0.48, 0.28, 6, 2)
-  flagGeo.translate(0.24, 0, 0)
-  const flagMat = new T.MeshLambertMaterial({ color: '#e66e46', side: T.DoubleSide })
-  const flag = new T.Mesh(flagGeo, flagMat)
-  flag.position.set(-0.37, 0.87, -0.44)
-  flag.rotation.y = 0.25
-  flag.name = 'sway-flag'
-  root.add(flag)
-
-  root.userData = { washX: 0.86, washZ: 0.72, standY: 0.115, standX: 0.04, standZ: 0.08 }
-  return root
+    const endStart = m.vertexCount
+    const disc = new T.CircleGeometry(radius * 0.84, sides)
+    m.add(disc, '#be966a', [tipX + dir * capLen, cy, cz], [1, 1, 1], [0, dir * (Math.PI / 2), 0])
+    disc.dispose()
+    endGrain(m, endStart, (_x, py, pz) => [(py - cy) / (radius * 0.84), (pz - cz) / (radius * 0.84)])
+    m.shade(endStart, (_x, py) => 0.76 + 0.24 * ((py - cy + radius) / (radius * 2)))
+  }
 }
 
-function buildRockyIslet() {
-  const root = new T.Group()
-  const { rock, frond } = ensureIsletTextures()
-
-  // 1) Continuous submerged-to-emergent sandbar & coastal rock base (no abrupt seam at waterline!).
-  const rings = 11
-  const segs = 28
-  const positions: number[] = []
-  const colors: number[] = []
-  const uvs: number[] = []
-  const indices: number[] = []
-  const colWet = new T.Color('#47524f')
-  const colShore = new T.Color('#8a7e68')
-  const colSand = new T.Color('#e2c896')
-  const colSunSand = new T.Color('#eed8aa')
-  const col = new T.Color()
-
-  // Profile [radiusFactor, y] from underwater skirt up to gentle sandbar crown.
-  const profile: readonly [number, number][] = [
-    [1.36, -0.68],
-    [1.22, -0.44],
-    [1.08, -0.22],
-    [0.98, -0.05],
-    [0.91, 0.06],
-    [0.82, 0.14],
-    [0.7, 0.19],
-    [0.54, 0.22],
-    [0.36, 0.235],
-    [0.18, 0.24],
-    [0.0, 0.245],
+function addRopeBand(m: Model, x: number, cy: number, cz: number, radius: number) {
+  const bands: readonly [number, string][] = [
+    [-0.024, '#d2b68a'],
+    [0, '#bba074'],
+    [0.024, '#a98d63'],
   ]
-  const shapeR = (a: number) =>
-    1 +
-    0.14 * Math.sin(a * 2 + 0.5) +
-    0.09 * Math.cos(a * 3 - 0.9) +
-    0.05 * Math.sin(a * 5 + 1.4)
+  for (const [dx, color] of bands) {
+    const start = m.vertexCount
+    const g = new T.CylinderGeometry(radius + 0.012, radius + 0.012, 0.018, 16, 1, true)
+    m.add(g, color, [x + dx, cy, cz], [1, 1, 1], [0, 0, -Math.PI / 2])
+    g.dispose()
+    hemp(m, start, (px, py, pz) => [
+      0.5 + (0.9 * Math.atan2(py - cy, pz - cz)) / tau,
+      0.5 + (px - (x + dx)) / 0.02,
+    ])
+    m.shade(start, (_px, py) => (py < cy - 0.02 ? 0.68 : 1))
+  }
+}
+
+function buildMakeshiftRaft(): CastawayCraft {
+  const above = new T.Group()
+  const m = new Model()
+
+  // 1) Four smooth 18-sided weathered driftwood pontoon logs extending below waterline.
+  const logSpecs: readonly [cx: number, cy: number, cz: number, len: number, r: number][] = [
+    [-0.02, -0.06, -0.58, 1.58, 0.118],
+    [0.04, -0.075, -0.2, 1.5, 0.106],
+    [-0.03, -0.075, 0.2, 1.62, 0.108],
+    [0.02, -0.06, 0.58, 1.46, 0.116],
+  ]
+  for (const [cx, cy, cz, len, r] of logSpecs) addFloatLog(m, cx, cy, cz, len, r)
+
+  // 2) Two cross-stringer bearer beams under the planks + heavy 3-strand hemp bindings.
+  for (const bx of [-0.46, 0.44]) {
+    const bStart = m.vertexCount
+    m.chamferBox('#75543c', [bx, 0.036, 0], [0.095, 0.052, 1.24], 0.012)
+    driftwood(m, bStart, (_x, y, z) => [0.5 + z / 1.3, 0.5 + (y - 0.036) / 0.07])
+    m.shade(bStart, (_x, y) => (y < 0.03 ? 0.72 : 0.96))
+    for (const [, cy, cz, , r] of logSpecs) addRopeBand(m, bx, cy, cz, r)
+  }
+
+  // 3) Six uneven salvaged ship-timber deck planks with authentic cuts, bevels & double hemp ties.
+  const deckZ = [-0.51, -0.305, -0.1, 0.105, 0.31, 0.51]
+  const deckLen = [1.34, 1.48, 1.44, 1.52, 1.38, 1.26]
+  const deckShift = [-0.04, 0.02, -0.02, 0.04, -0.03, 0.01]
+  const deckYaw = [-0.014, 0.011, -0.008, 0.015, -0.012, 0.009]
+  for (let i = 0; i < deckZ.length; i++) {
+    const px = deckShift[i],
+      pz = deckZ[i],
+      len = deckLen[i],
+      w = 0.186 + (i % 2) * 0.012,
+      py = 0.08 + (i % 3) * 0.003
+    const pStart = m.vertexCount
+    m.chamferBox(plankPalette[i % plankPalette.length], [px, py, pz], [len, 0.036, w], 0.008, [
+      0,
+      deckYaw[i],
+      0,
+    ])
+    wood(m, pStart, (i * 3 + 1) & 7, (x, _y, z) => [(x - (px - len / 2)) / len, 0.5 + (z - pz) / w])
+    // Subtle dark wet edge patina along outer raft perimeter (matching weathering.ts).
+    m.shade(pStart, (x, y, z) => {
+      const edge = Math.max(Math.abs(x) / 0.78, Math.abs(z) / 0.64)
+      const wet = edge > 0.78 ? 1 - (edge - 0.78) * 0.55 : 1
+      return (y < py ? 0.76 : 1) * wet
+    })
+    // Double-cord hemp plank lashings straddling the cross-stringers.
+    for (const bx of [-0.46, 0.44]) {
+      if (Math.abs(bx - px) > len / 2 - 0.06) continue
+      for (const offsetX of [-0.013, 0.013]) {
+        const tStart = m.vertexCount
+        m.chamferBox('#c4a476', [bx + offsetX, py + 0.004, pz], [0.018, 0.042, w + 0.016], 0.005, [
+          0,
+          deckYaw[i] * 1.4,
+          0,
+        ])
+        hemp(m, tStart, (_x, y, z) => [0.5 + (z - pz) / (w + 0.04), 0.5 + (y - py) / 0.05])
+      }
+    }
+  }
+
+  // 4) Crooked lashed timber mast + bamboo yardarm + diagonal brace strut on aft-port corner.
+  const mastBase: Point = [-0.46, 0.07, -0.44]
+  const mastTop: Point = [-0.54, 1.18, -0.49]
+  const mastStart = m.vertexCount
+  m.rod('#7b5a40', mastBase, mastTop, 0.044, 12, 0.029)
+  driftwood(m, mastStart, (_x, y, z) => [(y - 0.07) / 1.15, 0.5 + (z + 0.46) / 0.12])
+  const mastCap = m.vertexCount
+  m.cyl('#be966a', [-0.54, 1.185, -0.49], 0.028, 0.008, 10)
+  endGrain(m, mastCap, (x, _y, z) => [(x + 0.54) / 0.03, (z + 0.49) / 0.03])
+
+  const strutStart = m.vertexCount
+  m.rod('#9c8958', [-0.14, 0.09, -0.5], [-0.5, 0.58, -0.46], 0.022, 8, 0.019)
+  bambooSkin(m, strutStart, (x, y) => [(y - 0.09) / 0.55, 0.5 + x])
+
+  const yardStart = m.vertexCount
+  m.rod('#a79362', [-0.56, 1.05, -0.5], [-0.04, 0.99, -0.42], 0.021, 9, 0.016)
+  bambooSkin(m, yardStart, (x, y) => [(x + 0.56) / 0.55, 0.5 + (y - 1.0) * 4])
+
+  // Thick coiled hemp lashing wraps at mast base & yardarm joint.
+  for (const [rx, ry, rz, rr] of [
+    [-0.465, 0.14, -0.445, 0.058],
+    [-0.5, 0.58, -0.46, 0.046],
+    [-0.53, 1.04, -0.485, 0.042],
+  ] as const) {
+    const rStart = m.vertexCount
+    const t = new T.TorusGeometry(rr, 0.016, 7, 14)
+    m.add(t, '#c8a979', [rx, ry, rz], [1, 1, 1], [Math.PI / 2, 0, 0])
+    t.dispose()
+    hemp(m, rStart, (x, _y, z) => [Math.atan2(z - rz, x - rx) / tau + 0.5, 0.5])
+  }
+
+  // 5) Authentic Session 114 survivor gear props (iron-banded crate, rolled sailcloth, canteen, oar, rope coil).
+  // Slatted supply crate with forged iron straps
+  const crateCenter: Point = [0.44, 0.21, -0.36]
+  const crateStart = m.vertexCount
+  m.chamferBox('#9f7854', crateCenter, [0.3, 0.23, 0.25], 0.014, [0, 0.18, 0])
+  wood(m, crateStart, 2, (x, y, z) => [0.5 + (x - 0.44) / 0.32, 0.5 + (y - 0.21 + z * 0.4) / 0.35])
+  m.shade(crateStart, (_x, y) => 0.78 + 0.24 * ((y - 0.09) / 0.24))
+  const strapStart = m.vertexCount
+  for (const sx of [-0.1, 0.1]) {
+    m.chamferBox('#494c50', [0.44 + sx * Math.cos(0.18), 0.21, -0.36 - sx * Math.sin(0.18)], [0.026, 0.242, 0.264], 0.005, [0, 0.18, 0])
+  }
+  iron(m, strapStart, (x, y) => [0.5 + (x - 0.44) * 2, 0.5 + (y - 0.21) * 3])
+
+  // Rolled sun-bleached sailcloth bedroll tucked against crate
+  const rollStart = m.vertexCount
+  m.cyl('#e2d2b1', [0.4, 0.145, -0.14], 0.062, 0.34, 12, 0.06, [0, 0.24, Math.PI / 2])
+  sailcloth(m, rollStart, (x, y, z) => [0.5 + (x - 0.4) * 2.5, 0.5 + Math.atan2(y - 0.145, z + 0.14) / tau])
+  for (const s of [-0.09, 0.09]) {
+    const tie = m.vertexCount
+    m.cyl('#bfa073', [0.4 + s, 0.145, -0.14], 0.066, 0.018, 12, 0.066, [0, 0.24, Math.PI / 2])
+    hemp(m, tie, (_x, y, z) => [0.5 + Math.atan2(y - 0.145, z + 0.14) / tau, 0.5])
+  }
+
+  // Brushed alloy canteen with oxidized cap
+  const canStart = m.vertexCount
+  m.cyl('#6e9cb2', [0.22, 0.165, -0.36], 0.052, 0.14, 12, 0.05)
+  metal(m, canStart, (x, y, z) => [0.5 + Math.atan2(z + 0.36, x - 0.22) / tau, (y - 0.095) / 0.14])
+  const capStart = m.vertexCount
+  m.cyl('#c9763a', [0.22, 0.245, -0.36], 0.023, 0.028, 10)
+  iron(m, capStart, (x, y) => [0.5 + x, 0.5 + y])
+
+  // Coiled 3-ply hemp mooring rope near front-port corner
+  const coilStart = m.vertexCount
+  for (let k = 0; k < 2; k++) {
+    const t = new T.TorusGeometry(0.088 - k * 0.02, 0.019, 7, 14)
+    m.add(t, k === 0 ? '#cbb082' : '#bda073', [-0.36, 0.118 + k * 0.022, 0.42], [1, 1, 1], [Math.PI / 2, 0, 0])
+    t.dispose()
+  }
+  hemp(m, coilStart, (x, _y, z) => [Math.atan2(z - 0.42, x + 0.36) / tau + 0.5, 0.5])
+
+  // Hand-carved driftwood paddle resting along starboard edge
+  const oarStart = m.vertexCount
+  m.rod('#b79066', [-0.38, 0.125, 0.48], [0.56, 0.12, 0.34], 0.017, 9, 0.016)
+  m.chamferBox('#c8a175', [0.64, 0.12, 0.325], [0.34, 0.019, 0.115], 0.006, [0, 0.15, 0])
+  wood(m, oarStart, 4, (x, _y, z) => [0.5 + x * 0.7, 0.5 + z * 2])
+
+  const bodyMesh = m.mesh()
+  bodyMesh.castShadow = false
+  bodyMesh.receiveShadow = true
+  above.add(bodyMesh)
+
+  // 6) Stitched sun-bleached sailcloth distress pennant with terracotta hem (animated gently in castaway.ts).
+  const flagModel = new Model()
+  const cols = 7,
+    rows = 4
+  const fw = 0.52,
+    fh = 0.34
+  const fStart = flagModel.vertexCount
+  const cream = new T.Color('#efe0be')
+  const stripe = new T.Color('#d26d44')
+  const col = new T.Color()
+  const pt = (u: number, v: number): Point => {
+    const drop = -v * fh * (1 - 0.24 * u)
+    const sag = -0.028 * Math.sin(u * Math.PI) * (0.4 + 0.6 * v)
+    const billow = 0.048 * Math.sin(u * Math.PI * 1.15) * (0.35 + 0.65 * v)
+    return [u * fw, drop + sag, billow]
+  }
+  for (let j = 0; j < rows; j++) {
+    const v0 = j / rows,
+      v1 = (j + 1) / rows
+    for (let i = 0; i < cols; i++) {
+      const u0 = i / cols,
+        u1 = (i + 1) / cols
+      const isBand = j === rows - 1 || (j === 1 && i >= 2)
+      col.copy(isBand ? stripe : cream).multiplyScalar(0.92 + 0.08 * (1 - v0))
+      const hex = '#' + col.getHexString()
+      const a = pt(u0, v0),
+        b = pt(u1, v0),
+        c = pt(u1, v1),
+        d = pt(u0, v1)
+      flagModel.tri(hex, a, b, c)
+      flagModel.tri(hex, a, c, d)
+    }
+  }
+  sailcloth(flagModel, fStart, (x, y) => [x / fw, 1 + y / fh])
+  const flagMesh = flagModel.mesh()
+  flagMesh.position.set(-0.53, 1.03, -0.48)
+  flagMesh.rotation.y = 0.16
+  flagMesh.name = 'sway-flag'
+  flagMesh.castShadow = false
+  above.add(flagMesh)
+
+  above.userData = { washX: 0.9, washZ: 0.78, standY: 0.1, standX: -0.02, standZ: 0.04 }
+  above.traverse((node) => node.layers.enable(1))
+  return { above }
+}
+
+// ---------------------------------------------------------------------------
+// 1 · Đảo nổi nhỏ (Session 71 Stylized Semi-Realistic Surface + coastMaterials)
+// ---------------------------------------------------------------------------
+const bark = '#796550',
+  wetBark = '#483c30'
+const greens = ['#77964b', '#547d41', '#668c41', '#8d9d4a', '#467146']
+
+// Exact Session 71 curved multi-vertex botanical leaf spray (matching seascape/forest.ts).
+function leafSpray({ land, random }: Patch, base: Point, a: number, r: number, h: number, light: number) {
+  const color = greens[Math.floor(random() * greens.length)]
+  const twist = (random() - 0.5) * 1.18
+  const steps = r > 0.36 ? 3 : 2
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps,
+      droop = 0.3 * r * Math.sin(Math.PI * t)
+    const center = offset(base, a, r * t, h * t + droop)
+    for (let j = 0; j < 3; j++) {
+      const s = j - 1
+      const pos = offset(center, a + Math.PI / 2, s * r * 0.49, r * (twist * s * t - 0.105 * s * s))
+      land.vertex(pos, color, light * (0.54 + 0.52 * t), j / 2, t)
+    }
+    if (i) land.row(3, false)
+  }
+}
+
+function buildCoastalIslet(
+  clock?: T.IUniform<number>,
+  grain?: T.IUniform<T.Texture>,
+): CastawayCraft {
+  const above = new T.Group()
+  const below = new T.Group()
+  // Separate rock/sand terrain (HABITAT 4 stone/sand grit + wet tideline) from mangrove
+  // flora (HABITAT 1 furrowed bark, moss crevices, 512×512 backlit wind-swaying foliage).
+  const terrain = patch(71329)
+  const flora = patch(71993)
+  const { land: tLand, bed: tBed, random: tRand } = terrain
+  const { land: fLand, bed: fBed, random: fRand } = flora
+
+  // 1) Compact shallow coastal sandbar apron refracting organically right around the shoreline
+  //    (avoiding a deep hanging cone in the isometric refraction pass).
+  const shoalSegs = 32
+  const shoalColors = ['#9c8a70', '#848371', '#677b70', '#b29d7e']
+  for (let j = 0; j <= 10; j++) {
+    const d = (j + 0.05) / 10
+    for (let i = 0; i < shoalSegs; i++) {
+      const a = (i * tau) / shoalSegs
+      const lobe =
+        1 +
+        0.15 * Math.sin(2 * a + 0.4) +
+        0.11 * Math.cos(3 * a - 0.8) +
+        0.06 * Math.sin(5 * a + 1.1)
+      const x = 1.56 * d * lobe * Math.cos(a)
+      const z = 1.36 * d * lobe * Math.sin(a)
+      const relief = 0.055 * Math.sin(2.4 * x + z) + 0.035 * Math.cos(3.6 * z - x)
+      const y = -0.14 + relief - 0.46 * d * d - 0.85 * Math.pow(d, 5)
+      tBed.vertex([x, y, z], shoalColors[Math.floor(tRand() * shoalColors.length)], 1.08 - 0.42 * d)
+    }
+    if (j) tBed.row(shoalSegs)
+  }
+
+  // 2) Continuous coastal rock-shelf & warm sandbar clearing (seamless across waterline!).
+  const rings = 12
+  const segs = 32
+  const profile: readonly [rf: number, y: number][] = [
+    [1.34, -0.58],
+    [1.2, -0.34],
+    [1.08, -0.15],
+    [0.98, -0.02],
+    [0.92, 0.06],
+    [0.83, 0.13],
+    [0.72, 0.18],
+    [0.58, 0.21],
+    [0.42, 0.225],
+    [0.26, 0.23],
+    [0.12, 0.235],
+    [0.0, 0.24],
+  ]
+  const rockCol = new T.Color('#776f61')
+  const wetCol = new T.Color('#525852')
+  const shoreCol = new T.Color('#b69e76')
+  const sandCol = new T.Color('#dfc494')
+  const tmp = new T.Color()
 
   for (let i = 0; i < rings; i++) {
     const [rf, baseY] = profile[i]
     for (let j = 0; j < segs; j++) {
-      const a = (j / segs) * Math.PI * 2
-      const lobe = shapeR(a)
-      const rx = 0.98 * rf * lobe
-      const rz = 0.84 * rf * lobe
-      const x = Math.cos(a) * rx
-      const z = Math.sin(a) * rz
-      // Gentle natural rise toward back (-Z) rock bank, flat warm sand terrace toward front (+Z).
-      const terrace = rf < 0.78 ? Math.max(0, -z) * 0.08 : 0
-      const ripple = 0.015 * Math.sin(a * 4 + i * 0.9) * Math.min(1, rf * 1.4)
-      const y = baseY + terrace + ripple
-      positions.push(x, y, z)
-      uvs.push(x * 0.9 + 0.5, z * 0.9 + 0.5)
-      if (y < -0.04) col.copy(colWet).lerp(colShore, Math.max(0, (y + 0.52) / 0.48))
-      else if (y < 0.11) col.copy(colShore).lerp(colSand, (y + 0.04) / 0.15)
-      else col.copy(colSand).lerp(colSunSand, Math.min(1, (y - 0.11) / 0.14))
-      colors.push(col.r, col.g, col.b)
-    }
-  }
-  for (let i = 0; i < rings - 1; i++) {
-    for (let j = 0; j < segs; j++) {
-      const k = (j + 1) % segs
-      const a = i * segs + j
-      const b = i * segs + k
-      const c = (i + 1) * segs + k
-      const d = (i + 1) * segs + j
-      indices.push(a, c, b, a, d, c)
-    }
-  }
-  const baseGeo = new T.BufferGeometry()
-  baseGeo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  baseGeo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  baseGeo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
-  baseGeo.setIndex(indices)
-  baseGeo.computeVertexNormals()
-  const rockMat = new T.MeshLambertMaterial({ map: rock, vertexColors: true })
-  const isletMesh = new T.Mesh(baseGeo, rockMat)
-  isletMesh.receiveShadow = true
-  root.add(isletMesh)
-
-  // 2) Stratified weathered coastal rock outcrop on aft-left ridge (curved organic displaced spheres).
-  function addBoulder(
-    cx: number,
-    cy: number,
-    cz: number,
-    sx: number,
-    sy: number,
-    sz: number,
-    seed: number,
-  ) {
-    const geo = new T.IcosahedronGeometry(1, 2)
-    const pos = geo.getAttribute('position')
-    const cols: number[] = []
-    const uvAttr: number[] = []
-    const v = new T.Vector3()
-    const dark = new T.Color('#5a5a52')
-    const mid = new T.Color('#8a8372')
-    const moss = new T.Color('#6f854d')
-    const warm = new T.Color('#b0a186')
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i)
-      const n =
+      const a = (j * tau) / segs
+      const lobe =
         1 +
-        0.16 * Math.sin(v.x * 3.1 + seed) * Math.cos(v.z * 2.7 - seed) +
-        0.09 * Math.sin(v.y * 5.2 + seed * 1.7)
-      // Flatten underside & create stepped coastal weathering ridge.
-      const vy = v.y < 0 ? v.y * 0.58 : v.y * (1 + 0.08 * Math.sin(v.x * 4))
-      v.set(v.x * sx * n, vy * sy * n, v.z * sz * n)
-      pos.setXYZ(i, v.x, v.y, v.z)
-      uvAttr.push(v.x * 1.4 + 0.5, v.y * 1.8 + v.z * 0.9)
-      const h = (v.y / sy + 0.6) / 1.6
-      col.copy(dark).lerp(mid, Math.max(0, Math.min(1, h)))
-      if (h > 0.62) col.lerp(v.x < 0 ? moss : warm, Math.min(0.65, (h - 0.62) * 1.8))
-      cols.push(col.r, col.g, col.b)
+        0.16 * Math.sin(2 * a + 0.55) +
+        0.1 * Math.cos(3 * a - 1.05) +
+        0.055 * Math.sin(5 * a + 1.6)
+      const x = 1.05 * rf * lobe * Math.cos(a)
+      const z = 0.9 * rf * lobe * Math.sin(a)
+      // Back-port quadrant (-X, -Z) rises into a craggy rocky shelf; front-starboard stays a flat sand clearing.
+      const rockMask = T.MathUtils.smoothstep(-x * 0.62 - z * 0.78, -0.12, 0.55)
+      const ledge =
+        rockMask * (0.14 * Math.sin(rf * Math.PI * 0.9) + 0.045 * Math.sin(a * 7 + rf * 5))
+      const micro = 0.018 * Math.sin(a * 6 + i * 1.1) * Math.min(1, rf * 1.3)
+      const y = baseY + ledge + micro
+      if (y < -0.02) tmp.copy(wetCol).lerp(shoreCol, Math.max(0, (y + 0.42) / 0.4))
+      else if (rockMask > 0.45) tmp.copy(shoreCol).lerp(rockCol, Math.min(1, (rockMask - 0.35) * 1.45))
+      else tmp.copy(shoreCol).lerp(sandCol, T.MathUtils.smoothstep(y, 0.03, 0.2))
+      const lit = 0.88 + 0.14 * (1 - rf * 0.35)
+      tLand.vertex([x, y, z], '#' + tmp.getHexString(), lit)
     }
-    geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3))
-    geo.setAttribute('uv', new T.Float32BufferAttribute(uvAttr, 2))
-    geo.computeVertexNormals()
-    const mesh = new T.Mesh(geo, rockMat)
-    mesh.position.set(cx, cy, cz)
-    root.add(mesh)
+    if (i) tLand.row(segs)
   }
-  addBoulder(-0.34, 0.34, -0.34, 0.38, 0.31, 0.32, 1.3)
-  addBoulder(-0.02, 0.27, -0.44, 0.27, 0.22, 0.25, 3.7)
-  addBoulder(-0.56, 0.16, -0.1, 0.24, 0.17, 0.22, 5.1)
-  addBoulder(0.45, 0.14, -0.34, 0.19, 0.13, 0.18, 7.2)
 
-  // 3) Gnarled leaning coastal mangrove-palm shrub + feathered botanical leaf fronds (Session 71 look!).
-  const tree = new Model()
-  const trunkPts: Point[] = [
-    [-0.24, 0.16, -0.32],
-    [-0.29, 0.48, -0.36],
-    [-0.24, 0.78, -0.28],
-    [-0.14, 1.02, -0.18],
+  // 3) Multi-tiered craggy stratified coastal rock outcrops & submerged reef ledges.
+  const boulders: readonly [Point, Point, string][] = [
+    [[-0.38, 0.25, -0.36], [0.76, 0.62, 0.64], '#6d665a'],
+    [[-0.04, 0.22, -0.48], [0.58, 0.46, 0.52], '#7b7365'],
+    [[-0.64, 0.12, -0.08], [0.52, 0.4, 0.46], '#62675d'],
+    [[0.42, 0.11, -0.38], [0.42, 0.3, 0.38], '#7c7465'],
+    [[-0.22, 0.08, -0.62], [0.46, 0.34, 0.42], '#5f645b'],
+    [[0.58, 0.06, -0.14], [0.28, 0.2, 0.25], '#817767'],
+    [[-0.46, 0.12, 0.34], [0.24, 0.16, 0.22], '#7c7364'],
   ]
-  for (let i = 0; i < trunkPts.length - 1; i++) {
-    const r0 = 0.064 - i * 0.015
-    const r1 = 0.049 - i * 0.014
-    tree.rod(i === 0 ? '#5b4837' : '#735c46', trunkPts[i], trunkPts[i + 1], r0, 8, r1)
+  for (const [pos, size, color] of boulders) {
+    tLand.gem(color, pos, size)
+    tBed.gem('#58574f', [pos[0], pos[1] - 0.32, pos[2]], [size[0] * 1.15, size[1] * 0.95, size[2] * 1.12])
   }
-  // Curved arching roots gripping the rock & damp sand.
-  for (const [rx, rz] of [
-    [-0.44, -0.24],
-    [-0.1, -0.46],
-    [-0.14, -0.16],
-  ]) {
-    tree.rope('#5e4b3a', [[-0.26, 0.32, -0.33], [(rx - 0.26) * 0.55, 0.28, (rz - 0.33) * 0.55], [rx, 0.12, rz]], 0.021, false, 6)
+
+  // 4) True Session 71 gnarled coastal mangrove tree with fluted trunk, stilt roots plunging
+  //    into refracted water, spreading branches & backlit multi-blade botanical sprays!
+  const base: Point = [-0.28, 0.18, -0.3]
+  const fork = offset(base, 0.6, 0.16, 0.62)
+  const crownCenter = offset(base, 0.45, 0.32, 1.06)
+  fLand.branch(
+    bark,
+    [
+      offset(base, 0.2, -0.04, -0.22),
+      offset(base, 0.3, 0.01, 0.14),
+      offset(base, 0.55, 0.08, 0.42),
+      fork,
+      offset(base, 0.48, 0.24, 0.84),
+      crownCenter,
+    ],
+    [0.145, 0.122, 0.095, 0.084, 0.058, 0.032],
+    10,
+    10,
+    0.09,
+  )
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.92 + 0.35
+    const dist = 0.42 + fRand() * 0.34
+    const knee = offset(base, a, dist * 0.56, 0.18 + fRand() * 0.14)
+    const toe = offset(base, a + 0.08, dist, -0.24)
+    const start = offset(base, a, 0.04, 0.26 + fRand() * 0.18)
+    const arch = offset(base, a - 0.12, dist * 0.32, knee[1] + 0.06)
+    fLand.branch(
+      i % 2 ? bark : wetBark,
+      [start, arch, knee, offset(toe, a, -0.04, 0.14), toe],
+      [0.052, 0.038, 0.028, 0.019, 0.015],
+      6,
+      7,
+      0.08,
+    )
+    fBed.branch(
+      wetBark,
+      [offset(toe, a, -0.02, 0.1), toe, offset(toe, a, 0.24, -0.45)],
+      [0.026, 0.022, 0.012],
+      5,
+      3,
+    )
+    if (i % 3 === 0) leafSpray(flora, arch, a + 0.5, 0.28, 0.12, 0.88)
   }
-  // Secondary branch fork
-  tree.rod('#78614a', [-0.26, 0.68, -0.32], [-0.46, 0.9, -0.28], 0.028, 7, 0.012)
-  // Washed-up driftwood limb on shore
-  tree.rod('#8a7054', [0.32, 0.19, 0.28], [0.64, 0.12, 0.06], 0.032, 7, 0.02)
-  const treeMesh = tree.mesh()
-  treeMesh.castShadow = false
-  root.add(treeMesh)
 
-  const canopy = new T.Group()
-  canopy.position.set(-0.14, 1.0, -0.18)
-  canopy.name = 'sway-canopy'
-  const frondMat = new T.MeshLambertMaterial({
-    map: frond,
-    alphaTest: 0.38,
-    side: T.DoubleSide,
-  })
-  const frondGeo = new T.PlaneGeometry(0.56, 0.66, 3, 4)
-  // Give each frond a gentle natural botanical arch along its length.
-  const fPos = frondGeo.getAttribute('position')
-  for (let i = 0; i < fPos.count; i++) {
-    const x = fPos.getX(i)
-    const y = fPos.getY(i) + 0.33
-    const t = y / 0.66
-    const bend = -0.14 * t * t
-    const cup = -0.04 * (x * x) * 4
-    fPos.setXYZ(i, x, y, bend + cup)
-  }
-  frondGeo.computeVertexNormals()
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.18
-    const leaf = new T.Mesh(frondGeo, frondMat)
-    leaf.rotation.order = 'YXZ'
-    leaf.rotation.y = a
-    leaf.rotation.x = 0.72 + (i % 3) * 0.16
-    const sc = 0.85 + (i % 3) * 0.15
-    leaf.scale.set(sc, sc, sc)
-    canopy.add(leaf)
-  }
-  // Smaller side tuft on the fork branch
-  const sideTuft = new T.Group()
-  sideTuft.position.set(-0.32, -0.12, -0.1)
-  for (let i = 0; i < 5; i++) {
-    const leaf = new T.Mesh(frondGeo, frondMat)
-    leaf.rotation.order = 'YXZ'
-    leaf.rotation.y = (i / 5) * Math.PI * 2 + 0.4
-    leaf.rotation.x = 0.8 + (i % 2) * 0.18
-    leaf.scale.setScalar(0.62)
-    sideTuft.add(leaf)
-  }
-  canopy.add(sideTuft)
-  root.add(canopy)
-
-  root.userData = { washX: 1.04, washZ: 0.9, standY: 0.215, standX: 0.18, standZ: 0.12 }
-  return root
-}
-
-function buildLifeboat() {
-  const root = new T.Group()
-
-  // 1) Smooth double-ended lofted fiberglass-and-timber salvage skiff hull.
-  const slices = 16
-  const girth = 11
-  const positions: number[] = []
-  const colors: number[] = []
-  const indices: number[] = []
-  const colKeel = new T.Color('#344e52')
-  const colHull = new T.Color('#e6d9ba')
-  const colBand = new T.Color('#d95938')
-  const colGunwale = new T.Color('#785134')
-  const col = new T.Color()
-
-  for (let i = 0; i <= slices; i++) {
-    const u = (i / slices) * 2 - 1 // -1 (stern) .. +1 (bow)
-    const x = u * 0.94
-    const beam = 0.46 * Math.pow(Math.max(0, 1 - u * u), 0.56)
-    const sheer = 0.27 + 0.1 * u * u
-    const keel = -0.2 + 0.14 * u * u
-    for (let j = 0; j < girth; j++) {
-      const v = (j / (girth - 1)) * 2 - 1 // -1 port .. +1 starboard
-      const absV = Math.abs(v)
-      const flare = absV < 0.72 ? Math.pow(absV / 0.72, 0.75) * 0.92 : 0.92 + (absV - 0.72) * 0.29
-      const z = Math.sign(v) * beam * flare
-      const y = keel + (sheer - keel) * Math.pow(absV, 1.55)
-      positions.push(x, y, z)
-      if (absV > 0.92) col.copy(colGunwale)
-      else if (absV > 0.76) col.copy(colBand)
-      else if (absV > 0.46) col.copy(colHull)
-      else col.copy(colKeel).lerp(colHull, absV / 0.46)
-      // Subtle weathered darkening near bow/stern waterline.
-      const wear = 0.88 + 0.12 * (1 - u * u)
-      colors.push(col.r * wear, col.g * wear, col.b * wear)
+  const limbs: readonly [origin: Point, angle: number, reach: number, lift: number, size: number][] = [
+    [crownCenter, 0.4, 0.42, 0.24, 0.58],
+    [crownCenter, 2.3, 0.46, 0.22, 0.62],
+    [crownCenter, 4.1, 0.4, 0.28, 0.56],
+    [crownCenter, 5.5, 0.36, 0.16, 0.5],
+    [fork, 3.15, 0.48, 0.2, 0.52],
+    [fork, 5.2, 0.38, 0.18, 0.46],
+  ]
+  for (const [origin, a, reach, lift, size] of limbs) {
+    const mid = offset(origin, a - 0.14, reach * 0.52, lift * 0.64)
+    const tip = offset(origin, a, reach, lift)
+    fLand.branch(bark, [origin, mid, tip], [size * 0.08, size * 0.042, 0.008], 5, 3)
+    for (let j = 0; j < 4; j++) {
+      const ang = a + (j - 1.5) * 1.15
+      const r = size * (0.58 + fRand() * 0.38)
+      const h = size * (0.34 - 0.12 * j - 0.08 * fRand())
+      leafSpray(flora, j === 0 ? mid : tip, ang, r, h, 1.14 - j * 0.07)
     }
   }
-  for (let i = 0; i < slices; i++) {
-    for (let j = 0; j < girth - 1; j++) {
-      const a = i * girth + j
-      const b = (i + 1) * girth + j
-      const c = (i + 1) * girth + j + 1
-      const d = i * girth + j + 1
-      indices.push(a, b, c, a, c, d)
+  for (let k = 0; k < 5; k++) {
+    const a = k * 1.26 + 0.3
+    leafSpray(flora, offset(crownCenter, a, 0.06, 0.12), a, 0.42 + fRand() * 0.18, 0.22 + fRand() * 0.1, 1.2)
+  }
+  for (const [fx, fy, fz, dir] of [
+    [-0.52, 0.28, -0.02, 2.4],
+    [0.34, 0.22, -0.34, 0.5],
+    [-0.08, 0.26, -0.44, 1.4],
+    [-0.36, 0.2, 0.26, 2.8],
+  ] as const) {
+    for (let j = 0; j < 3; j++) {
+      leafSpray(flora, [fx, fy, fz], dir + (j - 1) * 0.9, 0.26 + fRand() * 0.1, 0.12 + fRand() * 0.06, 0.95)
     }
   }
-  const hullGeo = new T.BufferGeometry()
-  hullGeo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  hullGeo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  hullGeo.setIndex(indices)
-  hullGeo.computeVertexNormals()
-  const hullMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  const hullMesh = new T.Mesh(hullGeo, hullMat)
-  hullMesh.receiveShadow = true
-  root.add(hullMesh)
 
-  // 2) Interior wooden floorboards, thwarts (benches), coiled rescue rope, oar & brass storm lantern.
-  const m = new SalvageMesh()
-  for (let s = -2; s <= 2; s++) {
-    m.roundedBox(s % 2 ? '#a47952' : '#946a45', 'wood', [0, 0.03, s * 0.088], [1.14, 0.024, 0.072], 0.006, 1)
-  }
-  // Bow & stern thwarts
-  m.roundedBox('#b2865b', 'wood', [-0.42, 0.21, 0], [0.19, 0.032, 0.66], 0.008, 1)
-  m.roundedBox('#b2865b', 'wood', [0.42, 0.21, 0], [0.19, 0.032, 0.66], 0.008, 1)
-  // Coiled hemp rescue line resting on bow seat
-  for (let r = 0; r < 2; r++) {
-    addTorus(m, '#cbb080', 'hemp', [0.44, 0.245 + r * 0.022, 0.14], 0.075 - r * 0.015, 0.018, 6, 12, [
-      Math.PI / 2,
-      0,
-      0,
-    ])
-  }
-  // Short stern lantern post + brass storm lantern & glowing amber glass
-  m.cyl('#785236', 'wood', [-0.74, 0.48, 0], 0.026, 0.44, 8, 0.022)
-  m.cyl(brass, 'metal', [-0.74, 0.66, 0], 0.055, 0.03, 10)
-  m.cyl('#ffcf63', 'canvas', [-0.74, 0.72, 0], 0.044, 0.095, 10)
-  m.cyl(brass, 'metal', [-0.74, 0.78, 0], 0.06, 0.025, 10, 0.025)
-  // Orange distress buoy tied at the starboard gunwale
-  addTorus(m, '#e66033', 'canvas', [-0.28, 0.24, 0.41], 0.095, 0.034, 8, 14, [0.4, 0, 0.2])
-  // Weathered paddle lying along port side
-  m.cyl('#ba9064', 'wood', [0.05, 0.26, -0.34], 0.018, 1.06, 8, 0.016, [0, 0, Math.PI / 2 + 0.04])
-  m.roundedBox('#cca171', 'wood', [0.58, 0.28, -0.34], [0.3, 0.018, 0.1], 0.006, 1, [0.1, 0, 0.04])
-  // Metal oarlocks
-  for (const sz of [-1, 1]) {
-    m.cyl(steel, 'metal', [0.02, 0.295, sz * 0.44], 0.014, 0.06, 8)
-  }
+  // Bake soft canopy/ridge AO and copy waterline triangles into refracted underwater passes.
+  tLand.shade()
+  tBed.waterline(tLand)
+  fLand.shade()
+  fBed.waterline(fLand)
 
-  const fitMesh = m.mesh()
-  fitMesh.castShadow = false
-  fitMesh.receiveShadow = true
-  root.add(fitMesh)
+  const coast = clock && grain ? coastMaterials(clock, grain) : undefined
+  const rockMat = coast ? coast(4) : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const treeMat = coast ? coast(1) : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 
-  root.userData = { washX: 0.96, washZ: 0.56, standY: 0.05, standX: -0.02, standZ: 0.0 }
-  return root
+  const terrainMesh = tLand.mesh(rockMat, false)
+  terrainMesh.castShadow = false
+  terrainMesh.receiveShadow = true
+  above.add(terrainMesh)
+  below.add(tBed.mesh(rockMat, true))
+
+  const floraMesh = fLand.mesh(treeMat, false)
+  floraMesh.castShadow = false
+  floraMesh.receiveShadow = true
+  above.add(floraMesh)
+  below.add(fBed.mesh(treeMat, true))
+
+  // 5) Small survivor story prop on the sand clearing using timber.ts (bleached driftwood + lashed distress stake).
+  const props = new Model()
+  // Bleached driftwood branch washed onto the warm sand edge
+  const logStart = props.vertexCount
+  props.rod('#a79072', [0.34, 0.19, 0.34], [0.68, 0.11, 0.1], 0.036, 9, 0.022)
+  driftwood(props, logStart, (x, y) => [0.5 + x, 0.5 + y * 3])
+  // Leaning driftwood signal stake lashed with hemp & small sun-bleached cloth ribbon
+  const stakeStart = props.vertexCount
+  props.rod('#7e6045', [0.36, 0.16, -0.18], [0.46, 0.78, -0.22], 0.024, 8, 0.017)
+  driftwood(props, stakeStart, (_x, y) => [(y - 0.16) / 0.65, 0.5])
+  const wrapStart = props.vertexCount
+  props.cyl('#c6a77a', [0.44, 0.69, -0.21], 0.029, 0.03, 9)
+  hemp(props, wrapStart, (x, y) => [x * 8, y * 8])
+  // Small salvaged plank + metal canteen resting near the rock
+  const plankStart = props.vertexCount
+  props.chamferBox('#c49c74', [-0.26, 0.22, 0.24], [0.34, 0.026, 0.13], 0.006, [0.05, 0.4, -0.04])
+  wood(props, plankStart, 3, (x, _y, z) => [0.5 + (x + 0.26) / 0.36, 0.5 + (z - 0.24) / 0.16])
+  const jugStart = props.vertexCount
+  props.cyl('#6e9cb2', [-0.14, 0.27, 0.26], 0.044, 0.12, 10)
+  metal(props, jugStart, (x, y) => [0.5 + x * 4, (y - 0.21) / 0.12])
+  const propsMesh = props.mesh()
+  propsMesh.castShadow = false
+  propsMesh.receiveShadow = true
+  above.add(propsMesh)
+
+  // Fluttering sun-bleached sailcloth distress rag tied to the signal stake.
+  const rag = new Model()
+  const rStart = rag.vertexCount
+  const ragPts = (u: number, v: number): Point => [
+    u * 0.28,
+    -v * 0.16 * (1 - 0.35 * u) - 0.02 * Math.sin(u * Math.PI),
+    0.03 * Math.sin(u * Math.PI * 1.3),
+  ]
+  for (let i = 0; i < 4; i++) {
+    const u0 = i / 4,
+      u1 = (i + 1) / 4
+    const colHex = i === 3 ? '#cf6b42' : '#ecdcb9'
+    const a = ragPts(u0, 0),
+      b = ragPts(u1, 0),
+      c = ragPts(u1, 1),
+      d = ragPts(u0, 1)
+    rag.tri(colHex, a, b, c)
+    rag.tri(colHex, a, c, d)
+  }
+  sailcloth(rag, rStart, (x, y) => [x / 0.28, 1 + y / 0.16])
+  const ragMesh = rag.mesh()
+  ragMesh.position.set(0.45, 0.72, -0.22)
+  ragMesh.rotation.y = 0.35
+  ragMesh.name = 'sway-flag'
+  ragMesh.castShadow = false
+  above.add(ragMesh)
+
+  above.userData = { washX: 1.08, washZ: 0.94, standY: 0.22, standX: 0.14, standZ: 0.18 }
+  above.traverse((node) => node.layers.enable(1))
+  return { above, below }
 }
 
-const builders = [buildMakeshiftRaft, buildRockyIslet, buildLifeboat] as const
-
-export function castawayCraftModel(kind: number) {
-  const build = builders[kind] ?? builders[0]
-  const craft = build()
-  craft.traverse((node) => {
-    node.layers.enable(1)
-  })
-  return craft
+export function castawayCraftModel(
+  kind: number,
+  clock?: T.IUniform<number>,
+  grain?: T.IUniform<T.Texture>,
+): CastawayCraft {
+  return kind === 1 ? buildCoastalIslet(clock, grain) : buildMakeshiftRaft()
 }

@@ -14,7 +14,7 @@ export const plans: Plan[] = [
     tracks: ['dan-cu', 'rpg'],
     icon: 'team',
     title: 'Cơ chế gặp và chiêu mộ người trôi dạt (Gacha)',
-    lead: 'Định kỳ theo dòng chảy +X, một hòn đảo nổi nhỏ, mảnh bè gỗ nhỏ hoặc xuồng cứu sinh chở người sống sót sẽ trôi ngang mạn bè. Người chơi chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thực và chọn Thu nhận (khi đủ chỗ ở) hoặc Bỏ qua.',
+    lead: 'Định kỳ theo dòng chảy +X, một hòn đảo nổi nhỏ hoặc mảnh bè gỗ nhỏ chở người sống sót sẽ trôi ngang mạn bè. Người chơi chạm xem hồ sơ 3D, hạng C/B/A/S, đặc điểm thực và chọn Thu nhận (khi đủ chỗ ở) hoặc Bỏ qua.',
     text: [
       [
         'Căn cứ và nguyên tắc',
@@ -29,8 +29,8 @@ export const plans: Plan[] = [
         'Phương án A (đã chọn): thu nhận không tốn nguyên liệu triệu hồi, nhưng bắt buộc còn chỗ ở trống (Lều đôi) và người mới vào bè trong tình trạng hơi đói/khát/mệt từ chuyến trôi dạt, lập tức tạo áp lực thật lên nước uống và khẩu phần mỗi ngày. Phương án B (loại): thu phí vật tư cố định — dễ gây kẹt hoặc làm loãng ý nghĩa kinh tế của chỗ ở và dây chuyền bếp nước.',
       ],
       [
-        'Ba cụm vật thể trôi 3D trên mặt biển',
-        'Mảnh bè gỗ nhỏ (6 thân gỗ ghép dây gai, cột buồm gãy buộc cờ vải buồm rách, mái chèo và hòm tiếp tế), Đảo nổi nhỏ (cồn cát-đá bán hiện thực theo chuẩn phiên 71 nối liền phần ngập dưới nước để khúc xạ/bọt bám sát mép, mỏm đá tầng, bụi cây ven biển tán mảnh tự nhiên và cành gỗ dạt), và Xuồng cứu sinh (thân xuồng hai mũi bo cong, sườn gỗ, ghế ngang, dây cứu sinh và đèn tín hiệu). Nhân vật 3D với đúng diện mạo đã quay đứng vẫy tay trên cụm trôi và để lại vệt bọt sóng trên shader mặt biển.',
+        'Hai cụm trôi 3D đồng bộ chuẩn đồ họa hiện tại',
+        'Theo góp ý chủ game, bỏ xuồng cứu sinh (vì game chưa có hệ thuyền) và chỉ giữ hai dạng hợp bối cảnh: (1) Mảnh bè trôi dựng lại hoàn toàn bằng atlas 1024×1024 timber.ts của phiên 114 (ván tàu vát mép 6 thanh so le, 4 phao gỗ dầm nước 18 cạnh bo mượt kèm vân đầu gỗ, dây gai 3 tao, cột cờ tre buộc vải buồm dệt khâu mí phất phơ, hòm đai sắt, bình nhôm và mái chèo), và (2) Đảo nổi nhỏ dựng bằng Surface + shader coastMaterials hai lớp nổi/chìm chuẩn phiên 71 (thềm cát-đá ngầm khúc xạ qua nước biển, tảng đá ven bờ rêu ẩm, bãi cát nhỏ và cây đước rễ chống thả xuống nước kèm tán lá nhiều nhánh). Nhân vật 3D vẫy tay theo đúng diện mạo đã quay và tạo vệt bọt sóng quanh thân đảo/bè.',
       ],
       [
         'Hạng C / B / A / S và đặc điểm có hiệu lực thật',
@@ -42,11 +42,11 @@ export const plans: Plan[] = [
       ],
       [
         'Thứ tự thực hiện',
-        '1. Mô phỏng Rust (castaway.rs, crew.rs, lifecycle/wellbeing, nâng cấp bản lưu, dev-admin). 2. Model 3D 3 cụm trôi + nhân vật động + bọt nước + picking. 3. Canvas HUD chiêu mộ, chân dung procedural và phân trang nhiều dân. 4. Kiểm thử Rust/Node/Playwright, chụp ảnh xác minh, cập nhật tài liệu, chuẩn bị tài khoản DEV #1 và deploy DEV.',
+        '1. Mô phỏng Rust (castaway.rs, crew.rs, lifecycle/wellbeing, nâng cấp bản lưu, dev-admin). 2. Model 3D 2 cụm trôi đồng bộ chuẩn phiên 114 & phiên 71 + nhân vật động + bọt nước + picking. 3. Canvas HUD chiêu mộ, chân dung procedural và phân trang nhiều dân. 4. Kiểm thử Rust/Node/Playwright, chụp ảnh xác minh, cập nhật tài liệu, chuẩn bị tài khoản DEV #1 và deploy DEV.',
       ],
     ],
     check:
-      'Đã kiểm thử Rust (đơn điệu hạng S > A > B > C, bảo hiểm lượt quay, hiệu lực XP/đặc điểm thật, ràng buộc sức chứa lều đôi, nâng cấp bản lưu định dạng 11→12), 47 bài Node, tests/models.py, tests/avatars.py và Playwright WebGL2 trên 1280×800, 390×844, 320×640, 844×390 (3 cụm trôi 3D, thẻ chiêu mộ, khóa khi thiếu lều, thu nhận lên 5 dân, tải lại, phân trang Thành viên/Hướng dẫn/Công trường/Trạm sản xuất và bỏ qua).',
+      'Đã kiểm thử Rust (đơn điệu hạng S > A > B > C, bảo hiểm lượt quay, hiệu lực XP/đặc điểm thật, ràng buộc sức chứa lều đôi, nâng cấp bản lưu định dạng 11→12 và chuyển đổi an toàn kind=2 cũ sang mảnh bè), 47 bài Node, tests/models.py, tests/avatars.py và Playwright WebGL2 trên 1280×800, 390×844, 320×640, 844×390 (2 cụm trôi 3D, thẻ chiêu mộ, khóa khi thiếu lều, thu nhận lên 5 dân, tải lại, phân trang Thành viên/Hướng dẫn/Công trường/Trạm sản xuất và bỏ qua).',
     links: [
       ['phat-trien/lo-trinh/dan-cu', 'Nơi ở và cứu người'],
       ['phat-trien/lo-trinh/rpg', 'Hạng và hồ sơ nhân vật'],
