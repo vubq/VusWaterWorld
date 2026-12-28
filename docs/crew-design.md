@@ -6,6 +6,15 @@
 
 **Đọc nhanh** · Mục 1–3 giải thích vai trò của người chơi. Mục 4–6 đi theo hành trình của một món đồ từ biển vào kho. Mục 7–9 trình bày nghề, cấp độ, thuộc tính và trang bị. Mục 10–12 dành cho giao diện, kỹ thuật và kiểm thử.
 
+## Chỗ ở và ca nghỉ · đề xuất 28.12.2026
+
+[Thử bố trí và tính vật tư trên Info DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo). Hiện ba NPC ngủ gần kho theo [wellbeing.rs](../crates/simulation/src/wellbeing.rs). Các quy tắc dưới đây chưa có trong game.
+
+- Lều và nhà gỗ dành cho hai người, nhà giường tầng cho bốn người. Ba người đầu tính vào sức chứa. Người đang đi làm giữ chỗ. Võng phục vụ nghỉ luân ca. Không nhân chỗ ở theo số ca.
+- Chỗ còn nhận được bằng số chỗ dùng được trừ cư dân và suất giữ trước, tối thiểu bằng 0. Chỉ trừ suất sắp đến một lần. Tách liên kết cư trú dài hạn khỏi việc giường đang được dùng. Giữ chỗ và tiếp nhận cùng giao dịch. Tách khách cứu hộ, tuổi và sinh sản để duyệt sau.
+- Tới giờ ngủ, giao hàng, đi tới cửa, vào chỗ nằm. Khi cửa mất đường, dời nhà hay hư hỏng, nhả chỗ ngủ tạm thời, thử chỗ trống rồi dùng điểm nghỉ gần kho. Giữ đủ người khi thiếu chỗ. Không chồng hiệu ứng hồi phục, không tự sửa giờ ca.
+- Thử lều cho ba người trước. Cần thay giới hạn số người cố định của dữ liệu và kiểm thử chuyển đổi riêng trước khi thêm dân. Không thêm chỗ ở giả vào dữ liệu hiện tại.
+
 ## Nguyên tắc xuyên suốt · Sinh tồn tự do trong một thế giới liên tục
 
 **Mỗi tài khoản có lịch sử riêng, phát triển không có đích cuối.** Mở rộng bè, sống bằng nghề cá ở Biển Lặng hàng trăm ngày, tổ chức đoàn thám hiểm, giữ đảo hay xây thương cảng đều là lựa chọn hợp lệ. Người chơi có thể đổi hướng bất kỳ lúc nào. Mục tiêu gợi ý có thể ẩn. Nhật ký ghi lại chuyện đã xảy ra. Không có màn, lượt, chuỗi nhiệm vụ bắt buộc, ngày phán xét, mùa xóa tiến độ hay trùm cuối khóa việc chơi tiếp.

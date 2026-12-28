@@ -871,13 +871,52 @@ build(
     ),
   ],
 )
+// Capacity is for the proposed dwelling only. Shift beds never grant residence.
+export const dwellingLevels = [
+  {
+    ...level(
+      'Lều đôi',
+      'plank*4 rope*2 cloth*2',
+      24,
+      'Hai chỗ ở. Hai sạp thấp chung mái vải. Thử giảm mệt nhanh hơn 10% khi ngủ.',
+    ),
+    beds: 2,
+  },
+  {
+    ...level(
+      'Nhà gỗ đôi',
+      'plank*8 rope*3 cloth',
+      40,
+      'Vẫn hai chỗ. Vách, giường và rèm riêng. Thử giảm mệt nhanh hơn 25% khi ngủ.',
+    ),
+    beds: 2,
+  },
+  {
+    ...level(
+      'Nhà giường tầng',
+      'plank*6 rope*4 cloth*2 bamboo*2',
+      48,
+      'Tùy chọn bốn chỗ nhờ hai cặp giường tầng, thang và giằng tre. Thử giảm mệt nhanh hơn 15% khi ngủ.',
+    ),
+    beds: 4,
+  },
+]
+build(
+  'dwelling',
+  'Nhà ở trên bè',
+  4,
+  'shelter',
+  '2×2',
+  'Chờ duyệt. Tính cả ba người ban đầu. Mỗi người giữ một chỗ qua các ca. Cần lối tới cửa, các cấp sau dùng lại nền và vật liệu cũ. Chọn một mức hồi phục theo nơi ngủ.',
+  dwellingLevels,
+)
 build(
   'bunk',
   'Chỗ ngủ',
   4,
   'shelter',
   '2×1',
-  'Luân ca thay vì làm một giường cho mọi người ngay lập tức.',
+  'Võng và giường phụ dùng luân ca. Một người nghỉ mỗi lượt, không tăng sức chứa cư dân. Hiệu ứng chỉ tính ở chỗ đang ngủ.',
   [
     level('Võng', 'cloth*2 rope*2 bamboo*2', 16, 'Một người nghỉ, giảm mệt nhanh hơn 15% khi khô ráo.'),
     level('Giường có mái', 'lumber*3 cloth*2 lining', 40, 'Nghỉ khi mưa mà không tăng lạnh.'),

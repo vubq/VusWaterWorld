@@ -163,6 +163,7 @@ export function structure(b: Building, end: number, start: number, n: number) {
      : ''
  }</label>${counter(n)}</div>
  <div id="costs">${costs(b, start, end, n)}</div>
+ ${b.id === 'dwelling' || b.id === 'bunk' ? '<a href="#phat-trien/ke-hoach/quy-mo">Thử bố trí nhà và tính chỗ trống →</a>' : ''}
  </section>` +
     section(
       'Chọn giống để xem vụ trồng',

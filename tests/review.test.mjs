@@ -340,3 +340,40 @@ test('Fresh starts include build times, count all groups and respect initial sto
     }
   }
 })
+
+import { housingExample } from '../web/review/development/housing.ts'
+
+test('Proposed housing counts founders, keeps overflow and prices two six-person layouts', () => {
+  const start = housingExample([0, 0, 0], 3)
+  assert.deepEqual([start.capacity, start.temporary, start.free, start.work], [0, 3, 0, 0])
+  const two = housingExample([1, 1, 0], 3)
+  assert.deepEqual([two.capacity, two.free, two.work], [4, 1, 48])
+  assert.equal(housingExample([1, 2, 0], 6).temporary, 2)
+  const tents = housingExample([1, 1, 1], 6)
+  assert.deepEqual([tents.capacity, tents.free, tents.extra, tents.work], [6, 0, 2, 112])
+  assert.deepEqual(tents.costs, { plank: 20, rope: 8, cloth: 6 })
+  assert.deepEqual([tents.daily.meals, tents.daily.water, tents.daily.total], [12, 18, 624])
+  const stacked = housingExample([1, 3, 0], 6)
+  assert.deepEqual([stacked.capacity, stacked.extra, stacked.work], [6, 0, 136])
+  assert.deepEqual(stacked.costs, { plank: 22, rope: 11, cloth: 7, bamboo: 2 })
+})
+
+test('Each illustrated house and warehouse has access to a single connected path', () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const levels = [1, 2, 4].map((bit) => Number(Boolean(bit & mask)))
+    const { deck, extra } = housingExample(levels, 3)
+    const grid = deck.join('\n')
+    const stride = deck[0].length + 1
+    assert.equal(grid.replace(/\s/g, '').length, 25 + extra)
+    const open = new Set([grid.indexOf('.')])
+    const edges = new Set()
+    for (const cell of open) {
+      for (const i of [cell - 1, cell + 1, cell - stride, cell + stride]) {
+        if (grid[i] === '.') open.add(i)
+        if (/[KABC]/.test(grid[i] ?? '')) edges.add(grid[i])
+      }
+    }
+    assert.equal(open.size, grid.match(/\./g).length)
+    assert.equal(edges.size, 1 + levels.reduce((n, value) => n + value, 0))
+  }
+})

@@ -2,12 +2,12 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 01:46 (+07)
-- **Trạng thái công việc**: `done` · Phiên 116 đã rút bản thử nhân vật. Mã game và giao diện trở về phiên 114. Chủ dự án chưa chọn hướng tạo hình thay thế.
+- **Cập nhật lần cuối**: 2026-12-28 09:53 (+07)
+- **Trạng thái công việc**: `in_progress` · Đã tính sức chứa và chi phí, kiểm tra tám bố trí và đối chiếu số liệu. Đang xác minh trang Info, chưa triển khai gameplay.
 - **Nhánh & Commit**: `dev` · mốc game `0f0e7a6` (phiên 114), sau đó chỉ thay ghi chú Info và bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
 - **Bản dev công khai**: `/opt/vuswaterworld-dev/current` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-28-116-restore-crew.md](sessions/2026-12-28-116-restore-crew.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-28-117-housing.md](sessions/2026-12-28-117-housing.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.

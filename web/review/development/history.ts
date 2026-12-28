@@ -4,6 +4,24 @@ import { items, buildings, recipes } from '../catalog.ts'
 import { materials } from '../../src/game/materials.ts'
 export const history: (Leaf & { milestone: string })[] = [
   {
+    id: 'du-toan-nha-o',
+    milestone: '28.12.2026 · Đề xuất',
+    icon: 'shelter',
+    title: 'Dự toán chỗ ở trên bè',
+    lead: 'Thử ba vị trí nhà, số người, vật liệu và dự trữ trong Info. Gameplay DEV vẫn có ba người và ngủ gần kho.',
+    text: [
+      [
+        'Chờ duyệt',
+        'So mở rộng sàn để dựng thêm lều với lắp giường tầng trong nhà gỗ. Võng nghỉ ca không cấp chỗ cư trú. Cứu hộ và sinh sản để xét riêng.',
+      ],
+    ],
+    check: 'So chi phí nhà ở, hai sàn mới và sức chứa khi một nhà ngừng sử dụng.',
+    links: [
+      ['phat-trien/ke-hoach/quy-mo', 'Thử đặt nhà'],
+      ['cong-trinh/dwelling', 'Chi phí từng cấp'],
+    ],
+  },
+  {
     id: 'danh-gia-do-hoa',
     milestone: '28.12.2026 · DEV',
     icon: 'build',

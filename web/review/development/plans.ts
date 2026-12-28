@@ -8,6 +8,92 @@ export type Plan = Leaf & {
 }
 export const plans: Plan[] = [
   {
+    id: 'quy-mo',
+    date: '2026-12-28',
+    status: 'Chờ duyệt',
+    tracks: ['dan-cu', 'be', 'dieu-phoi', 'rpg'],
+    icon: 'shelter',
+    title: 'Chỗ ở và sức chứa dân cư',
+    lead: 'Đề xuất một lều đôi có hai chỗ ở và hai chỗ ngủ. Ba lều đón tối đa sáu cư dân, gồm cả Minh, An và Hải. Thử đổi nhà và số người trên sơ đồ. Đây là dự toán, chưa áp dụng vào game.',
+    text: [
+      [
+        'Hiện tại và đề xuất',
+        'DEV có ba người ngủ gần kho. Khi chưa dựng lều, giữ nguyên cách ngủ này, không phạt thêm, không cộng ba suất vào sức chứa. Một lều còn một người nằm sàn. Hai lều đủ ba người và còn một chỗ. Ba lều còn ba chỗ. Xây nhà không tự sinh dân.',
+      ],
+      [
+        'Mỗi người giữ một chỗ',
+        'Một người đi làm, đi biển hoặc trực đêm vẫn có chỗ khi về. Hai người đổi ca không biến một giường thành hai suất cư trú. Khi xét nhận người, lấy số chỗ ở dùng được trừ cư dân và các suất đã giữ cho người sắp đến. Chỉ nhận khi còn đủ, kiểm tra và giữ chỗ cùng lúc. Trẻ em cũng cần một chỗ khi hệ tuổi được duyệt.',
+      ],
+      [
+        'Nghỉ và ngủ',
+        'NPC tự nhận chỗ còn trống, ưu tiên giữ chỗ quen. Tới lúc ngủ, giao hết hàng rồi đi tới cửa và nằm đúng vị trí. Có thể cho người chơi chạm vào nhà, chọn một trong các ô giường rồi ghim chân dung. Người đang làm vẫn hiện ở ô của mình. Ngủ thì có dấu trăng. Nếu cần tìm nhà, chạm vào chỗ ở trên thẻ Sinh hoạt. Nghỉ ngắn, hong khô hay dưỡng thương vẫn theo nhu cầu. Võng nghỉ theo ca không tăng dân số. Không cộng hai hiệu ứng ngủ cùng lúc.',
+      ],
+      [
+        'Lều đôi · 2×2',
+        'Bốn ván tàu làm khung và sạp thấp, hai dây dù chằng, hai vải buồm làm mái và chỗ nằm. Mỗi lều 24 công xây, hai người ngủ cùng lúc, thử tăng 10% tốc độ giảm mệt. Hai lều cần 8 ván, 4 dây, 4 vải và 48 công. Với kho ban đầu chưa tiêu gì còn thiếu 1 dây và 4 vải. Ưu tiên nước và thức ăn trước nếu thiếu vật liệu.',
+      ],
+      [
+        'Nhà gỗ đôi · giữ hai chỗ',
+        'Cải tạo ngay trên lều, thêm 8 ván, 3 dây, 1 vải và 40 công cho vách, mái, hai giường có rèm. Từ đầu hết 12 ván, 5 dây, 3 vải và 64 công. Thử tăng 25% tốc độ giảm mệt. Giữ dạng này khi ưu tiên hồi phục và sự riêng tư.',
+      ],
+      [
+        'Nhà giường tầng · tùy chọn bốn chỗ',
+        'Thêm 6 ván, 4 dây, 2 vải, 2 ống tre làm giằng và thang, 48 công. Hai cặp giường tầng trên đúng 2×2. Từ đầu hết 18 ván, 9 dây, 5 vải, 2 tre và 112 công. Thử tăng 15% tốc độ giảm mệt vì ở đông hơn. So với hai lều, tiết kiệm bốn ô nhưng mất thêm 10 ván, 5 dây, 1 vải, 2 tre và 64 công trên sàn có sẵn.',
+      ],
+      [
+        'Lấy vật tư và dựng nhà',
+        'Ván, dây và vải buồm vớt được ở cả năm vùng. Tre có ở Biển Lặng, Rừng Chìm, Vườn Rong. Có thể tháo một bó tre buộc ở mọi vùng để được một ống tre và một dây. Mỗi lần tháo tốn 6 công Chế tác ở bàn tháo dỡ. Nếu dùng hai bó thay cho hai tre và hai dây, tổng nhà tầng là 18 ván, 7 dây, 5 vải, 2 bó và 124 công khi đã có bàn. Dựng thêm bàn từ đầu cần 4 ván, 2 dây và 24 công xây. Các tổng trên tính từ vật tư rời. Không cần công cụ rời, bản vẽ hiếm hay ngày mở khóa. Thợ Xây dựng làm tại chỗ, trừ dần vật liệu theo khung, sạp, mái rồi hoàn thiện. Không có sản phẩm phụ.',
+      ],
+      [
+        'Ví dụ đặt trên bè 5×5',
+        'Giữ kho 2×2 ở vị trí gốc, chưa tính trạm khác. Thử mọi vị trí nhà vuông, yêu cầu mọi ô trống thông nhau theo cạnh và mỗi nhà cùng kho đều kề lối đi. Có bốn cách đặt hai lều và không có cách đặt ba lều trên sàn ban đầu. Mở thêm hai ô ở mạn phải như sơ đồ sẽ đủ. Tổng ba lều và hai sàn là 20 ván, 8 dây, 6 vải và 112 công. Đây là một cách bố trí, không phải điều kiện mở khóa.',
+      ],
+      [
+        'Sáu người trên bè ban đầu',
+        'Có thể giữ nguyên bè và dùng một lều đôi cùng một nhà giường tầng. Tổng 22 ván, 11 dây, 7 vải, 2 tre và 136 công. So với ba lều trên bè mở thêm hai ô, cách này để lại thêm hai ô trống trên sàn và ít nhà phải đi vòng hơn. Đổi lại nhiều người sẽ cùng mất chỗ nếu một mái nhà hỏng.',
+      ],
+      [
+        'Có nhà vẫn cần người kiếm ăn',
+        'Tính dự trữ một ngày cho sáu người lớn theo định mức DEV là 12 khẩu phần và 18 bình nước. Nếu tự làm hết từ cá, nước biển, vỏ bình và cành, cần 624 công, trong đó câu cá chiếm 312 trên 320 công của một ca tiêu chuẩn. Chưa tính đường đi, nghỉ và vớt vật tư. Đề nghị chỉ cảnh báo khi nhận người nếu thức ăn hoặc nước sắp thiếu. Giữ sức chứa nhà làm giới hạn rõ ràng vì lượng dự trữ thay đổi từng bữa.',
+      ],
+      [
+        'Sự cố và cứu hộ',
+        'Nhà chưa xong không cấp chỗ. Cải tạo giữ suất cũ đến khi bàn giao nếu nhà còn an toàn. Khi dời nhà, giữ danh sách cư dân và cho ngủ tạm. Nếu cửa bị chặn hay nhà hỏng, chuyển người sang chỗ trống rồi mới cho ngủ gần kho. Sáu người mất một lều còn bốn chỗ thì hai người ngủ tạm. Không mất dân, ngừng nhận thêm cho đến khi còn chỗ trống. Báo hậu quả trước khi tháo nhà.',
+      ],
+      [
+        'Khi cứu người hoặc có em bé',
+        'Đề nghị cho cứu khẩn cấp khi đầy nhà. Người được cứu là khách cần ăn uống, chưa nhận việc thường xuyên. Chỉ cho gia nhập khi có chỗ. Để riêng luật khách, giới hạn cứu hộ, tuổi và sinh sản. Nếu duyệt sinh sản, giữ trước một suất cho em bé, không hủy khi nhà hỏng. Lúc sinh chuyển suất giữ sang cư dân đúng một lần.',
+      ],
+      [
+        'Thử cân bằng',
+        'Ví dụ cần giảm 70 điểm mệt, ngủ sàn mất 70 bước. Tích lũy phần lẻ cho từng người thì lều đôi khoảng 64, nhà gỗ 56, nhà tầng 61 bước. Đây là tốc độ hồi phục, người hết ca vẫn nghỉ theo lịch. Không giảm hồi phục hiện có để ép xây nhà. Hiện ngủ đã làm giảm lạnh khi mưa. Tác dụng cách nhiệt cần thử riêng với thời tiết.',
+      ],
+      [
+        'Thứ tự đề nghị và điểm cần duyệt',
+        'Chốt lều 2×2 hai suất, khả năng ngủ tạm và quy tắc nhận người. Thử trên ba người, đi đúng cửa, ngủ và chuyển chỗ trước. Sau đó đo hai hướng cải tạo, thời gian chờ kho, khả năng nuôi nhóm và chi phí vẽ trên điện thoại. Cần chặn đường xuyên nhà, kiểm tra cửa còn lối tới kho ngay lúc đặt và khi sửa bè. Chỉ mở rộng dân khi dữ liệu, đường đi và AI đã hỗ trợ số người thay đổi. Chưa chốt giá, mức hồi phục, khách cứu hộ, tuổi, điểm hạng và giới hạn mô phỏng.',
+      ],
+    ],
+    check:
+      'Đã kiểm tra dự toán hai cách bố trí sáu người, tình huống thiếu chỗ và đường đi trong tám tổ hợp trên sơ đồ. Các số đo này chỉ áp dụng cho ví dụ trong Info. Khi triển khai, thử nhà mất lối, hai người tranh chỗ cuối, đổi ca, gián đoạn nâng cấp, tháo nhà khi đang ngủ và tải lại dữ liệu cũ. Theo dõi số người thiếu chỗ, thời gian di chuyển và thiếu ăn uống.',
+    links: [
+      ['cong-trinh/dwelling', 'Chi phí nhà ở'],
+      ['cong-trinh/bunk', 'Võng nghỉ luân ca'],
+      ['gameplay/du-tru', 'Tính dự trữ'],
+      ['gameplay/doi', 'Sinh hoạt hiện tại'],
+      ['phat-trien/tai-lieu/npc', 'Điều phối NPC'],
+    ],
+    sources: [
+      'docs/crew-design.md',
+      'docs/roadmap.md',
+      'docs/materials.md',
+      'web/review/catalog.ts',
+      'web/review/development/housing.ts',
+      'web/review/provisions.ts',
+      'crates/simulation/src/wellbeing.rs',
+      'crates/simulation/src/refit.rs',
+    ],
+  },
+  {
     id: 'dong-bo-do-hoa',
     date: '2026-12-28',
     status: 'Đã kiểm chứng',
@@ -895,35 +981,5 @@ export const plans: Plan[] = [
       ['nong-nghiep/soil', 'Đất trồng'],
     ],
     sources: ['docs/design/so-tay.md', 'web/review/farmBudget.ts'],
-  },
-  {
-    id: 'quy-mo',
-    date: '2026-12-27',
-    status: 'Để sau',
-    tracks: ['dan-cu', 'rpg'],
-    icon: 'team',
-    title: 'Cân bằng khi dân số thay đổi',
-    lead: 'Giữ mô hình ba người hiện tại để thử vật tư và xây dựng. Chỉ cân bằng dài hạn khi đã xác định sức chứa nơi ở và cách tiếp nhận người.',
-    text: [
-      [
-        'Giả định',
-        'Nhu cầu theo đầu người có thể tính thử, còn lao động phụ thuộc tuổi, ca nghỉ, kỹ năng, lối đi và số trạm hoạt động. Không nhân thẳng mọi sản lượng theo dân số.',
-      ],
-      [
-        'Kế hoạch đo',
-        'So nhóm nhỏ, nhóm có người phụ thuộc và nhóm đông. Đo thời gian xếp hàng trước kho, năng suất mỗi ca, số giường còn trống và tốc độ hiển thị trên điện thoại.',
-      ],
-      [
-        'Quyết định mở',
-        'Chốt điều kiện cứu người khi thiếu chỗ, cách mất chỗ ở, tốc độ lớn lên, giới hạn mô phỏng và khoảng điểm hạng. Tách các quyết định đó khỏi nhịp tích lũy vật tư.',
-      ],
-    ],
-    check:
-      'Thử thiếu một giường, kho đầy và người trực duy nhất bị thương. Đảm bảo vẫn có đường phục hồi trước khi mở thêm dân.',
-    links: [
-      ['gameplay/du-tru', 'Thay số người'],
-      ['cong-trinh/bunk', 'Nơi ở'],
-    ],
-    sources: ['docs/crew-design.md', 'docs/roadmap.md'],
   },
 ]

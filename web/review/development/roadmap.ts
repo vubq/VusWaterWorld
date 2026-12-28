@@ -319,10 +319,14 @@ export const roadmap: Milestone[] = [
     id: 'dan-cu',
     title: 'Nơi ở, cứu người và tuổi',
     icon: 'shelter',
-    stage: 'Để sau',
+    stage: 'Đề xuất',
     needs: ['be', 'dieu-phoi'],
     lead: 'Tách riêng bổ sung dân số. Sức chứa nơi ở, khả năng nuôi sống và diện tích làm việc sẽ quyết định quy mô cộng đồng.',
     text: [
+      [
+        'Thử nơi ở với ba người trước',
+        'Đề xuất lều đôi và nhà gỗ có hai chỗ, tùy chọn lắp giường tầng lên bốn. Mỗi người tính một chỗ kể cả khi đi làm. Giữ cách ngủ tạm gần kho nếu thiếu. Chưa đưa vào mô phỏng.',
+      ],
       [
         'Nhiều hơn ba người',
         'Dự kiến gặp người cần cứu với hồ sơ ngẫu nhiên. Cần chốt điều kiện tiếp nhận, chỗ ngủ, mất chỗ sau sự cố và cách chăm sóc người phụ thuộc.',
@@ -335,7 +339,8 @@ export const roadmap: Milestone[] = [
     check:
       'Mô phỏng tăng và giảm dân, hết chỗ ở, thiếu người trực, nhiều lứa tuổi. Đo khẩu phần mỗi người và chi phí vẽ từng nhóm dân trên điện thoại.',
     links: [
-      ['cong-trinh/bunk', 'Chỗ ở'],
+      ['cong-trinh/dwelling', 'Nhà ở trên bè'],
+      ['cong-trinh/bunk', 'Nghỉ luân ca'],
       ['gameplay/du-tru', 'Thử quy mô dân số'],
       ['phat-trien/tai-lieu/can-bang', 'Cách đo'],
     ],

@@ -463,7 +463,9 @@ function future() {
     card(
       'Chỗ ở và dân số',
       '<p>Khởi đầu với Minh, An và Hải. Dự kiến số cư dân do sức chứa nơi ở trên bè quyết định. Cứu người gặp ngẫu nhiên có thể nhận người với hạng và sở trường khác nhau. Sinh sản, tuổi, nuôi dưỡng và trưởng thành là hệ riêng.</p><p>Đề xuất phân biệt chỗ ở dài hạn và giường nghỉ luân ca. Nếu mất nhà, giữ người hiện có và ngừng nhận thêm đến khi sửa xong. Tính nhu cầu theo tuổi, số người phụ thuộc và ca lao động trước khi chốt cân bằng.</p>' +
-        link('cong-trinh/bunk', 'Chỗ ngủ') +
+        link('phat-trien/ke-hoach/quy-mo', 'Thử bố trí nhà') +
+        link('cong-trinh/dwelling', 'Nhà ở') +
+        link('cong-trinh/bunk', 'Võng luân ca') +
         link('gameplay/du-tru', 'Thử thay dân số'),
     ) +
     card(

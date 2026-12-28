@@ -533,3 +533,43 @@
 .openingResults tr[data-measure='both'] {
   background: #ecf2e1;
 }
+
+.homePreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  align-items: center;
+  gap: 16px;
+}
+.homePreview .mixControls {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.homeMap {
+  display: grid;
+  width: min(100%, 320px);
+  margin: auto;
+  grid-template: repeat(5, 1fr) / repeat(6, 1fr);
+  gap: 3px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #87c5c4;
+  aspect-ratio: 6 / 5;
+}
+.homeMap span {
+  display: grid;
+  place-items: center;
+  background: #185b59;
+  color: #fff8da;
+  font-weight: 700;
+  border-radius: 5px;
+  box-shadow: inset 0 -3px #452f252b;
+}
+.homeMap [data-site='.'] {
+  background: #efd097;
+}
+.homeMap [data-site='K'] {
+  background: #824c2e;
+}
+.homeMap [data-site='C'] {
+  background: #245178;
+}

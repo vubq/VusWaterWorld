@@ -153,6 +153,7 @@ export const guides: Leaf[] = [
     links: [
       ['gameplay/doi', 'Thành viên'],
       ['phat-trien/lo-trinh/rpg', 'Hướng RPG'],
+      ['phat-trien/ke-hoach/quy-mo', 'Đề xuất chỗ ở và giấc ngủ'],
     ],
     sources: [
       'docs/crew-design.md',

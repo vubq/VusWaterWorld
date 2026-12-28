@@ -79,6 +79,10 @@ Dữ liệu trong [farm.ts](../../web/review/farm.ts) dùng chung cho ô cây, n
 - [Một vụ gỗ](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#nong-nghiep/sapling) dùng 1 cây con, 1 phân, 12 nước trong 12 ngày. Thu 2 khúc gỗ, 6 cành, 2 lá, trả 12 vỏ và giữ 1 cây con. Chọn xẻ 4 gỗ chuẩn hoặc 6 ván thô, thu thêm 2 củi và 2 mùn. Bó cành thêm 2 củi. Ủ 2 lá với 2 mùn trong 2 ngày thu 1 phân.
 - [Bộ tính](../../web/review/farmBudget.ts) giả định đủ sáng và không mất mùa. Vụ đầu cần dự trữ đầu vào trước khi có phụ phẩm. Với nồi cấp 1, 4 bó củi cho 12 phần nước khi đun đủ mẻ. Cộng 54 công trồng, 40 xẻ, 8 bó, 10 ủ, 96 cất nước thành 208 công. Cần dự trữ phân để tránh chờ giữa vụ. Mười bồn, 50% nước mưa và nồi cấp 2 dùng 12 trong 40 bó củi, còn 28 bó. Không cộng chi phí trạm, đường đi và sinh hoạt.
 
+## [Nhà ở trên bè](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#cong-trinh/dwelling) · chờ duyệt
+
+Lều 2×2 cho hai người cần 4 ván, 2 dây, 2 vải và 24 công xây. Từ lều, thêm 8 ván, 3 dây, 1 vải và 40 công cho nhà gỗ hai giường. Nếu cần chỗ, thêm 6 ván, 4 dây, 2 vải, 2 tre và 48 công cho hai cặp giường tầng. Tổng từ đầu là 18 ván, 9 dây, 5 vải, 2 tre và 112 công. Dùng vật tư rời, không cần dụng cụ hay trạm khác. Định lượng thuộc sổ thiết kế. Ván, dây, vải và tre tương ứng ván tàu, dây dù, vải buồm và ống tre trong [danh mục DEV](../materials.md). Xem [sơ đồ, nguồn vớt, cách tháo bó tre và chi phí sàn](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo).
+
 ## Vì sao nên gia cố theo vị trí?
 
 | Cấp sàn | Chi phí tăng thêm mỗi ô | Công | Độ bền thử |
