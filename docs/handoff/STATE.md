@@ -2,21 +2,21 @@
 
 > Tệp này **luôn được ghi đè gọn (≤ 90 dòng)** ở cuối mỗi phiên (hoặc tại checkpoint khi làm dở). AI tiếp quản chỉ cần đọc tệp này trước để nắm toàn cảnh với ít token nhất.
 
-- **Cập nhật lần cuối**: 2026-12-28 14:05 (+07)
-- **Trạng thái công việc**: `done` · Phiên 130 đã đưa lều dùng chung và dân số lên DEV. Tài khoản thử có 3/4.
-- **Nhánh & Commit**: `dev` · game và Info DEV `2cce8c9` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
-- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-140502` · <https://vuswaterworld-dev.tail52a635.ts.net/>
+- **Cập nhật lần cuối**: 2026-12-28 14:37 (+07)
+- **Trạng thái công việc**: `done` · Phiên 131 đã đồng bộ model Lều đôi với bộ chất liệu phiên 114 và đưa chỉ số Dân số (`3/4`) lên thẳng thanh tổng quát trên cùng của HUD chính trên DEV.
+- **Nhánh & Commit**: `dev` · game và Info DEV `ae28280` và commit bàn giao. Production giữ `73e91eb` (`v0.1.0`). `main` giữ mốc `0c44ad3`.
+- **Bản dev công khai**: `/opt/vuswaterworld-dev/releases/20261228-143512` · <https://vuswaterworld-dev.tail52a635.ts.net/>
 - **PRODUCTION**: `/opt/vuswaterworld-production/releases/20261224-233547` · <https://vuswaterworld.tail52a635.ts.net/> (`127.0.0.1:19092`, giữ nguyên `v0.1.0`).
-- **Phiên chi tiết gần nhất**: [2026-12-28-130-occupancy.md](sessions/2026-12-28-130-occupancy.md) · [Mục lục các phiên](INDEX.md)
+- **Phiên chi tiết gần nhất**: [2026-12-28-131-tent-hud-population.md](sessions/2026-12-28-131-tent-hud-population.md) · [Mục lục các phiên](INDEX.md)
 
 ## 1. Dự án là gì & dùng gì
 - **Thể loại**: Game web sinh tồn – quản lý cộng đồng trên biển (chơi đơn trên PC & mobile, cảm hứng *Raft + RimWorld + Evil Hunter Tycoon*), bối cảnh Đại Hồng Thủy từ chiều không gian khác hòa nhập hành tinh vào thế giới nước vô tận.
 - **Stack**: Luật mô phỏng & máy chủ **Rust** (`crates/simulation`, `crates/server`, Axum + SQLx + PostgreSQL 16); client **TypeScript + Vite + Three.js + WebGL2 + GLSL** (`web/src/`).
-- **Mỹ thuật đang chốt**: *High-Craft Stylized Low-Poly Diorama* cho bè/công trình/nhân vật và chuẩn *Stylized Semi-Realistic* phiên 71 cho bản đồ/môi trường. Bè, kho, kệ và 6 trạm dùng chung atlas procedural `1024×1024` (`construction/timber.ts`: gỗ tàu bạc nắng, dây gai 3 tao, đầu gỗ, nhôm xước, sắt rèn, vỏ tre, gỗ dầm nước, dây lưới) với pháp tuyến mượt chọn lọc (`render/geometry.ts`); 21 vật tư và 4 kiện kín dùng chung `props/salvage/material.ts` có phản xạ theo chất liệu và vệt ẩm mép nước; HUD vẽ trong **cùng canvas Three.js** theo nét Hải đồ (63 icon SVG, font **Baloo 2 Variable** ≤ `800` + **Signika Variable** ≤ `700`).
+- **Mỹ thuật đang chốt**: *High-Craft Stylized Low-Poly Diorama* cho bè/công trình/nhân vật và chuẩn *Stylized Semi-Realistic* phiên 71 cho bản đồ/môi trường. Bè, kho, kệ, lều đôi và 6 trạm dùng chung atlas procedural `1024×1024` (`construction/timber.ts`: gỗ tàu bạc nắng, dây gai 3 tao, đầu gỗ, nhôm xước, sắt rèn, vỏ tre, gỗ dầm nước, dây lưới, vải buồm dệt khâu mí) với pháp tuyến mượt chọn lọc (`render/geometry.ts`); 21 vật tư và 4 kiện kín dùng chung `props/salvage/material.ts`; HUD vẽ trong **cùng canvas Three.js** theo nét Hải đồ (63 icon SVG, font **Baloo 2 Variable** ≤ `800` + **Signika Variable** ≤ `700`).
 - **[Chuẩn mỹ thuật bản đồ](../../AGENTS.md#quy-tắc-bắt-buộc-về-mỹ-thuật-bản-đồ-và-môi-trường)** · Mọi cảnh bản đồ giữ tối thiểu mức bán hiện thực của phiên 71. Xem [ảnh cận](../sea-detail.jpg) và [Rừng Chìm bên phải](../forest-detail.jpg) trước khi làm.
 
-## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
-- **[Lều đôi](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) (phiên 129–130)** · ID 11, 2×2, 2 chỗ, 4 ván + 2 dây + 2 vải buồm, 24 công. Giảm mệt nhanh hơn 10% khi đã vào lều. Hai đầu có cửa, xoay 90°. Chạm chỉ xem người đang ngủ, thức dậy trả chỗ. HUD Thành viên hiện dân số trên sức chứa. `sleeping_in` và `sleep_credit` tùy chọn, JSON 11. Thử `python tests/smoke_local.py --housing`.
+## 2. Hiện đã có gì (v0.1.0 + thi công, Bè Cấp 1, Kho đồ Cấp 1, Lều đôi, Nhân vật 3D, 21 vật tư và trạm sản xuất trên DEV)
+- **[Lều đôi & Dân số trên HUD chính](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/quy-mo) (phiên 129–131)** · ID 11, `2×2`, 2 chỗ ngủ dùng chung, `4 ván + 2 dây + 2 vải buồm`, 24 công, hồi mệt +10%, hai cửa đối diện, xoay 90°. Model 3D 9 mốc lắp ráp dùng vải buồm dệt bốn khổ khâu dọc, sạp ván tàu, đà gỗ dầm nước, khung chữ A chằng dây gai 3 tao và bản vẽ `tentPlan.ts`. Thanh tổng quát trên cùng của HUD chính luôn hiện `Dân số / sức chứa` (`3/0`, `3/4`, chạm mở `Thành viên`), còn cửa sổ lều chỉ hiện người đang ngủ bên trong. Thử `python tests/smoke_local.py --housing`.
 - **[Tay chân B và đầu](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ban-tay-ban-chan) (phiên 126–128)** · Đầu 0,70, giữ mặt A. Tay chân liền khối, tiếp giáp cổ tay và mắt cá mềm. Giữ khớp cầm và chuyển trọng số từ mũi về gót rồi lên cẳng chân.
 - **[Mặt 3D A](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/net-mat) (phiên 123)** · Mắt bầu dục nhỏ, mày mảnh, nét miệng gọn, không đắp khối mũi và má. Râu Hải ôm hàm không ria. Ảnh 12 biến thể trong Info. Giữ nguyên chân dung SVG.
 - **[Tỷ lệ nhân vật](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/ti-le-nhan-vat) (phiên 121)** · So ảnh trước và sau chính diện, góc nghiêng và trên bè. Khớp đầu y = 0,77. Mở chân 0,035 mỗi bên khi đứng. Giữ bước đi và trang phục.
@@ -25,8 +25,8 @@
 - **[Ảnh trước và sau hiệu chỉnh](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/chat-lieu-be) (phiên 112)** · Mép ẩm theo mặt nạ ô trong `raft/weathering.ts`, mái lệch mối, tỷ lệ đầu 0,875, bóng kho, bọt theo hai trục vật trôi.
 - **[Vật trôi & Bè vượt qua vật tư](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/theo-dong) (phiên 109–110)** · Dòng +X, gió ngang, trượt theo cột sàn, ra sau đuôi. `drift.ts` nối mượt qua phản hồi trễ; `approaches` khóa theo ID, báo trước 224 bước, tối đa 12 vị trí nhận lệnh.
 - **[Lưới chạm nước](../scoop.png) (phiên 93, 101–103)** · Lưới mạn (`10`, `2×1`) tự quay theo 4 cạnh bè, hai phao theo sóng, mép ngoài 2 ô (`HALF_SPAN = 92`, `OUTER = 200`), giữ vùng nước 2×2, bắt tối đa 4 món rời/liên kết. Hai lưới đối diện giảm 22,7% thời gian bơi.
-- **[Dán mã & Bè phát triển thử DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/thu-be) (phiên 98–99)** · Dán mã thay nội dung cũ; một bản lưu thử định dạng 11 trên DEV (37 sàn, 5 trạm, 2 lưới) với [mã thử riêng](../accounts.md#mã-thử-rút-gọn-trên-dev). Không tự đặt lại dữ liệu.
-- **[Ô dự trữ & Cải tạo bè](../gameplay.md#sửa-bè) (phiên 96–97)** · Kho giữ chỗ cho chồng đầu của nước và khẩu phần (ưu tiên nước). Xây dựng → Sửa bè cho xoay 5/6/9, chuyển trạm, tháo thu hồi và lắp kệ kho (+25 ô lên 75 ô). JSON 11 giữ nguyên.
+- **[Dán mã & Bè phát triển thử DEV](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/thu-be) (phiên 98–99)** · Dán mã thay nội dung cũ; bản lưu thử định dạng 11 trên DEV với [mã thử riêng](../accounts.md#mã-thử-rút-gọn-trên-dev). Không tự đặt lại dữ liệu.
+- **[Ô dự trữ & Cải tạo bè](../gameplay.md#sửa-bè) (phiên 96–97)** · Kho giữ chỗ cho chồng đầu của nước và khẩu phần (ưu tiên nước). Xây dựng → Sửa bè cho xoay 5/6/9/11, chuyển trạm, tháo thu hồi và lắp kệ kho (+25 ô lên 75 ô). JSON 11 giữ nguyên.
 - **[Đo mở bè & vận hành trạm](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien/ke-hoach/van-hanh) (phiên 94–95)** · `opening.rs` (384 lượt) và `mixed_supply.rs` (576 lượt) kèm biểu đồ trong `web/review/development/{opening,mixed}.ts`.
 - **[Info · Phát triển](https://vuswaterworld-dev.tail52a635.ts.net/test/info/#phat-trien) (phiên 89–92)** · Bắt buộc kiểm tra Info trước khi phân tích/làm việc và ghi kế hoạch/kết quả vào [plans.ts](../../web/review/development/plans.ts). `npm run build:review` xuất `rules.json` từ Rust `handbook`. Vườn bè (`#nong-nghiep`) chỉ là đề xuất.
 - **Sản xuất, lọc Xây dựng & điều phối (phiên 81, 87–88, 91)** · 3 thành viên, 4 nghề, 21 vật tư, 4 loại kiện kín (`parcels.rs`, chỉ lấy hàng tại biển), 9 mẫu xây (Kết cấu `0, 4, 11`; Thiết bị `5–10`) và 11 công thức (`1–99` món/lệnh). PostgreSQL schema 1 (`vuswaterworld-dev`), JSON 11.
@@ -38,7 +38,7 @@
 
 ## 3. Môi trường & Vận hành
 - Chỉ phát triển, commit, push và deploy mặc định trên `dev` (`npm run deploy`). Không tự merge/deploy production khi chưa có yêu cầu rõ (xem [quy trình](../release.md)).
-- **Dữ liệu thử sau tính năng mới** · Theo yêu cầu chủ game, snapshot rồi dùng [CLI DEV](../dev-admin.md) trên tài khoản thử #1 và giữ lại trạng thái cao nhất dùng được chức năng mới. Mốc `housing-ready-130` có 47 ô, 2 lều, 4 chỗ, 3 người, 2 lưới. Không tự khôi phục đè tiến độ tiếp theo.
+- **Dữ liệu thử sau tính năng mới** · Theo yêu cầu chủ game, snapshot rồi dùng [CLI DEV](../dev-admin.md) trên tài khoản thử #1 và giữ lại trạng thái cao nhất dùng được chức năng mới. Tài khoản #1 hiện có 2 lều đôi, 4 chỗ, 3 người (`3/4`), đủ 6 trạm và 2 lưới. Không tự khôi phục đè tiến độ tiếp theo.
 - [DEV và PRODUCTION](../environments.md) tách độc lập DB, tài khoản, backup, systemd và node Funnel; DEV dùng [CLI DEV](../dev-admin.md) để cấp vật tư/chỉnh trạng thái test.
 
 ## 4. Việc đang dở & Ràng buộc quan trọng
